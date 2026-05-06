@@ -17,7 +17,8 @@ ros2 run dexbot_middle_layer pose_estimator_node --ros-args \
 xhost +local:tbl
 export DISPLAY=:1
 ros2 run dexbot_toolbox camera_viewer_node --ros-args \
-  -p image_topic:=/camera/camera/color/image_raw
+  -p image_topic:=/camera/camera/color/image_raw \
+  -p calibration_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result.yaml
 
 # 分割提示词
 ros2 param set /sam3_detector_node text_prompt tomato

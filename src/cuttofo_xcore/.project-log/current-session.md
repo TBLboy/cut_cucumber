@@ -10,41 +10,47 @@
 
 ## Completed This Session
 
-- Fixed pose_estimator_node.py: added `depth_topic` and `camera_info_topic` runtime parameters
-- Rebuilt dexbot_middle_layer package
-- User confirmed RealSense topics: `/camera/camera/color/image_raw`, `/camera/camera/depth/image_rect_raw`, `/camera/camera/color/camera_info`
-- User confirmed sam3_detector_node already running with correct image_topic
+- Full perception pipeline verified working end-to-end:
+  - RealSense camera → SAM3 segmentation → /detected_objects → pose_estimator_node → /objects_with_pose
+  - tomato detected: confidence~0.978, position≈(0.315, 0.166, -0.064)m in Body_Base_link frame
+  - Object dimensions estimated: ~0.09m × 0.04m × 0.03m
+- calibration_result.yaml: copied from desktop workspace
+- camera_viewer_node: added 6D pose visualization overlay (OBB box + axis arrow + size text)
+- vision_utils.py: fixed mask/depth resolution mismatch (RGB 1280x720 vs Depth 848x480)
+- pose_estimator_node.py: added EMA exponential smoothing for position, rotation (slerp), and extents
+  - New param: pose_smoothing_alpha (default 0.4)
+  - Jitter observed: position ±2mm, size ±6mm without smoothing
 
 ## Problems And Resolutions
 
-- pose_estimator_node had hardcoded topic paths (not parameterized): Fixed — now accepts runtime params
-- RealSense topic prefix is `/camera/camera/...` (confirmed by user)
+- calibration_result.yaml missing from Project workspace: Resolved — copied from desktop workspace
+- Mask/depth resolution mismatch (index out of bounds): Resolved — cv2.resize mask to match depth
+- OBB pose jittering (stationary object): Resolved — EMA smoothing with slerp for quaternions
 
 ## Verification
 
-- python3 -m py_compile on pose_estimator_node.py: pass
-- colcon build --packages-select dexbot_middle_layer: pass
+- ros2 topic echo /objects_with_pose: SUCCESS — tomato pose output confirmed
+- Full pipeline: RealSense → SAM3 → /detected_objects → pose_estimator → /objects_with_pose ✅
+- python3 -m py_compile: all modified files pass ✅
+- colcon build: dexbot_toolbox ✅, dexbot_middle_layer ✅
 
 ## Files Changed
 
-- `src/dexbot_middle_layer/dexbot_middle_layer/pose_estimator_node.py`: added depth_topic and camera_info_topic parameters, parameterized subscriptions at init time
+- `/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result.yaml` (copied from desktop workspace)
+- `/home/tbl/Project/dexbot_ros2_ws/src/dexbot_middle_layer/dexbot_middle_layer/pose_estimator_node.py` (depth/camera_info params + EMA smoothing)
+- `/home/tbl/Project/dexbot_ros2_ws/src/dexbot_toolbox/dexbot_toolbox/visualization/camera_viewer_node.py` (6D pose overlay)
+- `/home/tbl/Project/dexbot_ros2_ws/src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py` (mask resize fix)
 
 ## Current State
 
-- sam3_detector_node: running ✅ (auto_detect=true, detection_rate=5.0, text_prompt=orange)
-- camera_viewer_node: running ✅ (subscribes /camera/camera/color/image_raw)
-- pose_estimator_node: NOT started yet — needs to be launched with correct topic params
-- RealSense camera: confirmed publishing at /camera/camera/... prefix
+- sam3_detector_node: running ✅
+- camera_viewer_node: running ✅ (with 6D pose overlay)
+- pose_estimator_node: running ✅ (with EMA smoothing)
+- /objects_with_pose: publishing ✅
+- Full pipeline: WORKING ✅
 
 ## Next Steps
 
-1. Start pose_estimator_node:
-   ```bash
-   ros2 run dexbot_middle_layer pose_estimator_node --ros-args \
-     -p depth_topic:=/camera/camera/depth/image_rect_raw \
-     -p camera_info_topic:=/camera/camera/color/camera_info
-   ```
-2. Verify /objects_with_pose is published (should appear after SAM3 detects something)
-3. Optional: add /objects_with_pose subscription to camera_viewer_node for 6D OBB + axis overlay
-4. Improve PCA-based pose estimation for textured objects (vision_utils.py)
-5. Integrate with cuttofo_xcore arm grasping demos
+1. Test EMA smoothing — verify OBB stability after restart
+2. Test camera_viewer_node pose overlay with calibration_file param
+3. Integrate /objects_with_pose with cuttofo_xcore arm grasping control

@@ -50,6 +50,15 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
         logger.error("[PLACEHOLDER] Invalid input: mask or depth_image is None")
         return None, None, None, None
 
+    # 如果 mask 和 depth 尺寸不匹配，resize mask 以匹配 depth
+    if mask.shape[:2] != depth_image.shape[:2]:
+        import cv2
+        logger.warning(
+            f"[PLACEHOLDER] Mask size {mask.shape[:2]} != Depth size {depth_image.shape[:2]}, "
+            f"resizing mask to match depth"
+        )
+        mask = cv2.resize(mask, (depth_image.shape[1], depth_image.shape[0]))
+
     mask_pixels = np.where(mask > 0)
     if len(mask_pixels[0]) == 0:
         logger.warning("[PLACEHOLDER] Empty mask, cannot estimate pose")

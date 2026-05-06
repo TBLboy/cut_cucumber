@@ -61,6 +61,7 @@ class PoseEstimatorNode(Node):
         self.declare_parameter("sync_slop_sec", 0.5)
         self.declare_parameter("depth_topic", "/camera/depth/image_raw")
         self.declare_parameter("camera_info_topic", "/camera/color/camera_info")
+        self.declare_parameter("pose_smoothing_alpha", 0.4)
 
         # Get parameters
         calibration_file = self.get_parameter("calibration_file").value
@@ -76,6 +77,8 @@ class PoseEstimatorNode(Node):
         )
         depth_topic = str(self.get_parameter("depth_topic").value)
         camera_info_topic = str(self.get_parameter("camera_info_topic").value)
+        self.smoothing_alpha = max(0.01, min(1.0, 
+            float(self.get_parameter("pose_smoothing_alpha").value)))
 
         # Load calibration data
         self.T_base_cam = self._load_calibration(calibration_file)
@@ -91,6 +94,9 @@ class PoseEstimatorNode(Node):
         # Storage
         self.latest_camera_info = None
         self.K = None
+        
+        # Pose smoothing cache
+        self._smoothed_poses = {}  # {obj_id: {'position': np.array, 'quat': np.array, 'extents': np.array}}
 
         # Create subscribers
         # 深度图和检测结果用时间同步，camera_info 变化不频繁保持独立订阅
@@ -183,6 +189,68 @@ class PoseEstimatorNode(Node):
             ]
         )
 
+    def _smooth_pose(self, obj_id, position, quat, extents):
+        """Apply EMA smoothing to pose (position + quaternion + extents)."""
+        alpha = self.smoothing_alpha
+        
+        if obj_id not in self._smoothed_poses:
+            # First detection, no smoothing
+            self._smoothed_poses[obj_id] = {
+                'position': position.copy(),
+                'quat': quat.copy(),
+                'extents': extents.copy()
+            }
+            return position, quat, extents
+        
+        # EMA for position and extents
+        old = self._smoothed_poses[obj_id]
+        smoothed_pos = alpha * position + (1 - alpha) * old['position']
+        smoothed_ext = alpha * extents + (1 - alpha) * old['extents']
+        
+        # Spherical linear interpolation (slerp) for quaternion
+        smoothed_quat = self._slerp_quat(old['quat'], quat, alpha)
+        
+        # Update cache
+        self._smoothed_poses[obj_id] = {
+            'position': smoothed_pos.copy(),
+            'quat': smoothed_quat.copy(),
+            'extents': smoothed_ext.copy()
+        }
+        
+        return smoothed_pos, smoothed_quat, smoothed_ext
+    
+    def _slerp_quat(self, q1, q2, t):
+        """Spherical linear interpolation between two quaternions."""
+        # Normalize quaternions
+        q1 = q1 / np.linalg.norm(q1)
+        q2 = q2 / np.linalg.norm(q2)
+        
+        # Compute dot product
+        dot = np.dot(q1, q2)
+        
+        # If negative dot, negate one quaternion to take shorter path
+        if dot < 0:
+            q2 = -q2
+            dot = -dot
+        
+        # If quaternions are very close, use linear interpolation
+        if dot > 0.9995:
+            result = q1 + t * (q2 - q1)
+            return result / np.linalg.norm(result)
+        
+        # Slerp formula
+        theta_0 = np.arccos(np.clip(dot, -1.0, 1.0))
+        theta = theta_0 * t
+        
+        sin_theta = np.sin(theta)
+        sin_theta_0 = np.sin(theta_0)
+        
+        s1 = np.cos(theta) - dot * sin_theta / sin_theta_0
+        s2 = sin_theta / sin_theta_0
+        
+        result = s1 * q1 + s2 * q2
+        return result / np.linalg.norm(result)
+
     def synced_callback(self, objects_msg, depth_msg):
         """
         Process detected objects with time-synchronized depth image.
@@ -234,6 +302,17 @@ class PoseEstimatorNode(Node):
                     )
                     continue
 
+                # Extract raw pose
+                raw_position = np.array([pose_base[0, 3], pose_base[1, 3], pose_base[2, 3]])
+                rot = R.from_matrix(pose_base[:3, :3])
+                raw_quat = rot.as_quat()  # [x, y, z, w]
+                raw_extents = np.array(extents_3d)
+                
+                # Apply EMA smoothing
+                smoothed_pos, smoothed_quat, smoothed_ext = self._smooth_pose(
+                    obj.id, raw_position, raw_quat, raw_extents
+                )
+
                 # Create new ObjectState with pose
                 obj_with_pose = ObjectState()
                 obj_with_pose.header = output_msg.header
@@ -244,30 +323,28 @@ class PoseEstimatorNode(Node):
                     obj_with_pose.mask_image = obj.mask_image
                 obj_with_pose.geometric_features = list(obj.geometric_features)
 
-                # Fill in pose (in base frame)
-                obj_with_pose.pose.position.x = pose_base[0, 3]
-                obj_with_pose.pose.position.y = pose_base[1, 3]
-                obj_with_pose.pose.position.z = pose_base[2, 3]
-
-                # Convert rotation matrix to quaternion
-                rot = R.from_matrix(pose_base[:3, :3])
-                quat = rot.as_quat()  # [x, y, z, w]
-                obj_with_pose.pose.orientation.x = quat[0]
-                obj_with_pose.pose.orientation.y = quat[1]
-                obj_with_pose.pose.orientation.z = quat[2]
-                obj_with_pose.pose.orientation.w = quat[3]
+                # Fill in smoothed pose (in base frame)
+                obj_with_pose.pose.position.x = float(smoothed_pos[0])
+                obj_with_pose.pose.position.y = float(smoothed_pos[1])
+                obj_with_pose.pose.position.z = float(smoothed_pos[2])
+                obj_with_pose.pose.orientation.x = float(smoothed_quat[0])
+                obj_with_pose.pose.orientation.y = float(smoothed_quat[1])
+                obj_with_pose.pose.orientation.z = float(smoothed_quat[2])
+                obj_with_pose.pose.orientation.w = float(smoothed_quat[3])
 
                 # Store physical dimensions in geometric_features
                 # 追加 3D 尺寸到已有的 geometric_features
                 # 前 5 个是 [x, y, width, height, mask_area_px]
                 obj_with_pose.geometric_features.extend([
-                    float(extents_3d[0]),
-                    float(extents_3d[1]),
-                    float(extents_3d[2]),
+                    float(smoothed_ext[0]),
+                    float(smoothed_ext[1]),
+                    float(smoothed_ext[2]),
                 ])
 
-                # 主轴方向（PCA 第一主成分）
-                principal = pose_base[:3, 0]  # 第一列 = 主轴
+                # 主轴方向（从平滑后的四元数计算）
+                rot_smoothed = R.from_quat(smoothed_quat)
+                R_smoothed = rot_smoothed.as_matrix()
+                principal = R_smoothed[:, 0]  # 第一列 = 主轴
                 obj_with_pose.principal_axis.x = float(principal[0])
                 obj_with_pose.principal_axis.y = float(principal[1])
                 obj_with_pose.principal_axis.z = float(principal[2])
