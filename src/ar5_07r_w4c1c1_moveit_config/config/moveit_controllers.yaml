@@ -1,0 +1,24 @@
+trajectory_execution:
+  allowed_execution_duration_scaling: 1.2
+  allowed_goal_duration_margin: 0.5
+  allowed_start_tolerance: 0.01
+  trajectory_duration_monitoring: true
+
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - ar5_arm_controller
+
+  ar5_arm_controller:
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: true
+    joints:
+      - AR5-5_07R-W4C1C1_joint_1
+      - AR5-5_07R-W4C1C1_joint_2
+      - AR5-5_07R-W4C1C1_joint_3
+      - AR5-5_07R-W4C1C1_joint_4
+      - AR5-5_07R-W4C1C1_joint_5
+      - AR5-5_07R-W4C1C1_joint_6
+      - AR5-5_07R-W4C1C1_joint_7

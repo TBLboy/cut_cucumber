@@ -1,0 +1,56 @@
+camera_node:
+  ros__parameters:
+    # 图像宽度 (像素)
+    width: 1280
+    # 图像高度 (像素)
+    height: 720
+    # 相机硬件采样帧率
+    fps: 15
+    # ROS 话题发布频率 (Hz)
+    publish_rate: 15.0
+    # 当物理相机不可用时，是否允许回退到模拟/合成数据
+    allow_synthetic_fallback: false
+    # 相机内参: x轴焦距
+    fx: 611.4276123046875
+    # 相机内参: y轴焦距
+    fy: 611.6405029296875
+    # 相机内参: 光学中心 x 坐标
+    cx: 643.1702880859375
+    # 相机内参: 光学中心 y 坐标
+    cy: 359.8208312988281
+
+sam3_detector_node:
+  ros__parameters:
+    # SAM3 模型权重文件路径
+    model_path: /home/tbl/Project/models/sam3/sam3.pt
+    # 检测置信度阈值 (0.0 - 1.0)
+    detection_threshold: 0.30
+    # 文本提示词 (用于零样本检测目标物体)
+    text_prompt: orange
+    # 是否发布带检测框和掩码的可视化图像话题
+    publish_visualization: true
+    # 是否在启动后自动持续检测 (否则需通过服务触发)
+    auto_detect: false
+    # 检测执行频率 (Hz)
+    detection_rate: 10.0
+    # 如果检测到多个目标，是否只保留面积最大的掩码
+    only_max_mask: false
+    # 启动时是否进行模型预热 (提高首次推理速度)
+    warmup_on_start: true
+    # 预热使用的图像宽度
+    warmup_width: 640
+    # 预热使用的图像高度
+    warmup_height: 360
+
+pose_estimator_node:
+  ros__parameters:
+    # 手眼标定结果文件路径 (包含相机相对于机械臂或基座的位姿)
+    calibration_file: /home/kim/projects/dexbot_ros2_ws/src/config/calibration_result.yaml
+    # 深度图缩放因子 (用于单位转换)
+    depth_scale: 1.0
+    # 输出结果中是否包含分割掩码数据
+    include_mask_in_output: false
+    # 消息同步队列大小 (用于同步彩色图、深度图和检测结果)
+    sync_queue_size: 60
+    # 消息同步的时间容差 (秒)
+    sync_slop_sec: 0.5

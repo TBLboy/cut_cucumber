@@ -1,0 +1,23 @@
+ros2 launch realsense2_camera rs_launch.py   # 启动相机节点
+
+# 启动sam3节点，订阅正确的话题(原始的same3节点程序不支持参数化订阅话题名称，需要修改)
+ros2 run dexbot_middle_layer sam3_detector_node --ros-args \
+  -p image_topic:=/camera/camera/color/image_raw \
+  -p auto_detect:=true \
+  -p detection_rate:=5.0 \
+  -p text_prompt:=orange 
+
+# 启动姿态估计节点
+ros2 run dexbot_middle_layer pose_estimator_node --ros-args \
+  -p depth_topic:=/camera/camera/depth/image_rect_raw \
+  -p camera_info_topic:=/camera/camera/color/camera_info \
+  -p calibration_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result.yaml
+
+# 启动相机界面
+xhost +local:tbl
+export DISPLAY=:1
+ros2 run dexbot_toolbox camera_viewer_node --ros-args \
+  -p image_topic:=/camera/camera/color/image_raw
+
+# 分割提示词
+ros2 param set /sam3_detector_node text_prompt tomato

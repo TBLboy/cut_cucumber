@@ -1,0 +1,4 @@
+# StopRtFollow.srv - Stop RT follow session
+---
+bool success
+string message

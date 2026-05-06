@@ -1,0 +1,20 @@
+# HandGetSnapshot.srv - Get latest hand sensor snapshot
+---
+bool success
+string message
+float64 timestamp
+string model
+string side
+float64[] angle_pct
+uint8[] angle_u8
+float64[] speed_pct
+uint8[] speed_u8
+float64[] torque_pct
+uint8[] torque_u8
+uint32 force_rows
+uint32 force_cols
+uint8[] force_thumb_u8
+uint8[] force_index_u8
+uint8[] force_middle_u8
+uint8[] force_ring_u8
+uint8[] force_pinky_u8

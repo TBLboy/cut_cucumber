@@ -1,0 +1,2 @@
+# Linkerbot CAN 手 (linkerbot.hand) 需要 socketcan / python-can
+python-can>=4.2.0

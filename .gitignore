@@ -1,0 +1,14 @@
+/build/
+/install/
+/log/
+logs/
+Log/
+.vscode/
+__pycache__/
+*.pyc
+*.pyo
+_rokae_log_/
+/joint_pose_bank_*.json
+poses/
+frames_*.pdf
+frames_*.gv

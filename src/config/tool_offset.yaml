@@ -1,0 +1,19 @@
+tool_offset:
+  mirror_y_between_arms: true
+  by_arm:
+    left:
+      x_offset: 0.0150588146973331646
+      y_offset: 0.05044204654026327
+      z_offset: 0.14337748587283807
+      source: calibrated_2026_03_25
+    right:
+      x_offset: -0.003123223885415042
+      y_offset: 0.08982217572410363
+      z_offset: -0.20851143511581846
+      source: calibrated_2026_02_26
+  num_poses: 6
+  residual_mm: 20.125349992041198
+  timestamp: '2026-02-26 15:49:29'
+  x_offset: 0.010049
+  y_offset: 0.057642
+  z_offset: 0.17861

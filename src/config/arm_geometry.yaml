@@ -1,0 +1,81 @@
+arm_geometry:
+  calibrated: true
+  forearm_length: 0.2322889712664145
+  shoulder_position:
+  - -0.013820116518606273
+  - -0.1710000000000012
+  - -0.0068693621788423476
+  timestamp: '2026-02-26 15:19:07'
+  upper_arm_length: 0.27001911928636413
+raw_data:
+  forearm_lengths:
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - &id001 !!python/object/apply:numpy.dtype
+      args:
+      - f8
+      - false
+      - true
+      state: !!python/tuple
+      - 3
+      - <
+      - null
+      - null
+      - null
+      - -1
+      - -1
+      - 0
+    - !!binary |
+      /4+ULUFEzD8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      gqgtiOZ3zj8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      IxwDf4R1zj8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      IsZnH6W7zT8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      ItROfMfqzD8=
+  shoulder_centers:
+  - - -0.041721717043339976
+    - -0.1710000000000012
+    - -0.014240462231923934
+  - - -0.015676382594158086
+    - -0.17100000000000146
+    - 0.005910415512155931
+  - - -0.013820116518606273
+    - -0.17100000000000623
+    - -0.0012404623404362602
+  - - -0.003903370895583798
+    - -0.17099999999998972
+    - -0.0068693621788423476
+  - - -0.011449898865348002
+    - -0.17100000000000046
+    - -0.012393176114206844
+  upper_arm_lengths:
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      V0nTCRdp0T8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      rUk0cbtH0T8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      n3/yDNxH0T8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      TEyoRf5H0T8=
+  - !!python/object/apply:numpy.core.multiarray.scalar
+    - *id001
+    - !!binary |
+      pbU/Nt5J0T8=

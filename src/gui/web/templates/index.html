@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dexbot Control Panel</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #1a1a2e;
+  color: #e0e0e0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+.shell {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.sidebar {
+  width: 200px;
+  background: #16213e;
+  border-right: 1px solid #0f3460;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-title {
+  padding: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #e94560;
+  border-bottom: 1px solid #0f3460;
+}
+.sidebar-nav {
+  flex: 1;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+.sidebar-bottom {
+  padding: 8px;
+  border-top: 1px solid #0f3460;
+}
+.nav-item {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #aaa;
+  padding: 10px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+.nav-item:hover {
+  background: #0f3460;
+  color: #e0e0e0;
+}
+.nav-item.active {
+  background: #0f3460;
+  border-color: #e94560;
+  color: #fff;
+}
+.settings-btn {
+  width: 100%;
+}
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.topbar {
+  background: #16213e;
+  border-bottom: 1px solid #0f3460;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar label {
+  font-size: 12px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.topbar input, .topbar select {
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #fff;
+  padding: 6px 10px;
+  font-size: 13px;
+  outline: none;
+}
+.topbar input:focus, .topbar select:focus {
+  border-color: #e94560;
+}
+.topbar input[type="text"] { width: 110px; }
+.topbar select { width: 130px; cursor: pointer; }
+.btn {
+  background: #e94560;
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.btn:hover { background: #d63050; }
+.btn:disabled { background: #555; cursor: not-allowed; }
+.btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.main-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.column {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.column + .column {
+  border-left: 1px solid #0f3460;
+}
+.labelframe {
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.labelframe-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #e94560;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.labelframe-sub {
+  font-size: 11px;
+  color: #888;
+}
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.field-row label {
+  font-size: 12px;
+  color: #aaa;
+  min-width: 50px;
+}
+.field-row input {
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #fff;
+  padding: 5px 8px;
+  font-size: 13px;
+  outline: none;
+  width: 75px;
+}
+.field-row input:focus { border-color: #e94560; }
+.field-row input[type="checkbox"] {
+  width: auto;
+  accent-color: #e94560;
+}
+.status-label {
+  font-size: 11px;
+  color: #50e945;
+  word-break: break-all;
+  min-height: 16px;
+}
+.status-label.error { color: #e94560; }
+.live-readings {
+  font-size: 12px;
+  color: #3b9eff;
+  text-align: center;
+}
+.joint-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.joint-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.joint-cell label {
+  font-size: 10px;
+  color: #aaa;
+}
+.joint-cell input {
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #fff;
+  padding: 4px 2px;
+  font-size: 12px;
+  text-align: center;
+  width: 100%;
+}
+.joint-cell .live {
+  background: #0a2540;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #3b9eff;
+  padding: 4px 2px;
+  font-size: 12px;
+  text-align: center;
+}
+.jog-top-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.jog-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.jog-field label {
+  font-size: 11px;
+  color: #aaa;
+  white-space: nowrap;
+}
+.jog-field input[type="text"] {
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #fff;
+  padding: 3px 6px;
+  font-size: 12px;
+  width: 55px;
+  outline: none;
+}
+.jog-field input[type="text"]:focus { border-color: #e94560; }
+.jog-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.jog-btn {
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #e0e0e0;
+  padding: 5px 0;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  transition: background 0.15s;
+}
+.jog-btn:hover { background: #1a4a7a; }
+.jog-btn:active { background: #e94560; }
+.presets-listbox {
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #e0e0e0;
+  width: 100%;
+  flex: 1;
+  min-height: 80px;
+  resize: none;
+  font-size: 12px;
+  padding: 4px;
+  outline: none;
+}
+.hand-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.hand-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.angle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  padding: 6px;
+}
+.angle-item label {
+  font-size: 10px;
+  color: #aaa;
+  text-align: center;
+}
+.angle-item input[type="range"] {
+  width: 100%;
+  accent-color: #e94560;
+}
+.angle-item .angle-val {
+  font-size: 11px;
+  color: #3b9eff;
+  text-align: center;
+}
+.poses-listbox {
+  background: #0f3460;
+  border: 1px solid #1a4a7a;
+  border-radius: 4px;
+  color: #e0e0e0;
+  width: 100%;
+  flex: 1;
+  min-height: 80px;
+  resize: none;
+  font-size: 12px;
+  padding: 4px;
+  outline: none;
+}
+.statusbar {
+  background: #16213e;
+  border-top: 1px solid #0f3460;
+  padding: 6px 16px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #888;
+  flex-shrink: 0;
+}
+.statusbar span { color: #50e945; }
+.statusbar span + span { color: #888; }
+#live-indicator { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar">
+    <div class="sidebar-title">Dexbot</div>
+    <div class="sidebar-nav">
+      <button class="nav-item active" data-tab="arm-hand">Arm + Hand</button>
+      <button class="nav-item" data-tab="tasks">Tasks</button>
+      <button class="nav-item" data-tab="migration">Migration Plan</button>
+      <button class="nav-item" data-tab="legacy">Legacy Boundary</button>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="nav-item settings-btn" onclick="goToSettings()">⚙ Settings</button>
+    </div>
+  </nav>
+  <main class="content">
+    <!-- top bar -->
+    <div class="topbar">
+      <div class="topbar-group">
+        <label>side</label>
+        <input type="radio" name="side" id="side-l" value="L" checked> <label for="side-l">L</label>
+        <input type="radio" name="side" id="side-r" value="R"> <label for="side-r">R</label>
+      </div>
+      <div class="topbar-group">
+        <label>model</label>
+<select id="model-select">
+          <option value="o6">o6</option>
+          <option value="l25">l25</option>
+          <option value="l20lite">l20lite</option>
+        </select>
+      </div>
+      <div class="topbar-group">
+        <label>iface</label>
+        <input type="text" id="iface-input" value="can0">
+      </div>
+      <div class="topbar-group">
+        <label>arm_ip</label>
+        <input type="text" id="arm-ip">
+      </div>
+      <div class="topbar-group">
+        <label>class</label>
+        <select id="class-select">
+          <option value="xMateErProRobot">xMateErProRobot</option>
+          <option value="xMateRobot">xMateRobot</option>
+          <option value="xMateCr5Robot">xMateCr5Robot</option>
+        </select>
+      </div>
+      <div class="topbar-group">
+        <button class="btn" id="btn-refresh">Refresh</button>
+        <button class="btn" id="btn-stop">Stop</button>
+      </div>
+    </div>
+    <!-- tab contents -->
+    <div class="tab-content" id="tab-arm-hand">
+      <div class="main-body">
+        <!-- LEFT COLUMN -->
+        <div class="column">
+
+          <div class="labelframe" id="frame-arm-ops">
+            <div class="labelframe-title">Arm Ops</div>
+            <div class="btn-row">
+              <button class="btn" id="btn-enable">Enable</button>
+              <button class="btn" id="btn-disable">Disable</button>
+              <button class="btn" id="btn-clear">Clear</button>
+              <button class="btn" id="btn-estop">E-Stop</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-recover">Recover</button>
+              <button class="btn" id="btn-stop-motion">Stop Motion</button>
+              <label style="font-size:12px;color:#aaa;margin-left:6px;"><input type="checkbox" id="chk-collision"> Collision</label>
+            </div>
+            <div class="status-label" id="status-arm-ops"></div>
+          </div>
+
+          <div class="labelframe" id="frame-state">
+            <div class="labelframe-title">State</div>
+            <div class="labelframe-sub">service: <span id="state-service">-</span></div>
+            <div class="labelframe-sub">joints: <span id="state-joints">-</span></div>
+            <div class="labelframe-sub">pose: <span id="state-pose">-</span></div>
+          </div>
+
+          <div class="labelframe" id="frame-joints">
+            <div class="labelframe-title">Joints + Live Readback</div>
+            <div class="joint-grid" id="joint-labels">
+              <div class="joint-cell"><label>J1</label></div>
+              <div class="joint-cell"><label>J2</label></div>
+              <div class="joint-cell"><label>J3</label></div>
+              <div class="joint-cell"><label>J4</label></div>
+              <div class="joint-cell"><label>J5</label></div>
+              <div class="joint-cell"><label>J6</label></div>
+              <div class="joint-cell"><label>J7</label></div>
+            </div>
+            <div class="joint-grid" id="joint-inputs">
+              <div class="joint-cell"><input type="text" id="j1" value="0.0"></div>
+              <div class="joint-cell"><input type="text" id="j2" value="0.0"></div>
+              <div class="joint-cell"><input type="text" id="j3" value="0.0"></div>
+              <div class="joint-cell"><input type="text" id="j4" value="0.0"></div>
+              <div class="joint-cell"><input type="text" id="j5" value="0.0"></div>
+              <div class="joint-cell"><input type="text" id="j6" value="0.0"></div>
+              <div class="joint-cell"><input type="text" id="j7" value="0.0"></div>
+            </div>
+            <div class="joint-grid" id="joint-live">
+              <div class="joint-cell"><div class="live" id="lj1">-</div></div>
+              <div class="joint-cell"><div class="live" id="lj2">-</div></div>
+              <div class="joint-cell"><div class="live" id="lj3">-</div></div>
+              <div class="joint-cell"><div class="live" id="lj4">-</div></div>
+              <div class="joint-cell"><div class="live" id="lj5">-</div></div>
+              <div class="joint-cell"><div class="live" id="lj6">-</div></div>
+              <div class="joint-cell"><div class="live" id="lj7">-</div></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-apply-joints">Apply Joints</button>
+              <button class="btn" id="btn-fill-live">Fill From Live</button>
+            </div>
+          </div>
+
+          <div class="labelframe" id="frame-world-jog">
+            <div class="labelframe-title">World Jog</div>
+            <div class="jog-top-row">
+              <div class="jog-field"><label>X</label><input type="text" id="jog-step" value="2.0"></div>
+              <div class="jog-field"><label>Scale</label><input type="text" id="jog-scale" value="0.35"></div>
+              <div class="jog-field"><label>Lin</label><input type="text" id="jog-lin" value="0.06"></div>
+              <div class="jog-field"><label>Ang</label><input type="text" id="jog-ang" value="0.30"></div>
+              <div class="jog-field"><label><input type="checkbox" id="chk-impedance"> Imp</label></div>
+            </div>
+            <div class="jog-btn-row">
+              <div class="jog-btn" id="jog-x-">X-</div>
+              <div class="jog-btn" id="jog-x+">X+</div>
+              <div class="jog-btn" id="jog-y-">Y-</div>
+              <div class="jog-btn" id="jog-y+">Y+</div>
+              <div class="jog-btn" id="jog-z-">Z-</div>
+              <div class="jog-btn" id="jog-z+">Z+</div>
+            </div>
+            <div class="status-label" id="status-jog"></div>
+          </div>
+
+          <div class="labelframe" id="frame-arm-presets" style="flex:1;min-height:0;">
+            <div class="labelframe-title">Arm Presets</div>
+            <div class="field-row">
+              <label>id</label><input type="text" id="preset-id" style="width:50px;">
+              <label>speed</label><input type="text" id="preset-speed" value="0.5" style="width:50px;">
+              <label>seq</label><input type="text" id="preset-seq" style="width:50px;">
+            </div>
+            <textarea class="presets-listbox" id="presets-listbox" rows="4"></textarea>
+          </div>
+
+        </div>
+
+        <!-- MIDDLE COLUMN -->
+        <div class="column">
+
+          <div class="labelframe" id="frame-servo-mode">
+            <div class="labelframe-title">Servo Mode</div>
+            <div class="field-row">
+              <label>seq</label><input type="text" id="servo-seq" value="">
+            </div>
+            <div class="field-row">
+              <label>speed</label><input type="text" id="servo-speed" value="0.5" style="width:60px;">
+              <label>max_lin</label><input type="text" id="servo-max-lin" value="0.1" style="width:60px;">
+            </div>
+            <div class="field-row">
+              <label>max_ang</label><input type="text" id="servo-max-ang" value="0.2" style="width:60px;">
+              <label>max_acc</label><input type="text" id="servo-max-acc" value="0.5" style="width:60px;">
+            </div>
+            <div class="field-row">
+              <label><input type="checkbox" id="chk-servo-imp"> Impedance</label>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-servo-start">Servo Start</button>
+              <button class="btn" id="btn-servo-stop">Servo Stop</button>
+            </div>
+            <div class="status-label" id="status-servo"></div>
+          </div>
+
+          <div class="labelframe" id="frame-rt-follow">
+            <div class="labelframe-title">RT Follow</div>
+            <div class="field-row">
+              <label>seq</label><input type="text" id="rt-seq" style="width:60px;">
+              <label>hz</label><input type="text" id="rt-hz" value="125" style="width:50px;">
+            </div>
+            <div class="field-row">
+              <label>seg_s</label><input type="text" id="rt-seg-s" value="0.5" style="width:50px;">
+              <label>state_ms</label><input type="text" id="rt-state-ms" value="100" style="width:50px;">
+            </div>
+            <div class="field-row">
+              <label>speed%</label><input type="text" id="rt-speed" value="100" style="width:50px;">
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-rt-start">RT Start</button>
+              <button class="btn" id="btn-rt-stop">RT Stop</button>
+            </div>
+          </div>
+
+          <div class="labelframe" id="frame-drag-xcore">
+            <div class="labelframe-title">Drag xCoreSDK</div>
+            <div class="field-row">
+              <label>name</label><input type="text" id="drag-name" value="">
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-drag-on">Drag ON</button>
+              <button class="btn" id="btn-drag-off">Drag OFF</button>
+              <button class="btn" id="btn-rec-start">Rec Start</button>
+              <button class="btn" id="btn-rec-stop">Rec Stop</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-drag-save">Save</button>
+              <button class="btn" id="btn-drag-cancel">Cancel</button>
+            </div>
+            <div class="status-label" id="status-drag"></div>
+          </div>
+
+          <div class="labelframe" id="frame-comfort">
+            <div class="labelframe-title">Comfort</div>
+            <div class="field-row">
+              <label>margin</label><input type="text" id="comfort-margin" value="0.1" style="width:60px;">
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-optimize">Optimize</button>
+              <button class="btn" id="btn-parameters">Parameters</button>
+            </div>
+            <div class="status-label" id="status-comfort"></div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="column">
+
+          <div class="labelframe" id="frame-hand">
+            <div class="labelframe-title">Hand</div>
+            <div class="hand-grid">
+              <button class="btn" id="btn-hand-connect">Connect</button>
+              <button class="btn" id="btn-hand-disconnect">Disconnect</button>
+              <button class="btn" id="btn-hand-open">Open</button>
+              <button class="btn" id="btn-hand-close">Close</button>
+              <button class="btn" id="btn-hand-apply">Apply</button>
+              <button class="btn" id="btn-hand-read">Read</button>
+            </div>
+            <div class="field-row">
+              <label>torque</label><input type="text" id="hand-torque" value="500" style="width:60px;">
+              <label>timeout</label><input type="text" id="hand-timeout" value="5" style="width:50px;">
+            </div>
+            <div class="field-row">
+              <label>settle</label><input type="text" id="hand-settle" value="0.5" style="width:50px;">
+              <label>nudge</label><input type="text" id="hand-nudge" value="5" style="width:50px;">
+            </div>
+            <div class="field-row">
+              <label><input type="checkbox" id="chk-send-torque"> Send torque first</label>
+            </div>
+            <div class="status-label" id="status-hand"></div>
+          </div>
+
+          <div class="labelframe" id="frame-hand-angles">
+            <div class="labelframe-title">Hand Angles</div>
+            <div class="hand-grid-2" id="angle-sliders">
+              <div class="angle-item"><label>A1</label><input type="range" min="0" max="100" value="50" id="angle1"><div class="angle-val" id="angle-val1">50</div></div>
+              <div class="angle-item"><label>A2</label><input type="range" min="0" max="100" value="50" id="angle2"><div class="angle-val" id="angle-val2">50</div></div>
+              <div class="angle-item"><label>A3</label><input type="range" min="0" max="100" value="50" id="angle3"><div class="angle-val" id="angle-val3">50</div></div>
+              <div class="angle-item"><label>A4</label><input type="range" min="0" max="100" value="50" id="angle4"><div class="angle-val" id="angle-val4">50</div></div>
+              <div class="angle-item"><label>A5</label><input type="range" min="0" max="100" value="50" id="angle5"><div class="angle-val" id="angle-val5">50</div></div>
+              <div class="angle-item"><label>A6</label><input type="range" min="0" max="100" value="50" id="angle6"><div class="angle-val" id="angle-val6">50</div></div>
+              <div class="angle-item"><label>A7</label><input type="range" min="0" max="100" value="50" id="angle7"><div class="angle-val" id="angle-val7">50</div></div>
+            </div>
+          </div>
+
+          <div class="labelframe" id="frame-hand-poses" style="flex:1;min-height:0;">
+            <div class="labelframe-title">Hand Poses</div>
+            <div class="field-row">
+              <label>note</label><input type="text" id="pose-note" value="">
+              <label>name</label><input type="text" id="pose-name-input" value="" style="width:80px;">
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-hand-save">Save</button>
+              <button class="btn" id="btn-hand-refresh">Refresh</button>
+            </div>
+            <textarea class="poses-listbox" id="poses-listbox" rows="4"></textarea>
+            <div class="btn-row">
+              <button class="btn" id="btn-load-pose">Load</button>
+              <button class="btn" id="btn-load-apply-pose">Load+Apply</button>
+              <button class="btn" id="btn-delete-pose">Delete</button>
+            </div>
+            <div class="field-row">
+              <label>seq</label><input type="text" id="pose-seq" style="width:60px;">
+              <button class="btn" id="btn-hand-seq-run">Run</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+    <div class="tab-content" id="tab-tasks" style="display:none">
+      <h2>Tasks</h2>
+      <p>Slice Cycle and other task workflows coming soon.</p>
+    </div>
+    <div class="tab-content" id="tab-migration" style="display:none">
+      <h2>Migration Plan</h2>
+      <p>Incremental feature migration from legacy monolith.</p>
+    </div>
+    <div class="tab-content" id="tab-legacy" style="display:none">
+      <h2>Legacy Boundary</h2>
+      <p>Legacy GUI is kept separate to avoid monolithic coupling.</p>
+    </div>
+    <!-- status bar -->
+    <div class="statusbar">
+      <span id="live-indicator" style="color:#aaa">⚡ Connecting...</span>
+      <span>User: {{username}}</span>
+    </div>
+  </main>
+</div>
+<script>window.WS_TOKEN = "{{session_token}}";
+window.USER_SETTINGS = {
+  arm_ip_left: "{{arm_ip_left}}",
+  arm_ip_right: "{{arm_ip_right}}",
+  default_side: "{{default_side}}",
+  model: "{{model}}",
+  iface: "{{iface}}",
+  arm_class: "{{arm_class}}"
+};</script>
+<script src="/app.js"></script>
+<script>
+(function() {
+  if (window.WS_TOKEN) sessionStorage.setItem('ws_token', window.WS_TOKEN);
+
+  function goToSettings() {
+    var token = window.WS_TOKEN || sessionStorage.getItem('ws_token') || '';
+    window.location.href = '/settings?token=' + encodeURIComponent(token);
+  }
+  window.goToSettings = goToSettings;
+
+  document.querySelectorAll('.nav-item[data-tab]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.nav-item').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-content').forEach(function(c) { c.style.display = 'none'; });
+      btn.classList.add('active');
+      var tab = btn.getAttribute('data-tab');
+      var el = document.getElementById('tab-' + tab);
+      if (el) el.style.display = '';
+    });
+  });
+
+  // Wire up hand angle sliders
+  document.querySelectorAll('.angle-item input[type="range"]').forEach(function(s) {
+    s.addEventListener('input', function() {
+      var id = this.id.replace('angle', '');
+      var v = document.getElementById('angle-val' + id);
+      if (v) v.textContent = this.value;
+    });
+  });
+})();
+</script>
+</body>
+</html>

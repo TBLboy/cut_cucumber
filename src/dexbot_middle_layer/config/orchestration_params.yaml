@@ -1,0 +1,28 @@
+# Orchestration Package Parameters
+# =================================
+
+pick_place_action_server:
+  ros__parameters:
+    gripper_config: 'config/gripper_actions.yaml'
+    default_fruit_type: 'orange'
+    enable_ik_pipeline: true
+    enable_waypoint_skip: true
+    enable_waypoint_merge: false
+    # 抓取流程：先到目标上方，再预抓取，再下放抓取
+    force_approach_before_grasp: true
+    # 抓取悬停高度（目标上方）
+    grasp_hover_height: 0.10
+    # 放置悬停高度（放置点上方）
+    place_hover_height: 0.10
+    # 放置点上抬补偿，避免下探过深磕桌子
+    place_z_offset: 0.02
+    # 允许从放置悬停点向下的最大距离（默认比 hover 少 1cm，保守下放）
+    place_max_descent: 0.09
+    # 轨迹点 z_floor 相对放置目标的安全裕量
+    place_z_floor_margin: 0.005
+    # 预运动就绪位置（右臂向外侧，避开桌边）
+    ready_x: 0.30
+    ready_y: -0.35
+    ready_z: 0.0
+    # J2 外展角度（弧度），先把手臂甩到桌面上方
+    j2_swing_angle: -1.047

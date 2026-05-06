@@ -1,0 +1,10 @@
+std_msgs/Header header
+bool active
+string state
+bool use_impedance
+bool position_only
+bool timed_out
+uint32 timeout_ms
+float64 last_target_age_ms
+geometry_msgs/Pose target_pose
+string message

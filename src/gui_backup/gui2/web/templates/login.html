@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dexbot Login</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a1a2e;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .card {
+    background: #16213e;
+    border: 1px solid #0f3460;
+    border-radius: 8px;
+    padding: 40px;
+    width: 360px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  h1 {
+    text-align: center;
+    color: #e94560;
+    margin-bottom: 8px;
+    font-size: 24px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 28px;
+    font-size: 13px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    background: #0f3460;
+    border: 1px solid #1a4a7a;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus {
+    border-color: #e94560;
+  }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    background: #e94560;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #d63050; }
+  .btn:disabled { background: #555; cursor: not-allowed; }
+  .error {
+    background: #3d1a1a;
+    border: 1px solid #e94560;
+    color: #e94560;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .success {
+    background: #1a3d1a;
+    border: 1px solid #50e945;
+    color: #50e945;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .links {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #888;
+  }
+  .links a {
+    color: #e94560;
+    text-decoration: none;
+  }
+  .links a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Dexbot</h1>
+  <div class="subtitle">Robot Arm Control</div>
+
+  <div id="error-box" class="error"></div>
+  <div id="success-box" class="success"></div>
+
+  <form id="login-form">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="username" autocomplete="username" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn" id="submit-btn">Sign In</button>
+  </form>
+
+  <div class="links">
+    No account? <a href="/register">Register here</a>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('login-form');
+const errorBox = document.getElementById('error-box');
+const successBox = document.getElementById('success-box');
+const submitBtn = document.getElementById('submit-btn');
+
+const params = new URLSearchParams(window.location.search);
+if (params.has('registered')) {
+  successBox.textContent = 'Registration successful! Please sign in.';
+  successBox.style.display = 'block';
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorBox.style.display = 'none';
+  successBox.style.display = 'none';
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Signing in...';
+
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username, password})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      window.location.href = data.redirect;
+    } else {
+      errorBox.textContent = data.error || 'Login failed';
+      errorBox.style.display = 'block';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Sign In';
+    }
+  } catch (err) {
+    errorBox.textContent = 'Network error. Please try again.';
+    errorBox.style.display = 'block';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Sign In';
+  }
+});
+</script>
+</body>
+</html>

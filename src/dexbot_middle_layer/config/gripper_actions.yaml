@@ -1,0 +1,34 @@
+# Gripper Action Configuration
+# =============================
+#
+# Defines gripper action names for different fruit types.
+# Used by pick_place_action_server to execute appropriate grasps.
+# 动作名必须与 L10_positions.yaml 中的 ACTION_NAME 一致。
+
+gripper_actions:
+  # Preparation actions
+  prepare: "准备抓握"
+  open: "张开"
+
+  # Grasp actions by fruit type
+  # 目前 L10 只标定了草莓动作，其他水果暂用最接近的动作
+  grasp_strawberry: "抓取草莓2.0"
+  grasp_orange: "抓取1"          # TODO: 控制组标定橘子专用动作后替换
+  grasp_apple: "抓取1"           # TODO: 控制组标定苹果专用动作后替换
+  grasp_banana: "抓取细工件"      # TODO: 控制组标定香蕉专用动作后替换
+  grasp_blueberry: "捏合1CM"     # TODO: 控制组标定蓝莓专用动作后替换
+
+  # Release action（放置点下移后先半抓握式释放）
+  release: "半抓握"
+
+# Default grasp action (fallback)
+default_grasp: "抓取草莓2.0"
+
+# Fruit type to action mapping
+fruit_type_mapping:
+  strawberry: "grasp_strawberry"
+  orange: "grasp_orange"
+  apple: "grasp_apple"
+  banana: "grasp_banana"
+  blueberry: "grasp_blueberry"
+  unknown: "grasp_strawberry"  # Fallback to strawberry grasp

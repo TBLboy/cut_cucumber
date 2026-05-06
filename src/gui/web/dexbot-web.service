@@ -1,0 +1,15 @@
+[Unit]
+Description=Dexbot Web Arm Control Server
+After=network.target
+
+[Service]
+Type=simple
+User=tbl
+WorkingDirectory=/home/tbl/Project/dexbot_ros2_ws/src/gui/web
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash && source /home/tbl/Project/dexbot_ros2_ws/install/setup.bash && cd /home/tbl/Project/dexbot_ros2_ws/src/gui/web && python3 -m uvicorn server:app --host 0.0.0.0 --port 80'
+Restart=always
+RestartSec=5
+Environment="PYTHONPATH=/home/tbl/Project/dexbot_ros2_ws/src/gui/web"
+
+[Install]
+WantedBy=multi-user.target

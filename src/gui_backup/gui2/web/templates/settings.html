@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dexbot Settings</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a1a2e;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .card {
+    background: #16213e;
+    border: 1px solid #0f3460;
+    border-radius: 8px;
+    padding: 40px;
+    width: 440px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  h1 {
+    text-align: center;
+    color: #e94560;
+    margin-bottom: 8px;
+    font-size: 24px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 28px;
+    font-size: 13px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    background: #0f3460;
+    border: 1px solid #1a4a7a;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: #e94560; }
+  select { cursor: pointer; }
+  .row { display: flex; gap: 16px; }
+  .row .form-group { flex: 1; }
+  .btn {
+    padding: 12px 24px;
+    background: #e94560;
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #d63050; }
+  .btn:disabled { background: #555; cursor: not-allowed; }
+  .btn-secondary {
+    background: #0f3460;
+    color: #aaa;
+    margin-left: 12px;
+  }
+  .btn-secondary:hover { background: #1a4a7a; color: #fff; }
+  .actions { display: flex; margin-top: 24px; }
+  .error {
+    background: #3d1a1a;
+    border: 1px solid #e94560;
+    color: #e94560;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .success {
+    background: #1a3d1a;
+    border: 1px solid #50e945;
+    color: #50e945;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .notice {
+    background: #1a1a3d;
+    border: 1px solid #4560e9;
+    color: #7090e9;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .username { color: #888; font-size: 13px; }
+  .username span { color: #e94560; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top-bar">
+    <div class="username">Logged in as <span id="display-username">{{username}}</span></div>
+    <button class="btn btn-secondary" onclick="logout()" style="padding:6px 14px;font-size:12px;">Logout</button>
+  </div>
+
+  <h1>Settings</h1>
+  <div class="subtitle">Configure your robot arm connection</div>
+
+  <div id="notice-box" class="notice"></div>
+  <div id="error-box" class="error"></div>
+  <div id="success-box" class="success"></div>
+
+  <form id="settings-form">
+    <div class="form-group">
+      <label>Default Side</label>
+      <select id="default_side">
+        <option value="right" id="opt-right">Right</option>
+        <option value="left" id="opt-left">Left</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label>Left Arm IP</label>
+        <input type="text" id="arm_ip_left" placeholder="192.168.1.10">
+      </div>
+      <div class="form-group">
+        <label>Right Arm IP</label>
+        <input type="text" id="arm_ip_right" placeholder="192.168.1.11">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn" id="save-btn">Save</button>
+      <button type="button" class="btn btn-secondary" onclick="goToMain()">Skip &rarr; Main GUI</button>
+    </div>
+  </form>
+</div>
+
+<script>
+// Store token from URL for session persistence
+const params = new URLSearchParams(location.search);
+const token = params.get('token');
+if (token) sessionStorage.setItem('ws_token', token);
+
+// Pre-fill from template vars
+document.getElementById('arm_ip_left').value = '{{arm_ip_left}}';
+document.getElementById('arm_ip_right').value = '{{arm_ip_right}}';
+document.getElementById('default_side').value = '{{default_side}}';
+
+// Show notice if IPs not configured
+if ('{{needs_setup}}' === 'True') {
+  document.getElementById('notice-box').style.display = 'block';
+  document.getElementById('notice-box').textContent = 'Please set your arm IP(s) before connecting to the robot.';
+}
+
+const form = document.getElementById('settings-form');
+const errorBox = document.getElementById('error-box');
+const successBox = document.getElementById('success-box');
+const saveBtn = document.getElementById('save-btn');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorBox.style.display = 'none';
+  successBox.style.display = 'none';
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving...';
+
+  const arm_ip_left = document.getElementById('arm_ip_left').value.trim();
+  const arm_ip_right = document.getElementById('arm_ip_right').value.trim();
+  const default_side = document.getElementById('default_side').value;
+
+  try {
+    const res = await fetch('/api/me', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({arm_ip_left, arm_ip_right, default_side})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      successBox.textContent = 'Settings saved!';
+      successBox.style.display = 'block';
+      saveBtn.textContent = 'Saved';
+      setTimeout(() => {
+        saveBtn.textContent = 'Save';
+        saveBtn.disabled = false;
+      }, 1500);
+    } else {
+      errorBox.textContent = data.error || 'Save failed';
+      errorBox.style.display = 'block';
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save';
+    }
+  } catch (err) {
+    errorBox.textContent = 'Network error.';
+    errorBox.style.display = 'block';
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save';
+  }
+});
+
+async function logout() {
+  await fetch('/api/logout', {method: 'POST'});
+  window.location.href = '/login';
+}
+
+function goToMain() {
+  const token = sessionStorage.getItem('ws_token') || '';
+  window.location.href = '/index?token=' + encodeURIComponent(token);
+}
+</script>
+</body>
+</html>
