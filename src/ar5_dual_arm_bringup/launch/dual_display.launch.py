@@ -12,6 +12,8 @@ Requires: ros-humble-realsense2_camera; dexbot_toolbox for ArUco + hand-eye TF.
 import os
 import xml.etree.ElementTree as ET
 
+import xacro
+
 _DEFAULT_HAND_EYE_YAML = os.path.join(
     os.path.expanduser('~'),
     'Yiping',
@@ -49,13 +51,26 @@ def _set_fixed_joint_origin(root: ET.Element, joint_name: str, xyz: str, rpy: st
 
 def _setup(context, *args, **kwargs):
     pkg = get_package_share_directory('ar5_dual_arm_bringup')
-    urdf_path = os.path.join(pkg, 'urdf', 'AR5_dual_W4C1C1.urdf')
+    xacro_path = os.path.join(pkg, 'urdf', 'AR5_dual_W4C1C1.urdf.xacro')
 
-    # 运行时根据 launch 参数动态调整左右臂 base 相对 world 的位姿，
-    # 避免每次改安装位置都要去动 URDF 文件本身。
+    right_hand_mount_xyz = LaunchConfiguration('right_hand_mount_xyz').perform(context).strip()
+    right_hand_mount_roll = LaunchConfiguration('right_hand_mount_roll').perform(context).strip()
+    right_hand_mount_pitch = LaunchConfiguration('right_hand_mount_pitch').perform(context).strip()
+    right_hand_mount_yaw = LaunchConfiguration('right_hand_mount_yaw').perform(context).strip()
+
+    xacro_mappings = {
+        'right_hand_mount_xyz': right_hand_mount_xyz,
+        'right_hand_mount_roll': right_hand_mount_roll,
+        'right_hand_mount_pitch': right_hand_mount_pitch,
+        'right_hand_mount_yaw': right_hand_mount_yaw,
+    }
+
+    robot_description_xml = xacro.process_file(
+        xacro_path, mappings=xacro_mappings
+    ).toxml()
+
     ET.register_namespace('xacro', 'http://www.ros.org/wiki/xacro')
-    tree = ET.parse(urdf_path)
-    root = tree.getroot()
+    root = ET.fromstring(robot_description_xml)
 
     left_xyz = LaunchConfiguration('left_arm_xyz').perform(context).strip()
     left_rpy = LaunchConfiguration('left_arm_rpy').perform(context).strip()
@@ -501,6 +516,26 @@ def generate_launch_description():
                 default_value='true',
                 description='true: base->camera_link = T_yaml @ inv(TF link<-opt). '
                 'false: publish base->optical only (risky if driver also publishes link->optical).',
+            ),
+            DeclareLaunchArgument(
+                'right_hand_mount_xyz',
+                default_value='0 0 0',
+                description='Right LinkerHand O6 mount position relative to TCP (m, xyz).',
+            ),
+            DeclareLaunchArgument(
+                'right_hand_mount_roll',
+                default_value='0',
+                description='Right LinkerHand O6 mount roll (rad). Default 0 = identity.',
+            ),
+            DeclareLaunchArgument(
+                'right_hand_mount_pitch',
+                default_value='0',
+                description='Right LinkerHand O6 mount pitch (rad). Default 0 = identity.',
+            ),
+            DeclareLaunchArgument(
+                'right_hand_mount_yaw',
+                default_value='0',
+                description='Right LinkerHand O6 mount yaw (rad). Default 0 = identity.',
             ),
             OpaqueFunction(function=_setup),
         ]

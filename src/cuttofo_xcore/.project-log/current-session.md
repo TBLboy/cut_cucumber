@@ -90,20 +90,83 @@ constraint check:
 - scoring中的 `min_margin_deg` 应按URDF原始关节限位计算，不能按safe bounds计算
 - IK已经通过safe bounds保证原始限位≥15°；若再要求距离safe bounds≥15°，等效变成原始限位≥30°，过严
 
-**使用方式**:
-```bash
-python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
-  --x 0.35 --y 0.10 --z 0.40 \
-  --plane-angle-deg 90 \
-  --base-link AR5-5_07R-W4C1C1_base \
-  --tip-link AR5-5_07R-W4C1C1_link_tcp \
-  --cut-depth 0.017 \
-  --preview-steps 8 \
-  --candidate-count 80 \
-  --safety-margin-deg 15
+## Prepare Pose Selector 使用指南
+
+### 命令行参数
+
+| 参数 | 说明 | 默认值 |
+|------|------|--------|
+| `--x --y --z` | 目标末端位置（米） | 必需 |
+| `--plane-angle-deg` | 法兰Z轴与XZ平面线面角 | 90° |
+| `--base-link` | URDF base link | AR5-5_07R-W4C1C1_base |
+| `--tip-link` | URDF tip link | AR5-5_07R-W4C1C1_link_tcp |
+| `--cut-depth` | 下刀深度（米） | 0.017 |
+| `--preview-steps` | 轨迹离散点数 | 8 |
+| `--candidate-count` | 候选IK解数量 | 80 |
+| `--safety-margin-deg` | 关节距限位最小余量 | 15° |
+| `--no-rviz` | 只算不发布 | False |
+| `--publish-once` | 发布一次后退出 | False |
+| `--joint-state-timeout` | 等待/joint_states超时秒 | 1.0 |
+
+### 输出格式（已改进）
+
+每个关节角度单独一行：
+
+```
+========== BEST CANDIDATE ==========
+current_joints deg:
+  AR5-5_07R-W4C1C1_joint_1: 0.000°
+  AR5-5_07R-W4C1C1_joint_2: -30.000°
+  AR5-5_07R-W4C1C1_joint_3: 0.000°
+  AR5-5_07R-W4C1C1_joint_4: 60.000°
+  AR5-5_07R-W4C1C1_joint_5: 0.000°
+  AR5-5_07R-W4C1C1_joint_6: 39.998°
+  AR5-5_07R-W4C1C1_joint_7: 0.000°
+
+q_prepare deg:
+  AR5-5_07R-W4C1C1_joint_1: -36.712°
+  AR5-5_07R-W4C1C1_joint_2: 88.536°
+  AR5-5_07R-W4C1C1_joint_3: 122.645°
+  AR5-5_07R-W4C1C1_joint_4: 102.427°
+  AR5-5_07R-W4C1C1_joint_5: -159.077°
+  AR5-5_07R-W4C1C1_joint_6: -17.959°
+  AR5-5_07R-W4C1C1_joint_7: 11.783°
 ```
 
-### 离线URDF FK + scipy IK + RViz 可视化链路
+### 快速验证命令
+
+```bash
+# 45度倾斜，20个候选，4步preview，离线不发布
+python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
+  --x 0.35 --y 0.10 --z 0.40 \
+  --plane-angle-deg 45 \
+  --candidate-count 20 \
+  --preview-steps 4 \
+  --no-rviz
+```
+
+### 验收结果
+
+```
+valid prepare candidates: 2
+preview success candidates: 2
+
+best q_prepare:
+  position error: 0.000008 mm
+  rotation error: 0.000014 deg
+  min joint margin: 18.924 deg
+
+constraint check:
+  x_flange dot base_X: 0.9999999999999807
+  actual plane angle deg: 45.000008
+```
+
+## Offline URDF FK + scipy IK + RViz 可视化链路
+
+### 新增文件
+- `src/cuttofo_xcore/cuttofo_xcore/offline_urdf_kinematics.py`
+- `src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py`
+- `src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py`
 
 **新增文件**:
 - `src/cuttofo_xcore/cuttofo_xcore/offline_urdf_kinematics.py`

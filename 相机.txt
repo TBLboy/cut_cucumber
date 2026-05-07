@@ -26,6 +26,16 @@ ros2 param set /sam3_detector_node text_prompt tomato
 
 # 可视化机械臂
 ros2 launch ar5_07r_w4c1c1_description display.launch.py use_joint_gui:=true
+ros2 launch ar5_07r_w4c1c1_description display.launch.py use_joint_gui:=false
+
+ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
+  use_joint_gui:=true \
+  enable_realsense:=false \
+  enable_aruco:=false \
+  right_hand_mount_xyz:="0 0 0" \
+  right_hand_mount_roll:=0 \
+  right_hand_mount_pitch:=0 \
+  right_hand_mount_yaw:=0
 
 # 约束求解
 python3 src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py \
@@ -35,6 +45,6 @@ python3 src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py \
 
 python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
   --x 0.35 --y 0.10 --z 0.40 \
-  --plane-angle-deg 45 \
-  --candidate-count 120 \
-  --preview-steps 4
+  --plane-angle-deg 30 \
+  --candidate-count 240 \
+  --preview-steps 15

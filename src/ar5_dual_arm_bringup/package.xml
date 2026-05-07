@@ -10,6 +10,7 @@
 
   <exec_depend>ar5_07r_w4c1c1_description</exec_depend>
   <exec_depend>ar5_07l_w4c1c1_description</exec_depend>
+  <exec_depend>linkerhand_o6_r_description</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>launch_ros</exec_depend>
