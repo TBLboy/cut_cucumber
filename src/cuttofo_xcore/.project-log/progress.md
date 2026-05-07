@@ -107,3 +107,281 @@
   1. Test pose_estimator_node with smoothing — verify OBB stability
   2. Test camera_viewer_node with calibration_file param — verify pose overlay display
   3. Integrate /objects_with_pose with cuttofo_xcore arm grasping control
+
+## 2026-05-06 Local Time (Session 6)
+
+- Objective: Clarify SAM3 text prompt usage for tofu detection
+- Work completed:
+  - Confirmed: SAM3 supports Chinese text prompts natively (Grounding DINO + SAM3)
+  - "豆腐" (tofu) can be used as text_prompt for detecting tofu objects
+  - Command example: `text_prompt:=豆腐` to segment tofu blocks
+  - Confirmed red arrow = PCA principal axis (longest dimension direction of object)
+  - SAM3 can detect: tomato, orange, cup, tofu, and any text-prompted object
+- Problems encountered: None
+- Resolution: N/A
+- Files changed: None
+- Next steps:
+  1. Test SAM3 with text_prompt:=豆腐 to detect tofu objects
+  2. Full pipeline: RealSense → SAM3(tofu) → /detected_objects → pose_estimator → /objects_with_pose
+  3. Integrate with cuttofo_xcore arm grasping control
+
+## 2026-05-06 Local Time (Session 7)
+
+- Objective: Understand and document the complete tofu cutting workflow
+- Work completed:
+  - **Analyzed demo_cut_tofu.py** (1280+ lines): RT motion control for tofu cutting
+  - **Documented cutting stages**:
+    - Stage 0: 右手拿刀 (assumed complete)
+    - Stage 1: 斜着切豆腐 (current focus)
+    - Stage 2: 竖着切豆腐 (deferred)
+  - **Key geometric relationship**: 法兰 Z轴正方向 ‖ 刀面 (线面平行)
+  - **Oblique cutting mode**: `--cut-direction flange_z` — knife moves along flange +Z direction in base frame
+  - **Vertical cutting mode**: `--cut-direction base_y` — knife moves along base +Y
+  - **Core function**: `_flange_z_unit_in_base(mat16)` extracts flange Z-axis direction from pose matrix
+  - **Cutting trajectory**: knife moves along flange Z-axis by `cut_move_mm` (default 25mm)
+  - **Step increment**: each cycle moves down by `step_z_mm` (default -3mm)
+  - **Critical insight**: knife pose is determined BEFORE running demo_cut_tofu.py; the script only controls cutting motion direction
+- Problems encountered: None — analysis phase
+- Resolution: N/A
+- Files changed: None
+- Key findings:
+  - demo_cut_tofu.py does NOT calculate knife pose from tofu position
+  - Knife pose must be set BEFORE running the script
+  - Script assumes knife is already at correct position/orientation
+  - Need to build: /objects_with_pose → knife pose calculation → arm movement → demo_cut_tofu.py execution
+- Next steps:
+  1. Design knife pose calculation algorithm from tofu 6D pose
+  2. Determine oblique cutting angle (刀面与案板的面面角)
+  3. Determine knife orientation relative to tofu principal axis
+  4. Implement knife pose calculation node/script
+  5. Integrate with arm control to move knife to calculated pose
+
+## 2026-05-06 Local Time (Session 8)
+
+- Objective: Clarify knife orientation constraint and analyze demo_adjust_knife_pose_xcore.py
+- Work completed:
+  - **Base坐标系方向澄清**:
+    - base X = 左右 (横向)
+    - base Y = 上下（数值方向，垂直方向）
+    - **base Z = 前后（向前）— 刀脊方向**
+  - **Knife orientation constraint (corrected)**:
+    - 法兰盘 X轴正方向 · base Z轴正方向 = 1 (点积为1，同向)
+    - 法兰 X轴（刀脊）‖ base Z轴（向前）
+  - **Analyzed demo_adjust_knife_pose_xcore.py** (797 lines):
+    - 完整实现了刀姿态计算的参考脚本
+    - `build_target_rotation()` 函数从两个约束构建目标法兰姿态
+    - 约束1: 线面角 — 法兰某轴与基准平面的夹角
+    - 约束2: 轴平行 — 法兰某轴与base某轴平行
+    - 默认参数:
+      - `constraint_axis = "z"` (法兰 Z轴参与线面角)
+      - `plane_angle_deg = 20.0` (可调)
+      - `parallel_flange_axis = "x"` (法兰 X轴)
+      - `parallel_base_axis = "z"` (‖ base Z)
+    - 刀的位置计算未包含在此脚本中
+  - **Tilt rotation axis**: 绕法兰 Y轴（刀刃方向）旋转
+- Problems encountered: None
+- Resolution: N/A
+- Files changed: None
+- Key findings:
+  - `demo_adjust_knife_pose_xcore.py` 的 `build_target_rotation()` 可直接复用
+  - 刀脊方向约束已确认: 法兰 X ‖ base Z
+  - 倾斜角度绕法兰 Y轴（刀刃）旋转
+  - 刀的位置计算待定
+- Next steps:
+  1. Design knife position calculation from tofu position + offset
+  2. Confirm knife_tilt_angle range (0° ~ 90°)
+  3. Implement knife pose calculation node/script
+  4. Integrate with arm control to move knife to calculated pose
+
+## 2026-05-06 Local Time (Session 9)
+
+- Objective: Clarify knife position scope and 7-DOF arm redundancy consideration
+- Work completed:
+  - **Knife orientation status**: Fully determined
+    - Spine direction: 法兰 X轴 ‖ base Z轴 (dot=1)
+    - Tilt angle:绕法兰 Y轴（刀刃）旋转 0°~90°
+    - Reference: `demo_adjust_knife_pose_xcore.py` build_target_rotation()
+  - **Knife position**: Only remaining undetermined parameter for knife pose
+    - Options: fixed height above tofu / tofu surface / edge / user-defined offset
+    - Pending user decision
+  - **7-DOF arm redundancy problem identified**:
+    - Same flange pose → infinite joint angle solutions
+    - Some solutions "natural", others "awkward"
+    - Awkward poses cause: joint limit proximity, elbow odd direction, wrist singularities, IK failures
+- Problems encountered: None
+- Resolution: N/A
+- Files changed: None
+- Key findings:
+  - Knife orientation is COMPLETE — spine direction + tilt angle are determined ✅
+  - Knife position is the ONLY remaining parameter to determine
+  - 7-DOF redundancy: IK solver must prefer "natural" joint configurations
+  - Solution options:
+    - Option A: Joint angle cost function optimization (optimal but complex)
+    - Option C: Pre-set "good pose" as initial guess (simple and practical)
+- Next steps:
+  1. Confirm knife position calculation scheme (fixed height / surface / edge / user offset)
+  2. Confirm 7-DOF arm IK preference scheme (A or C)
+  3. Implement knife pose calculation node/script
+
+## 2026-05-06 Local Time (Session 8)
+
+- Objective: 实现法兰姿态约束下的IK求解，并在RViz中可视化（不连接真实机械臂）
+
+- Work completed:
+  1. **创建离线URDF FK模块** `offline_urdf_kinematics.py`:
+     - 纯Python + numpy + scipy，不依赖xCore SDK/真实机器人/KDL/DH
+     - `OfflineURDFKinematics`类：解析URDF XML，按关节链路做矩阵连乘得到末端位姿
+     - 提供 `fk_matrix(q)` → 4x4齐次变换矩阵
+     - 提供 `fk_pose_rotvec(q)` → [x,y,z,rx,ry,rz] (rotvec格式)
+     - 提供 `fk_pose_euler_xyz(q)` → [x,y,z,rx,ry,rz] (欧拉角格式)
+
+  2. **创建离线IK+RViz发布脚本** `demo_offline_ik_to_rviz.py`:
+     - scipy `least_squares` 求解IK：20个随机种子 + 关节限位约束
+     - 法兰姿态约束：x_flange‖base_X, z_flange⊥base_XZ平面
+     - 发布 `/joint_states` 到RViz显示
+     - 参数：`--x`, `--y`, `--z`, `--base-link`, `--tip-link`, `--no-rviz`, `--publish-once`, `--list-joints`
+
+  3. **链路检查结果**:
+     ```
+     base_link: world (自动)
+     tip_link: AR5-5_07R-W4C1C1_link_tcp (自动)
+     chain: fixed(world->base) + joint_1~joint_7 + joint_tcp(fixed)
+     ```
+     显式使用机械臂坐标系时：`--base-link AR5-5_07R-W4C1C1_base`
+
+   4. **离线IK验证** (目标 x=0.35, y=0.10, z=0.40, base=AR5-5_07R-W4C1C1_base):
+      ```
+      position error: 0.050 mm
+      rotation error: 0.022 deg
+
+      x_flange dot base_X = 0.99999995  (约束: = 1) ✅
+      z_flange dot base_X = 0.00028      (约束: = 0) ✅
+      z_flange dot base_Z = -0.00025     (约束: = 0) ✅
+      z_flange dot base_Y = 0.99999993   (约束: = 1, Z轴指向+Y/下方) ✅
+      ```
+
+   5. **/joint_states发布测试**: `ros2 topic echo /joint_states --once` 成功收到7个关节角
+
+- 法兰姿态约束（已确认）：
+  - 法兰X轴（刀脊）‖ base +X轴（点积≈1）
+  - 法兰Z轴（刀面法向量）指向 base +Y方向（= 垂直向下）
+  - 旋转矩阵：Roll = -90° (Z轴指向+Y)
+
+- Problems encountered:
+  - 之前尝试xCore SDK compute_forward_kinematics(): 需要机器人网络连接 ❌
+  - 之前尝试KDL URDF解析: URDF解析卡住 ❌
+  - 之前尝试手写DH参数: DH参数不准确，误差187mm ❌
+  - 最终方案: 纯XML解析URDF + 矩阵连乘，完全不依赖任何SDK ✅
+
+- Files created:
+  - `src/cuttofo_xcore/cuttofo_xcore/offline_urdf_kinematics.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py` (chmod +x)
+
+- 使用方式:
+  ```bash
+  # 终端1：启动RViz（关闭GUI避免/joint_states冲突）
+  ros2 launch ar5_07r_w4c1c1_description display.launch.py use_joint_gui:=false
+
+  # 终端2：运行IK并发布到RViz
+  python3 src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py \
+    --x 0.35 --y 0.10 --z 0.40 --base-link AR5-5_07R-W4C1C1_base
+  ```
+
+- Next steps:
+  1. 将 `offline_urdf_kinematics.py` 接入 `demo_flange_pose_constraints.py`
+  2. 替换掉 `robot.compute_forward_kinematics()` 为 `kin.fk_pose_euler_xyz(q)`
+  3. 实现用户指定目标位置的IK求解（替代当前hardcoded值）
+  4. 确认刀位置计算方案（fix height / surface / user offset）
+
+## 2026-05-06 Local Time (Session 9)
+
+- Objective: 给 `demo_offline_ik_to_rviz.py` 增加线面夹角参数
+
+- Work completed:
+  1. **修改 `build_target_rotation_from_constraints()`**:
+     - 原来：固定 Roll=-90°（Z轴指向base +Y/下方）
+     - 现在：参数化 `plane_angle_deg`（法兰Z轴与base XZ平面的线面角）
+     - 新增 `in_plane_axis_sign` 控制倾斜方向（+Z或-Z）
+     - 数学：z_flange = sin(angle)*base_Y + cos(angle)*base_Z，右手系确定y_flange
+
+  2. **新增命令行参数**:
+     - `--plane-angle-deg`：法兰Z轴与base XZ平面的线面角，默认90度
+     - `--in-plane-axis-sign`：倾斜方向（-1.0或+1.0），默认+1.0（向+Z倾斜）
+
+  3. **新增验证输出**:
+     - `z_flange vs base XZ plane angle`：当前法兰Z轴与XZ平面的实际夹角
+     - `target line-plane angle`：目标夹角
+
+  4. **90度验证**（法兰Z轴垂直向下）：
+     ```
+     position error: 0.050 mm
+     rotation error: 0.022 deg
+     z_flange vs base XZ plane angle = 89.98°
+     target line-plane angle = 90.0
+     ```
+     满足验收标准 ✅
+
+  5. **45度验证**（法兰Z轴向+Z倾斜45°）：
+     ```
+     position error: 0.045 mm
+     rotation error: 0.018 deg
+     z_flange dot base_Y = 0.707
+     z_flange dot base_Z = 0.707
+     z_flange vs base XZ plane angle = 44.99°
+     target line-plane angle = 45.0
+     ```
+     满足验收标准 ✅
+
+- Files modified:
+  - `src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py`
+
+- Next steps:
+  1. 将此离线FK接入 `demo_flange_pose_constraints.py` 替换真实机器人FK
+  2. 实现用户指定目标位置的IK求解
+
+## 2026-05-06 Local Time (Session 10)
+
+- Objective: 实现“面向后续切豆腐的准备姿态选择器”
+
+- Work completed:
+  1. **新增 `prepare_pose_selector.py`**：
+     - 读取 `/joint_states` 获取 `current_joints`
+     - 在无话题时使用 `q_home` 作为fallback
+     - 构造 `target_prepare_pose`，保持既有法兰姿态构造不变
+     - 使用URDF离线FK + scipy `least_squares` 生成多个 `q_prepare` 候选
+     - 对每个候选执行一刀下切 preview rollout
+     - 按 future cost 评分，选择 `best_q_prepare`
+     - 发布 `best_q_prepare` 到 `/joint_states`
+
+  2. **新增评分维度**：
+     - `path_cost`: preview总关节运动
+     - `jump_cost`: 单步最大跳变
+     - `joint1_range_deg`: joint_1 稳定性
+     - `limit_cost`: 接近限位的惩罚
+     - `wrist_cost`: wrist过度扭转惩罚
+     - `current_cost`: 与当前关节角的距离，仅低权重参考
+
+  3. **新增关键实现**：
+     - safe bounds：`lower + 15°`, `upper - 15°`
+     - prepare IK candidates 多seed搜索
+     - preview IK rollout：prepare → down
+     - top candidate 和 best candidate 的详细打印
+
+  4. **重要修正**：
+     - 15°安全余量是对URDF原始限位的硬约束
+     - scoring中的 `min_margin_deg` 改为相对原始限位计算，避免将“safe bounds”重复计算成更严格的30°要求
+
+- Files added:
+  - `src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py`
+
+- Verification:
+  - `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py` ✅
+  - 离线测试成功：
+    - valid prepare candidates: 2
+    - preview success candidates: 2
+    - best candidate satisfy target prepare pose with tiny error
+
+- Next steps:
+  1. 用真实 `/joint_states` 话题替代当前fallback测试
+  2. 根据实际切豆腐需求微调 future cost 权重
+  3. 第二版再扩展 preview：prepare → down → up

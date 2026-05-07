@@ -11,7 +11,8 @@ ros2 run dexbot_middle_layer sam3_detector_node --ros-args \
 ros2 run dexbot_middle_layer pose_estimator_node --ros-args \
   -p depth_topic:=/camera/camera/depth/image_rect_raw \
   -p camera_info_topic:=/camera/camera/color/camera_info \
-  -p calibration_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result.yaml
+  -p calibration_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result.yaml \
+  -p pose_smoothing_alpha:=0.5
 
 # 启动相机界面
 xhost +local:tbl
@@ -22,3 +23,18 @@ ros2 run dexbot_toolbox camera_viewer_node --ros-args \
 
 # 分割提示词
 ros2 param set /sam3_detector_node text_prompt tomato
+
+# 可视化机械臂
+ros2 launch ar5_07r_w4c1c1_description display.launch.py use_joint_gui:=true
+
+# 约束求解
+python3 src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py \
+  --x 0.35 --y 0.10 --z 0.40 \
+  --base-link AR5-5_07R-W4C1C1_base \
+  --plane-angle-deg 30
+
+python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
+  --x 0.35 --y 0.10 --z 0.40 \
+  --plane-angle-deg 45 \
+  --candidate-count 120 \
+  --preview-steps 4
