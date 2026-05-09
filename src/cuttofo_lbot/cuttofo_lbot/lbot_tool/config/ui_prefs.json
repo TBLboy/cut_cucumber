@@ -1,0 +1,81 @@
+{
+  "host": "192.168.10.21",
+  "workspace": "/home/a/Desktop/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer",
+  "arm_side": "right",
+  "joint_targets": [
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+  ],
+  "var_speed": "0.5",
+  "var_accel": "0.1",
+  "wp_sequence": "",
+  "hand_wp_sequence": "",
+  "var_wp_note": "6",
+  "var_hand_wp_note": "握手",
+  "base": {
+    "x": "0.0",
+    "y": "0.0",
+    "z": "0.0",
+    "rr": "0.0",
+    "rp": "0.0",
+    "ry": "0.0",
+    "cart_speed": "0.05",
+    "cart_accel": "0.05"
+  },
+  "tool": {
+    "name": "tool0",
+    "x": "0.0",
+    "y": "0.0",
+    "z": "0.0",
+    "rr": "0.0",
+    "rp": "0.0",
+    "ry": "0.0"
+  },
+  "hand_mode": "arm",
+  "hand_tcp": {
+    "side": "right",
+    "dof": "6",
+    "positions": [
+      255,
+      255,
+      0,
+      0,
+      0,
+      0
+    ],
+    "torques": [
+      "128",
+      "128",
+      "128",
+      "128",
+      "128",
+      "128"
+    ]
+  },
+  "hand_can": {
+    "if": "can0",
+    "kind": "L6",
+    "side": "left",
+    "angles": [
+      60.0,
+      60.0,
+      60.0,
+      60.0,
+      60.0,
+      60.0
+    ],
+    "torques": [
+      "50",
+      "50",
+      "50",
+      "50",
+      "50",
+      "50"
+    ]
+  }
+}

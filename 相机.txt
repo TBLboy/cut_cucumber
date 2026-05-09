@@ -27,6 +27,7 @@ ros2 param set /sam3_detector_node text_prompt tomato
 # 可视化机械臂
 ros2 launch ar5_07r_w4c1c1_description display.launch.py use_joint_gui:=true
 ros2 launch ar5_07r_w4c1c1_description display.launch.py use_joint_gui:=false
+ros2 launch ar5_07l_w4c1c1_description display.launch.py use_joint_gui:=true
 
 ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
   use_joint_gui:=true \
@@ -44,7 +45,31 @@ python3 src/cuttofo_xcore/cuttofo_xcore/demo_offline_ik_to_rviz.py \
   --plane-angle-deg 30
 
 python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
-  --x 0.35 --y 0.10 --z 0.40 \
-  --plane-angle-deg 30 \
+  --x 0.35 --y -0.1 --z 0.0 \
+  --plane-angle-deg 135 \
   --candidate-count 240 \
-  --preview-steps 15
+  --preview-steps 15 \
+  --publish-topic /joint_states_remapped
+
+# 标定程序（手动）
+ros2 launch dexbot_bringup calibration_manual_withUI.launch.py \
+  robot_ip:=192.168.2.84 \
+  arm_type:=right \
+  launch_realsense:=true \
+  enable_camera:=false \
+  enable_viewer:=true \
+  auto_start:=false \
+  marker_length:=0.038 \
+  output_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result_new.yaml
+
+# 标定程序（自动）
+ros2 launch dexbot_bringup calibration_manual_withUI.launch.py \
+  robot_ip:=192.168.2.84 \
+  arm_type:=right \
+  launch_realsense:=true \
+  enable_camera:=false \
+  enable_viewer:=true \
+  auto_start:=true \
+  marker_length:=0.038 \
+  auto_joint_perturb_scale:=0.5 \
+  output_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result_new.yaml

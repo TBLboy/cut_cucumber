@@ -44,6 +44,24 @@ ACTIVE_JOINT_NAMES = [
     "AR5-5_07R-W4C1C1_joint_7",
 ]
 
+HAND_JOINT_NAMES = [
+    "rh_thumb_cmc_yaw",
+    "rh_thumb_cmc_pitch",
+    "rh_index_mcp_pitch",
+    "rh_middle_mcp_pitch",
+    "rh_ring_mcp_pitch",
+    "rh_pinky_mcp_pitch",
+]
+
+HAND_JOINT_DEFAULT_POSITIONS = np.array([
+    1.36,
+    0.58,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+])
+
 Q_HOME = np.deg2rad([0.0, -30.0, 0.0, 60.0, 0.0, 45.0, 0.0])
 POS_TOL_M = 1e-4
 ROT_TOL_RAD = np.deg2rad(0.06)
@@ -53,18 +71,12 @@ def wrap_to_pi(values):
     return (np.asarray(values) + np.pi) % (2.0 * np.pi) - np.pi
 
 
-def build_target_rotation_from_constraints(plane_angle_deg=90.0, in_plane_axis_sign=1.0):
-    angle_rad = np.deg2rad(plane_angle_deg)
+def build_target_rotation_from_constraints(plane_angle_deg=90.0):
+    alpha = np.deg2rad(plane_angle_deg)
 
-    x_axis = np.array([1.0, 0.0, 0.0])
-    base_y = np.array([0.0, 1.0, 0.0])
-    in_plane_dir = np.array([0.0, 0.0, float(in_plane_axis_sign)])
-
-    z_axis = np.sin(angle_rad) * base_y + np.cos(angle_rad) * in_plane_dir
-    z_axis = z_axis / np.linalg.norm(z_axis)
-
-    y_axis = np.cross(z_axis, x_axis)
-    y_axis = y_axis / np.linalg.norm(y_axis)
+    x_axis = np.array([0.0, -np.cos(alpha), -np.sin(alpha)])
+    y_axis = np.array([1.0, 0.0, 0.0])
+    z_axis = np.array([0.0, -np.sin(alpha), np.cos(alpha)])
 
     return np.column_stack([x_axis, y_axis, z_axis])
 
@@ -226,7 +238,7 @@ def solve_prepare_candidates(
 
 def generate_cut_preview_poses(target_pos, target_R, cut_depth, preview_steps):
     poses = []
-    cut_dir_base = np.array([0.0, 1.0, 0.0])
+    cut_dir_base = np.array([0.0, -1.0, 0.0])
     for i in range(preview_steps + 1):
         s = i / preview_steps if preview_steps > 0 else 0.0
         pos_i = target_pos + s * cut_depth * cut_dir_base
@@ -345,11 +357,11 @@ def score_preview_trajectory(
 
 
 class StaticJointStatePublisher(Node):
-    def __init__(self, joint_names, q):
+    def __init__(self, joint_names, q, publish_topic="/joint_states"):
         super().__init__("prepare_pose_joint_state_publisher")
         self.joint_names = list(joint_names)
         self.q = list(map(float, q))
-        self.pub = self.create_publisher(JointState, "/joint_states", 10)
+        self.pub = self.create_publisher(JointState, publish_topic, 10)
         self.timer = self.create_timer(0.05, self.publish_once)
 
     def publish_once(self):
@@ -382,11 +394,12 @@ def print_final_report(best, kin, target_pos, target_R, plane_angle_deg, current
     score = best["score"]
     pos_err, rot_err, T = pose_errors(kin, q, target_pos, target_R)
     R_now = T[:3, :3]
-    x_axis = R_now[:, 0]
+    y_axis = R_now[:, 1]
     z_axis = R_now[:, 2]
     base_x = np.array([1.0, 0.0, 0.0])
     base_y = np.array([0.0, 1.0, 0.0])
-    actual_plane_angle = np.rad2deg(np.arcsin(np.clip(float(np.dot(z_axis, base_y)), -1.0, 1.0)))
+    actual_y_dot_base_x = float(np.dot(y_axis, base_x))
+    actual_plane_angle = np.rad2deg(np.arcsin(np.clip(float(np.abs(np.dot(z_axis, base_y))), 0.0, 1.0)))
     min_raw_margin = float(np.rad2deg(np.min(joint_margins(q, lower_raw, upper_raw))))
 
     print("\n========== BEST CANDIDATE ==========")
@@ -412,7 +425,7 @@ def print_final_report(best, kin, target_pos, target_R, plane_angle_deg, current
         print(f"  {key}: {score[key]:.6f}")
 
     print("\nconstraint check:")
-    print("  x_flange dot base_X:", float(np.dot(x_axis, base_x)))
+    print("  tcp_y dot base_X:", float(actual_y_dot_base_x))
     print("  actual plane angle deg:", float(actual_plane_angle))
     print("====================================\n")
 
@@ -423,7 +436,6 @@ def parse_args():
     parser.add_argument("--y", type=float, default=0.10)
     parser.add_argument("--z", type=float, default=0.40)
     parser.add_argument("--plane-angle-deg", type=float, default=90.0)
-    parser.add_argument("--in-plane-axis-sign", type=float, choices=(-1.0, 1.0), default=1.0)
     parser.add_argument("--base-link", type=str, default="AR5-5_07R-W4C1C1_base")
     parser.add_argument("--tip-link", type=str, default="AR5-5_07R-W4C1C1_link_tcp")
     parser.add_argument("--cut-depth", type=float, default=0.017)
@@ -433,6 +445,8 @@ def parse_args():
     parser.add_argument("--joint-state-timeout", type=float, default=1.0)
     parser.add_argument("--no-rviz", action="store_true")
     parser.add_argument("--publish-once", action="store_true")
+    parser.add_argument("--publish-topic", type=str, default="/joint_states",
+                        help="Topic to publish joint states (default: /joint_states)")
     return parser.parse_args()
 
 
@@ -457,7 +471,7 @@ def main():
         current_joints = np.clip(current_joints, lower_safe, upper_safe)
 
     target_pos = np.array([args.x, args.y, args.z], dtype=float)
-    target_R = build_target_rotation_from_constraints(args.plane_angle_deg, args.in_plane_axis_sign)
+    target_R = build_target_rotation_from_constraints(args.plane_angle_deg)
 
     print("\n========== CURRENT / TARGET ==========")
     print("current_joints deg:")
@@ -528,8 +542,10 @@ def main():
         return
 
     rclpy.init()
-    node = StaticJointStatePublisher(ACTIVE_JOINT_NAMES, best["q_prepare"])
-    print("Publishing /joint_states. Open RViz RobotModel to see best_q_prepare.")
+    all_joint_names = list(ACTIVE_JOINT_NAMES) + HAND_JOINT_NAMES
+    all_joint_positions = np.concatenate([best["q_prepare"], HAND_JOINT_DEFAULT_POSITIONS])
+    node = StaticJointStatePublisher(all_joint_names, all_joint_positions, args.publish_topic)
+    print(f"Publishing {args.publish_topic} (7 arm + 6 hand joints). Open RViz RobotModel to see best_q_prepare.")
     try:
         if args.publish_once:
             rclpy.spin_once(node, timeout_sec=0.2)

@@ -703,11 +703,27 @@ AR5-5_07R-W4C1C1_link_tcp
 
 ```bash
 ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
+  use_joint_gui:=true \
+  enable_realsense:=false \
+  enable_aruco:=false \
   right_hand_mount_xyz:="0 0 0" \
   right_hand_mount_roll:=0 \
   right_hand_mount_pitch:=0 \
   right_hand_mount_yaw:=0
 ```
+
+### RViz 显示状态确认（2026-05-07 验证）
+
+**正确的启动命令**（如上），此命令下：
+- 右臂 base 坐标系 Y 轴正方向**向上**
+- 机械手手掌朝向操作者
+- 与单臂版本 `display.launch.py` 显示状态一致
+
+**关于 `world_rot_pitch` 参数**：
+- 默认值 `world_rot_pitch=3.14159265`（π，180°）会让 RViz 视图里整个机器人翻转 180°
+- 表现为：base Y+ 向下，但机械手变成手背朝操作者
+- 解决方案：不使用 `world_rot_pitch` 参数（保持默认），或设为其他值
+- **确认**：`world_rot_pitch` 改变的是 RViz 的显示视角（通过 `world_display → world` TF），不影响 URDF 模型本身
 
 ### 验证命令
 
@@ -732,6 +748,451 @@ check_urdf /tmp/ar5_dual_with_linkerhand.urdf
 ```
 
 - Next steps:
-  1. RViz 启动验证：TF 同轴性确认
-  2. 如 TF 同轴但 mesh 外观不符合预期，通过 `right_hand_mount_roll/pitch/yaw` 微调
-  3. 如 TF 不同轴，排查问题
+  1. ✅ RViz 启动验证完成：TF 同轴性确认正确
+  2. ✅ 显示状态确认：base Y+ 向上，手掌朝操作者，与单臂版本一致
+  3. 如需微调手部外观朝向，通过 `right_hand_mount_roll/pitch/yaw` 参数调整（名义默认值仍为 0）
+
+## 2026-05-07 (续) - prepare_pose_selector.py publish topic 适配
+
+### 问题描述
+
+`prepare_pose_selector.py` 脚本在 RViz 双臂启动 (`use_joint_gui:=false`) 下无法控制机器人：
+
+| 配置 | RSP 订阅 topic | 脚本发布 topic | 结果 |
+|------|---------------|---------------|------|
+| `use_joint_gui:=true` | `/joint_states`（无 remap） | `/joint_states` | ✅ 能收到 |
+| `use_joint_gui:=false` | `/joint_states_remapped` | `/joint_states` | ❌ 收不到 |
+
+原因：`use_joint_gui:=false` 时，`robot_state_publisher` 订阅 `/joint_states_remapped`（由 `dual_joint_state_merge.py` 合并左右臂关节状态后发布），而脚本硬编码发布到 `/joint_states`。
+
+### 工程解决方案
+
+修改 `prepare_pose_selector.py`，添加 `--publish-topic` CLI 参数：
+
+**改动内容**（3处）：
+
+1. `StaticJointStatePublisher.__init__`（第348行）：
+   ```python
+   def __init__(self, joint_names, q, publish_topic="/joint_states"):
+   ```
+   新增 `publish_topic` 参数，默认 `"/joint_states"`
+
+2. `parse_args()`（第436行）：
+   ```python
+   parser.add_argument("--publish-topic", type=str, default="/joint_states",
+                       help="Topic to publish joint states (default: /joint_states)")
+   ```
+
+3. `main()`（第533行）：
+   ```python
+   node = StaticJointStatePublisher(ACTIVE_JOINT_NAMES, best["q_prepare"], args.publish_topic)
+   print(f"Publishing {args.publish_topic}. Open RViz RobotModel to see best_q_prepare.")
+   ```
+
+### 正确使用方式
+
+```bash
+# 启动双臂 RViz（GUI false，不抢占 topic）
+ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
+  use_joint_gui:=false \
+  enable_realsense:=false \
+  enable_aruco:=false \
+  right_hand_mount_xyz:="0 0 0" \
+  right_hand_mount_roll:=0 \
+  right_hand_mount_pitch:=0 \
+  right_hand_mount_yaw:=0
+
+# 运行脚本（发布到 RSP 实际订阅的 topic）
+python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
+  --x 0.35 --y 0.10 --z 0.40 \
+  --plane-angle-deg 30 \
+  --candidate-count 240 \
+  --preview-steps 15 \
+  --publish-topic /joint_states_remapped
+```
+
+### 工作流程
+
+1. `use_joint_gui:=false` → RSP 订阅 `/joint_states_remapped`
+2. 脚本 `--publish-topic /joint_states_remapped` → 直接发布到 RSP 订阅的 topic
+3. `dual_joint_state_merge.py` 监听 `/arm_r/joint_states` 和 `/arm_l/joint_states`，但无真实机器人时不发布
+4. 脚本是 `/joint_states_remapped` 的唯一发布源，无 topic 冲突
+
+### 修改文件
+
+- `src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py`
+
+## 2026-05-07 (续2) - base_y / cut_dir_base 坐标系适配
+
+### 问题描述
+
+`build_target_rotation_from_constraints` 函数按旧单臂版本（Y+ 向下）设计，但当前双臂版本 base Y+ 向上，导致求解后法兰 Z 轴朝上而非朝下。
+
+### 根因
+
+| 设置 | base Y+ 方向 | `base_y=[0,1,0]` 含义 |
+|------|-------------|---------------------|
+| 单臂（旧，废弃） | 向下 | [0,1,0] = 向下 ✅ |
+| 双臂（当前） | 向上 | [0,1,0] = 向上 ❌ |
+
+`plane_angle=30°` 时：`z_axis = sin(30°)*[0,1,0] + cos(30°)*[0,0,1] = [0, 0.5, 0.866]`（Z 朝上，错误）
+
+### 修改内容（3处）
+
+| 行号 | 位置 | 修改前 | 修改后 |
+|------|------|--------|--------|
+| 60 | `build_target_rotation_from_constraints` | `base_y = np.array([0.0, 1.0, 0.0])` | `base_y = np.array([0.0, -1.0, 0.0])` |
+| 229 | `generate_cut_preview_poses` | `cut_dir_base = np.array([0.0, 1.0, 0.0])` | `cut_dir_base = np.array([0.0, -1.0, 0.0])` |
+| 388 | `print_final_report` | `base_y = np.array([0.0, 1.0, 0.0])` | `base_y = np.array([0.0, -1.0, 0.0])` |
+
+### 验证
+
+`plane_angle=30°, sign=1.0` 修正后：
+```
+z_axis = sin(30°)*[0,-1,0] + cos(30°)*[0,0,1] = [0, -0.5, 0.866]
+y_axis = cross([0,-0.5,0.866], [1,0,0]) = [0, 0.866, 0.5]
+det = 1*(0.866*0.866 - (-0.5)*0.5) = 1.0 ✓
+```
+Z 轴向下偏右，行列式=1，有效旋转矩阵。
+
+### 备份
+
+- `src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py.bak`
+
+## 2026-05-07 (续3) - 约束条件重写 (线面角 + TCP Y 约束)
+
+### 问题描述
+
+旧约束（`tcp_x · base_x = 1` + `tcp_z · base_y = sin(α)`）不适配双臂版本坐标系（Y+ 向上），导致法兰 Z 轴朝向错误。
+
+### 新约束定义
+
+| # | 约束 | 数学表达 |
+|---|------|---------|
+| 1 | TCP Y 轴与 Base X 轴同向 | `tcp_y · base_x = 1` → `tcp_y = [1, 0, 0]` |
+| 2 | TCP Z 轴与 XZ 平面（水平面）夹角 = plane_angle | `|tcp_z · base_y| = sin(α)` |
+
+### 旋转矩阵推导
+
+```
+tcp_y = [1, 0, 0]                             (约束1)
+tcp_z = [0, -sin(α), cos(α)]                   (约束2, 向下倾斜)
+tcp_x = tcp_y × tcp_z = [0, -cos(α), -sin(α)] (叉积正交)
+
+R = [[0,        1,       0     ],
+     [-cos(α),  0,      -sin(α)],
+     [-sin(α),  0,       cos(α)]]
+
+det = 1 ✓
+```
+
+### 修改内容（5处）
+
+| 行号 | 位置 | 修改内容 |
+|------|------|---------|
+| 56-63 | `build_target_rotation_from_constraints` | 函数重写：移除 `in_plane_axis_sign` 参数，直接返回推导出的旋转矩阵 |
+| 426 | argparse | 移除 `--in-plane-axis-sign` 参数 |
+| 456 | `main()` 调用 | `args.in_plane_axis_sign` 移除 |
+| 379-384 | `print_final_report` 变量 | `x_axis` → `y_axis`, `base_y` 改为 `[0,1,0]`, 新增 `actual_y_dot_base_x` |
+| 410 | `print_final_report` 输出 | `x_flange dot base_X` → `tcp_y dot base_X` |
+
+### 备份
+
+- `src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py.bak2`
+
+## 2026-05-07 (续4) - plane_angle=90° 不可解根因分析
+
+### 问题现象
+
+`plane_angle=90°` 在任何坐标下都报 `RuntimeError: target_prepare has no IK solution inside safe bounds`，且增大 candidate_count 或改变目标坐标均无法解决。
+
+### 根因：关节6限位约束
+
+从 URDF 读取的关节限位：
+
+| Joint | Axis | Raw Limit | Safe Limit (±15°) |
+|-------|------|-----------|-------------------|
+| joint_6 | Y-axis | ±55° | ±40° |
+| joint_7 | X-axis | ±55° | ±40° |
+
+**几何关系**：TCP Z 轴与 link7 Z 轴同向（joint_tcp fixed, xyz=0,0,0.097, rpy=0,0,0）。joint_6 绕 Y 轴旋转决定刀具的上下倾斜。
+
+| plane_angle | tcp_z | joint_6 需旋转 | safe(±40°) |
+|:---|:---|:---|:---|
+| 30° | [0, -0.5, 0.866] | ~30° | ✅ 可解 |
+| 40° | [0, -0.64, 0.77] | ~40° | ✅ 边界可解 |
+| 50° | [0, -0.77, 0.64] | ~50° | ❌ 超限 |
+| 90° | [0, -1, 0] | ~90° | ❌ 绝对超限 |
+
+**结论**：**plane_angle=90° 在任何位置下都不可解**，这不是位置问题，是关节物理能力问题。joint_6 的 ±40° 安全限位决定了最大可行 plane_angle ≈ 40-45°。
+
+### 验证成功的参数
+
+在 `--plane-angle-deg 40` 时求解成功，配合目标坐标 `--x 0.25 --y 0.0 --z 0.25`。
+
+### 约束验证结果
+
+| 约束 | 理论值 | 实际值 |
+|------|--------|--------|
+| `tcp_y · base_x` | 1.0 | ≈1.0 |
+| `tcp_z` 与 XZ 平面夹角 | 40° | ≈40° |
+
+### 运行命令
+
+```bash
+# 启动双臂 RViz
+ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
+  use_joint_gui:=false \
+  enable_realsense:=false \
+  enable_aruco:=false \
+  right_hand_mount_xyz:="0 0 0" \
+  right_hand_mount_roll:=0 \
+  right_hand_mount_pitch:=0 \
+  right_hand_mount_yaw:=0
+
+# 运行脚本
+python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
+  --x 0.25 --y 0.0 --z 0.25 \
+  --plane-angle-deg 40 \
+  --candidate-count 240 \
+  --preview-steps 15 \
+  --publish-topic /joint_states_remapped
+```
+
+## 2026-05-07 (续5) - 灵巧手关节发布
+
+### 问题描述
+
+`prepare_pose_selector.py` 只发布 7 个臂关节到 `/joint_states_remapped`。手部 11 个 revolute 关节从未被更新，robot_state_publisher 将其保持在默认值 0，导致手指消失。
+
+### 根因
+
+- 脚本使用单臂 URDF，`ACTIVE_JOINT_NAMES` 仅 7 个臂关节
+- 手部 11 个 revolute joints，5 个 mimic joints（RSP 自动计算），6 个非 mimic joints 需显式发布
+
+### 手部关节结构
+
+| 类别 | Joint | 类型 | 默认值 |
+|------|-------|------|--------|
+| 拇指 | `rh_thumb_cmc_yaw` | 非 mimic | 1.36 (max 张开) |
+| 拇指 | `rh_thumb_cmc_pitch` | 非 mimic | 0.58 (max 张开) |
+| 拇指 | `rh_thumb_ip` | mimic (1.86×) | RSP 自动计算 |
+| 食指 | `rh_index_mcp_pitch` | 非 mimic | 0 (折叠) |
+| 食指 | `rh_index_dip` | mimic (0.89×) | RSP 自动计算 |
+| 中指 | `rh_middle_mcp_pitch` | 非 mimic | 0 (折叠) |
+| 中指 | `rh_middle_dip` | mimic (0.89×) | RSP 自动计算 |
+| 无名指 | `rh_ring_mcp_pitch` | 非 mimic | 0 (折叠) |
+| 无名指 | `rh_ring_dip` | mimic (0.89×) | RSP 自动计算 |
+| 小指 | `rh_pinky_mcp_pitch` | 非 mimic | 0 (折叠) |
+| 小指 | `rh_pinky_dip` | mimic (0.89×) | RSP 自动计算 |
+
+### 修改内容（2处）
+
+1. **新增常量**（第47-63行）：`HAND_JOINT_NAMES`（6个非 mimic 关节名称）和 `HAND_JOINT_DEFAULT_POSITIONS`（拇指1.36/0.58 max 张开，四指 0 折叠）
+
+2. **修改 `main()` 发布逻辑**（第545-548行）：
+   - 合并臂关节和手关节：`list(ACTIVE_JOINT_NAMES) + HAND_JOINT_NAMES`
+   - 合并臂关节位置和手关节默认位置：`np.concatenate([best["q_prepare"], HAND_JOINT_DEFAULT_POSITIONS])`
+   - 打印信息更新为 `(7 arm + 6 hand joints)`
+
+### 语法验证
+
+- `python3 -m py_compile` ✅
+
+---
+
+## 下一阶段任务：视觉引导预备姿势（vision_guided_prepare_pose_task.md）
+
+### 目标
+
+在 `prepare_pose_selector.py` 中增加 ROS 视觉输入模式，订阅 `/objects_with_pose`，自动获取豆腐位置并计算 TCP 目标。
+
+### 关键设计决策（已确认）
+
+| 决策项 | 选择 |
+|--------|------|
+| 代码组织 | 单文件 + 模式切换（不拆分新节点） |
+| 高度偏移 | `target_y = tofu_y + extY + 0.05`（上表面 + 5cm） |
+| 位置来源 | 订阅 `/objects_with_pose`，取第一个匹配 class_id 的目标 |
+| 向后兼容 | 无 `--ros-input` 时保持现有 CLI `--x --y --z` 模式 |
+
+### 新增参数
+
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| `--ros-input` | false | 启用 ROS 视觉输入模式 |
+| `--ros-input-topic` | `/objects_with_pose` | ObjectStateArray 订阅 topic |
+| `--ros-input-class` | `"tofu"` | 目标类别过滤 |
+| `--ros-input-timeout` | 5.0 | 等待目标检测超时 (s) |
+| `--ros-input-offset-y` | 0.05 | 豆腐上表面以上安全间距 (m) |
+
+### 预备姿势几何
+
+```
+tcp_x = tofu_x
+tcp_y = tofu_y + extY + 0.05
+tcp_z = tofu_z
+```
+
+### 修改文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| `prepare_pose_selector.py` | 新增 `VisionTargetReader` 类、5个 CLI 参数、`main()` ros-input 分支 |
+
+### 详细设计文档
+
+见 `.project-log/vision_guided_prepare_pose_task.md`
+
+---
+
+## 2026-05-07 (续6) - 豆腐上表面4顶点识别方案
+
+### 目标
+
+从 `/objects_with_pose` 已有数据（pose + orientation + extent）获取豆腐顶面4个顶点坐标，用于精确下刀位置计算。
+
+### 已知事实
+
+`get_pose_from_mask` 函数已在 base 坐标系下计算了全部8个 OBB 角点（`vision_utils.py` 第141-148行），但 `pose_estimator_node.py` 第291行调用后**只取用了 `pose_base` 和 `extents_3d`，角点被丢弃**，未发布到 `/objects_with_pose`。
+
+base Y+ 向上，**上表面4个顶点 = 8个角点中 Y 坐标最大的4个**。
+
+### 方案 A（推荐，不改感知管线）
+
+从已发布的 `pose.position` + `pose.orientation` + `geometric_features[5:8]`（extent）重建8个角点：
+
+```python
+extent = [e0, e1, e2]   # 全尺寸 = proj_max - proj_min
+half = np.array(extent) / 2.0
+corners_local = np.array([
+    [-half[0], -half[1], -half[2]],  [+half[0], -half[1], -half[2]],
+    [+half[0], +half[1], -half[2]],  [-half[0], +half[1], -half[2]],
+    [-half[0], -half[1], +half[2]],  [+half[0], -half[1], +half[2]],
+    [+half[0], +half[1], +half[2]],  [-half[0], +half[1], +half[2]],
+])
+R = R.from_quat([ox, oy, oz, ow]).as_matrix()
+corners_base = corners_local @ R.T + position  # 8×3 in base
+top_vertices = corners_base[np.argsort(corners_base[:,1])[-4:]]
+```
+
+- **优点**：零改动感知管线，只改 `prepare_pose_selector.py`
+- **前提**：`extent` 与 PCA 轴方向一致（✅ 代码已保证），且 extent 为全尺寸（✅ `proj_max - proj_min`）
+
+### 方案 B（直接，需改感知管线）
+
+修改 `pose_estimator_node.py`，在 ObjectState 消息中把 `bbox_3d` 角点也附加上去（如新增 `corners` 字段或追加到 `geometric_features` 后面）。
+
+- **优点**：直接获取，省去重建
+- **前提**：需修改消息定义或字段赋值
+
+### 决策
+
+待定（方案 A 优先）
+
+---
+
+## 2026-05-09 - 手眼标定知识整理
+
+### 什么是手眼标定
+
+手眼标定是求出**机械臂坐标系（base）**和**相机坐标系（cam）**之间相对位置关系的过程。有了 `T_base_cam`，相机中检测到的目标位置就能转换到机械臂坐标系下，用于运动规划。
+
+### 两种类型
+
+| 类型 | 相机位置 | 标定结果 | 适合场景 |
+|------|---------|---------|---------|
+| **Eye-in-Hand** | 相机固定在机械臂末端（跟着手臂动） | `T_tcp_cam`（TCP→相机） | 手持相机观察工作区 |
+| **Eye-to-Hand** | 相机固定在基座/天花板（静止不动） | `T_base_cam`（基座→相机） | 相机俯视工作区 |
+
+本项目采用 **Eye-to-Hand**：相机固定在头部俯视，ArUco 标定板贴在 TCP 上跟着机械臂动。
+
+### 核心数学：AX=XB 方程
+
+```
+T_base_tcp_i @ T_tcp_marker = T_base_cam @ T_cam_marker_i
+```
+
+- `T_base_tcp_i`：第 i 个pose时，机械臂TCP在base坐标系下的位姿（FK正运动学，**已知**）
+- `T_cam_marker_i`：第 i 个pose时，相机看到ArUco标定板在相机坐标系下的位姿（**已知**）
+- `T_base_cam`：**要求的目标**（base→相机）
+- `T_tcp_marker`：**要求的目标**（TCP→标定板，即工具偏移）
+
+### 每个采样点需要采集的信息
+
+| 数据 | 来源 | 是否已知 |
+|------|------|---------|
+| `T_base_tcp` | URDF FK 根据关节角度算出 | ✅ 已知 |
+| `T_cam_marker` | ArUco相机检测(solvePnP) | ✅ 已知 |
+
+用户只需要准备 ArUco 标定板并移动机械臂，节点自动完成采集和计算。
+
+### OpenCV 标定算法（标准化工具）
+
+```python
+# hand_eye_calibration_node.py 第286-288行
+methods = [
+    cv2.CALIB_ROBOT_WORLD_HAND_EYE_SHAH,   # OpenCV 标准方法
+    cv2.CALIB_ROBOT_WORLD_HAND_EYE_LI,     # OpenCV 标准方法
+]
+```
+
+核心调用 `cv2.calibrateRobotWorldHandEye()`，这是 OpenCV 内置的标准算法，任何项目都可以直接用。
+
+### 自己写的工程化部分
+
+代码 Author: Bryntt, Date: 2026-02，自己写的工程化包装层包括：
+- ROS 接口（Service/Topic 通信，键盘监听）
+- 机械臂通信（xCore SDK，获取关节角度）
+- 自动/手动 pose 生成与采样
+- 稳定性检测（ArUco 抖动 < 0.5mm 才采）
+- 离群点剔除（Leave-one-out + MAD）
+- 加权 LM 优化 + SVD 投影到 SO(3)
+
+### 标准化 vs 差异化
+
+| ✅ 标准化（换硬件不用改） | 🔧 差异化（换硬件需要改） |
+|--------------------------|-------------------------|
+| AX=XB 数学原理 | 机械臂 SDK 通信（xCore → 其他品牌） |
+| OpenCV 求解器 | 相机驱动（realsense2_camera → 其他） |
+| ArUco 检测算法 | 相机内参标定文件 |
+| 旋转变换数学（Rodrigues/quaternion/SO(3)） | URDF 模型和 TF 坐标名称 |
+| 标定流程框架 | ArUco 标定板尺寸 |
+
+### 项目中已有的标定工具链
+
+| 文件 | 用途 |
+|------|------|
+| `hand_eye_calibration_node.py` | 核心标定节点，支持手动+自动模式 |
+| `aruco_detector_node.py` | ArUco 检测，发布 `/aruco/pose` |
+| `hand_eye_static_tf_publisher.py` | 读取标定结果，发布 base→camera 静态 TF |
+| `calibration_manual_withUI.launch.py` | 完整标定系统启动文件 |
+| `calibration_result.yaml` | 已有标定结果（28 samples, RMSE=4.62mm） |
+
+### 执行命令（RealSense + 珞石机械臂）
+
+```bash
+ros2 launch dexbot_bringup calibration_manual_withUI.launch.py \
+  robot_ip:=192.168.2.84 \
+  arm_type:=right \
+  launch_realsense:=true \
+  enable_camera:=false \
+  enable_viewer:=true \
+  auto_start:=false \
+  marker_length:=0.038 \
+  output_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result_new.yaml
+```
+
+启动后在同一终端输入：
+- `s` → 开始标定，开启拖动
+- `Enter` → 记录当前 pose
+- `d` → 删除最后一条
+- `q` → 结束采点，计算结果
+
+### 采点要求
+
+- 最少 10 个，建议 20-30 个
+- TCP 姿态要有多样性（旋转方向要有变化）
+- ArUco 在相机中稳定时再按 Enter
+- 标定板需刚性固定在 TCP 上
+
