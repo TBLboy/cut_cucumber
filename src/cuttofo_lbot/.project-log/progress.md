@@ -1301,8 +1301,8 @@ LbotRobot.move_to_joint_target() → TCP → 机械臂
 | **M4** | 实现 `tofu_state_node` | P0 |
 | **M5** | 实现 `knife_prepare_action_server` | P0 |
 | **M6** | 实现 `tofu_cut_coordinator_node`（简化版） | P1 |
-| **M7** | 删除 xCore 专用文件 | P1 |
-| **M8** | 端到端测试 | P2 |
+| **M7** | 删除 xCore 专用文件 | P1 | 无 | ✅ 已完成 |
+| **M8** | 端到端测试 | P2 | — | — |
 
 ### 修改文件清单
 
@@ -1513,6 +1513,332 @@ M1 → M2(含单测) → M3 → M4 → M5 → M6
 ```
 
 全部可离线完成。连接实机后只需做 **M5.1** (euler 约定验证)，可能需要改一行 `as_euler('xyz')`。
+
+---
+
+## 2026-05-09 (续4) — 代码架构搭建完成
+
+### 完成状态
+
+| 里程碑 | 状态 | 说明 |
+|--------|------|------|
+| **M1** | ✅ 已完成 | `cuttofo_lbot_interfaces` 独立包，`TofuState.msg` + `MoveToPreparePose.action` |
+| **M2** | ✅ 已完成 | `tofu_geometry.py` (7函数) + 16 个单测全部通过 |
+| **M3** | ✅ 已完成 | `lbot_arm_adapter.py` (6方法)，封装 LbotRobot API |
+| **M4** | ✅ 已完成 | `tofu_state_node.py`，订阅 `/objects_with_pose` → 发布 `/tofu_state` |
+| **M5** | ✅ 已完成 | `knife_prepare_action_server.py`，Action Server 8步执行流程 |
+| **M6** | ✅ 已完成 | `tofu_cut_coordinator_node.py`，Phase 2 状态机 |
+
+### 新建文件
+
+| 文件 | 说明 |
+|------|------|
+| `cuttofo_lbot_interfaces/msg/TofuState.msg` | 豆腐状态消息 (9字段) |
+| `cuttofo_lbot_interfaces/action/MoveToPreparePose.action` | 刀预备位 Action |
+| `cuttofo_lbot_interfaces/CMakeLists.txt` | 接口包编译配置 |
+| `cuttofo_lbot_interfaces/package.xml` | 接口包依赖 |
+| `cuttofo_lbot/cuttofo_lbot/tofu_geometry.py` | 纯数学几何计算 (7函数) |
+| `cuttofo_lbot/cuttofo_lbot/lbot_arm_adapter.py` | Lbot 机械臂控制适配器 |
+| `cuttofo_lbot/cuttofo_lbot/tofu_state_node.py` | 豆腐状态节点 (ROS2) |
+| `cuttofo_lbot/cuttofo_lbot/knife_prepare_action_server.py` | 刀预备位 Action Server (ROS2) |
+| `cuttofo_lbot/cuttofo_lbot/tofu_cut_coordinator_node.py` | Phase 2 状态机协调 (ROS2) |
+| `cuttofo_lbot/test/test_tofu_geometry.py` | 几何计算单元测试 (16测试) |
+
+### 修改文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| `cuttofo_lbot/package.xml` | 添加 `cuttofo_lbot_interfaces` 依赖 |
+| `cuttofo_lbot/setup.py` | 添加 3 个 console_scripts 入口 |
+
+### 编译验证
+
+- `cuttofo_lbot_interfaces` — ✅ colcon build 成功
+- `cuttofo_lbot` — ✅ colcon build 成功
+- `test_tofu_geometry` — ✅ 16/16 通过
+- 所有 Python 模块 — ✅ import 验证通过
+
+### 下一步
+
+- **M5.1**: 连接实机验证 euler 约定 (`as_euler('xyz')` 可能需改为 `as_euler('XYZ')` 等)
+- **M7**: 实现外部切削脚本 (Phase 3)
+- **M8**: Phase 5 重新就位
+- **M10**: ✅ 已完成（xCore 专用文件清理）
+
+---
+
+## 2026-05-09 (续5) — M10 完成：xCore 专用文件清理
+
+### 已删除文件（共 10 项）
+
+| 文件 | 类型 |
+|------|------|
+| `demo_cut_smooth_pro6.py` | xCore RT 切削 |
+| `demo_cut_tofu_xcore_ros.py` | xCore ROS demo |
+| `demo_cut_tofu_xcore.py` | xCore 专用 |
+| `demo_cut_tofu.py` | xCore 专用 |
+| `demo_offline_ik_to_rviz.py` | 离线 IK + RViz |
+| `prepare_pose_selector copy.py` | 备份副本 |
+| `prepare_pose_selector.py.bak` | 备份文件 |
+| `prepare_pose_selector.py.bak2` | 备份文件 |
+| `__pycache__/` | Python 字节码缓存 |
+| `logs/` | 空日志目录 |
+
+### 保留文件
+
+| 文件 | 原因 |
+|------|------|
+| `prepare_pose_selector.py` | 离线调试工具 |
+| `offline_urdf_kinematics.py` | `prepare_pose_selector.py` 依赖 |
+| `demo_adjust_knife_pose_xcore.py` | 刀姿态调整参考 |
+| `lbot_tool/` | Lbot 调试 GUI |
+
+---
+
+## 2026-05-09 (续6) — Launch 文件完成
+
+### 文件
+
+`cuttofo_lbot/launch/cuttofu_phase2.launch.py`
+
+### 启动方式
+
+```bash
+# 标准启动（全部节点）
+ros2 launch cuttofo_lbot cuttofu_phase2.launch.py
+
+# 自定义参数
+ros2 launch cuttofo_lbot cuttofu_phase2.launch.py \
+  arm_host:=192.168.10.21 \
+  text_prompt:=豆腐 \
+  plane_angle_deg:=35.0
+
+# 不带 RViz
+ros2 launch cuttofo_lbot cuttofu_phase2.launch.py \
+  enable_rviz:=false
+
+# 自定义日志目录
+ros2 launch cuttofo_lbot cuttofu_phase2.launch.py \
+  log_dir:=/tmp/cuttofu_logs
+```
+
+### 启动节点清单
+
+| 序号 | 节点 | 说明 |
+|------|------|------|
+| 1 | RealSense D435i | 相机驱动 + 点云 |
+| 2 | SAM3 检测 | 视觉分割 → `/detected_objects` |
+| 3 | 姿态估计 | 6D姿态 → `/objects_with_pose` |
+| 4 | 豆腐状态节点 | `/objects_with_pose` → `/tofu_state` (10Hz) |
+| 5 | 刀预备位 Action Server | IK + 机械臂控制 |
+| 6 | 协调节点 | Phase 2 状态机 |
+| 7 | RViz2 (可选) | 可视化调试 |
+
+### 日志
+
+通过 `ROS_LOG_DIR` 环境变量控制。不设置则使用 ROS2 默认日志目录 `~/.ros/log/`。
+
+### 修改文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| `launch/cuttofu_phase2.launch.py` | 🆕 新建 |
+| `setup.py` | 添加 `launch/*.launch.py` 安装规则 |
+
+---
+
+## 2026-05-09 (续6) — Launch 文件详细设计
+
+### 文件位置
+
+`cuttofo_lbot/launch/cuttofu_phase2.launch.py`
+
+### 日志方案
+
+```python
+log_dir = os.path.join(
+    os.path.expanduser('~'), '.cuttofu_logs', 
+    time.strftime('%Y%m%d_%H%M%S')
+)
+os.makedirs(log_dir, exist_ok=True)
+SetEnvironmentVariable('ROS_LOG_DIR', log_dir)
+```
+
+效果：`~/.cuttofu_logs/20260509_150000/<node_name>-<pid>.log`
+
+### 节点启动序列
+
+| 序号 | 节点 | 包 | 方式 | 关键参数 |
+|------|------|-----|------|---------|
+| 1 | RealSense + TF + RViz | `ar5_dual_arm_bringup` | `Include` | `enable_realsense=true`, `enable_aruco=false` |
+| 2 | SAM3 检测 | `dexbot_middle_layer` | `Node` | `text_prompt=豆腐`, `auto_detect=true` |
+| 3 | 姿态估计 | `dexbot_middle_layer` | `Node` | `calibration_file=<路径>` |
+| 4 | 豆腐状态节点 | `cuttofo_lbot` | `Node` | `class_filter=tofu` |
+| 5 | 刀预备位 Action Server | `cuttofo_lbot` | `Node` | `arm_host=192.168.10.21` |
+| 6 | 协调节点 | `cuttofo_lbot` | `Node` | `plane_angle_deg=40.0` |
+
+### Launch 参数（用户可覆盖）
+
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| `log_dir` | `""`（自动时间戳） | 日志输出目录 |
+| `arm_host` | `192.168.10.21` | Lbot 控制器 IP |
+| `text_prompt` | `豆腐` | SAM3 检测提示词 |
+| `calibration_file` | `config/calibration_result.yaml` | 手眼标定文件 |
+| `plane_angle_deg` | `40.0` | 刀面倾斜角 |
+| `edge_align` | `false` | 边对齐 |
+| `offset_a` | `0.03` | 水平偏移 |
+| `vertical_offset` | `0.03` | 垂直偏移 |
+| `enable_rviz` | `true` | 是否启动 RViz |
+
+---
+
+## 2026-05-09 (续7) — Launch 文件测试 + Bug 修复
+
+### 启动测试结果
+
+执行 `ros2 launch cuttofo_lbot cuttofu_phase2.launch.py enable_rviz:=false`：
+
+| 节点 | 状态 | 说明 |
+|------|------|------|
+| RealSense D435i | ✅ 进程启动 | 无物理相机时正常报错 |
+| SAM3 检测器 | ✅ 启动成功 | 模型加载完成，10Hz |
+| 姿态估计 | ⚠️ 退出（空校准文件） | 预期行为，标定后自动恢复 |
+| `tofu_state_node` | ✅ 启动成功 | 等待 `/objects_with_pose` |
+| `knife_prepare_action_server` | ✅ 启动成功 | 等待 Action |
+| `tofu_cut_coordinator_node` | ✅ 启动成功 | 等待 `/knife_grabbed` |
+
+### 修复的问题
+
+| 问题 | 原因 | 修复 |
+|------|------|------|
+| `perception_params.yaml` 找不到 | `dexbot_bottom_layer` 未安装配置文件到 install 目录 | launch 文件加入 `_find_perception_config()` 容错：文件不存在时跳过，仅传内联参数 |
+| `tofu_cut_coordinator_node` crash | `run_phase2()` 使用 `rclpy.spin_once()` 但 `rclpy` 只在 `main()` 局部导入 | 将 `import rclpy` 提升到模块级 |
+| 黄色 warning 刷屏 | RealSense 节点收到无关参数 | 无害，不影响功能 |
+
+### 修改文件
+
+| 文件 | 修改 |
+|------|------|
+| `launch/cuttofu_phase2.launch.py` | 添加 `_find_perception_config()` 容错逻辑 |
+| `cuttofo_lbot/tofu_cut_coordinator_node.py` | `import rclpy` 提升到文件级 |
+
+---
+
+## 2026-05-09 (续8) — M5.1 验证脚本完成
+
+### 文件
+
+`cuttofo_lbot/cuttofo_lbot/m51_test_euler_convention.py`
+
+### 测试原理
+
+IK-FK 往返验证：
+
+```
+当前关节 → FK → Lbot 原生 euler
+    ↓ 用假设约定构造旋转矩阵
+IK → FK → 对比位姿是否一致
+```
+
+### 测试 8 种 euler 约定
+
+| 约定 | 说明 |
+|------|------|
+| `xyz` (内旋) | scipy.as_euler 默认 |
+| `ZYX` (外旋) | 常见机器人约定 |
+| `zyx`, `XYZ`, `xzy`, `XZY`, `yxz`, `YXZ` | 其他可能约定 |
+
+### 执行方式
+
+```bash
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export DEXBOT_ARM_BACKEND=lbot
+python3 src/cuttofo_lbot/cuttofo_lbot/m51_test_euler_convention.py
+```
+
+脚本只调用 IK/FK 计算接口，不会移动机械臂。
+
+### 根据结果的操作
+
+| 匹配约定 | 操作 |
+|---------|------|
+| `xyz` | 无需改动 |
+| 其他 | 改 `tofu_geometry.py:rotation_to_euler()` 的 `'xyz'` |
+| 全部不匹配 | 进一步排查 euler 方向/单位 |
+
+---
+
+## 2026-05-09 (续9) — Lbot SDK C 库加载问题修复
+
+### 问题
+
+运行 M5.1 测试脚本时报错 `LbotAPI未正确初始化`，原因是 Lbot 控制器通信依赖的本地 C 库（`liblbot_api.so`）未安装到 `install` 目录。
+
+### 根因
+
+`find_packages()` 只安装 Python 包（含 `__init__.py` 的目录），`libs/` 目录下的 `.so` 文件被忽略。
+
+### 修复
+
+| 范围 | 文件 | 修改 |
+|------|------|------|
+| **永久修复** | `dexbot_bottom_layer/setup.py` | 添加 `package_data` 配置，自动安装 `.so` 到正确位置 |
+| **代码健壮性** | `lbot_arm_adapter.py` | 双路径导入：优先用完整包路径 `dexbot_bottom_layer.lbot_catch...`，fallback 到 `from lbot` |
+| **代码健壮性** | `lbot_arm_adapter.py.__init__` | 提前检查 `_LBOT_API_AVAILABLE`，失败时抛出明确错误信息 |
+
+### 验证
+
+```python
+# SDK 库加载成功
+正在加载库: .../libs/linux/linux_x64/liblbot_api.so
+库加载成功
+LbotArmAdapter import OK
+LbotArmAdapter init OK
+SDK fully available
+```
+
+### 修改文件清单
+
+| 文件 | 操作 |
+|------|------|
+| `src/dexbot_bottom_layer/setup.py` | 修改：添加 `package_data` 规则 |
+| `src/cuttofo_lbot/cuttofo_lbot/lbot_arm_adapter.py` | 修改：双路径导入 + 错误处理 |
+
+---
+
+## 2026-05-09 (续10) — 坐标系差异：xCore vs Lbot
+
+### 背景
+
+M5.1 验证时，`build_target_rotation_from_constraints()` 构造的旋转矩阵基于 xCore 坐标系（Y↑, Z→），但 Lbot 使用不同坐标系（Z↑, Y←），导致 IK 全部失败。
+
+### 坐标系差异
+
+| 轴 | xCore | Lbot |
+|------|------|------|
+| X | 前 | 前 |
+| Y | **上** | **左** |
+| Z | 右 | **上** |
+
+### 约束重述
+
+- **Constraint 1**: flange_X · base_X = 1（刀脊朝前）
+- **Constraint 2**: flange_Z 与 base XY 平面（水平面）的线面角 = plane_angle
+
+### 需要修改的代码
+
+| 函数 | 核心改动 |
+|------|---------|
+| `extract_top_corners` | 按 Z 而不是 Y 取顶面 |
+| `compute_edge_dir` | Y/Z 交换，edge_dir 在 XY 平面（Z=0） |
+| `compute_tcp_target_from_corners` | 高度用 Z，水平面 cross 用 [0,0,1] |
+| `build_target_rotation_from_constraints` | 新旋转矩阵 |
+| `build_rotation_with_edge_dir` | 新旋转矩阵 |
+| `rotation_to_euler` | 不变 |
+
+**状态：** 待讨论确认后再修改
 
 ---
 

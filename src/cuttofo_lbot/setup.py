@@ -1,3 +1,5 @@
+import os
+from glob import glob
 from setuptools import find_packages, setup
 
 package_name = 'cuttofo_lbot'
@@ -10,6 +12,8 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name, 'launch'),
+         glob('launch/*.launch.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -24,6 +28,9 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'tofu_state_node = cuttofo_lbot.tofu_state_node:main',
+            'knife_prepare_action_server = cuttofo_lbot.knife_prepare_action_server:main',
+            'tofu_cut_coordinator_node = cuttofo_lbot.tofu_cut_coordinator_node:main',
         ],
     },
 )

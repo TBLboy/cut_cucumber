@@ -1,0 +1,18 @@
+float64 plane_angle_deg
+bool use_vision
+geometry_msgs/Pose manual_target_pose
+float64 offset_a
+float64 vertical_offset
+bool edge_align
+float64 timeout_s
+---
+bool success
+geometry_msgs/Pose reached_tcp_pose
+float64[] reached_joints
+float64 position_error_mm
+string message
+---
+string current_phase
+float32 progress
+float64 position_error_mm
+float64[] current_joints

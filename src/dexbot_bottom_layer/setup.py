@@ -6,6 +6,13 @@ setup(
     name=package_name,
     version='0.0.0',
     packages=find_packages(exclude=['test']),
+    include_package_data=False,
+    package_data={
+        'dexbot_bottom_layer.lbot_catch.arm_api.Python.lbot': [
+            'libs/**/*.so',
+            'libs/**/*.so.*',
+        ],
+    },
     data_files=[
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
