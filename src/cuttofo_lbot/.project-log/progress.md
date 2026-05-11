@@ -2077,3 +2077,40 @@ FK 旋转误差: 0.000000 ✓
 物理效果符合预期，修复正确。
 
 ---
+
+## 2026-05-11 - Lbot Phase 2 完成 + xCore 迁移分析
+
+### Lbot Phase 2 状态: ✅ 已完成
+
+Lbot 机械臂 Phase 2 框架已完成端到端实测验证。
+
+**完成的功能**:
+- `tofu_geometry.py` — 7 个几何函数，17 个单元测试
+- `tofu_state_node.py` — 订阅 `/objects_with_pose`，发布 `/tofu_state`，EMA 平滑
+- `knife_prepare_action_server.py` — 8 步 Action Server，IK → 移动 → 到位验证
+- `tofu_cut_coordinator_node.py` — Phase 2 状态机
+- Launch 文件 `cuttofo_phase2.launch.py` — 一键启动所有节点
+
+**关键里程碑**:
+- M5.1: 确认 Lbot 使用 ZYX extrinsic 外旋 ✅
+- Euler bug 修复: `LbotEuler(eul[2], eul[1], eul[0])` ✅
+- 实机端到端 IK/FK 验证 ✅
+
+### xCore 迁移分析: ✅ 已完成
+
+详见 `cuttofo_xcore/.project-log/xcore_migration_plan.md`
+
+**关键差异**:
+
+| 方面 | Lbot | xCore |
+|------|------|-------|
+| 坐标系 | Z↑, X→, Y← | Y↑, X→, Z→ |
+| 欧拉角 | ZYX extrinsic | **XYZ intrinsic（= ZYX extrinsic）** |
+| 控制 | SDK 直调 | ROS2 Service |
+| IK | SDK 内置 | URDF + scipy |
+
+**重要发现**: xCore 的 XYZ intrinsic 约定比 Lbot 更简单——不需要 swap 映射！scipy `as_euler("xyz")` 直接对应 `LbotEuler(x=rx, y=ry, z=rz)`。
+
+### 下一步
+
+等待用户确认迁移方案后，开始实施 M1 → M2 → M3 → M6 → M4 → M5。

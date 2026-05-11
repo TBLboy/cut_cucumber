@@ -1196,3 +1196,85 @@ ros2 launch dexbot_bringup calibration_manual_withUI.launch.py \
 - ArUco 在相机中稳定时再按 Enter
 - 标定板需刚性固定在 TCP 上
 
+---
+
+## 2026-05-11 - Lbot → xCore 迁移分析
+
+### 目标
+
+分析 Lbot Phase 2 框架迁移到 xCore 所需的技术细节，包括坐标系映射、欧拉角约定、ROS 架构差异。
+
+### 核心发现
+
+#### 坐标系映射
+
+| | Lbot (LKRS73-I2) | xCore (AR5) |
+|---|---|---|
+| 上 | **Z+** | **Y+** |
+| 前 | X+ | X+ |
+| 左 | Y+ → **Y-** | Z+ → 右, **Z-** → 左 |
+
+Lbot 的 Z 轴 = xCore 的 Y 轴，Lbot 的 Y 轴 = xCore 的 -Z 轴。
+
+映射矩阵: `R_lbot_to_xcore = [[1,0,0],[0,0,-1],[0,1,0]]`
+
+#### 欧拉角约定（关键发现！）
+
+**xCore 使用 XYZ 内旋（= ZYX 外旋），整个代码库完全统一：**
+
+| 证据 | 位置 |
+|------|------|
+| `xcore_controller_node.py` 所有 quaternion↔euler 转换使用 `from_euler("xyz")` / `as_euler("xyz")` | 多处 |
+| `math_utils.py` 明确注释: "LBot API 使用 XYZ 内旋欧拉角（等价于 ZYX 外旋）" | 第 119-121 行 |
+| `lbot_robot_xcore.py` `_pose6_to_matrix16`: R = Rz × Ry × Rx | 第 2527-2564 行 |
+| 所有 demo 脚本 (`demo_cut_tofu_xcore*.py`) 使用相同的 `rpy_to_rot()` | 标准 RPY |
+
+**LbotEuler 字段映射**:
+- `LbotEuler.x` = roll (绕 X 轴)
+- `LbotEuler.y` = pitch (绕 Y 轴)
+- `LbotEuler.z` = yaw (绕 Z 轴)
+
+**好消息**: xCore 不需要 Lbot 那种 `eul[2], eul[1], eul[0]` 的交换映射！scipy 的 `"xyz"` 直接对应 `LbotEuler(x=rx, y=ry, z=rz)`。
+
+#### 旋转矩阵差异
+
+Lbot (`tofu_geometry.py`):
+```python
+flange_x = [1, 0, 0]
+flange_y = [0, sin(α), cos(α)]
+flange_z = [0, -cos(α), sin(α)]
+```
+
+xCore (`prepare_pose_selector.py`):
+```python
+x_axis = [0, -cos(α), -sin(α)]
+y_axis = [1, 0, 0]           # 刀脊 = base X
+z_axis = [0, -sin(α), cos(α)]
+```
+
+#### ROS 控制架构差异
+
+| | Lbot | xCore |
+|---|---|---|
+| 控制方式 | TCP SDK 直调 | ROS2 Service via `xcore_controller_node` |
+| IK | SDK 内置 | URDF + scipy `least_squares` |
+| 运动 | SDK 直调 | `/arm_r/robot/move_joints` 等 Service |
+| RT 切削 | 无 | `/arm_r/robot/move_rt_cartesian_segment` |
+
+### 输出文档
+
+创建了完整的迁移方案文档：
+- `.project-log/xcore_migration_plan.md` — 包含坐标系映射、欧拉角约定、模块迁移分类、文件映射表、实施步骤
+
+### 实施优先级
+
+```
+P0: M1(tofu_geometry) → M2(xcore_arm_adapter) → M3(knife_prepare_action_server) → M6(launch)
+P1: M4(tofu_state_node) → M5(tofu_cut_coordinator)
+P2: 端到端测试
+```
+
+### 下一步
+
+等待用户确认迁移方案后，开始按步骤实施。
+
