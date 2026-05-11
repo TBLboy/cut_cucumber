@@ -106,7 +106,7 @@ class LbotArmAdapter:
             return None
 
         pos = _LbotPosition(float(target_pos[0]), float(target_pos[1]), float(target_pos[2]))
-        eul = _LbotEuler(float(target_eul[0]), float(target_eul[1]), float(target_eul[2]))
+        eul = _LbotEuler(float(target_eul[2]), float(target_eul[1]), float(target_eul[0]))
 
         if seed_joints is None:
             seed_joints = self._robot.get_joint_positions(self._arm)
@@ -146,7 +146,7 @@ class LbotArmAdapter:
         if result is None:
             return None
         pos, eul = result
-        return (pos.x, pos.y, pos.z), (eul.x, eul.y, eul.z)
+        return (pos.x, pos.y, pos.z), (eul.z, eul.y, eul.x)
 
     def move_to_joints(
         self,
@@ -177,7 +177,7 @@ class LbotArmAdapter:
         if result is None:
             return None
         pos, eul = result
-        return (pos.x, pos.y, pos.z), (eul.x, eul.y, eul.z)
+        return (pos.x, pos.y, pos.z), (eul.z, eul.y, eul.x)
 
     def verify_arrival(
         self,

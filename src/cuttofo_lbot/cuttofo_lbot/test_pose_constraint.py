@@ -10,6 +10,8 @@
 
 运行时持续输出法兰 TCP 实时位姿，Ctrl+C 退出。
 
+export DEXBOT_ARM_BACKEND=lbot
+
 用法:
   python3 test_pose_constraint.py --mode attitude --plane-angle 40
   python3 test_pose_constraint.py --mode full --pos 0.3,-0.1,0.2 --plane-angle 40
@@ -131,7 +133,7 @@ def main():
     eul_initial = eul_cur
 
     print(f"  法兰位置 (base): {_format_pos(pos_cur)}")
-    print(f"  法兰 euler (Lbot原生 deg): {_format_eul_deg(eul_cur)}")
+    print(f"  法兰 euler (ZYX deg, rz/ry/rx): {_format_eul_deg(eul_cur)}")
     print(f"  关节角 (deg): {np.rad2deg(q_cur).round(2)}")
 
     # ── Step 3: 构造目标 ──

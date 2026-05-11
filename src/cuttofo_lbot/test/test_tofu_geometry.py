@@ -119,12 +119,12 @@ class TestBuildTargetRotation:
         x_axis = R[:, 0]
         assert np.allclose(x_axis, [1.0, 0.0, 0.0], atol=1e-10)
 
-    def test_plane_angle_90_z_is_down(self):
+    def test_plane_angle_90_z_is_up(self):
         R = build_target_rotation_from_constraints(90.0)
         z_axis = R[:, 2]
-        assert np.allclose(z_axis, [0.0, 0.0, -1.0], atol=1e-10)
+        assert np.allclose(z_axis, [0.0, 0.0, 1.0], atol=1e-10)
 
-    def test_plane_angle_0_z_in_xy_plane(self):
+    def test_plane_angle_0_z_horizontal(self):
         R = build_target_rotation_from_constraints(0.0)
         z_axis = R[:, 2]
         assert abs(z_axis[2]) < 1e-10

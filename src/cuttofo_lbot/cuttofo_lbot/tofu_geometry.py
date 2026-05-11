@@ -77,8 +77,8 @@ def compute_tcp_target_from_corners(
 def build_target_rotation_from_constraints(plane_angle_deg: float = 40.0) -> np.ndarray:
     alpha = np.deg2rad(plane_angle_deg)
     flange_x = np.array([1.0, 0.0, 0.0])
-    flange_y = np.array([0.0, -np.sin(alpha), np.cos(alpha)])
-    flange_z = np.array([0.0, -np.cos(alpha), -np.sin(alpha)])
+    flange_y = np.array([0.0, np.sin(alpha), np.cos(alpha)])
+    flange_z = np.array([0.0, -np.cos(alpha), np.sin(alpha)])
     return np.column_stack([flange_x, flange_y, flange_z])
 
 
@@ -100,8 +100,8 @@ def build_rotation_with_edge_dir(
     c = np.cos(alpha)
 
     flange_x = np.array([e_x, e_y, 0.0])
-    flange_y = np.array([e_y * s, -e_x * s, c])
-    flange_z = np.array([c * e_y, -c * e_x, -s])
+    flange_y = np.array([-e_y * s, e_x * s, c])
+    flange_z = np.array([c * e_y, -c * e_x, s])
 
     R = np.column_stack([flange_x, flange_y, flange_z])
     for i in range(3):

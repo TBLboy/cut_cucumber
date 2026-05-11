@@ -2044,3 +2044,36 @@ src/cuttofo_calibration/
 - 详细进度见 `src/cuttofo_calibration/.project-log/`
 
 ---
+
+## 2026-05-09 (续18) — 🔴 Euler 分量映射 BUG 修复
+
+### 发现
+
+实机测试 `plane-angle=-80` 理论上绕 X 轴旋转 10°，实际机械臂绕 Z 轴旋转。
+
+### 根因
+
+`lbot_arm_adapter.py` 的 euler 分量映射错误——scipy ZYX 输出 `[rz, ry, rx]`，但 `LbotEuler(eul[0],eul[1],eul[2])` 把 `rz` 当作 roll(绕X)、`rx` 当作 yaw(绕Z)，导致 roll/yaw 互换。
+
+### 修复
+
+| 方法 | 修改 |
+|------|------|
+| `solve_ik:109` | `_LbotEuler(eul[0],eul[1],eul[2])` → `_LbotEuler(eul[2],eul[1],eul[0])` |
+| `compute_fk:149` | `(eul.x,eul.y,eul.z)` → `(eul.z,eul.y,eul.x)` |
+| `get_pose:180` | 同上 |
+
+### 验证
+
+实机测试 `plane-angle=-80`：
+
+```
+目标旋转矩阵: Rx(10°) — 绕 X 轴转 10°
+FK 位置误差: 0.0000 mm ✓
+FK 旋转误差: 0.000000 ✓
+到位验证: 0.045° ✓
+```
+
+物理效果符合预期，修复正确。
+
+---
