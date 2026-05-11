@@ -19,7 +19,6 @@ from cuttofo_xcore.tofu_geometry import (
 )
 from cuttofo_xcore.config_loader import (
     get_arm_config,
-    mirror_pos,
     mirror_rotmat,
 )
 

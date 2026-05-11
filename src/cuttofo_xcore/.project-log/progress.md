@@ -1405,4 +1405,58 @@ CUTTOFO_ACTIVE_ARM=left ros2 launch cuttofo_xcore cuttofu_phase2.launch.py
   - 左臂旋转矩阵: det=1.0, y_axis=[1,0,0] ✅
   - plane_angle=40°: z_axis=[0,0.643,-0.766], 夹角=40° ✅
   - 镜像往返: pos/rot/corners 全部恢复了 ✅
+
+---
+
+## 2026-05-11 - 双臂支持 + 代码审查
+
+### 第二轮审查发现
+
+| # | 严重度 | 文件:行 | 问题 |
+|---|--------|---------|------|
+| 1 | **Bug** | `tofu_state_node.py:112` | `pos = mirror_pos(pos)` 将感知的 LEFT 惯例 pos 错误翻成 RIGHT 惯例，导致 EMA 平滑混合两个惯例 |
+| 2 | 轻微 | `config_loader.py:4` | 未使用导入 `from pathlib import Path` |
+| 3 | 轻微 | `knife_prepare_action_server.py:22` | 未使用导入 `mirror_pos` |
+
+### 修复
+
+| # | 文件 | 修改 |
+|---|------|------|
+| 1 | `tofu_state_node.py` | 删除 `pos = mirror_pos(pos)` 行 |
+| 2 | `config_loader.py` | 删除 `from pathlib import Path` |
+| 3 | `knife_prepare_action_server.py` | 删除 `mirror_pos` 导入 |
+
+### 其他验证项 (全部通过)
+
+- `xcore_arm_adapter.py`: config 驱动的 URDF/关节名切换 ✅
+- `knife_prepare_action_server.py`: `mirror_rotmat` 在 IK 前正确应用 ✅
+- `tofu_geometry.py`: **零改动**，稳定性确认 ✅
+- `config_loader.py`: 环境变量 `CUTTOFO_ACTIVE_ARM` / `CUTTOFO_CONFIG` 覆盖逻辑 ✅
+- launch 文件: env var 注入节点 ✅
+- `colcon build` ✅ | `py_compile` 6/6 ✅
+- 集成测试: config 加载、镜像数学、往返一致性 ✅
+
+### 当前项目文件清单
+
+```
+cuttofo_xcore/
+├── config/
+│   └── cuttofo_config.yaml              ← 唯一配置切换点
+├── launch/
+│   └── cuttofu_phase2.launch.py
+├── cuttofo_xcore/
+│   ├── __init__.py
+│   ├── config_loader.py                 ← 新增: 配置加载+镜像变换
+│   ├── tofu_geometry.py                 ← xCore Y↑ 适配 (零改动实现双臂)
+│   ├── tofu_state_node.py               ← xCore 版 (含左臂边界变换)
+│   ├── xcore_arm_adapter.py             ← ROS2 Service 封装 (config 驱动)
+│   ├── knife_prepare_action_server.py   ← Action Server (config 驱动+镜像)
+│   ├── tofu_cut_coordinator_node.py     ← 协调节点
+│   ├── offline_urdf_kinematics.py       ← 保留: FK 引擎
+│   ├── prepare_pose_selector.py         ← 保留: 离线调试
+│   └── demo_*.py                        ← 保留: 参考 demo
+├── package.xml
+├── setup.py
+└── .project-log/
+```
 ```

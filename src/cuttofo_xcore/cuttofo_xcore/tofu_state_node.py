@@ -109,7 +109,6 @@ class TofuStateNode(Node):
             tcp_target = mirror_pos(tcp_target)
             edge_dir = mirror_pos(edge_dir)
             top_corners = mirror_corners(top_corners)
-            pos = mirror_pos(pos)
 
         if self._smoothed is not None and self._alpha < 1.0:
             a = self._alpha
