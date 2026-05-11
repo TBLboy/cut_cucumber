@@ -1353,3 +1353,56 @@ P2: 端到端测试
 | 7 | `tofu_geometry.py` | 添加注释说明接近方向依赖物理布置 |
 
 编译: `colcon build` ✅ | py_compile: 全部 ✅
+
+---
+
+## 2026-05-11 - 双臂支持 + 配置文件架构
+
+### 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| `config/cuttofo_config.yaml` | 项目主配置文件（唯一的切换点） |
+| `cuttofo_xcore/config_loader.py` | 配置加载 + 左臂镜像变换工具 |
+
+### 修改文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| `tofu_state_node.py` | 从 config 读取 arm_side，左臂时应用 T_mirror=diag([1,-1,-1]) 边界变换 |
+| `xcore_arm_adapter.py` | 从 config 读取 URDF 路径、关节名、base_link、tip_link、q_home |
+| `knife_prepare_action_server.py` | 从 config 读取 arm_side，左臂时对旋转矩阵做镜像变换 |
+| `launch/cuttofu_phase2.launch.py` | 新增 `--arm` 和 `--config_file` launch 参数 |
+| `package.xml` | 添加 `python3-yaml` 依赖 |
+| `setup.py` | 添加 `config/` 目录安装 |
+
+### 双臂切换方式
+
+```bash
+# 方式 1: 修改配置文件
+vim config/cuttofo_config.yaml  # active_arm: "left"
+
+# 方式 2: 启动时覆盖
+ros2 launch cuttofo_xcore cuttofu_phase2.launch.py arm:=left
+
+# 方式 3: 环境变量
+CUTTOFO_ACTIVE_ARM=left ros2 launch cuttofo_xcore cuttofu_phase2.launch.py
+```
+
+### 左臂坐标系适配原理
+
+```
+左臂 base: X→(前) Y↓(下) Z←(左)
+右臂 base: X→(前) Y↑(上) Z→(右)
+
+关系: T_mirror = diag([1, -1, -1])  (绕 X 轴 180°)
+
+适配策略: tofu_geometry.py 完全不动
+  1. tofu_state_node: 感知数据(左臂) → T_mirror → 几何计算(右臂惯例) → T_mirror → 输出(左臂)
+  2. knife_prepare_action_server: R_target(右臂) → T_mirror@R → IK(左臂 URDF) → joints
+
+验证结果:
+  - 左臂旋转矩阵: det=1.0, y_axis=[1,0,0] ✅
+  - plane_angle=40°: z_axis=[0,0.643,-0.766], 夹角=40° ✅
+  - 镜像往返: pos/rot/corners 全部恢复了 ✅
+```

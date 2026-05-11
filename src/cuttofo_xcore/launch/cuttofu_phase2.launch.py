@@ -45,8 +45,11 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument("log_dir", default_value="",
-                              description="ROS log dir (empty=default ~/.ros/log)"),
-        DeclareLaunchArgument("arm_namespace", default_value="/arm_r"),
+                              description="ROS log dir"),
+        DeclareLaunchArgument("arm", default_value="", choices=["", "right", "left"],
+                              description="Override active arm (empty=use config)"),
+        DeclareLaunchArgument("config_file", default_value="",
+                              description="Override config file path (empty=use default)"),
         DeclareLaunchArgument("text_prompt", default_value="豆腐"),
         DeclareLaunchArgument("calibration_file", default_value=""),
         DeclareLaunchArgument("plane_angle_deg", default_value="40.0"),
@@ -56,6 +59,12 @@ def generate_launch_description():
         DeclareLaunchArgument("enable_rviz", default_value="true"),
 
         SetEnvironmentVariable("ROS_LOG_DIR", LaunchConfiguration("log_dir")),
+        SetEnvironmentVariable(
+            "CUTTOFO_ACTIVE_ARM", LaunchConfiguration("arm"),
+        ),
+        SetEnvironmentVariable(
+            "CUTTOFO_CONFIG", LaunchConfiguration("config_file"),
+        ),
 
         # ── 1. RealSense ────────────────────────────────────────
         IncludeLaunchDescription(
@@ -114,7 +123,6 @@ def generate_launch_description():
             name="knife_prepare_action_server",
             output="screen",
             parameters=[{
-                "arm_namespace": LaunchConfiguration("arm_namespace"),
                 "ik_retry_count": 20,
                 "arrival_tolerance_deg": 2.0,
                 "arrival_timeout_s": 10.0,

@@ -15,6 +15,12 @@ from cuttofo_xcore.tofu_geometry import (
     compute_edge_dir,
     compute_tcp_target_from_corners,
 )
+from cuttofo_xcore.config_loader import (
+    get_arm_config,
+    mirror_pos,
+    mirror_quat,
+    mirror_corners,
+)
 
 
 class TofuStateNode(Node):
@@ -33,6 +39,10 @@ class TofuStateNode(Node):
         self._vertical_offset = self.get_parameter("vertical_offset").value
         self._alpha = self.get_parameter("smoothing_alpha").value
         self._valid_timeout = self.get_parameter("valid_timeout").value
+
+        arm_cfg = get_arm_config()
+        self._arm_side = arm_cfg["side"]
+        self.get_logger().info("Arm side: %s", self._arm_side)
 
         qos = QoSProfile(
             depth=10,
@@ -78,13 +88,28 @@ class TofuStateNode(Node):
             return
         extents = np.array([gf[5], gf[6], gf[7]], dtype=float)
 
-        corners_8 = reconstruct_corners(pos, quat, extents)
+        is_left = self._arm_side == "left"
+
+        if is_left:
+            pos_geom = mirror_pos(pos)
+            quat_geom = mirror_quat(quat)
+        else:
+            pos_geom = pos
+            quat_geom = quat
+
+        corners_8 = reconstruct_corners(pos_geom, quat_geom, extents)
         top_corners = extract_top_corners(corners_8)
         edge_dir = compute_edge_dir(top_corners)
         tcp_target = compute_tcp_target_from_corners(
             top_corners, self._offset_a, self._vertical_offset
         )
         top_y = float(np.mean(top_corners[:, 1]))
+
+        if is_left:
+            tcp_target = mirror_pos(tcp_target)
+            edge_dir = mirror_pos(edge_dir)
+            top_corners = mirror_corners(top_corners)
+            pos = mirror_pos(pos)
 
         if self._smoothed is not None and self._alpha < 1.0:
             a = self._alpha

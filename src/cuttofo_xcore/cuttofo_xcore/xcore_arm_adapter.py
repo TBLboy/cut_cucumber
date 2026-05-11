@@ -12,32 +12,25 @@ from scipy.spatial.transform import Rotation as R
 
 from dexbot_interfaces_low.srv import EnableArm, GetRobotState, MoveJoints
 from cuttofo_xcore.offline_urdf_kinematics import OfflineURDFKinematics
+from cuttofo_xcore.config_loader import get_arm_config, get_urdf_path
 
 logger = logging.getLogger(__name__)
 
-_URDF_PATH = (
-    "/home/tbl/Project/dexbot_ros2_ws/src/"
-    "ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf"
-)
-
-_ACTIVE_JOINT_NAMES = [
-    "AR5-5_07R-W4C1C1_joint_1",
-    "AR5-5_07R-W4C1C1_joint_2",
-    "AR5-5_07R-W4C1C1_joint_3",
-    "AR5-5_07R-W4C1C1_joint_4",
-    "AR5-5_07R-W4C1C1_joint_5",
-    "AR5-5_07R-W4C1C1_joint_6",
-    "AR5-5_07R-W4C1C1_joint_7",
-]
-
-_Q_HOME = np.deg2rad([0.0, -30.0, 0.0, 60.0, 0.0, 45.0, 0.0])
 _SAFETY_MARGIN_RAD = np.deg2rad(15.0)
 
 
 class XcoreArmAdapter:
-    def __init__(self, node: Node, namespace: str = "/arm_r"):
+    def __init__(self, node: Node, namespace: str = "/arm_r", arm_side: str = "right"):
         self._node = node
         base_ns = namespace.rstrip("/")
+
+        arm_cfg = get_arm_config(arm_side)
+        self._arm_side = arm_cfg["side"]
+        self._urdf_path = get_urdf_path(arm_cfg)
+        self._joint_names = list(arm_cfg["urdf"]["joint_names"])
+        self._base_link = arm_cfg["urdf"]["base_link"]
+        self._tip_link = arm_cfg["urdf"]["tip_link"]
+        self._q_home = np.deg2rad(arm_cfg["q_home_deg"])
 
         self._get_state_cli = node.create_client(
             GetRobotState, f"{base_ns}/robot/get_state"
@@ -62,8 +55,10 @@ class XcoreArmAdapter:
             logger.error("xCore services not available")
             return False
         self._kin = OfflineURDFKinematics(
-            urdf_path=_URDF_PATH,
-            active_joint_names=_ACTIVE_JOINT_NAMES,
+            urdf_path=self._urdf_path,
+            active_joint_names=self._joint_names,
+            base_link=self._base_link,
+            tip_link=self._tip_link,
         )
         self._connected = True
         logger.info("Connected to xCore services at %s", self._node.get_name())
@@ -176,11 +171,11 @@ class XcoreArmAdapter:
         if seed_joints is None:
             seed_joints = self.get_joints()
         if seed_joints is None:
-            seed_joints = _Q_HOME.copy()
+            seed_joints = self._q_home.copy()
 
         seeds: List[np.ndarray] = [
             np.clip(seed_joints, lower_safe, upper_safe),
-            np.clip(_Q_HOME, lower_safe, upper_safe),
+            np.clip(self._q_home, lower_safe, upper_safe),
             joint_center.copy(),
         ]
         rng = np.random.default_rng()

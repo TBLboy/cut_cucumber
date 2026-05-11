@@ -17,6 +17,11 @@ from cuttofo_xcore.tofu_geometry import (
     build_rotation_with_edge_dir,
     rotation_to_euler,
 )
+from cuttofo_xcore.config_loader import (
+    get_arm_config,
+    mirror_pos,
+    mirror_rotmat,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +30,11 @@ class KnifePrepareActionServer(Node):
     def __init__(self):
         super().__init__("knife_prepare_action_server")
 
-        self.declare_parameter("arm_namespace", "/arm_r")
+        arm_cfg = get_arm_config()
+        self._arm_side = arm_cfg["side"]
+        self._arm_namespace = arm_cfg["namespace"]
+
+        self.declare_parameter("arm_namespace", self._arm_namespace)
         self.declare_parameter("ik_retry_count", 20)
         self.declare_parameter("arrival_tolerance_deg", 2.0)
         self.declare_parameter("arrival_timeout_s", 10.0)
@@ -33,7 +42,6 @@ class KnifePrepareActionServer(Node):
         self.declare_parameter("fk_verify", False)
 
         self._arm: XcoreArmAdapter | None = None
-        self._arm_namespace = self.get_parameter("arm_namespace").value
 
         self._tofu_state: TofuState | None = None
         self._tofu_lock = threading.Lock()
@@ -82,7 +90,7 @@ class KnifePrepareActionServer(Node):
         if self._arm is not None and self._arm.connected:
             return self._arm
         ns = self.get_parameter("arm_namespace").value
-        self._arm = XcoreArmAdapter(self, namespace=ns)
+        self._arm = XcoreArmAdapter(self, namespace=ns, arm_side=self._arm_side)
         if not self._arm.connect():
             self._arm = None
             return None
@@ -151,6 +159,9 @@ class KnifePrepareActionServer(Node):
             target_R = build_target_rotation_from_constraints(
                 goal.plane_angle_deg
             )
+
+        if self._arm_side == "left":
+            target_R = mirror_rotmat(target_R)
 
         target_eul = rotation_to_euler(target_R)
 
