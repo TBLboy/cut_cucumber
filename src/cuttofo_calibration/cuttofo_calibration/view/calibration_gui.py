@@ -19,8 +19,14 @@ class CalibrationGUI:
         self.root = root
         self.node = node
 
-        node.declare_parameter("arm_host", "192.168.10.21")
+        node.declare_parameter("arm_host", "192.168.2.161")
+        node.declare_parameter("arm_r_ip", "192.168.2.161")
+        node.declare_parameter("arm_l_ip", "192.168.2.160")
+        node.declare_parameter("arm_side", "right")
         arm_host = node.get_parameter("arm_host").get_parameter_value().string_value
+        arm_r_ip = node.get_parameter("arm_r_ip").get_parameter_value().string_value
+        arm_l_ip = node.get_parameter("arm_l_ip").get_parameter_value().string_value
+        arm_side = node.get_parameter("arm_side").get_parameter_value().string_value
 
         self.calib = CalibrationClient(node)
         self.camera = CameraStream(node)
@@ -39,7 +45,10 @@ class CalibrationGUI:
 
         self.ctrl_panel = ControlPanel(pane, self.calib, self.samples,
                                         self.aruco, node,
-                                        arm_host=arm_host)
+                                        arm_host=arm_host,
+                                        arm_r_ip=arm_r_ip,
+                                        arm_l_ip=arm_l_ip,
+                                        arm_side=arm_side)
         pane.add(self.ctrl_panel, weight=25)
 
         self.metrics = MetricsBar(root)

@@ -19,7 +19,7 @@ setup(
     zip_safe=True,
     maintainer='tbl',
     maintainer_email='tbl@todo.todo',
-    description='cuttofo_calibration — hand-eye / TCP calibration GUI',
+    description='cuttofo_calibration — hand-eye calibration GUI for xCore',
     license='Apache-2.0',
     entry_points={
         'console_scripts': [

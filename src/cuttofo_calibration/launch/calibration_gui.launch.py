@@ -5,21 +5,27 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import EnvironmentVariable, LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("robot_ip", default_value=EnvironmentVariable(
-            "DEXBOT_ROBOT_IP", default_value="192.168.10.21")),
-        DeclareLaunchArgument("arm_type", default_value="right"),
-        DeclareLaunchArgument("arm_backend", default_value="lbot"),
+            "DEXBOT_ROBOT_IP", default_value="192.168.2.161")),
+        DeclareLaunchArgument("arm_side", default_value="right",
+                              description="right or left"),
+        DeclareLaunchArgument("arm_r_ip", default_value=EnvironmentVariable(
+            "DEXBOT_ARM_R_ROBOT_IP", default_value="192.168.2.161")),
+        DeclareLaunchArgument("arm_l_ip", default_value=EnvironmentVariable(
+            "DEXBOT_ARM_L_ROBOT_IP", default_value="192.168.2.160")),
+        DeclareLaunchArgument("arm_backend", default_value="xcore"),
+        DeclareLaunchArgument("arm_backend", default_value="xcore"),
         DeclareLaunchArgument("marker_length", default_value="0.038"),
         DeclareLaunchArgument("max_samples", default_value="30"),
         DeclareLaunchArgument("output_file", default_value=os.path.join(
             os.path.expanduser("~"), "Project", "dexbot_ros2_ws",
-            "src", "config", "calibration_result_lbot.yaml")),
+            "src", "config", "calib_right", "calibration_result_right.yaml")),
         DeclareLaunchArgument("enable_realsense", default_value="true"),
         DeclareLaunchArgument("camera_image_topic", default_value="/camera/camera/color/image_raw"),
         DeclareLaunchArgument("camera_info_topic", default_value="/camera/camera/color/camera_info"),
@@ -67,7 +73,7 @@ def generate_launch_description():
                 "min_samples": 10,
                 "output_file": LaunchConfiguration("output_file"),
                 "save_sample_data": True,
-                "arm_type": LaunchConfiguration("arm_type"),
+                "arm_type": LaunchConfiguration("arm_side"),
                 "manual_enter_to_sample": True,
                 "manual_enable_drag": LaunchConfiguration("manual_enable_drag"),
                 "force_sdk_connect_on_manual_start": True,
@@ -82,7 +88,13 @@ def generate_launch_description():
             name="calibration_gui",
             output="screen",
             parameters=[{
-                "arm_host": LaunchConfiguration("robot_ip"),
+                "arm_host": PythonExpression([
+                    "'", LaunchConfiguration("arm_r_ip"), "' if '",
+                    LaunchConfiguration("arm_side"), "' == 'right' else '",
+                    LaunchConfiguration("arm_l_ip"), "'"]),
+                "arm_side": LaunchConfiguration("arm_side"),
+                "arm_r_ip": LaunchConfiguration("arm_r_ip"),
+                "arm_l_ip": LaunchConfiguration("arm_l_ip"),
             }],
         ),
     ])

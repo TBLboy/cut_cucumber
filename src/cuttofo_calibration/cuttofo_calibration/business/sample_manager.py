@@ -44,7 +44,11 @@ class SampleManager:
         return len(self._samples)
 
     def save_csv(self, filepath: str) -> None:
-        path = os.path.join(self._data_dir, filepath)
+        if os.path.isabs(filepath):
+            path = filepath
+        else:
+            path = os.path.join(self._data_dir, filepath)
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow([

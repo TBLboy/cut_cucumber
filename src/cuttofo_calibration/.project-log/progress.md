@@ -100,3 +100,38 @@
   - `business/calibration_client.py`, `business/sample_manager.py`
   - `view/calibration_gui.py`, `view/control_panel.py`
 - Next steps: 实机验证
+
+---
+
+## 2026-05-11 - xCore 适配改造
+
+### 目标
+
+移除 Lbot 依赖，适配 xCore 机械臂：上电/下电 → 拖动模式，支持左右臂选择和 IP 配置。
+
+### 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| `business/xcore_drag_controller.py` | xCore SDK 直调封装：connect/enable_drag/disable_drag/get_pose/get_joints |
+
+### 修改文件
+
+| 文件 | 改动 |
+|------|------|
+| `view/control_panel.py` | 重写机械臂控制区: LbotArmAdapter → XcoreDragController；上电/下电 → 开启/关闭拖动；新增左右臂 RadioButton + IP 输入 + 重连按钮；新增"保存结果"按钮(filedialog)；CSV 导出支持路径选择 |
+| `business/sample_manager.py` | `save_csv()` 支持绝对路径 |
+| `view/calibration_gui.py` | 新增 `arm_side` ROS 参数 |
+| `launch/calibration_gui.launch.py` | 新增 `arm_side`，输出路径改为 `calib_{side}/` |
+| `package.xml` + `setup.py` | 移除 `cuttofo_lbot` 依赖 |
+
+### 拖动模式实现
+
+xCore SDK 的 `enableDrag`/`disableDrag` 无 ROS2 Service 封装，直接调用 SDK：
+```
+开启: NRT模式 → Manual → PowerOff → enableDrag(笛卡尔, 自由, 免按钮)
+关闭: disableDrag → Auto → PowerOn
+```
+尝试 4 组合(笛卡尔/轴空间 × 免按钮/需按钮)直到成功。
+
+### 编译: colcon build ✅ | py_compile 4/4 ✅
