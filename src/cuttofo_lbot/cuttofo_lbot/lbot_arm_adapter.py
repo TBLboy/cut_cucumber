@@ -56,13 +56,21 @@ class LbotArmAdapter:
         if not _LBOT_API_AVAILABLE:
             logger.error("Lbot API not available")
             return False
-        self._robot = _LbotRobotFacade(self._host)
-        success = self._robot.connect(timeout=timeout)
+        robot = _LbotRobotFacade(self._host)
+        try:
+            success = robot.connect(timeout=timeout)
+        except Exception:
+            logger.exception("Exception during Lbot connect")
+            success = False
         if success:
+            self._robot = robot
             self._connected = True
             logger.info("Connected to Lbot at %s", self._host)
         else:
-            self._robot = None
+            try:
+                robot.disconnect()
+            except Exception:
+                pass
             logger.error("Failed to connect to Lbot at %s", self._host)
         return success
 
@@ -71,6 +79,16 @@ class LbotArmAdapter:
             self._robot.disconnect()
             self._connected = False
             logger.info("Disconnected from Lbot")
+
+    def enable_arm(self, enable: bool = True) -> bool:
+        if not self._connected or self._robot is None:
+            logger.error("Not connected to Lbot")
+            return False
+        try:
+            return self._robot.enable_arm(self._arm, enable)
+        except Exception:
+            logger.exception("Exception during enable_arm")
+            return False
 
     @property
     def connected(self) -> bool:

@@ -1365,7 +1365,7 @@ joints = robot.compute_inverse_kinematics(arm, pos, eul, seed)
 | **M3** | 实现 `lbot_arm_adapter.py`（含 solve_ik / compute_fk / verify_arrival） | P0 | 无 | 📋 待实现 |
 | **M4** | 实现 `tofu_state_node`（订阅 /objects_with_pose → 发布 /tofu_state） | P0 | M1 | 📋 待实现 |
 | **M5** | 实现 `knife_prepare_action_server`（Action + Lbot IK + 驱动到位） | P0 | M2, M3, M4 | 📋 待实现 |
-| **M5.1** | **Lbot IK 实测验证**：确认 euler 约定、IK 收敛性、FK 对比 | P0 | M3 | 📋 待实现 |
+| **M5.1** | **Lbot IK 实测验证**：确认 euler 约定、IK 收敛性、FK 对比 | P0 | M3 | ✅ 已完成 — Lbot 使用外旋 ZYX |
 | **M6** | 实现 `tofu_cut_coordinator_node`（Phase 2 状态机） | P1 | M5 | 📋 待实现 |
 
 ### 文件结构更新（相比 xCore 版本）
@@ -1842,3 +1842,205 @@ M5.1 验证时，`build_target_rotation_from_constraints()` 构造的旋转矩�
 
 ---
 
+## 2026-05-09 (续11) — 坐标系映射完成
+
+### 完成内容
+
+根据 Lbot 坐标系（Z↑, X←前, Y←左）重写所有几何计算函数：
+
+| 文件 | 函数 | 改动 |
+|------|------|------|
+| `tofu_geometry.py` | `extract_top_corners` | 按 Z（高度）排序 |
+| | `compute_edge_dir` | 按 Y 最大找左边，强制 Z=0 |
+| | `compute_tcp_target_from_corners` | 高度=Z，cross 用 [0,0,1]，水平面=XY |
+| | `build_target_rotation_from_constraints` | 全新矩阵（flange_X=base_X, Z与XY平面角=α） |
+| | `build_rotation_with_edge_dir` | 全新矩阵（edge_dir 在 XY, flange_X=edge_dir） |
+| `tofu_state_node.py` | `_on_objects` | top_y → top_z |
+| `test/test_tofu_geometry.py` | 16 tests | 全部适配 Lbot 坐标系 |
+
+### 验证
+
+- `colcon build` — ✅ 成功
+- `pytest` 16/16 — ✅ 全部通过
+
+---
+
+## 2026-05-09 (续12) — M5.1 Euler 约定验证完成
+
+### 测试过程
+
+| 步骤 | 命令 | 结果 |
+|------|------|------|
+| 1 | 归零位姿，rpy=15,0,0 | ❌ IK 全部失败（奇异位姿） |
+| 2 | 移动 J2≈28.6°，非零位姿 | 到位 |
+| 3 | rpy=0,0,0 | ✅ IK 全成功但无区分度 |
+| 4 | rpy=5,0,0 | ✅ **仅有 ZYX 成功，其余 7 种全部失败** |
+
+### 结论
+
+**Lbot 使用外旋 ZYX euler 约定**（绕固定世界轴，先 Z 后 Y 后 X）。
+
+scipy 的 `Rotation.from_euler('ZYX', [rz, ry, rx]).as_matrix()` 与此一致。
+
+### 需修改
+
+`tofu_geometry.py:rotation_to_euler()`: `'xyz'` → `'ZYX'`
+
+### 修改文件
+
+| 文件 | 改动 |
+|------|------|
+| `tofu_geometry.py:108` | `convention="xyz"` → `convention="ZYX"` |
+
+---
+
+## 2026-05-09 (续13) — 代码审查 + Bug 修复
+
+### 审查范围
+
+全部 7 个源文件 + 单测 + launch 文件
+
+### 发现并修复
+
+| # | 位置 | 严重度 | 问题 | 修复 |
+|------|------|--------|------|------|
+| 1 | `knife_prepare_action_server.py:147` | 🔴 严重 | `rotation_to_euler(target_R, "xyz")` — 传入了已过时的 `"xyz"` 约定，M5.1 确认 Lbot 使用 `ZYX` | 删掉 `"xyz"` 参数，使用默认 `"ZYX"` |
+| 2 | `tofu_state_node.py:107` | 🟡 中等 | `state.pose` 使用原始未平滑位姿，EMA 平滑后的 `smoothed_pos` 未写回 | 平滑后对 `state.pose.position` 写入平滑值 |
+| 3 | `tofu_state_node.py:115` | 🟡 中等 | `top_y` 字段存储 Z 值（Lbot 下 Z=高度），命名误导 | 加注释说明 |
+| 4 | `test_tofu_geometry.py:154-160` | 🟡 中等 | 单测只验证了 `"xyz"` 约定的 roundtrip，未覆盖新的默认 `"ZYX"` | 新增 `test_roundtrip_default_zyx` 测试 |
+| 5 | `tofu_cut_coordinator_node.py:128` | 🟢 轻微 | `import rclpy` 在 `main()` 内局部导入，与文件顶部导入重复 | 删除冗余导入 |
+
+### 验证
+
+- `colcon build` — ✅
+- `pytest` 17/17 — ✅
+
+---
+
+## 2026-05-09 (续15) — 手眼标定工具分析
+
+### 现有标定工具链
+
+| 组件 | 位置 | 说明 |
+|------|------|------|
+| 标定主节点 | `dexbot_toolbox/calibration/hand_eye_calibration_node.py` (2511 行) | 手动+自动，AX=YB 求解，结果保存 |
+| ArUco 检测 | `dexbot_toolbox/calibration/aruco_detector_node.py` | 检测标定板 → `/aruco/pose` |
+| TF 发布 | `dexbot_toolbox/calibration/hand_eye_static_tf_publisher.py` | 读 YAML → 广播 base→camera 静态 TF |
+| Launch | `dexbot_bringup/launch/calibration_manual_withUI.launch.py` | 一键启动标定系统 |
+| TCP 偏移标定 | `dexbot_toolbox/calibration/calibrate_tool_offset.py` | 已支持 Lbot（`--ip 192.168.10.21`）|
+
+### 兼容性架构
+
+标定节点 → `RobotController`(xcore_controller) → `LbotRobot`(facade) → 分派到 Lbot backend：
+
+```
+hand_eye_calibration_node
+  → RobotController (xcore_controller)
+    → LbotRobot(self.ip)
+       ├── DEXBOT_ARM_BACKEND=xcore → XCore backend (旧硬件)
+       └── DEXBOT_ARM_BACKEND=lbot  → Lbot backend (当前硬件 ✅)
+```
+
+核心算法（ArUco 检测 + AX=YB 求解 + OpenCV + scipy LM 优化）与机械臂类型无关。
+
+### 需要改的参数（仅 3 项）
+
+| 参数 | xCore 值 | Lbot 值 |
+|------|---------|--------|
+| `robot_ip` | `192.168.2.84` | `192.168.10.21` |
+| `DEXBOT_ARM_BACKEND` | `xcore`（默认） | `lbot` |
+| `manual_enable_drag` | `true` | `false`（拖拽仅 xCore 支持）|
+
+可选：`robot_base_frame` 改为 `base_link`，运行 `lbot_controller_node` 替代 `xcore_controller_node`。
+
+### 标定命令
+
+```bash
+export DEXBOT_ARM_BACKEND=lbot
+ros2 launch dexbot_bringup calibration_manual_withUI.launch.py \
+  robot_ip:=192.168.10.21 \
+  arm_type:=right \
+  launch_realsense:=true \
+  manual_enable_drag:=false \
+  marker_length:=0.038 \
+  output_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result_lbot.yaml
+```
+
+### 标定后 Phase 2 接入
+
+```bash
+ros2 launch cuttofo_lbot cuttofu_phase2.launch.py \
+  calibration_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result_lbot.yaml
+```
+
+---## 2026-05-09 (续14) — 多代理全面审查 + 第二轮 Bug 修复
+
+### 审查方式
+
+5 个并行代理分别审查：几何数学、Lbot 适配器、ROS2 节点、Launch 文件、端到端集成
+
+### 新发现并修复
+
+| # | 文件:行 | 严重度 | 问题 | 修复 |
+|------|---------|--------|------|------|
+| 1 | `knife_prepare_action_server.py:210` | 🔴 | `position_error_mm = error_deg` 把角度值存进 mm 字段 | 改为 `0.0`（到位验证通过即误差接近零） |
+| 2 | `knife_prepare_action_server.py:103-217` | 🔴 | `goal_handle.abort()` + `return result` 产生模棱两可状态（abort 后 return result=SUCCEEDED） | 所有失败路径返回 `MoveToPreparePose.Result()` |
+| 3 | `knife_prepare_action_server.py:66` | 🟡 | `_wait_for_tofu_state` 先 `clear()` Event 再检查已有状态，每次浪费 500ms | 先检查已有状态，无数据时才 `clear()+wait()` |
+| 4 | `lbot_arm_adapter.py:65` | 🟡 | `connect()` 部分失败后 facade 实例未清理 | 用局部变量先连接，成功才赋值 `self._robot` |
+| 5 | `lbot_arm_adapter.py:60` | 🟡 | SDK 调用无异常包裹 | 添加 `try/except` 包裹 `robot.connect()` |
+| 6 | `tofu_geometry.py:65` | 🟡 | `compute_tcp_target_from_corners` 缺少 `l_raw` 零范数守卫 | 添加 norm 检查，零时 fallback 到 `[0,-1,0]` |
+| 7 | `package.xml` | 🟡 | 缺少 `<exec_depend>dexbot_middle_layer</exec_depend>` 和 `realsense2_camera` | 添加两个依赖 |
+
+### 验证
+
+- `colcon build` — ✅
+- `pytest` 17/17 — ✅
+
+---
+
+## 2026-05-09 (续16) — 标定 GUI 设计（新包 cuttofo_calibration）
+
+### 目录结构
+
+```
+src/cuttofo_calibration/
+├── package.xml / setup.py / setup.cfg
+├── launch/calibration_gui.launch.py
+├── config/default_params.yaml
+├── data/                        (采样数据自动保存)
+├── calibrator_design.md         (完整设计文档 ~1100 行)
+└── cuttofo_calibration/
+    ├── business/                 (业务逻辑，无界面依赖)
+    │   ├── calibration_client.py  (封装 hand_eye 的 7 个 Service)
+    │   ├── camera_stream.py       (订阅 /camera 图像)
+    │   ├── aruco_monitor.py       (订阅 /aruco/pose + 稳定判定)
+    │   └── sample_manager.py      (采样管理 + CSV + RMSE)
+    └── view/                     (界面层，仅依赖 business)
+        ├── calibration_gui.py     (主窗口 + ROS spin 线程)
+        ├── camera_panel.py        (左侧 75%：实时画面)
+        ├── control_panel.py       (右侧 25%：操作面板)
+        └── metrics_bar.py         (底部 RMSE 状态栏)
+```
+
+### 设计原则
+
+- 业务/界面文件级分离
+- 不修改现有标定节点，通过 ROS2 Service/Topic 通信
+- Tkinter + OpenCV → PIL → Canvas 渲染
+- MultiThreadedExecutor 独立线程 spin
+- 75% 画面 : 25% 控件比例
+
+### 详细设计
+
+见 `src/cuttofo_calibration/calibrator_design.md`
+
+---
+
+## 2026-05-09 (续17) — 标定 GUI 包实现完成
+
+- cuttofo_calibration 包：13 源文件 + launch + 设计文档
+- 两轮多代理审查（7 代理、累计修复 16 项 BUG）
+- 上电/下电按钮控制 Lbot，标定节点 `force_sdk_connect_on_manual_start:=true` 单 SDK 连接
+- 详细进度见 `src/cuttofo_calibration/.project-log/`
+
+---

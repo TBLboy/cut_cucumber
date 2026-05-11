@@ -1,0 +1,88 @@
+import threading
+import tkinter as tk
+from tkinter import ttk
+
+import rclpy
+from rclpy.executors import MultiThreadedExecutor
+
+from cuttofo_calibration.business.camera_stream import CameraStream
+from cuttofo_calibration.business.aruco_monitor import ArucoMonitor
+from cuttofo_calibration.business.calibration_client import CalibrationClient
+from cuttofo_calibration.business.sample_manager import SampleManager
+from cuttofo_calibration.view.camera_panel import CameraPanel
+from cuttofo_calibration.view.control_panel import ControlPanel
+from cuttofo_calibration.view.metrics_bar import MetricsBar
+
+
+class CalibrationGUI:
+    def __init__(self, root: tk.Tk, node: rclpy.node.Node):
+        self.root = root
+        self.node = node
+
+        node.declare_parameter("arm_host", "192.168.10.21")
+        arm_host = node.get_parameter("arm_host").get_parameter_value().string_value
+
+        self.calib = CalibrationClient(node)
+        self.camera = CameraStream(node)
+        self.aruco = ArucoMonitor(node)
+        self.samples = SampleManager(data_dir="data")
+
+        root.title("切豆腐标定工具 v1.0")
+        root.geometry("1280x720")
+        root.minsize(1024, 600)
+
+        pane = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
+        pane.pack(fill=tk.BOTH, expand=True)
+
+        self.cam_panel = CameraPanel(pane, self.camera, self.aruco)
+        pane.add(self.cam_panel, weight=75)
+
+        self.ctrl_panel = ControlPanel(pane, self.calib, self.samples,
+                                        self.aruco, node,
+                                        arm_host=arm_host)
+        pane.add(self.ctrl_panel, weight=25)
+
+        self.metrics = MetricsBar(root)
+        self.metrics.pack(side=tk.BOTTOM, fill=tk.X)
+
+        root.bind("<Return>", lambda e: self.ctrl_panel.on_record())
+        root.bind("<BackSpace>", lambda e: self.ctrl_panel.on_delete())
+        root.bind("<Alt-s>", lambda e: self.ctrl_panel.on_start())
+        root.bind("<Alt-c>", lambda e: self.ctrl_panel.on_compute())
+
+        self._refresh_interval = 33
+        self._schedule_refresh()
+
+    def _schedule_refresh(self):
+        try:
+            self.cam_panel.refresh()
+            self.ctrl_panel.refresh()
+            self.metrics.set_sample_count(self.samples.count)
+            result = self.calib.result
+            if result and isinstance(result, dict):
+                rmse = result.get("rmse", result.get("pos_rmse", 0))
+                rot = result.get("rot_rmse", 0)
+                self.metrics.set_rmse(float(rmse) * 1000, float(rot))
+        except Exception:
+            pass
+        self.root.after(self._refresh_interval, self._schedule_refresh)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = rclpy.create_node("calibration_gui_node")
+
+    executor = MultiThreadedExecutor()
+    executor.add_node(node)
+    spin_thread = threading.Thread(target=executor.spin, daemon=True)
+    spin_thread.start()
+
+    root = tk.Tk()
+    _app = CalibrationGUI(root, node)
+    root.mainloop()
+
+    rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

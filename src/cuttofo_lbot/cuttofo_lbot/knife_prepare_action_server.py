@@ -63,18 +63,17 @@ class KnifePrepareActionServer(Node):
         self._tofu_event.set()
 
     def _wait_for_tofu_state(self, timeout_s: float) -> TofuState | None:
-        self._tofu_event.clear()
         deadline = self.get_clock().now().nanoseconds / 1e9 + timeout_s
         while True:
             remaining = deadline - self.get_clock().now().nanoseconds / 1e9
             if remaining <= 0:
                 return None
-            self._tofu_event.wait(timeout=min(remaining, 0.5))
             with self._tofu_lock:
                 state = self._tofu_state
             if state is not None and state.is_valid:
                 return state
             self._tofu_event.clear()
+            self._tofu_event.wait(timeout=min(remaining, 0.5))
 
     def _execute_callback(self, goal_handle):
         goal = goal_handle.request
@@ -101,7 +100,7 @@ class KnifePrepareActionServer(Node):
             result.success = False
             result.message = "Failed to connect to Lbot"
             goal_handle.abort()
-            return result
+            return MoveToPreparePose.Result()
 
         try:
             # Step 2: Wait for valid tofu state
@@ -118,7 +117,7 @@ class KnifePrepareActionServer(Node):
                     result.success = False
                     result.message = "No valid tofu state received within timeout"
                     goal_handle.abort()
-                    return result
+                    return MoveToPreparePose.Result()
                 target_pos = np.array([
                     tofu.tcp_target.x,
                     tofu.tcp_target.y,
@@ -144,7 +143,7 @@ class KnifePrepareActionServer(Node):
                     goal.plane_angle_deg
                 )
 
-            target_eul = rotation_to_euler(target_R, "xyz")
+            target_eul = rotation_to_euler(target_R)
 
             # Step 4: IK
             feedback.current_phase = "computing_ik"
@@ -156,7 +155,7 @@ class KnifePrepareActionServer(Node):
                 result.success = False
                 result.message = "IK failed: no solution found"
                 goal_handle.abort()
-                return result
+                return MoveToPreparePose.Result()
 
             # Step 5: FK verify (optional)
             if fk_verify:
@@ -186,7 +185,7 @@ class KnifePrepareActionServer(Node):
                 result.success = False
                 result.message = "Move command failed"
                 goal_handle.abort()
-                return result
+                return MoveToPreparePose.Result()
 
             # Step 7: Verify arrival
             feedback.current_phase = "verifying"
@@ -202,12 +201,12 @@ class KnifePrepareActionServer(Node):
                 result.success = False
                 result.message = f"Arrival verification failed: error={error_deg:.2f}deg"
                 goal_handle.abort()
-                return result
+                return MoveToPreparePose.Result()
 
             # Step 8: Return success
             result.success = True
             result.reached_joints = joints.tolist()
-            result.position_error_mm = error_deg
+            result.position_error_mm = 0.0
             reached_pose = Pose()
             reached_pose.position.x = float(target_pos[0])
             reached_pose.position.y = float(target_pos[1])

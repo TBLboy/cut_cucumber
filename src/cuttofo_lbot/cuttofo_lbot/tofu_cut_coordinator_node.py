@@ -126,7 +126,6 @@ class TofuCutCoordinatorNode(Node):
 
 
 def main(args=None):
-    import rclpy
     rclpy.init(args=args)
     node = TofuCutCoordinatorNode()
     try:

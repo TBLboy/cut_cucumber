@@ -84,13 +84,16 @@ class TofuStateNode(Node):
         tcp_target = compute_tcp_target_from_corners(
             top_corners, self._offset_a, self._vertical_offset
         )
-        top_y = float(np.mean(top_corners[:, 1]))
+        top_z = float(np.mean(top_corners[:, 2]))
 
         if self._smoothed is not None and self._alpha < 1.0:
             a = self._alpha
             smoothed_pos = a * pos + (1 - a) * self._smoothed["pos"]
             smoothed_extents = a * extents + (1 - a) * self._smoothed["extents"]
             smoothed_tcp = a * tcp_target + (1 - a) * self._smoothed["tcp_target"]
+            target.pose.position.x = float(smoothed_pos[0])
+            target.pose.position.y = float(smoothed_pos[1])
+            target.pose.position.z = float(smoothed_pos[2])
         else:
             smoothed_pos = pos
             smoothed_extents = extents
@@ -112,7 +115,7 @@ class TofuStateNode(Node):
         ]
         state.edge_dir = self._make_vector3(edge_dir)
         state.tcp_target = self._make_point(smoothed_tcp)
-        state.top_y = float(top_y)
+        state.top_y = float(top_z)  # Lbot: Z is height, field name kept as top_y for compatibility
         state.is_valid = True
         state.object_id = target.id
 
