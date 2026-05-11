@@ -1278,3 +1278,78 @@ P2: 端到端测试
 
 等待用户确认迁移方案后，开始按步骤实施。
 
+---
+
+## 2026-05-11 - M1-M6 迁移实施完成
+
+### 工作内容
+
+按照迁移方案 M1→M6 完成了所有代码实现。
+
+### 新增文件
+
+| 文件 | 行数 | 说明 |
+|------|------|------|
+| `cuttofo_xcore/cuttofo_xcore/tofu_geometry.py` | 113 | xCore Y↑ 坐标系适配版 |
+| `cuttofo_xcore/cuttofo_xcore/xcore_arm_adapter.py` | 266 | ROS2 Service 封装 (GetRobotState, MoveJoints) |
+| `cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py` | 183 | xCore Action Server |
+| `cuttofo_xcore/cuttofo_xcore/tofu_state_node.py` | 177 | 豆腐状态节点 xCore 版 |
+| `cuttofo_xcore/cuttofo_xcore/tofu_cut_coordinator_node.py` | 141 | Phase 2 协调节点 xCore 版 |
+| `cuttofo_xcore/launch/cuttofu_phase2.launch.py` | 157 | 一键启动文件 |
+
+### 修改文件
+
+| 文件 | 修改 |
+|------|------|
+| `setup.py` | 添加 3 个 console_scripts + launch data_files |
+| `package.xml` | 添加依赖: cuttofo_lbot_interfaces, dexbot_interfaces_mid, sensor_msgs, std_msgs |
+
+### 编译与验证
+
+- `colcon build --packages-select cuttofo_xcore`: ✅ 通过
+- `python3 -m py_compile`: 5 个文件全部 ✅
+- `ros2 launch cuttofo_xcore cuttofu_phase2.launch.py --show-args`: ✅
+
+### 旋转矩阵数学验证
+
+| 测试项 | 结果 |
+|--------|------|
+| `build_target_rotation_from_constraints(40°)` | det=1.0, ortho err=1.6e-16 ✅ |
+| `tcp_y = [1,0,0]` (刀脊 = base X) | ✅ |
+| `z_axis vs XZ plane = 40°` | ✅ |
+| `build_rotation_with_edge_dir(30°, XZ 45°)` | det=1.0, ortho err=2.2e-16 ✅ |
+| `extract_top_corners` Y↑ 正确 | ✅ |
+
+### 下一步
+
+代码审查 (检查逻辑错误和潜在 bug)。
+
+---
+
+## 2026-05-11 - 全面代码审查 (Code Review)
+
+### 发现问题
+
+| # | 严重度 | 文件:行 | 问题 |
+|---|--------|---------|------|
+| 1 | 严重 | `xcore_arm_adapter.py:89,219` | `self._node.executor.spin_until_future_complete()` — executor 可能为 None，应改为 `rclpy.spin_until_future_complete(self._node, future)` |
+| 2 | 严重 | `knife_prepare_action_server.py` | 缺少 `enable_arm` 步骤，机械臂不会运动 |
+| 3 | 严重 | `xcore_arm_adapter.py:137` | IK 种子只有 ~23 个（20 random），`prepare_pose_selector.py` 用 80+ |
+| 4 | 中等 | `xcore_arm_adapter.py:33-41` | 死代码 `_JOINT_BOUNDS_RAD`，未被使用 |
+| 5 | 中等 | `xcore_arm_adapter.py:5` | 未使用导入 `from pathlib import Path` |
+| 6 | 轻微 | `xcore_arm_adapter.py:208-211` | `accel` 参数定义但未传入 service request |
+| 7 | 轻微 | `tofu_geometry.py:67` | 接近方向 `l_raw[2] > 0` 依赖物理布置，需实机验证 |
+
+### 修复内容
+
+| # | 文件 | 修改 |
+|---|------|------|
+| 1 | `xcore_arm_adapter.py` | `self._node.executor.spin_until_future_complete()` → `rclpy.spin_until_future_complete(self._node, future)` (3处) |
+| 2 | `xcore_arm_adapter.py` + `action_server.py` | 新增 `enable_arm()` 方法 (EnableArm Service) + action server 中调用 |
+| 3 | `xcore_arm_adapter.py` | IK 种子数从 `num_retries`(20) 改为 `max(num_retries, 80)` |
+| 4 | `xcore_arm_adapter.py` | 移除死代码 `_JOINT_BOUNDS_RAD` |
+| 5 | `xcore_arm_adapter.py` | 移除未使用导入 `Path`，添加 `import rclpy` + `EnableArm` |
+| 6 | `xcore_arm_adapter.py` + `action_server.py` + `launch.py` | 移除 `accel` 参数（xCore controller 内部自动计算） |
+| 7 | `tofu_geometry.py` | 添加注释说明接近方向依赖物理布置 |
+
+编译: `colcon build` ✅ | py_compile: 全部 ✅

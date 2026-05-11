@@ -1,0 +1,255 @@
+from __future__ import annotations
+
+import logging
+import time
+from typing import List, Optional, Tuple
+
+import numpy as np
+import rclpy
+from rclpy.node import Node
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation as R
+
+from dexbot_interfaces_low.srv import EnableArm, GetRobotState, MoveJoints
+from cuttofo_xcore.offline_urdf_kinematics import OfflineURDFKinematics
+
+logger = logging.getLogger(__name__)
+
+_URDF_PATH = (
+    "/home/tbl/Project/dexbot_ros2_ws/src/"
+    "ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf"
+)
+
+_ACTIVE_JOINT_NAMES = [
+    "AR5-5_07R-W4C1C1_joint_1",
+    "AR5-5_07R-W4C1C1_joint_2",
+    "AR5-5_07R-W4C1C1_joint_3",
+    "AR5-5_07R-W4C1C1_joint_4",
+    "AR5-5_07R-W4C1C1_joint_5",
+    "AR5-5_07R-W4C1C1_joint_6",
+    "AR5-5_07R-W4C1C1_joint_7",
+]
+
+_Q_HOME = np.deg2rad([0.0, -30.0, 0.0, 60.0, 0.0, 45.0, 0.0])
+_SAFETY_MARGIN_RAD = np.deg2rad(15.0)
+
+
+class XcoreArmAdapter:
+    def __init__(self, node: Node, namespace: str = "/arm_r"):
+        self._node = node
+        base_ns = namespace.rstrip("/")
+
+        self._get_state_cli = node.create_client(
+            GetRobotState, f"{base_ns}/robot/get_state"
+        )
+        self._move_joints_cli = node.create_client(
+            MoveJoints, f"{base_ns}/robot/move_joints"
+        )
+        self._enable_arm_cli = node.create_client(
+            EnableArm, f"{base_ns}/robot/enable_arm"
+        )
+
+        self._kin: Optional[OfflineURDFKinematics] = None
+        self._connected = False
+
+    def connect(self, timeout: float = 10.0) -> bool:
+        if self._connected:
+            return True
+        state_ok = self._get_state_cli.wait_for_service(timeout_sec=timeout)
+        joints_ok = self._move_joints_cli.wait_for_service(timeout_sec=timeout)
+        enable_ok = self._enable_arm_cli.wait_for_service(timeout_sec=timeout)
+        if not state_ok or not joints_ok or not enable_ok:
+            logger.error("xCore services not available")
+            return False
+        self._kin = OfflineURDFKinematics(
+            urdf_path=_URDF_PATH,
+            active_joint_names=_ACTIVE_JOINT_NAMES,
+        )
+        self._connected = True
+        logger.info("Connected to xCore services at %s", self._node.get_name())
+        return True
+
+    def disconnect(self):
+        self._connected = False
+        logger.info("Disconnected from xCore services")
+
+    @property
+    def connected(self) -> bool:
+        return self._connected
+
+    def enable_arm(self, enable: bool = True) -> bool:
+        if not self._connected:
+            logger.error("Not connected to xCore services")
+            return False
+        try:
+            req = EnableArm.Request()
+            req.enable = enable
+            future = self._enable_arm_cli.call_async(req)
+            rclpy.spin_until_future_complete(self._node, future, timeout_sec=5.0)
+            resp = future.result()
+            if resp is None or not resp.success:
+                logger.error("EnableArm failed: %s", resp.message if resp else "no response")
+                return False
+            return True
+        except Exception:
+            logger.exception("Exception during enable_arm")
+            return False
+
+    def _call_get_state(self) -> Optional[GetRobotState.Response]:
+        req = GetRobotState.Request()
+        future = self._get_state_cli.call_async(req)
+        rclpy.spin_until_future_complete(self._node, future, timeout_sec=2.0)
+        resp = future.result()
+        if resp is None or not resp.success:
+            logger.error("GetRobotState failed")
+            return None
+        return resp
+
+    def get_pose(self) -> Optional[Tuple[Tuple[float, ...], Tuple[float, ...]]]:
+        resp = self._call_get_state()
+        if resp is None:
+            return None
+        p = resp.cartesian_pose.position
+        pos = (float(p.x), float(p.y), float(p.z))
+
+        q = resp.cartesian_pose.orientation
+        quat = [float(q.x), float(q.y), float(q.z), float(q.w)]
+        eul = tuple(float(v) for v in R.from_quat(quat).as_euler("xyz"))
+
+        return pos, eul
+
+    def get_joints(self) -> Optional[np.ndarray]:
+        resp = self._call_get_state()
+        if resp is None:
+            return None
+        joints = list(resp.joint_positions)
+        if len(joints) != 7:
+            logger.error("GetRobotState returned %d joints, expected 7", len(joints))
+            return None
+        return np.array(joints)
+
+    def compute_fk(
+        self, joints: np.ndarray
+    ) -> Optional[Tuple[Tuple[float, ...], Tuple[float, ...]]]:
+        if self._kin is None:
+            logger.error("OfflineURDFKinematics not initialized")
+            return None
+        T = self._kin.fk_matrix(joints)
+        pos = tuple(float(v) for v in T[:3, 3])
+        eul = tuple(float(v) for v in R.from_matrix(T[:3, :3]).as_euler("xyz"))
+        return pos, eul
+
+    def solve_ik(
+        self,
+        target_pos: np.ndarray,
+        target_eul: np.ndarray,
+        seed_joints: Optional[np.ndarray] = None,
+        num_retries: int = 20,
+    ) -> Optional[np.ndarray]:
+        if self._kin is None:
+            logger.error("OfflineURDFKinematics not initialized")
+            return None
+
+        target_pos = np.asarray(target_pos, dtype=float)
+        target_eul = np.asarray(target_eul, dtype=float)
+        target_R = R.from_euler("xyz", target_eul).as_matrix()
+
+        lower, upper = self._kin.joint_bounds()
+        lower_safe = lower + _SAFETY_MARGIN_RAD
+        upper_safe = upper - _SAFETY_MARGIN_RAD
+        joint_center = 0.5 * (lower_safe + upper_safe)
+        half_range = 0.5 * (upper_safe - lower_safe)
+
+        def _residual(q):
+            T = self._kin.fk_matrix(q)
+            pos = T[:3, 3]
+            R_now = T[:3, :3]
+            pos_err = pos - target_pos
+            rot_err = R.from_matrix(target_R.T @ R_now).as_rotvec()
+            center_err = (q - joint_center) / half_range
+            return np.concatenate([
+                100.0 * pos_err,
+                10.0 * rot_err,
+                0.005 * center_err,
+            ])
+
+        if seed_joints is None:
+            seed_joints = self.get_joints()
+        if seed_joints is None:
+            seed_joints = _Q_HOME.copy()
+
+        seeds: List[np.ndarray] = [
+            np.clip(seed_joints, lower_safe, upper_safe),
+            np.clip(_Q_HOME, lower_safe, upper_safe),
+            joint_center.copy(),
+        ]
+        rng = np.random.default_rng()
+        for _ in range(max(num_retries, 80)):
+            seeds.append(rng.uniform(lower_safe, upper_safe))
+
+        for q_seed in seeds:
+            result = least_squares(
+                _residual,
+                q_seed,
+                bounds=(lower_safe, upper_safe),
+                max_nfev=2000,
+                xtol=1e-10,
+                ftol=1e-10,
+                gtol=1e-10,
+            )
+            if not result.success:
+                continue
+
+            q = result.x
+            T = self._kin.fk_matrix(q)
+            pos = T[:3, 3]
+            rot_err = float(
+                np.linalg.norm(R.from_matrix(target_R.T @ T[:3, :3]).as_rotvec())
+            )
+            pos_err = float(np.linalg.norm(pos - target_pos))
+
+            if pos_err < 1e-4 and rot_err < np.deg2rad(0.1):
+                return q
+
+        logger.error("IK failed after %d attempts", len(seeds))
+        return None
+
+    def move_to_joints(
+        self,
+        target_joints: np.ndarray,
+        speed: float = 0.3,
+        block: bool = True,
+    ) -> bool:
+        req = MoveJoints.Request()
+        req.target_joints = list(map(float, target_joints))
+        req.speed = float(speed)
+        req.label = "prepare_pose"
+
+        future = self._move_joints_cli.call_async(req)
+        if block:
+            rclpy.spin_until_future_complete(self._node, future, timeout_sec=60.0)
+        resp = future.result()
+        if resp is None or not resp.success:
+            logger.error("MoveJoints failed: %s", resp.message if resp else "no response")
+            return False
+        return True
+
+    def verify_arrival(
+        self,
+        target_joints: np.ndarray,
+        tolerance_deg: float = 2.0,
+        timeout_s: float = 10.0,
+    ) -> Tuple[bool, float]:
+        start = time.time()
+        max_error_deg = float("inf")
+        while time.time() - start < timeout_s:
+            current = self.get_joints()
+            if current is None:
+                time.sleep(0.1)
+                continue
+            error_rad = float(np.max(np.abs(current - target_joints)))
+            max_error_deg = float(np.rad2deg(error_rad))
+            if max_error_deg < tolerance_deg:
+                return True, max_error_deg
+            time.sleep(0.1)
+        return False, max_error_deg
