@@ -3,6 +3,7 @@ import os
 import threading
 import tkinter as tk
 from tkinter import ttk
+from datetime import datetime
 
 import rclpy
 from rclpy.executors import MultiThreadedExecutor
@@ -30,6 +31,20 @@ class CalibrationGUI:
             format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
             datefmt="%H:%M:%S",
         )
+
+        pkg_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        log_dir = os.path.join(pkg_root, "log")
+        os.makedirs(log_dir, exist_ok=True)
+        log_file = os.path.join(
+            log_dir,
+            f"calibration_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.log",
+        )
+        fh = logging.FileHandler(log_file, encoding="utf-8")
+        fh.setFormatter(logging.Formatter(
+            "%(asctime)s [%(name)s] %(levelname)s: %(message)s"
+        ))
+        logging.getLogger().addHandler(fh)
+        logger.info("日志文件: %s", log_file)
 
         node.declare_parameter("arm_host", "192.168.2.161")
         node.declare_parameter("arm_r_ip", "192.168.2.161")

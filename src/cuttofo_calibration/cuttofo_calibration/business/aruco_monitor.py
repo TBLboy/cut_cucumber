@@ -50,8 +50,9 @@ class ArucoMonitor:
 
     @property
     def is_stable(self) -> bool:
-        if len(self._pose_window) < self._stability_window:
+        window = list(self._pose_window)
+        if len(window) < self._stability_window:
             return False
-        arr = np.array(self._pose_window)
+        arr = np.array(window)
         std = float(np.mean(np.std(arr, axis=0)))
         return std < self._stability_threshold

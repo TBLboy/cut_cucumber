@@ -68,7 +68,6 @@ class CameraPanel(ttk.Frame):
             processed = self._process_frame(raw.copy())
             with self._frame_lock:
                 self._processed_frame = processed
-            time.sleep(0.03)
 
     def _process_frame(self, frame: np.ndarray) -> np.ndarray:
         mode = self._current_mode

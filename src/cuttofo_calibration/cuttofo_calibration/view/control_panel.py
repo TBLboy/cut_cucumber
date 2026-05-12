@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import math
 import os
+import threading
+import time
 import tkinter as tk
 from tkinter import ttk, filedialog
 from datetime import datetime
@@ -31,6 +33,10 @@ class ControlPanel(ttk.Frame):
         self._arm_side = arm_side
         self._arm = XcoreDragController(host=arm_host, arm=arm_side)
         self._last_result: dict | None = None
+        self._cached_joints: tuple[float, ...] | None = None
+        self._joints_run = True
+        self._joints_thread = threading.Thread(target=self._joints_worker, daemon=True)
+        self._joints_thread.start()
 
         logger.info("ControlPanel 初始化: arm_side=%s, arm_host=%s, arm_r_ip=%s, arm_l_ip=%s",
                     arm_side, arm_host, arm_r_ip, arm_l_ip)
@@ -149,6 +155,20 @@ class ControlPanel(ttk.Frame):
             logger.info("切换机械臂: side=%s, ip=%s", new_side, new_ip)
             self._reset_connection()
 
+    def _joints_worker(self):
+        while self._joints_run:
+            arm = self._arm
+            if arm.connected:
+                try:
+                    joints = arm.get_joints()
+                    if joints is not None and len(joints) >= 7:
+                        self._cached_joints = tuple(joints)
+                except Exception:
+                    pass
+            else:
+                self._cached_joints = None
+            time.sleep(0.1)
+
     def on_reconnect(self):
         new_ip = self._ip_entry.get().strip()
         if new_ip:
@@ -246,7 +266,7 @@ class ControlPanel(ttk.Frame):
             for lbl in self._joint_labels:
                 lbl.configure(foreground="gray")
             return
-        joints = self._arm.get_joints()
+        joints = self._cached_joints
         if joints is None or len(joints) < 7:
             for lbl in self._joint_labels:
                 lbl.configure(foreground="orange")

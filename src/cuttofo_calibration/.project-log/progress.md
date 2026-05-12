@@ -419,3 +419,104 @@ colcon build --packages-select cuttofo_calibration ✅
 | 文件 | 改动 |
 |------|------|
 | `business/sample_manager.py` | 重写 `compute_hand_eye()` 算法 |
+
+---
+
+## 2026-05-12 — GUI 性能优化：线程架构重构
+
+### 问题
+
+- 标定 GUI 画面卡顿、ArUco 坐标轴滞后、整体响应慢
+- 调试模式画面经常卡住
+
+### 根因分析
+
+| 问题 | 根因 | 影响 |
+|------|------|------|
+| **关节角度刷新阻塞 GUI** | `_refresh_joints()` 在主线程每 33ms 调用 xCore SDK `get_joints()` — 网络请求可能阻塞 50-100ms | GUI 事件循环被阻塞，画面冻结 |
+| **工作线程固定 sleep** | `_worker_loop` 有固定 `time.sleep(0.03)`，即使 CPU 空闲也限制帧率 | 处理超时时帧率骤降 |
+| **ROS 回调堆积** | 主线程被阻塞时，ROS 回调排队堆积 | ArUco 位姿更新滞后 |
+
+### 修复内容
+
+#### 1. control_panel.py — 关节角度后台线程化
+
+```python
+# 新增：
+self._cached_joints: tuple[float, ...] | None = None
+self._joints_run = True
+self._joints_thread = threading.Thread(target=self._joints_worker, daemon=True)
+
+# 后台线程：
+def _joints_worker(self):
+    while self._joints_run:
+        if arm.connected:
+            joints = arm.get_joints()    # SDK 调用在后台
+            self._cached_joints = tuple(joints)
+        else:
+            self._cached_joints = None   # 断连时清缓存
+        time.sleep(0.1)                  # 10Hz
+
+# 主线程 refresh_joints：
+def _refresh_joints(self):
+    joints = self._cached_joints        # 直接读缓存，零阻塞
+    ...
+```
+
+#### 2. camera_panel.py — 工作线程事件驱动
+
+```python
+# 之前：固定 sleep(0.03)，帧率上限 28fps
+# 之后：无 sleep，有帧立即处理
+
+def _worker_loop(self):
+    while self._running:
+        raw = self._camera.get_latest_frame()
+        if raw is None:
+            time.sleep(0.01)
+            continue
+        processed = self._process_frame(raw.copy())
+        with self._frame_lock:
+            self._processed_frame = processed
+```
+
+### 编译
+
+```
+colcon build --packages-select cuttofo_calibration ✅
+```
+
+### 文件改动
+
+| 文件 | 改动 |
+|------|------|
+| `view/control_panel.py` | 新增 `_joints_worker` 线程 + `_cached_joints` 缓存；`_refresh_joints` 改为读缓存 |
+| `view/camera_panel.py` | 移除 `time.sleep(0.03)`，工作线程事件驱动 |
+
+---
+
+## 2026-05-12 — 日志持久化 + Bug 修复
+
+### 日志持久化
+
+启动时自动在 `cuttofo_calibration/log/` 创建带时间戳的日志文件，与终端实时输出同步：
+
+```
+log/
+└── calibration_2026-05-12_17-41-38.log
+```
+
+**改动**: `view/calibration_gui.py` — 在 `logging.basicConfig` 后添加 `FileHandler`，写入 `log/` 目录，格式含完整时间戳。
+
+### Bug 修复
+
+`_joints_worker` 中 `time.sleep(0.1)` 缺少 `import time`，线程启动即崩溃导致关节角度一直显示黄色 `--`。
+
+**改动**: `view/control_panel.py` — 添加 `import time`。
+
+### 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `view/calibration_gui.py` | 新增 `from datetime import datetime`；`logging.FileHandler` 写入 `log/` 目录 |
+| `view/control_panel.py` | 添加 `import time` |

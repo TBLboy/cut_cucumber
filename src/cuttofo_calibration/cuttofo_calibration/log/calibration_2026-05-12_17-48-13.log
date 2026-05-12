@@ -1,0 +1,17 @@
+2026-05-12 17:48:13,861 [cuttofo_calibration.view.calibration_gui] INFO: 日志文件: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/log/calibration_2026-05-12_17-48-13.log
+2026-05-12 17:48:13,862 [cuttofo_calibration.view.calibration_gui] INFO: 参数: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 17:48:13,884 [cuttofo_calibration.view.control_panel] INFO: ControlPanel 初始化: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 17:48:13,902 [cuttofo_calibration.business.sample_manager] INFO: 加载 0 个保存采样: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data/samples.json
+2026-05-12 17:48:13,902 [cuttofo_calibration.view.calibration_gui] INFO: GUI 初始化完成, data_dir=/home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data
+2026-05-12 17:48:14,824 [cuttofo_calibration.business.xcore_drag_controller] INFO: XcoreDragController connected to 192.168.2.161
+2026-05-12 17:48:14,825 [cuttofo_calibration.view.control_panel] INFO: 机械臂连接成功: 192.168.2.161
+2026-05-12 17:48:44,062 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag enabled (space=DragParameterSpace.cartesianSpace, type=DragParameterType.freely, button=True)
+2026-05-12 17:48:44,063 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已开启
+2026-05-12 17:48:45,834 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag disabled, arm powered on
+2026-05-12 17:48:45,835 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已关闭，机械臂已上电
+2026-05-12 17:48:49,096 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.558159, -0.055186, 0.460983) eul=(-1.643108, -0.052402, -1.771790)
+2026-05-12 17:48:49,097 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 17:49:03,878 [cuttofo_calibration.view.control_panel] INFO: 手动重连: ip=192.168.2.161
+2026-05-12 17:49:04,474 [cuttofo_calibration.business.xcore_drag_controller] INFO: XcoreDragController disconnected
+2026-05-12 17:49:05,057 [cuttofo_calibration.business.xcore_drag_controller] INFO: XcoreDragController connected to 192.168.2.161
+2026-05-12 17:49:05,057 [cuttofo_calibration.view.control_panel] INFO: 机械臂连接成功: 192.168.2.161
