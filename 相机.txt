@@ -73,3 +73,23 @@ ros2 launch dexbot_bringup calibration_manual_withUI.launch.py \
   marker_length:=0.038 \
   auto_joint_perturb_scale:=0.5 \
   output_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result_new.yaml
+
+# =====================================================
+# execute_prepare_pose — 实机执行约束求解
+# =====================================================
+# Terminal 1: 先启动控制器节点
+ros2 run dexbot_bottom_layer xcore_controller_node \
+  --ros-args -p robot_ip:=192.168.2.161 -p arm_side:=right
+
+# Terminal 2: 执行约束求解（法兰坐标系，link7）
+ros2 run cuttofo_xcore execute_prepare_pose \
+  --x 0.35 --y 0.10 --z 0.40 \
+  --plane-angle-deg 40
+
+# 只调姿态（不传 xyz 则保持当前法兰位置）
+ros2 run cuttofo_xcore execute_prepare_pose \
+  --plane-angle-deg 40
+
+# 先 dry-run 预览再运动
+ros2 run cuttofo_xcore execute_prepare_pose \
+  --x 0.35 --y 0.10 --z 0.40 --dry-run

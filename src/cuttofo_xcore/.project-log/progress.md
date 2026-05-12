@@ -1459,4 +1459,74 @@ cuttofo_xcore/
 ├── setup.py
 └── .project-log/
 ```
+
+---
+
+## 2026-05-12 — 新增 execute_prepare_pose 实机执行脚本
+
+### 目标
+
+将 `prepare_pose_selector.py` 的离线 IK 寻优逻辑迁移到真实 xCore 机械臂上执行，支持指定/保持 TCP 位置 + 平面角约束 + 切预览打分 + 自动运动。
+
+### 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| `cuttofo_xcore/execute_prepare_pose.py` | 实机执行脚本：连 xCore → IK 多候选求解 → 预览评分 → 自动运动 |
+
+### 修改文件
+
+| 文件 | 改动 |
+|------|------|
+| `setup.py` | 新增 `execute_prepare_pose` entry_point |
+
+### 功能
+
+- `--x --y --z` 指定目标位置；不传则保持当前 TCP 位置（只调姿态）
+- `--plane-angle-deg` 平面角约束（默认 40°）
+- 完整复用 `prepare_pose_selector.py` 的 IK 多候选 + 切预览打分逻辑
+- `--dry-run` 预览而不实际运动
+- `--arm-side left\|right` 支持左右臂（默认 right）
+
+### 前置条件
+
+```
+Terminal 1: xcore_controller_node
+ros2 run dexbot_bottom_layer xcore_controller_node \
+  --ros-args -p robot_ip:=192.168.2.161 -p arm_side:=right
+
+Terminal 2: execute_prepare_pose
+ros2 run cuttofo_xcore execute_prepare_pose --x 0.35 --y 0.10 --z 0.40 --plane-angle-deg 40
+```
+
+### 编译
+
+```
+colcon build --packages-select cuttofo_xcore ✅
+
+---
+
+## 2026-05-12 — 实机验证 + 参数同步
+
+### 实机验证结果
+
+`execute_prepare_pose` 在 xCore 右臂（IP 192.168.2.161）上验证通过：
+
+- 法兰坐标系控制逻辑正确 ✅
+- `build_target_rotation_from_constraints` 约束（刀脊朝前 + 平面角）在真机上行为与仿真一致 ✅
+- ROS2 Service（`/robot/get_state`、`/robot/move_joints`、`/robot/enable_arm`）连接正常 ✅
+- TCP→法兰位置转换（含 URDF joint_tcp + tool_offset）正确 ✅
+
+### 参数默认值同步
+
+| 参数 | 修改前 | 修改后 | 说明 |
+|------|--------|--------|------|
+| `--candidate-count` | 80 | **240** | 与仿真脚本一致 |
+| `--preview-steps` | 8 | **15** | 与仿真脚本一致 |
+
+### 编译
+
+```
+colcon build --packages-select cuttofo_xcore ✅
+```
 ```

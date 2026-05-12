@@ -1,4 +1,9 @@
+"""控制面板"""
+
+from __future__ import annotations
+
 import logging
+import math
 import os
 import tkinter as tk
 from tkinter import ttk, filedialog
@@ -47,6 +52,14 @@ class ControlPanel(ttk.Frame):
         self._btn_reconnect.pack(side=tk.RIGHT)
         ip_frame.pack(fill=tk.X, pady=(2, 0))
         arm_select_frame.pack(fill=tk.X, pady=(0, 5))
+
+        joint_frame = ttk.LabelFrame(self, text="关节角度", padding=5)
+        self._joint_labels: list[ttk.Label] = []
+        for i in range(7):
+            lbl = ttk.Label(joint_frame, text=f"J{i+1}: ---\N{DEGREE SIGN}", width=12, anchor=tk.W)
+            lbl.grid(row=i // 4, column=i % 4, padx=1, pady=1, sticky=tk.W)
+            self._joint_labels.append(lbl)
+        joint_frame.pack(fill=tk.X, pady=(0, 5))
 
         arm_ctrl_frame = ttk.LabelFrame(self, text="机械臂控制", padding=5)
         self._arm_status_label = ttk.Label(arm_ctrl_frame, text="● 未连接", foreground="gray")
@@ -225,6 +238,25 @@ class ControlPanel(ttk.Frame):
         self._progress["maximum"] = max_n
         self._progress["value"] = n
         self._progress_label.configure(text=f"{n}/{max_n}")
+
+        self._refresh_joints()
+
+    def _refresh_joints(self):
+        if not self._arm.connected:
+            for lbl in self._joint_labels:
+                lbl.configure(foreground="gray")
+            return
+        joints = self._arm.get_joints()
+        if joints is None or len(joints) < 7:
+            for lbl in self._joint_labels:
+                lbl.configure(foreground="orange")
+            return
+        for i in range(7):
+            deg = math.degrees(joints[i])
+            self._joint_labels[i].configure(
+                text=f"J{i+1}: {deg:.1f}\N{DEGREE SIGN}",
+                foreground="black",
+            )
 
     def _max(self) -> int:
         try:

@@ -233,6 +233,30 @@ colcon build --packages-select cuttofo_calibration ✅
 
 ---
 
+## 2026-05-12（后续）— 实时关节角度显示
+
+### 目标
+
+在 GUI 中实时显示机械臂 7 个关节角度（°），方便监控机械臂姿态。
+
+### 改动
+
+仅修改 `view/control_panel.py`：
+
+1. **新增关节角度 LabelFrame** — 放在"机械臂选择"和"机械臂控制"之间，用 grid 排版 4+3 列显示 J1~J7
+2. **`_refresh_joints()` 方法** — 每 33ms 调用 `self._arm.get_joints()`，弧度转角度实时更新
+   - 已连接 → 黑色显示 `J1: -12.3°` 等
+   - 未连接 → 灰色
+   - 读取失败 → 橙色
+3. **头部新增 `from __future__ import annotations`** 和 `import math`
+
+### 编译
+
+```
+colcon build --packages-select cuttofo_calibration ✅
+```
+---
+
 ## 2026-05-12 — 代码审查 + Bug 修复
 
 ### 目标
