@@ -24,6 +24,12 @@ def _setup_sdk_path():
     if xcore_sdk_root.is_dir():
         os.environ.setdefault("DEXBOT_XCORE_SDK_ROOT", str(xcore_sdk_root))
 
+    sdk_linux = xcore_sdk_root / "Release" / "linux"
+    if sdk_linux.is_dir():
+        p = str(sdk_linux)
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
     if arm_api_python.is_dir():
         p = str(arm_api_python)
         if p not in sys.path:
@@ -32,7 +38,8 @@ def _setup_sdk_path():
 
 _setup_sdk_path()
 
-from lbot.lbot_robot import LbotArm, LbotPosition, LbotRobot
+import xCoreSDK_python as _xcore
+from lbot.lbot_robot import LbotArm, LbotRobot
 
 
 class XcoreDragController:
@@ -84,26 +91,24 @@ class XcoreDragController:
             return False
 
         try:
-            from lbot.lbot_api import (
-                DragParameterSpace, DragParameterType,
-                NrtCommandMode, ManualMode, AutomaticMode,
-            )
+            raw = self._robot._robot
+            ec: dict = {}
 
-            self._robot.set_motion_control_mode(NrtCommandMode)
-            self._robot.set_operate_mode(ManualMode)
+            raw.setMotionControlMode(_xcore.MotionControlMode.NrtCommandMode, ec)
+            raw.setOperateMode(_xcore.OperateMode.manual, ec)
             self._robot.enable_arm(self._arm, False)
 
             trials = [
-                (DragParameterSpace.cartesianSpace, DragParameterType.freely, True),
-                (DragParameterSpace.cartesianSpace, DragParameterType.freely, False),
-                (DragParameterSpace.jointSpace, DragParameterType.freely, True),
-                (DragParameterSpace.jointSpace, DragParameterType.freely, False),
+                (_xcore.DragParameterSpace.cartesianSpace, _xcore.DragParameterType.freely, True),
+                (_xcore.DragParameterSpace.cartesianSpace, _xcore.DragParameterType.freely, False),
+                (_xcore.DragParameterSpace.jointSpace, _xcore.DragParameterType.freely, True),
+                (_xcore.DragParameterSpace.jointSpace, _xcore.DragParameterType.freely, False),
             ]
             for space, drag_type, no_button in trials:
-                ec: dict = {}
+                trial_ec: dict = {}
                 try:
-                    self._robot._robot.enableDrag(space, drag_type, ec, no_button)
-                    if ec.get("ec", -1) == 0:
+                    raw.enableDrag(space, drag_type, trial_ec, no_button)
+                    if trial_ec.get("ec", -1) == 0:
                         self._is_drag = True
                         logger.info("Drag enabled (space=%s, type=%s, button=%s)",
                                     space, drag_type, not no_button)
@@ -123,11 +128,11 @@ class XcoreDragController:
             return False
 
         try:
-            from lbot.lbot_api import AutomaticMode
-
+            raw = self._robot._robot
             ec: dict = {}
-            self._robot._robot.disableDrag(ec)
-            self._robot.set_operate_mode(AutomaticMode)
+
+            raw.disableDrag(ec)
+            raw.setOperateMode(_xcore.OperateMode.automatic, ec)
             self._robot.enable_arm(self._arm, True)
             self._is_drag = False
             logger.info("Drag disabled, arm powered on")

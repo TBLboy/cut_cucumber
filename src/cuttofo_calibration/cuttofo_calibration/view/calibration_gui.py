@@ -23,13 +23,15 @@ class CalibrationGUI:
         node.declare_parameter("arm_r_ip", "192.168.2.161")
         node.declare_parameter("arm_l_ip", "192.168.2.160")
         node.declare_parameter("arm_side", "right")
+        node.declare_parameter("camera_image_topic", "/camera/camera/color/image_raw")
         arm_host = node.get_parameter("arm_host").get_parameter_value().string_value
         arm_r_ip = node.get_parameter("arm_r_ip").get_parameter_value().string_value
         arm_l_ip = node.get_parameter("arm_l_ip").get_parameter_value().string_value
         arm_side = node.get_parameter("arm_side").get_parameter_value().string_value
+        camera_topic = node.get_parameter("camera_image_topic").get_parameter_value().string_value
 
         self.calib = CalibrationClient(node)
-        self.camera = CameraStream(node)
+        self.camera = CameraStream(node, topic=camera_topic)
         self.aruco = ArucoMonitor(node)
         self.samples = SampleManager(data_dir="data")
 

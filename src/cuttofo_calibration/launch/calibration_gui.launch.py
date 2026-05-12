@@ -20,7 +20,6 @@ def generate_launch_description():
         DeclareLaunchArgument("arm_l_ip", default_value=EnvironmentVariable(
             "DEXBOT_ARM_L_ROBOT_IP", default_value="192.168.2.160")),
         DeclareLaunchArgument("arm_backend", default_value="xcore"),
-        DeclareLaunchArgument("arm_backend", default_value="xcore"),
         DeclareLaunchArgument("marker_length", default_value="0.038"),
         DeclareLaunchArgument("max_samples", default_value="30"),
         DeclareLaunchArgument("output_file", default_value=os.path.join(
@@ -95,6 +94,7 @@ def generate_launch_description():
                 "arm_side": LaunchConfiguration("arm_side"),
                 "arm_r_ip": LaunchConfiguration("arm_r_ip"),
                 "arm_l_ip": LaunchConfiguration("arm_l_ip"),
+                "camera_image_topic": LaunchConfiguration("camera_image_topic"),
             }],
         ),
     ])
