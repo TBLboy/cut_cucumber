@@ -198,3 +198,98 @@ colcon build --packages-select cuttofo_calibration cuttofo_xcore ✅
 | `view/calibration_gui.py` | 创建 MetricsBar 后传给 ControlPanel |
 | `launch/calibration_gui.launch.py` | 删除 `robot_ip` |
 | `business/calibration_client.py` | 删除（死代码） |
+
+---
+
+## 2026-05-12（后续）— 默认 IP 交换 + 日志 + 点位持久化
+
+### 目标
+
+1. 默认 IP 改为：左臂 `192.168.2.161`，右臂 `192.168.2.160`
+2. 所有操作添加详细 `logger.info/debug` 输出
+3. 每次采集点位自动保存到 JSON，启动时自动加载
+4. 新增"清除所有保存点位"按钮
+
+### 改动
+
+| 文件 | 改动 |
+|------|------|
+| `view/calibration_gui.py` | IP 默认值交换；`logging.basicConfig`；`data_dir` 基于 `__file__` 相对路径；版本号 v1.1 |
+| `view/control_panel.py` | IP 默认值交换；所有操作添加 `logger.info`；新增 `on_clear_saved` 按钮；启动时调用 `_load_samples()` |
+| `business/sample_manager.py` | 新增 `SampleRecord.to_dict/from_dict` 序列化；新增 `load()/clear_saved()/_auto_save()`；所有关键路径添加 `logger` |
+| `launch/calibration_gui.launch.py` | IP 默认值交换 |
+
+### 日志覆盖范围
+
+- `sample_manager`: 每条采样记录（tcp_pos, tcp_eul, aruco_pos, aruco_quat, stable）；`compute_hand_eye` 逐步输出（每帧 tcp/aruco 原始数据、calibrateHandEye 结果、重投影误差、最终 RMSE）
+- `control_panel`: 连接、拖动开关、记录、删除、计算、保存、清除全流程
+- compute 异常时 `logger.exception` 可定位 `calibrateHandEye` 崩溃位置
+
+### 编译
+
+```
+colcon build --packages-select cuttofo_calibration ✅
+```
+
+---
+
+## 2026-05-12 — 代码审查 + Bug 修复
+
+### 目标
+
+对标定 GUI 全量代码进行系统审查，修复点位采集、标定计算逻辑中的关键 bug。
+
+### 发现的 Bug
+
+| # | 严重度 | 文件 | 问题 |
+|---|--------|------|------|
+| 1 | 🔴 Critical | `sample_manager.py` | `cv2.calibrateRobotWorldHandEye` 返回 4 个值但只解包 2 个 → `ValueError` 崩溃；即使修复，该函数是眼在手上算法，不适用于眼在手外场景 |
+| 2 | 🔴 Critical | `sample_manager.py` | RMSE 将 TCP 位置与 ArUco 位置直接做差 — 两者物理位置不同（有 offset），均方根无意义 |
+| 3 | 🟡 Medium | `sample_manager.py` | `tcp_orientation` 标注四元数类型但存 Euler 角，语义误导 |
+| 4 | 🟡 Medium | `control_panel.py` | 按钮文本 `[Ctrl+C]` 但快捷键是 `<Alt-c>`，用户按 Ctrl+C 无反应 |
+| 5 | 🟡 Medium | `metrics_bar.py` + `control_panel.py` | `set_rmse()` 定义了但从未被调用，底部 RMSE 栏始终显示 `"--"` |
+| 6 | 🟡 Medium | `calibration_client.py` | 7 个 ROS2 Service Client 全部未使用（GUI 已自包含），死代码 |
+| 7 | 🟡 Medium | `calibration_gui.launch.py` | `robot_ip` 参数声明但从未使用 |
+
+### 修复内容
+
+#### P0 — `sample_manager.py` 重写 `compute_hand_eye()`
+
+手眼标定算法改为 `cv2.calibrateHandEye`（眼在手外公式）：
+
+1. 输入：绝对位姿 `T_base2tcp`（正向运动学）+ **反转后的** marker 位姿 `T_marker2cam = inv(T_cam2marker)`
+2. 输出：`T_gripper2marker`（marker 在 TCP 下的偏移）
+3. 对每个采样计算 `T_cam2base = T_cam2marker_i * inv(T_gripper2marker) * inv(T_base2tcp_i)`
+4. 均值化（旋转用 SVD 投影到 SO(3)），得最终 `T_base2cam = inv(mean T_cam2base)`
+5. 重投影验证：用标定结果回代预测 marker 在相机坐标系下的位姿，与实际检测值比较
+
+**数学验证**：合成数据测试通过，rmse=0.0，精确恢复 ground truth。
+
+#### P1 — 界面修正
+
+- `control_panel.py`: 按钮文本 `[Ctrl+C]` → `[Alt+C]`；`tcp_orientation` → `tcp_euler`；`_do_compute` 调用 `metrics.set_rmse()`
+- `calibration_gui.py`: 创建 `MetricsBar` 后通过 `set_metrics_bar()` 注入到 `ControlPanel`
+- `calibration_gui.launch.py`: 删除未使用的 `robot_ip` 参数
+- `calibration_client.py`: 已删除（死代码，未被任何模块 import）
+
+#### `SampleRecord` 字段改名
+
+| 旧字段 | 新字段 | 类型 |
+|--------|--------|------|
+| `tcp_orientation` | `tcp_euler` | `tuple[float, float, float]` |
+
+### 编译验证
+
+```
+colcon build --packages-select cuttofo_calibration cuttofo_xcore ✅
+```
+
+### 文件改动
+
+| 文件 | 改动 |
+|------|------|
+| `business/sample_manager.py` | 完整重写 `compute_hand_eye()`；`tcp_orientation` → `tcp_euler`；CSV 字段同步 |
+| `view/control_panel.py` | 按钮文本修复；`tcp_euler` 字段同步；注入 `metrics_bar`；`_do_compute` 更新 RMSE 栏 |
+| `view/calibration_gui.py` | 创建 MetricsBar 后传给 ControlPanel |
+| `launch/calibration_gui.launch.py` | 删除 `robot_ip` |
+| `business/calibration_client.py` | 删除（死代码） |

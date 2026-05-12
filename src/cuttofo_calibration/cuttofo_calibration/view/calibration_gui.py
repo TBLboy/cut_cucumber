@@ -1,3 +1,5 @@
+import logging
+import os
 import threading
 import tkinter as tk
 from tkinter import ttk
@@ -15,11 +17,19 @@ from cuttofo_calibration.view.camera_panel import CameraPanel
 from cuttofo_calibration.view.control_panel import ControlPanel
 from cuttofo_calibration.view.metrics_bar import MetricsBar
 
+logger = logging.getLogger(__name__)
+
 
 class CalibrationGUI:
     def __init__(self, root: tk.Tk, node: rclpy.node.Node):
         self.root = root
         self.node = node
+
+        logging.basicConfig(
+            level=logging.DEBUG,
+            format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+            datefmt="%H:%M:%S",
+        )
 
         node.declare_parameter("arm_host", "192.168.2.161")
         node.declare_parameter("arm_r_ip", "192.168.2.161")
@@ -34,11 +44,16 @@ class CalibrationGUI:
         camera_topic = node.get_parameter("camera_image_topic").get_parameter_value().string_value
         camera_info_topic = node.get_parameter("camera_info_topic").get_parameter_value().string_value
 
+        logger.info("参数: arm_side=%s, arm_host=%s, arm_r_ip=%s, arm_l_ip=%s",
+                    arm_side, arm_host, arm_r_ip, arm_l_ip)
+
         self.camera = CameraStream(node, topic=camera_topic)
         self.aruco = ArucoMonitor(node)
-        self.samples = SampleManager(data_dir="data")
+        pkg_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        data_dir = os.path.join(pkg_dir, "data")
+        self.samples = SampleManager(data_dir=data_dir)
 
-        root.title("切豆腐标定工具 v1.0")
+        root.title("切豆腐标定工具 v1.1")
         root.geometry("1280x720")
         root.minsize(1024, 600)
 
@@ -67,6 +82,8 @@ class CalibrationGUI:
         root.bind("<Return>", lambda e: self.ctrl_panel.on_record())
         root.bind("<BackSpace>", lambda e: self.ctrl_panel.on_delete())
         root.bind("<Alt-c>", lambda e: self.ctrl_panel.on_compute())
+
+        logger.info("GUI 初始化完成, data_dir=%s", data_dir)
 
         self._refresh_interval = 33
         self._schedule_refresh()

@@ -1,3 +1,4 @@
+import logging
 import os
 import tkinter as tk
 from tkinter import ttk, filedialog
@@ -5,6 +6,8 @@ from datetime import datetime
 
 from cuttofo_calibration.business.sample_manager import SampleRecord
 from cuttofo_calibration.business.xcore_drag_controller import XcoreDragController
+
+logger = logging.getLogger(__name__)
 
 
 class ControlPanel(ttk.Frame):
@@ -23,6 +26,9 @@ class ControlPanel(ttk.Frame):
         self._arm_side = arm_side
         self._arm = XcoreDragController(host=arm_host, arm=arm_side)
         self._last_result: dict | None = None
+
+        logger.info("ControlPanel 初始化: arm_side=%s, arm_host=%s, arm_r_ip=%s, arm_l_ip=%s",
+                    arm_side, arm_host, arm_r_ip, arm_l_ip)
 
         arm_select_frame = ttk.LabelFrame(self, text="机械臂选择", padding=5)
         self._arm_side_var = tk.StringVar(value=arm_side)
@@ -75,6 +81,9 @@ class ControlPanel(ttk.Frame):
         self._btn_save.pack(fill=tk.X)
         self._btn_save_csv = ttk.Button(btn_frame, text="导出 CSV", command=self.on_save_csv)
         self._btn_save_csv.pack(fill=tk.X)
+        ttk.Separator(btn_frame).pack(fill=tk.X, pady=3)
+        self._btn_clear = ttk.Button(btn_frame, text="清除所有保存点位", command=self.on_clear_saved)
+        self._btn_clear.pack(fill=tk.X)
         btn_frame.pack(fill=tk.X, pady=(0, 5))
 
         param_frame = ttk.LabelFrame(self, text="参数", padding=5)
@@ -104,10 +113,17 @@ class ControlPanel(ttk.Frame):
         scroll.pack(side=tk.RIGHT, fill=tk.Y)
         list_frame.pack(fill=tk.BOTH, expand=True)
 
+        self._load_samples()
         self.after(300, self._connect_arm)
 
     def set_metrics_bar(self, metrics_bar):
         self._metrics = metrics_bar
+
+    def _load_samples(self):
+        n = self._samples.load()
+        if n > 0:
+            self._status_label.configure(text=f"● 已加载 {n} 个保存的采样", foreground="blue")
+            logger.info("启动时加载了 %d 个保存采样", n)
 
     def _on_arm_switch(self):
         new_side = self._arm_side_var.get()
@@ -117,12 +133,14 @@ class ControlPanel(ttk.Frame):
             self._ip_entry.delete(0, tk.END)
             self._ip_entry.insert(0, new_ip)
             self._arm_host = new_ip
+            logger.info("切换机械臂: side=%s, ip=%s", new_side, new_ip)
             self._reset_connection()
 
     def on_reconnect(self):
         new_ip = self._ip_entry.get().strip()
         if new_ip:
             self._arm_host = new_ip
+        logger.info("手动重连: ip=%s", self._arm_host)
         self._reset_connection()
 
     def _reset_connection(self):
@@ -147,8 +165,10 @@ class ControlPanel(ttk.Frame):
         if ok:
             self._arm_status_label.configure(text="● 已连接（运动中）", foreground="green")
             self._btn_drag_on.configure(state=tk.NORMAL)
+            logger.info("机械臂连接成功: %s", self._arm_host)
         else:
             self._arm_status_label.configure(text="● 连接失败（重试=重连）", foreground="red")
+            logger.error("机械臂连接失败: %s", self._arm_host)
 
     def on_drag_on(self):
         self._btn_drag_on.configure(state=tk.DISABLED)
@@ -164,9 +184,11 @@ class ControlPanel(ttk.Frame):
         if ok:
             self._arm_status_label.configure(text="● 拖动模式（可移动机械臂）", foreground="blue")
             self._btn_drag_off.configure(state=tk.NORMAL)
+            logger.info("拖动模式已开启")
         else:
             self._arm_status_label.configure(text="● 开启拖动失败", foreground="red")
             self._btn_drag_on.configure(state=tk.NORMAL)
+            logger.error("开启拖动失败")
 
     def on_drag_off(self):
         self._btn_drag_off.configure(state=tk.DISABLED)
@@ -182,9 +204,11 @@ class ControlPanel(ttk.Frame):
         if ok:
             self._arm_status_label.configure(text="● 已连接（运动中）", foreground="green")
             self._btn_drag_on.configure(state=tk.NORMAL)
+            logger.info("拖动模式已关闭，机械臂已上电")
         else:
             self._arm_status_label.configure(text="● 关闭拖动失败", foreground="red")
             self._btn_drag_off.configure(state=tk.NORMAL)
+            logger.error("关闭拖动失败")
 
     def refresh(self):
         for item in self._tree.get_children():
@@ -225,24 +249,28 @@ class ControlPanel(ttk.Frame):
             self._btn_record.configure(state=tk.NORMAL)
             return
         tcp = (0.0, 0.0, 0.0)
-        tcp_ori = (0.0, 0.0, 0.0, 1.0)
+        tcp_ori = (0.0, 0.0, 0.0)
         try:
             pose = self._arm.get_pose()
             if pose is not None:
                 pos, eul = pose
                 tcp = (float(pos[0]), float(pos[1]), float(pos[2]))
                 tcp_ori = (float(eul[0]), float(eul[1]), float(eul[2]))
+                logger.info("读取TCP: pos=(%.6f, %.6f, %.6f) eul=(%.6f, %.6f, %.6f)", *tcp, *tcp_ori)
             else:
                 self._status_label.configure(text="● 警告: 未读到TCP位姿", foreground="orange")
+                logger.warning("get_pose 返回 None")
                 self._btn_record.configure(state=tk.NORMAL)
                 return
         except Exception as e:
             self._status_label.configure(text=f"● 警告: 读取TCP失败 ({e})", foreground="orange")
+            logger.exception("读取TCP失败")
             self._btn_record.configure(state=tk.NORMAL)
             return
 
         if aruco_pose is None:
             self._status_label.configure(text="● 警告: 未检测到ArUco", foreground="orange")
+            logger.warning("ArUco 位姿为 None")
             self._btn_record.configure(state=tk.NORMAL)
             return
 
@@ -250,6 +278,8 @@ class ControlPanel(ttk.Frame):
                      aruco_pose.pose.position.z)
         aruco_ori = (aruco_pose.pose.orientation.x, aruco_pose.pose.orientation.y,
                      aruco_pose.pose.orientation.z, aruco_pose.pose.orientation.w)
+        logger.info("ArUco: pos=(%.6f, %.6f, %.6f) quat=(%.6f, %.6f, %.6f, %.6f) stable=%s",
+                    *aruco_pos, *aruco_ori, is_stable)
 
         joints = self._arm.get_joints()
         joint_angles = tuple(joints) if joints else ()
@@ -294,8 +324,12 @@ class ControlPanel(ttk.Frame):
             self._status_label.configure(text=f"● 计算完成 RMSE={rmse_mm:.2f} mm, {rmse_deg:.2f}°", foreground="green")
             if self._metrics is not None:
                 self._metrics.set_rmse(rmse_mm, rmse_deg)
+            logger.info("标定结果: rmse_mm=%.4f, rmse_deg=%.4f, T_base_cam 对角线=%s",
+                       rmse_mm, rmse_deg,
+                       [f"{v:.6f}" for v in result.get("T_base_cam", [])])
         else:
             self._status_label.configure(text="● 计算失败（样本不足或奇异)", foreground="red")
+            logger.error("标定计算失败")
         self._btn_compute.configure(state=tk.NORMAL)
 
     def on_save_result(self):
@@ -319,8 +353,10 @@ class ControlPanel(ttk.Frame):
             with open(path, "w") as f:
                 yaml.safe_dump(self._last_result, f, default_flow_style=False, allow_unicode=True)
             self._status_label.configure(text="● 结果已保存", foreground="green")
+            logger.info("标定结果已保存: %s", path)
         except Exception as e:
             self._status_label.configure(text=f"● 保存失败: {e}", foreground="red")
+            logger.exception("保存结果失败")
 
     def on_save_csv(self):
         side = self._arm_side
@@ -341,3 +377,9 @@ class ControlPanel(ttk.Frame):
             self._status_label.configure(text="● CSV 已导出", foreground="green")
         except Exception as e:
             self._status_label.configure(text=f"● 导出失败: {e}", foreground="red")
+            logger.exception("CSV 导出失败")
+
+    def on_clear_saved(self):
+        self._samples.clear_saved()
+        self._status_label.configure(text="● 已清除所有保存的点位", foreground="blue")
+        logger.info("用户清除所有保存点位")
