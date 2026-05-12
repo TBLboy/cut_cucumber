@@ -99,10 +99,10 @@ class XcoreDragController:
             self._robot.enable_arm(self._arm, False)
 
             trials = [
-                (_xcore.DragParameterSpace.cartesianSpace, _xcore.DragParameterType.freely, True),
                 (_xcore.DragParameterSpace.cartesianSpace, _xcore.DragParameterType.freely, False),
-                (_xcore.DragParameterSpace.jointSpace, _xcore.DragParameterType.freely, True),
+                (_xcore.DragParameterSpace.cartesianSpace, _xcore.DragParameterType.freely, True),
                 (_xcore.DragParameterSpace.jointSpace, _xcore.DragParameterType.freely, False),
+                (_xcore.DragParameterSpace.jointSpace, _xcore.DragParameterType.freely, True),
             ]
             for space, drag_type, no_button in trials:
                 trial_ec: dict = {}

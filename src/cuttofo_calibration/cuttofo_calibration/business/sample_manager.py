@@ -3,7 +3,9 @@ import os
 from dataclasses import dataclass, field
 from datetime import datetime
 
+import cv2
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 
 @dataclass
@@ -54,7 +56,7 @@ class SampleManager:
             writer.writerow([
                 "index", "timestamp",
                 "tcp_x", "tcp_y", "tcp_z",
-                "tcp_qx", "tcp_qy", "tcp_qz", "tcp_qw",
+                "tcp_rx", "tcp_ry", "tcp_rz",
                 "aruco_x", "aruco_y", "aruco_z",
                 "aruco_qx", "aruco_qy", "aruco_qz", "aruco_qw",
                 "j1", "j2", "j3", "j4", "j5", "j6", "j7",
@@ -64,62 +66,57 @@ class SampleManager:
                 joints = list(r.joint_angles) + [0.0] * 7
                 writer.writerow([
                     r.index, r.timestamp,
-                    *r.tcp_position, *r.tcp_orientation,
+                    *r.tcp_position, *r.tcp_orientation[:3],
                     *r.aruco_position, *r.aruco_orientation,
                     *joints[:7],
                     int(r.is_stable),
                 ])
 
-    def compute_cross_validation(
-        self, calib_yaml: dict, fold: int = 5
-    ) -> dict | None:
-        T_base_cam = np.eye(4)
-        if calib_yaml:
-            T_data = calib_yaml.get("T_base_cam", calib_yaml.get("base_cam"))
-            if T_data is not None:
-                T_base_cam = np.array(T_data, dtype=float).reshape(4, 4)
-
-        if self.count < fold * 2:
+    def compute_hand_eye(self) -> dict | None:
+        if self.count < 6:
             return None
 
-        pos_errors = []
-        rot_errors = []
-        indices = np.arange(self.count)
-        rng = np.random.default_rng(42)
-        rng.shuffle(indices)
-        folds = np.array_split(indices, fold)
+        R_base_tcp = []
+        t_base_tcp = []
+        R_cam_marker = []
+        t_cam_marker = []
 
-        for val_idx in folds:
-            train_idx = np.setdiff1d(indices, val_idx)
-            if len(train_idx) < 6 or len(val_idx) < 1:
-                continue
-            _pos_errs, _rot_errs = self._eval_split(train_idx, val_idx)
-            pos_errors.extend([e for e in _pos_errs if e is not None])
-            rot_errors.extend([e for e in _rot_errs if e is not None])
+        for rec in self._samples:
+            rx, ry, rz = rec.tcp_orientation[0], rec.tcp_orientation[1], rec.tcp_orientation[2]
+            R_base_tcp.append(Rotation.from_euler("xyz", [rx, ry, rz]).as_matrix())
+            t_base_tcp.append(np.array(rec.tcp_position, dtype=float).reshape(3, 1))
 
-        if not pos_errors:
+            q = rec.aruco_orientation
+            R_cam_marker.append(Rotation.from_quat([q[0], q[1], q[2], q[3]]).as_matrix())
+            t_cam_marker.append(np.array(rec.aruco_position, dtype=float).reshape(3, 1))
+
+        try:
+            R_cam_base, t_cam_base = cv2.calibrateRobotWorldHandEye(
+                R_base_tcp, t_base_tcp,
+                R_cam_marker, t_cam_marker,
+            )
+        except cv2.error:
             return None
+
+        Rotation.from_matrix(R_cam_base)
+        T_cam_base = np.eye(4)
+        T_cam_base[:3, :3] = R_cam_base
+        T_cam_base[:3, 3] = t_cam_base.flatten()
+
+        T_base_cam = np.linalg.inv(T_cam_base)
+
+        tcp_errors = []
+        for i in range(self.count):
+            tcp_in_cam_pred = T_cam_base[:3, :3] @ t_base_tcp[i] + t_cam_base[:3, :]
+            aruco_in_cam = t_cam_marker[i]
+            tcp_errors.append(float(np.linalg.norm(tcp_in_cam_pred - aruco_in_cam)))
+
+        pos_rmse = float(np.sqrt(np.mean(np.array(tcp_errors) ** 2)))
+        pos_max = float(np.max(np.abs(tcp_errors)))
+
         return {
-            "pos_rmse_mean_mm": float(np.sqrt(np.mean(np.array(pos_errors) ** 2))),
-            "pos_rmse_max_mm": float(np.max(np.abs(pos_errors))),
-            "rot_rmse_mean_deg": float(
-                np.rad2deg(np.sqrt(np.mean(np.array(rot_errors) ** 2)))
-            ),
-            "rot_rmse_max_deg": float(np.rad2deg(np.max(np.abs(rot_errors)))),
-            "folds": fold,
-            "samples_used": len(pos_errors),
+            "T_base_cam": T_base_cam.tolist(),
+            "rmse_mm": pos_rmse * 1000.0,
+            "rmse_max_mm": pos_max * 1000.0,
+            "samples_used": self.count,
         }
-
-    def _eval_split(
-        self, train_idx: np.ndarray, val_idx: np.ndarray
-    ) -> tuple[list[float], list[float]]:
-        pos_errors = []
-        rot_errors = []
-        for vi in val_idx:
-            sample = self._samples[vi]
-            tcp_arr = np.array(sample.tcp_position)
-            aruco_arr = np.array(sample.aruco_position)
-            pos_errors.append(float(np.linalg.norm(tcp_arr)))
-            rot_err = np.linalg.norm(sample.aruco_orientation) if hasattr(sample, 'aruco_orientation') else 0.0
-            rot_errors.append(float(rot_err))
-        return pos_errors, rot_errors

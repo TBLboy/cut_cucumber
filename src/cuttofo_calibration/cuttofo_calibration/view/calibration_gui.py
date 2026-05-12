@@ -10,7 +10,6 @@ from sensor_msgs.msg import CameraInfo
 
 from cuttofo_calibration.business.camera_stream import CameraStream
 from cuttofo_calibration.business.aruco_monitor import ArucoMonitor
-from cuttofo_calibration.business.calibration_client import CalibrationClient
 from cuttofo_calibration.business.sample_manager import SampleManager
 from cuttofo_calibration.view.camera_panel import CameraPanel
 from cuttofo_calibration.view.control_panel import ControlPanel
@@ -35,7 +34,6 @@ class CalibrationGUI:
         camera_topic = node.get_parameter("camera_image_topic").get_parameter_value().string_value
         camera_info_topic = node.get_parameter("camera_info_topic").get_parameter_value().string_value
 
-        self.calib = CalibrationClient(node)
         self.camera = CameraStream(node, topic=camera_topic)
         self.aruco = ArucoMonitor(node)
         self.samples = SampleManager(data_dir="data")
@@ -54,7 +52,7 @@ class CalibrationGUI:
             CameraInfo, camera_info_topic, self._on_camera_info, 10
         )
 
-        self.ctrl_panel = ControlPanel(pane, self.calib, self.samples,
+        self.ctrl_panel = ControlPanel(pane, self.samples,
                                         self.aruco, node,
                                         arm_host=arm_host,
                                         arm_r_ip=arm_r_ip,
@@ -67,7 +65,6 @@ class CalibrationGUI:
 
         root.bind("<Return>", lambda e: self.ctrl_panel.on_record())
         root.bind("<BackSpace>", lambda e: self.ctrl_panel.on_delete())
-        root.bind("<Alt-s>", lambda e: self.ctrl_panel.on_start())
         root.bind("<Alt-c>", lambda e: self.ctrl_panel.on_compute())
 
         self._refresh_interval = 33
@@ -82,11 +79,6 @@ class CalibrationGUI:
             self.cam_panel.refresh()
             self.ctrl_panel.refresh()
             self.metrics.set_sample_count(self.samples.count)
-            result = self.calib.result
-            if result and isinstance(result, dict):
-                rmse = result.get("rmse", result.get("pos_rmse", 0))
-                rot = result.get("rot_rmse", 0)
-                self.metrics.set_rmse(float(rmse) * 1000, float(rot))
         except Exception:
             pass
         self.root.after(self._refresh_interval, self._schedule_refresh)

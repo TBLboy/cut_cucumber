@@ -8,11 +8,10 @@ from cuttofo_calibration.business.xcore_drag_controller import XcoreDragControll
 
 
 class ControlPanel(ttk.Frame):
-    def __init__(self, parent, calib_client, sample_mgr, aruco, node,
+    def __init__(self, parent, sample_mgr, aruco, node,
                  arm_host="192.168.2.161", arm_r_ip="192.168.2.161",
                  arm_l_ip="192.168.2.160", arm_side="right"):
         super().__init__(parent)
-        self._calib = calib_client
         self._samples = sample_mgr
         self._aruco = aruco
         self._node = node
@@ -21,11 +20,7 @@ class ControlPanel(ttk.Frame):
         self._arm_l_ip = arm_l_ip
         self._arm_side = arm_side
         self._arm = XcoreDragController(host=arm_host, arm=arm_side)
-
-        mode_frame = ttk.LabelFrame(self, text="模式", padding=5)
-        self._mode = tk.StringVar(value="manual")
-        ttk.Radiobutton(mode_frame, text="手动", variable=self._mode, value="manual").pack(anchor=tk.W)
-        mode_frame.pack(fill=tk.X, pady=(0, 5))
+        self._last_result: dict | None = None
 
         arm_select_frame = ttk.LabelFrame(self, text="机械臂选择", padding=5)
         self._arm_side_var = tk.StringVar(value=arm_side)
@@ -67,16 +62,9 @@ class ControlPanel(ttk.Frame):
         status_frame.pack(fill=tk.X, pady=(0, 5))
 
         btn_frame = ttk.LabelFrame(self, text="操作", padding=5)
-        self._btn_start = ttk.Button(btn_frame, text="开始标定", command=self.on_start)
-        self._btn_start.pack(fill=tk.X)
-        self._btn_stop = ttk.Button(btn_frame, text="停止", command=self.on_stop, state=tk.DISABLED)
-        self._btn_stop.pack(fill=tk.X)
-        ttk.Separator(btn_frame).pack(fill=tk.X, pady=3)
-        self._btn_record = ttk.Button(btn_frame, text="记录采样 [Enter]", command=self.on_record,
-                                      state=tk.DISABLED)
+        self._btn_record = ttk.Button(btn_frame, text="记录采样 [Enter]", command=self.on_record)
         self._btn_record.pack(fill=tk.X)
-        self._btn_delete = ttk.Button(btn_frame, text="删除上条 [Backspace]", command=self.on_delete,
-                                      state=tk.DISABLED)
+        self._btn_delete = ttk.Button(btn_frame, text="删除上条 [Backspace]", command=self.on_delete)
         self._btn_delete.pack(fill=tk.X)
         ttk.Separator(btn_frame).pack(fill=tk.X, pady=3)
         self._btn_compute = ttk.Button(btn_frame, text="计算标定结果 [Ctrl+C]", command=self.on_compute)
@@ -156,7 +144,6 @@ class ControlPanel(ttk.Frame):
             self._btn_drag_on.configure(state=tk.NORMAL)
         else:
             self._arm_status_label.configure(text="● 连接失败（重试=重连）", foreground="red")
-            self._btn_drag_on.configure(state=tk.DISABLED)
 
     def on_drag_on(self):
         self._btn_drag_on.configure(state=tk.DISABLED)
@@ -209,7 +196,6 @@ class ControlPanel(ttk.Frame):
         self._progress["maximum"] = max_n
         self._progress["value"] = n
         self._progress_label.configure(text=f"{n}/{max_n}")
-        self._update_status_label()
 
     def _max(self) -> int:
         try:
@@ -217,48 +203,13 @@ class ControlPanel(ttk.Frame):
         except (ValueError, TypeError):
             return 30
 
-    def _update_status_label(self):
-        st = self._calib.status
-        if not st:
-            return
-        if "computing" in st.lower() or "solving" in st.lower():
-            self._status_label.configure(text="● 计算中", foreground="orange")
-        elif "sampling" in st.lower() or "recording" in st.lower():
-            self._status_label.configure(text="● 采集中", foreground="blue")
-        elif "ready" in st.lower() or "idle" in st.lower():
-            self._status_label.configure(text="● 就绪", foreground="green")
-        elif "error" in st.lower():
-            self._status_label.configure(text="● 错误", foreground="red")
-
-    def on_start(self):
-        self._btn_start.configure(state=tk.DISABLED)
-        self._status_label.configure(text="● 启动中...", foreground="orange")
-        self.after(100, self._do_start)
-
-    def _do_start(self):
-        ok = self._calib.start_calibration()
-        if ok:
-            self._status_label.configure(text="● 已启动", foreground="green")
-            self._btn_stop.configure(state=tk.NORMAL)
-            self._btn_record.configure(state=tk.NORMAL)
-            self._btn_delete.configure(state=tk.NORMAL)
-        else:
-            self._status_label.configure(text="● 启动失败", foreground="red")
-            self._btn_start.configure(state=tk.NORMAL)
-
-    def on_stop(self):
-        self._btn_stop.configure(state=tk.DISABLED)
-        self.after(50, self._do_stop)
-
-    def _do_stop(self):
-        self._calib.stop_calibration()
-        self._btn_start.configure(state=tk.NORMAL)
-        self._btn_stop.configure(state=tk.DISABLED)
-        self._btn_record.configure(state=tk.DISABLED)
-        self._btn_delete.configure(state=tk.DISABLED)
-        self._status_label.configure(text="● 已停止", foreground="gray")
-
     def on_record(self):
+        if self._arm.is_drag:
+            self._status_label.configure(
+                text="● 请先关闭拖动再记录采样（拖动模式下TCP不可读）",
+                foreground="red",
+            )
+            return
         self._btn_record.configure(state=tk.DISABLED)
         aruco_pose = self._aruco.get_latest_pose()
         is_stable = self._aruco.is_stable
@@ -278,60 +229,70 @@ class ControlPanel(ttk.Frame):
                 tcp_ori = (float(eul[0]), float(eul[1]), float(eul[2]), 0.0)
             else:
                 self._status_label.configure(text="● 警告: 未读到TCP位姿", foreground="orange")
-        except Exception:
-            self._status_label.configure(text="● 警告: 读取TCP失败", foreground="orange")
-        aruco_pos = (0.0, 0.0, 0.0)
-        aruco_ori = (0.0, 0.0, 0.0, 1.0)
-        if aruco_pose is not None:
-            aruco_pos = (aruco_pose.pose.position.x, aruco_pose.pose.position.y,
-                        aruco_pose.pose.position.z)
-            aruco_ori = (aruco_pose.pose.orientation.x, aruco_pose.pose.orientation.y,
-                        aruco_pose.pose.orientation.z, aruco_pose.pose.orientation.w)
+                self._btn_record.configure(state=tk.NORMAL)
+                return
+        except Exception as e:
+            self._status_label.configure(text=f"● 警告: 读取TCP失败 ({e})", foreground="orange")
+            self._btn_record.configure(state=tk.NORMAL)
+            return
+
+        if aruco_pose is None:
+            self._status_label.configure(text="● 警告: 未检测到ArUco", foreground="orange")
+            self._btn_record.configure(state=tk.NORMAL)
+            return
+
+        aruco_pos = (aruco_pose.pose.position.x, aruco_pose.pose.position.y,
+                     aruco_pose.pose.position.z)
+        aruco_ori = (aruco_pose.pose.orientation.x, aruco_pose.pose.orientation.y,
+                     aruco_pose.pose.orientation.z, aruco_pose.pose.orientation.w)
 
         joints = self._arm.get_joints()
         joint_angles = tuple(joints) if joints else ()
 
-        ok = self._calib.record_sample()
-        if ok:
-            rec = SampleRecord(
-                index=self._samples.count + 1,
-                tcp_position=tcp,
-                tcp_orientation=tcp_ori,
-                aruco_position=aruco_pos,
-                aruco_orientation=aruco_ori,
-                joint_angles=joint_angles,
-                is_stable=is_stable,
-            )
-            self._samples.add_sample(rec)
+        rec = SampleRecord(
+            index=self._samples.count + 1,
+            tcp_position=tcp,
+            tcp_orientation=tcp_ori,
+            aruco_position=aruco_pos,
+            aruco_orientation=aruco_ori,
+            joint_angles=joint_angles,
+            is_stable=is_stable,
+        )
+        self._samples.add_sample(rec)
+        self._status_label.configure(
+            text=f"● 已记录 #{rec.index} TCP=({tcp[0]:.3f},{tcp[1]:.3f},{tcp[2]:.3f})",
+            foreground="green",
+        )
         self._btn_record.configure(state=tk.NORMAL)
 
     def on_delete(self):
-        self._btn_delete.configure(state=tk.DISABLED)
-        self.after(50, self._do_delete)
-
-    def _do_delete(self):
-        ok = self._calib.delete_last()
-        if ok:
+        if self._samples.count > 0:
             self._samples.delete_last()
-        self._btn_delete.configure(state=tk.NORMAL)
+            self._status_label.configure(text=f"● 已删除，剩余 {self._samples.count}", foreground="blue")
+        else:
+            self._status_label.configure(text="● 无可删除的样本", foreground="gray")
 
     def on_compute(self):
+        if self._samples.count < 6:
+            self._status_label.configure(text="● 至少需要6个样本", foreground="red")
+            return
         self._status_label.configure(text="● 计算中...", foreground="orange")
         self._btn_compute.configure(state=tk.DISABLED)
         self.after(100, self._do_compute)
 
     def _do_compute(self):
-        ok = self._calib.compute_calibration()
-        if ok:
-            self._status_label.configure(text="● 计算完成", foreground="green")
+        result = self._samples.compute_hand_eye()
+        if result is not None:
+            self._last_result = result
+            rmse = result.get("rmse_mm", 0)
+            self._status_label.configure(text=f"● 计算完成 RMSE={rmse:.2f} mm", foreground="green")
         else:
-            self._status_label.configure(text="● 计算失败", foreground="red")
+            self._status_label.configure(text="● 计算失败（样本不足或奇异)", foreground="red")
         self._btn_compute.configure(state=tk.NORMAL)
 
     def on_save_result(self):
-        result = self._calib.result
-        if not result:
-            self._status_label.configure(text="● 无标定结果", foreground="red")
+        if self._last_result is None:
+            self._status_label.configure(text="● 请先计算标定结果", foreground="red")
             return
         import yaml
         default_dir = os.path.expanduser(
@@ -348,7 +309,7 @@ class ControlPanel(ttk.Frame):
             return
         try:
             with open(path, "w") as f:
-                yaml.safe_dump(result, f, default_flow_style=False, allow_unicode=True)
+                yaml.safe_dump(self._last_result, f, default_flow_style=False, allow_unicode=True)
             self._status_label.configure(text="● 结果已保存", foreground="green")
         except Exception as e:
             self._status_label.configure(text=f"● 保存失败: {e}", foreground="red")

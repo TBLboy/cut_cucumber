@@ -19,16 +19,10 @@ def generate_launch_description():
             "DEXBOT_ARM_R_ROBOT_IP", default_value="192.168.2.161")),
         DeclareLaunchArgument("arm_l_ip", default_value=EnvironmentVariable(
             "DEXBOT_ARM_L_ROBOT_IP", default_value="192.168.2.160")),
-        DeclareLaunchArgument("arm_backend", default_value="xcore"),
         DeclareLaunchArgument("marker_length", default_value="0.038"),
-        DeclareLaunchArgument("max_samples", default_value="30"),
-        DeclareLaunchArgument("output_file", default_value=os.path.join(
-            os.path.expanduser("~"), "Project", "dexbot_ros2_ws",
-            "src", "config", "calib_right", "calibration_result_right.yaml")),
         DeclareLaunchArgument("enable_realsense", default_value="true"),
         DeclareLaunchArgument("camera_image_topic", default_value="/camera/camera/color/image_raw"),
         DeclareLaunchArgument("camera_info_topic", default_value="/camera/camera/color/camera_info"),
-        DeclareLaunchArgument("manual_enable_drag", default_value="false"),
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(
@@ -62,26 +56,6 @@ def generate_launch_description():
         ),
 
         Node(
-            package="dexbot_toolbox",
-            executable="hand_eye_calibration_node",
-            name="hand_eye_calibration",
-            output="screen",
-            parameters=[{
-                "robot_ip": LaunchConfiguration("robot_ip"),
-                "max_samples": LaunchConfiguration("max_samples"),
-                "min_samples": 10,
-                "output_file": LaunchConfiguration("output_file"),
-                "save_sample_data": True,
-                "arm_type": LaunchConfiguration("arm_side"),
-                "manual_enter_to_sample": True,
-                "manual_enable_drag": LaunchConfiguration("manual_enable_drag"),
-                "force_sdk_connect_on_manual_start": True,
-                "tcp_pose_coord_mode": "base",
-                "camera_image_topic": LaunchConfiguration("camera_image_topic"),
-            }],
-        ),
-
-        Node(
             package="cuttofo_calibration",
             executable="calibration_gui",
             name="calibration_gui",
@@ -95,6 +69,7 @@ def generate_launch_description():
                 "arm_r_ip": LaunchConfiguration("arm_r_ip"),
                 "arm_l_ip": LaunchConfiguration("arm_l_ip"),
                 "camera_image_topic": LaunchConfiguration("camera_image_topic"),
+                "camera_info_topic": LaunchConfiguration("camera_info_topic"),
             }],
         ),
     ])
