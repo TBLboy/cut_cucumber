@@ -5,6 +5,9 @@ from tkinter import ttk
 import rclpy
 from rclpy.executors import MultiThreadedExecutor
 
+import numpy as np
+from sensor_msgs.msg import CameraInfo
+
 from cuttofo_calibration.business.camera_stream import CameraStream
 from cuttofo_calibration.business.aruco_monitor import ArucoMonitor
 from cuttofo_calibration.business.calibration_client import CalibrationClient
@@ -24,11 +27,13 @@ class CalibrationGUI:
         node.declare_parameter("arm_l_ip", "192.168.2.160")
         node.declare_parameter("arm_side", "right")
         node.declare_parameter("camera_image_topic", "/camera/camera/color/image_raw")
+        node.declare_parameter("camera_info_topic", "/camera/camera/color/camera_info")
         arm_host = node.get_parameter("arm_host").get_parameter_value().string_value
         arm_r_ip = node.get_parameter("arm_r_ip").get_parameter_value().string_value
         arm_l_ip = node.get_parameter("arm_l_ip").get_parameter_value().string_value
         arm_side = node.get_parameter("arm_side").get_parameter_value().string_value
         camera_topic = node.get_parameter("camera_image_topic").get_parameter_value().string_value
+        camera_info_topic = node.get_parameter("camera_info_topic").get_parameter_value().string_value
 
         self.calib = CalibrationClient(node)
         self.camera = CameraStream(node, topic=camera_topic)
@@ -44,6 +49,10 @@ class CalibrationGUI:
 
         self.cam_panel = CameraPanel(pane, self.camera, self.aruco)
         pane.add(self.cam_panel, weight=75)
+
+        self._sub_cam_info = node.create_subscription(
+            CameraInfo, camera_info_topic, self._on_camera_info, 10
+        )
 
         self.ctrl_panel = ControlPanel(pane, self.calib, self.samples,
                                         self.aruco, node,
@@ -63,6 +72,10 @@ class CalibrationGUI:
 
         self._refresh_interval = 33
         self._schedule_refresh()
+
+    def _on_camera_info(self, msg: CameraInfo):
+        K = np.array(msg.k, dtype=float).reshape(3, 3)
+        self.cam_panel.set_camera_intrinsics(K)
 
     def _schedule_refresh(self):
         try:
