@@ -62,6 +62,7 @@ class CalibrationGUI:
 
         self.metrics = MetricsBar(root)
         self.metrics.pack(side=tk.BOTTOM, fill=tk.X)
+        self.ctrl_panel.set_metrics_bar(self.metrics)
 
         root.bind("<Return>", lambda e: self.ctrl_panel.on_record())
         root.bind("<BackSpace>", lambda e: self.ctrl_panel.on_delete())

@@ -11,8 +11,6 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument("robot_ip", default_value=EnvironmentVariable(
-            "DEXBOT_ROBOT_IP", default_value="192.168.2.161")),
         DeclareLaunchArgument("arm_side", default_value="right",
                               description="right or left"),
         DeclareLaunchArgument("arm_r_ip", default_value=EnvironmentVariable(

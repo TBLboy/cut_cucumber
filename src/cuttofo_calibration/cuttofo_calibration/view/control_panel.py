@@ -10,11 +10,13 @@ from cuttofo_calibration.business.xcore_drag_controller import XcoreDragControll
 class ControlPanel(ttk.Frame):
     def __init__(self, parent, sample_mgr, aruco, node,
                  arm_host="192.168.2.161", arm_r_ip="192.168.2.161",
-                 arm_l_ip="192.168.2.160", arm_side="right"):
+                 arm_l_ip="192.168.2.160", arm_side="right",
+                 metrics_bar=None):
         super().__init__(parent)
         self._samples = sample_mgr
         self._aruco = aruco
         self._node = node
+        self._metrics = metrics_bar
         self._arm_host = arm_host
         self._arm_r_ip = arm_r_ip
         self._arm_l_ip = arm_l_ip
@@ -67,7 +69,7 @@ class ControlPanel(ttk.Frame):
         self._btn_delete = ttk.Button(btn_frame, text="删除上条 [Backspace]", command=self.on_delete)
         self._btn_delete.pack(fill=tk.X)
         ttk.Separator(btn_frame).pack(fill=tk.X, pady=3)
-        self._btn_compute = ttk.Button(btn_frame, text="计算标定结果 [Ctrl+C]", command=self.on_compute)
+        self._btn_compute = ttk.Button(btn_frame, text="计算标定结果 [Alt+C]", command=self.on_compute)
         self._btn_compute.pack(fill=tk.X)
         self._btn_save = ttk.Button(btn_frame, text="保存结果", command=self.on_save_result)
         self._btn_save.pack(fill=tk.X)
@@ -103,6 +105,9 @@ class ControlPanel(ttk.Frame):
         list_frame.pack(fill=tk.BOTH, expand=True)
 
         self.after(300, self._connect_arm)
+
+    def set_metrics_bar(self, metrics_bar):
+        self._metrics = metrics_bar
 
     def _on_arm_switch(self):
         new_side = self._arm_side_var.get()
@@ -226,7 +231,7 @@ class ControlPanel(ttk.Frame):
             if pose is not None:
                 pos, eul = pose
                 tcp = (float(pos[0]), float(pos[1]), float(pos[2]))
-                tcp_ori = (float(eul[0]), float(eul[1]), float(eul[2]), 0.0)
+                tcp_ori = (float(eul[0]), float(eul[1]), float(eul[2]))
             else:
                 self._status_label.configure(text="● 警告: 未读到TCP位姿", foreground="orange")
                 self._btn_record.configure(state=tk.NORMAL)
@@ -252,7 +257,7 @@ class ControlPanel(ttk.Frame):
         rec = SampleRecord(
             index=self._samples.count + 1,
             tcp_position=tcp,
-            tcp_orientation=tcp_ori,
+            tcp_euler=tcp_ori,
             aruco_position=aruco_pos,
             aruco_orientation=aruco_ori,
             joint_angles=joint_angles,
@@ -284,8 +289,11 @@ class ControlPanel(ttk.Frame):
         result = self._samples.compute_hand_eye()
         if result is not None:
             self._last_result = result
-            rmse = result.get("rmse_mm", 0)
-            self._status_label.configure(text=f"● 计算完成 RMSE={rmse:.2f} mm", foreground="green")
+            rmse_mm = result.get("rmse_mm", 0)
+            rmse_deg = result.get("rmse_deg", 0)
+            self._status_label.configure(text=f"● 计算完成 RMSE={rmse_mm:.2f} mm, {rmse_deg:.2f}°", foreground="green")
+            if self._metrics is not None:
+                self._metrics.set_rmse(rmse_mm, rmse_deg)
         else:
             self._status_label.configure(text="● 计算失败（样本不足或奇异)", foreground="red")
         self._btn_compute.configure(state=tk.NORMAL)

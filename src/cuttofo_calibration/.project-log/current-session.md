@@ -2,55 +2,52 @@
 
 ## Last Updated
 
-- 2026-05-09
+- 2026-05-12
 
 ## Current Objective
 
-- 标定 GUI 代码完成，两轮多代理审查 + 修复全部完成，待实机验证
+- 标定 GUI 代码审查 + Bug 修复完成，待实机验证
 
 ## Completed This Session
 
-- 创建 cuttofo_calibration 包（13 源文件 + 设计文档 + launch）
-- 第一轮 4 代理审查：修复 10 项 BUG（TCP 硬编码、auto_cli 崩溃、双线程冲突、依赖缺失等）
-- 第二轮 3 代理审查：修复 6 项关键问题（_result_data 擦除、Ctrl+S 冲突、死代码清理）
-- 添加 Lbot 上电/下电按钮
-- 标定流程完整：下电→拖动→上电→记录→重复→计算
+- 系统审查全量标定 GUI 代码（8 源文件 + launch）
+- 重写 `compute_hand_eye()`: 废除 `calibrateRobotWorldHandEye` → 改用 `cv2.calibrateHandEye` 眼在手外算法
+- 注入反转的 marker 位姿 (`T_marker2cam = inv(T_cam2marker)`)，使 `calibrateHandEye` 输出 `T_gripper2marker`
+- RMSE 修正：用重投影误差替代 TCP↔ArUco 直接做差
+- 字段 `tcp_orientation` → `tcp_euler`，类型纠正为 `tuple[float,float,float]`
+- 按钮文本 `[Ctrl+C]` → `[Alt+C]` 与快捷键一致
+- `metrics_bar.set_rmse()` 接入 `_do_compute`，底部 RMSE 栏不再为空
+- 删除死代码 `calibration_client.py`
+- 清理 launch 中未使用的 `robot_ip` 参数
 
 ## Problems And Resolutions
 
-- 双 executor 冲突 → `future.add_done_callback` + `Event.wait()` 模式
-- TCP 位姿 (0,0,0) → `arm.get_pose()` 实时读取
-- `_auto_cli` 未初始化 → `__init__` 创建 client
-- `_on_status` 擦除旧结果 → 仅 YAML 有效时才更新
-- `Ctrl+S` 冻结终端 → 改为 `Alt+S`
-- ArUco/TCP 丢失静默记录 → 显示橙色警告
+- `calibrateRobotWorldHandEye` 返回 4 值解包 2 个 → 改用 `calibrateHandEye` + 反转 marker 位姿
+- RMSE 物理意义错误 → 改用标定结果回代重投影
+- `metrics_bar.set_rmse` 从未被调用 → 注入 `metrics_bar` 到 `ControlPanel`，`_do_compute` 中更新
 
 ## Verification
 
-- `colcon build` ✅
-- import ✅
-- launch --show-args ✅
-- auto_cli 创建 ✅
-- ControlPanel 签名 ✅
+- `colcon build --packages-select cuttofo_calibration cuttofo_xcore` ✅
+- py_compile 全部通过 ✅
+- 合成数据数学验证: rmse=0.0, T_base_cam 精确恢复 ✅
+- < 6 样本返回 None ✅
 
 ## Files Changed
 
-- `business/calibration_client.py`, `business/sample_manager.py`
-- `business/camera_stream.py`, `business/aruco_monitor.py`
-- `view/calibration_gui.py`, `view/control_panel.py`
-- `view/camera_panel.py`, `view/metrics_bar.py`
-- `launch/calibration_gui.launch.py`
-- `package.xml`, `setup.py`, `setup.cfg`
-- `calibrator_design.md`
-- `.project-log/` (3 files)
+- `business/sample_manager.py` — 完整重写 `compute_hand_eye()`; 字段改名; CSV 同步
+- `view/control_panel.py` — 按钮文本; `tcp_euler` 字段; `metrics_bar` 注入; RMSE 更新
+- `view/calibration_gui.py` — 传递 `metrics_bar` 到 control_panel
+- `launch/calibration_gui.launch.py` — 删除 `robot_ip`
+- `business/calibration_client.py` — 删除（死代码）
+- `.project-log/progress.md` — 记录本次工作
 
 ## Current State
 
-- 代码完整，两轮审查后无已知严重 BUG
-- 上电/下电按钮可正常控制 Lbot
-- 标定节点通过 `force_sdk_connect_on_manual_start:=true` 单 SDK 连接读状态
-- 通过 `ros2 launch cuttofo_calibration calibration_gui.launch.py robot_ip:=192.168.10.21` 启动
+- 代码完整，眼在手外标定算法正确
+- 数学验证通过，合成数据精确恢复 ground truth
+- 无已知严重 BUG
 
 ## Next Steps
 
-- 连接 RealSense + Lbot 实机标定
+- 连接 RealSense + xCore 实机验证全流程（拖动→记录→计算→保存）
