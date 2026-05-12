@@ -193,41 +193,98 @@ colcon build --packages-select cuttofo_calibration cuttofo_xcore ✅
 
 | 文件 | 改动 |
 |------|------|
-| `business/sample_manager.py` | 完整重写 `compute_hand_eye()`；`tcp_orientation` → `tcp_euler`；CSV 字段同步 |
-| `view/control_panel.py` | 按钮文本修复；`tcp_euler` 字段同步；注入 `metrics_bar`；`_do_compute` 更新 RMSE 栏 |
-| `view/calibration_gui.py` | 创建 MetricsBar 后传给 ControlPanel |
-| `launch/calibration_gui.launch.py` | 删除 `robot_ip` |
-| `business/calibration_client.py` | 删除（死代码） |
-
----
-
-## 2026-05-12（后续）— 默认 IP 交换 + 日志 + 点位持久化
-
-### 目标
-
-1. 默认 IP 改为：左臂 `192.168.2.161`，右臂 `192.168.2.160`
-2. 所有操作添加详细 `logger.info/debug` 输出
-3. 每次采集点位自动保存到 JSON，启动时自动加载
-4. 新增"清除所有保存点位"按钮
-
-### 改动
-
-| 文件 | 改动 |
-|------|------|
-| `view/calibration_gui.py` | IP 默认值交换；`logging.basicConfig`；`data_dir` 基于 `__file__` 相对路径；版本号 v1.1 |
-| `view/control_panel.py` | IP 默认值交换；所有操作添加 `logger.info`；新增 `on_clear_saved` 按钮；启动时调用 `_load_samples()` |
-| `business/sample_manager.py` | 新增 `SampleRecord.to_dict/from_dict` 序列化；新增 `load()/clear_saved()/_auto_save()`；所有关键路径添加 `logger` |
-| `launch/calibration_gui.launch.py` | IP 默认值交换 |
-
-### 日志覆盖范围
-
-- `sample_manager`: 每条采样记录（tcp_pos, tcp_eul, aruco_pos, aruco_quat, stable）；`compute_hand_eye` 逐步输出（每帧 tcp/aruco 原始数据、calibrateHandEye 结果、重投影误差、最终 RMSE）
-- `control_panel`: 连接、拖动开关、记录、删除、计算、保存、清除全流程
-- compute 异常时 `logger.exception` 可定位 `calibrateHandEye` 崩溃位置
+| `business/sample_manager.py` | 自动保存/载入；全流程日志；`clear_saved()`；`to_dict/from_dict` 序列化 |
+| `view/control_panel.py` | IP 交换；日志；`clear_saved` 按钮；启动时 `load()` |
+| `view/calibration_gui.py` | IP 交换；`data_dir` 相对路径；`logging.basicConfig`；版本号 v1.1 |
+| `launch/calibration_gui.launch.py` | IP 交换 |
+| `.project-log/progress.md` | — |
 
 ### 编译
 
 ```
+colcon build --packages-select cuttofo_calibration ✅
+```
+
+---
+
+## 2026-05-12 — 标定算法深度审查及根因定位
+
+### 问题
+
+GUI 标定结果异常：pos_rmse=**197.7 mm**, rot_rmse=**61.5°**。采集 10 个稳定点，结果明显错误。
+
+### 审查过程
+
+对标定 GUI 的 `compute_hand_eye()` 与项目中已有且验证可用的参考实现 (`hand_eye_calibration_node.py`) 进行对比审查。
+
+### 参考实现 (`hand_eye_calibration_node.py`)
+
+路径: `/home/tbl/Project/dexbot_ros2_ws/src/dexbot_toolbox/dexbot_toolbox/calibration/hand_eye_calibration_node.py`
+
+- **OpenCV 函数**: `cv2.calibrateRobotWorldHandEye` — 求解 `AX = YB`
+- **输入**: `R_base_tcp, t_base_tcp` + `R_cam_marker, t_cam_marker` **直接传入，不反转**
+- **输出**: `T_base_cam`（相机在基坐标系）+ `T_tcp_marker`（标记在 TCP 上）
+- **后处理**: LM 优化 + Huber loss + MAD 异常值剔除
+- **验证结果**: 4.6 mm / 1.37° (`config/calibration_result.yaml`)
+
+### GUI 当前算法 (`sample_manager.py`)
+
+- **OpenCV 函数**: `cv2.calibrateHandEye` — 求解 `AX = XB`（**眼在手上算法**）
+- **输入**: 反转标记位姿 `T_marker2cam = inv(T_cam2marker)` 后再传入
+- **输出**: 手工计算 T_base_cam（多次平均 + 求逆）
+- **后处理**: 无优化，无异常值剔除
+
+### 根因分析
+
+#### 问题 1: 算法用错
+
+| 场景 | 正确方程 | OpenCV 函数 |
+|------|----------|-------------|
+| 眼在手上（相机装机械臂上移动，标定板固定） | `AX = XB` | `calibrateHandEye` |
+| **眼在手外**（相机固定胸口，标记装 TCP 上） | **`AX = YB`** | **`calibrateRobotWorldHandEye`** |
+
+你的场景是**眼在手外**，但 GUI 用了**眼在手上**的 `calibrateHandEye`。两个方程在数学上不等价，有噪声时必然出垃圾结果。
+
+#### 问题 2: 标记反转画蛇添足
+
+```python
+# GUI 当前做法:
+R_m2c = R_cm.T          # 反转 T_cam2marker → T_marker2cam
+t_m2c = -R_m2c @ t_cm
+cv2.calibrateHandEye(R_base2tcp, R_marker2cam, ...)  # 求解 A*X = X*B_inv
+```
+
+参考实现直接传入不反转：
+```python
+cv2.calibrateRobotWorldHandEye(R_base2tcp, R_cam_marker, ...)  # 求解 A*X = Y*B
+```
+
+反转操作尝试将 `AX = YB` 问题强制映射到 `AX = XB`，但两者数学上不相等：
+- `calibrateHandEye(A, B_inv)` 求解: `A * X = X * B_inv`
+- 实际需要: `A * X = Y * B`
+- 不等价，尤其在有噪声时
+
+#### 问题 3: 缺后续优化
+
+参考实现含 LM 优化器 + Huber loss + 异常值剔除。GUI 实现直接取 OpenCV 裸结果——当输入包含较大噪声时结果不稳定。
+
+### 修复方向
+
+1. 将 `cv2.calibrateHandEye` 替换为 `cv2.calibrateRobotWorldHandEye`
+2. 取消标记位姿的手动反转，直接传入 `R_cam_marker, t_cam_marker`
+3. 正确解包 4 个返回值：`R_base2cam, t_base2cam, R_tcp2marker, t_tcp2marker`
+4. RMSE 用参考实现的重投影公式
+
+### 为什么合成数据测试通过了
+
+无噪声时任意方程组都能满足，有噪声时算法选择错误导致结果发散。这是假阳性验证，真实场景无法复现。
+
+### 涉及文件
+
+| 文件 | 操作 |
+|------|------|
+| `business/sample_manager.py` | 待修复 |
+| `business/calibration_client.py` | 已删除（死代码） |
 colcon build --packages-select cuttofo_calibration ✅
 ```
 
@@ -317,3 +374,48 @@ colcon build --packages-select cuttofo_calibration cuttofo_xcore ✅
 | `view/calibration_gui.py` | 创建 MetricsBar 后传给 ControlPanel |
 | `launch/calibration_gui.launch.py` | 删除 `robot_ip` |
 | `business/calibration_client.py` | 删除（死代码） |
+
+---
+
+## 2026-05-12 — 标定算法修复: calibrateHandEye → calibrateRobotWorldHandEye
+
+### 背景
+
+GUI 标定结果异常（pos_rmse≈200mm, rot_rmse≈61°）。经深度审查，根因是算法用错。
+
+### 根因
+
+`compute_hand_eye()` 使用了 `cv2.calibrateHandEye`（求解 AX=XB，眼在手上算法），但实际场景是眼在手外（相机固定胸口，ArUco 装 TCP 上），正确方程是 AX=YB，对应函数是 `calibrateRobotWorldHandEye`。
+
+额外错误：手动反转了 ArUco 标记位姿 (`R_m2c = R_cm.T; t_m2c = -R_m2c @ t_cm`) 导致数学不一致。
+
+### 修复
+
+| 项 | 修改前 | 修改后 |
+|------|--------|--------|
+| OpenCV 函数 | `cv2.calibrateHandEye` (AX=XB) | `cv2.calibrateRobotWorldHandEye` (AX=YB) |
+| 输入 | 反转后 `R_marker2cam` | 直接传入 `R_cam_marker` |
+| 解包 | `R_g2m, t_g2m` (2 值) | `R_bc, t_bc, R_tm, t_tm` (4 值) |
+| 输出计算 | 多次平均 + 求逆 | 直接 T_base_cam = [R_bc \| t_bc] |
+| 重投影 | T_cb @ T_bt @ T_g2m vs T_cm | T_bt @ T_base_cam vs T_tm @ T_cm (AX=YB) |
+| 输出字段 | rmse_max_mm | rmse_deg |
+| 新增输出 | — | T_tcp_marker（标记在 TCP 上的偏移） |
+
+### 验证
+
+合成数据测试：
+- 无噪声：RMSE=0.0mm, 0.0°，精确恢复 ground truth ✅
+- 1mm 噪声：RMSE≈1.6mm, 0.0°，平移到误差≈0.6mm ✅
+- <6 样本返回 None ✅
+
+### 编译
+
+```
+colcon build --packages-select cuttofo_calibration ✅
+```
+
+### 文件改动
+
+| 文件 | 改动 |
+|------|------|
+| `business/sample_manager.py` | 重写 `compute_hand_eye()` 算法 |

@@ -6,45 +6,34 @@
 
 ## Current Objective
 
-- 标定 GUI 实时关节角度显示
+- 标定算法修复：calibrateHandEye → calibrateRobotWorldHandEye
 
 ## Completed This Session
 
-- **实时关节角度显示** — 在"机械臂选择"和"机械臂控制"之间新增 LabelFrame，grid 排版 4+3 列显示 J1~J7
-  - `_refresh_joints()` 每 33ms 调用 `get_joints()`，弧度自动转角度
-  - 已连接 → 黑色；未连接 → 灰色；读取失败 → 橙色
-- **默认 IP 确认**: 右臂 `192.168.2.161`，左臂 `192.168.2.160`
-- **详细日志**: 所有操作全流程 `logger.info`（含 compute_hand_eye 逐步输出）
-- **点位持久化**: 自动保存/加载 `data/samples.json` + "清除所有保存点位"按钮
-- **data_dir**: 基于 `__file__` 相对路径，跨电脑不报错
+- **标定算法修复**: `compute_hand_eye()` 从 `cv2.calibrateHandEye` (AX=XB, 眼在手上) 改为 `cv2.calibrateRobotWorldHandEye` (AX=YB, 眼在手外)
+- **取消标记反转**: 不再手动反转 ArUco 位姿，直接传入 `R_cam_marker, t_cam_marker`
+- **正确解包**: 4 个返回值 `R_bc, t_bc, R_tm, t_tm` 直接使用
+- **重投影公式**: `T_bt @ T_base_cam vs T_tm @ T_cm` 符合 AX=YB 约束
+- **合成数据验证**: 无噪声 RMSE=0, 1mm 噪声 RMSE≈1.6mm
 
 ## Problems And Resolutions
 
-- `data_dir` 绝对路径跨电脑报错 → 相对于 package 路径
-- `DATA_DIR` 常量残留导致 NameError → 替换为局部变量 `data_dir`
+- 之前用 `calibrateHandEye` + 反转标记 → 参考实现 `hand_eye_calibration_node.py` 证实应使用 `calibrateRobotWorldHandEye` 直接输入
 
 ## Verification
 
 - `colcon build --packages-select cuttofo_calibration` ✅
-- py_compile 全部通过 ✅
+- 合成数据数学验证 ✅
 
 ## Files Changed
 
-- `view/control_panel.py` — 新增 `joint_frame` + `_refresh_joints()`；头部 `from __future__ import annotations` + `import math`
-- `view/calibration_gui.py` — `data_dir` 相对路径；`DATA_DIR` 修复
-- `launch/calibration_gui.launch.py` — IP 交换
-- `business/sample_manager.py` — 点位持久化 + 日志
+- `business/sample_manager.py` — 重写 `compute_hand_eye()` 算法
 - `.project-log/progress.md`
 
 ## Current State
 
-- 标定 GUI v1.1，功能完整：
-  - 实时关节角度显示
-  - 眼在手外标定算法（`cv2.calibrateHandEye` + 反转 marker 位姿）
-  - 点位自动保存/加载
-  - 全流程日志
-  - 左右臂 IP 配置
+- 标定算法已修正，待实机测试验证 RMSE
 
 ## Next Steps
 
-- 实机标定测试，排查上一次 58km 误差的原因
+- 实机测试标定 GUI，验证 RMSE 是否从 200mm 降至合理范围

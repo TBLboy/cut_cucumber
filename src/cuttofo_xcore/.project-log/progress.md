@@ -1529,4 +1529,65 @@ colcon build --packages-select cuttofo_xcore ✅
 ```
 colcon build --packages-select cuttofo_xcore ✅
 ```
+
+---
+
+## 2026-05-12 — Phase 2 控制逻辑审查：execute_prepare_pose vs knife_prepare_action_server
+
+### 审查范围
+
+对比测试脚本 `execute_prepare_pose.py` 与 Phase 2 管道 `knife_prepare_action_server.py` + `tofu_state_node` + `tofu_geometry.py` 的控制逻辑一致性。
+
+### 一致性确认 (通过)
+
+| 项目 | 测试脚本 | Phase 2 | 一致性 |
+|------|----------|---------|--------|
+| 目标旋转构建 | `build_target_rotation_from_constraints` | 同 | ✅ |
+| 平面角默认值 | 40° (导入自 prepare_pose_selector) | 40° (来自 tofu_geometry) | ✅ |
+| Euler 约定 | scipy `"xyz"` 内旋 | 同 | ✅ |
+| 运动接口 | `arm.move_to_joints()` | 同 | ✅ |
+| 关节安全边界 | 15° | 15° (`_SAFETY_MARGIN_RAD`) | ✅ |
+
+### 发现的问题
+
+#### ❌ Bug 1: `_FLANGE_TO_TCP` 硬编码仅右臂
+
+**文件**: `execute_prepare_pose.py:54`
+
+```python
+_FLANGE_TO_TCP = np.array([-0.003123, 0.089822, -0.111511], dtype=float)
+```
+
+`tool_offset.yaml` 中左右臂偏移不同：
+- 右臂: `[-0.0031, 0.0898, -0.2085]`
+- 左臂: `[0.0151, 0.0504, 0.1434]`
+
+切换 `--arm-side left` 时 offset 错误，编译不影响但运行时位置偏差。
+
+**修复方向**: 从 `tool_offset.yaml` 动态读取。
+
+#### ⚠️ Bug 2: Phase 2 IK 缺少多候选+评分
+
+`knife_prepare_action_server.py` 调用 `arm.solve_ik()` 返回第一个有效解。`execute_prepare_pose.py` 用 240 种子 + 切预览评分排序选最优。Phase 2 可能选到关节余量小或手腕运动大的解。
+
+**修复方向**: 将多候选逻辑集成到 `knife_prepare_action_server.py`。
+
+#### ⚠️ Bug 3: 两份相同的 `build_target_rotation_from_constraints`
+
+| 文件 | 默认 plane_angle_deg |
+|------|---------------------|
+| `tofu_geometry.py` | **40.0** |
+| `prepare_pose_selector.py` | **90.0** |
+
+实现体完全重复，默认值不一致。
+
+**修复方向**: 统一到 `tofu_geometry.py`，`prepare_pose_selector` 导入。
+
+#### ⚠️ Bug 4: `prepare_pose_selector.py` 硬编码右臂常量
+
+`ACTIVE_JOINT_NAMES` 和 `Q_HOME` 硬编码右臂值，左臂不可用。`execute_prepare_pose.py` 通过 `config_loader` 规避了此问题。
+
+### 文件改动
+
+本次仅审查，未修改代码。
 ```

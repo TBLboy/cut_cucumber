@@ -160,10 +160,10 @@ class SampleManager:
         N = self.count
         logger.info("开始手眼标定计算，共 %d 个采样", N)
 
-        R_base2tcp = []
-        t_base2tcp = []
-        R_marker2cam = []
-        t_marker2cam = []
+        R_base_tcp = []
+        t_base_tcp = []
+        R_cam_marker = []
+        t_cam_marker = []
         T_base_tcp = []
         T_cam_marker = []
 
@@ -171,8 +171,8 @@ class SampleManager:
             rx, ry, rz = rec.tcp_euler
             R_bt = Rotation.from_euler("xyz", [rx, ry, rz]).as_matrix()
             t_bt = np.array(rec.tcp_position, dtype=float).reshape(3, 1)
-            R_base2tcp.append(R_bt)
-            t_base2tcp.append(t_bt)
+            R_base_tcp.append(R_bt)
+            t_base_tcp.append(t_bt)
 
             T_bt_mat = np.eye(4)
             T_bt_mat[:3, :3] = R_bt
@@ -185,6 +185,8 @@ class SampleManager:
             q = rec.aruco_orientation
             R_cm = Rotation.from_quat([q[0], q[1], q[2], q[3]]).as_matrix()
             t_cm = np.array(rec.aruco_position, dtype=float).reshape(3, 1)
+            R_cam_marker.append(R_cm)
+            t_cam_marker.append(t_cm)
 
             T_cm_mat = np.eye(4)
             T_cm_mat[:3, :3] = R_cm
@@ -194,71 +196,59 @@ class SampleManager:
             logger.debug("  采样 #%d: aruco_pos=(%.6f, %.6f, %.6f) aruco_quat=(%.6f, %.6f, %.6f, %.6f)",
                          i, *rec.aruco_position, *rec.aruco_orientation)
 
-            R_m2c = R_cm.T
-            t_m2c = -R_m2c @ t_cm
-            R_marker2cam.append(R_m2c)
-            t_marker2cam.append(t_m2c)
-
         try:
-            R_g2m, t_g2m = cv2.calibrateHandEye(
-                R_base2tcp, t_base2tcp,
-                R_marker2cam, t_marker2cam,
+            R_bc, t_bc, R_tm, t_tm = cv2.calibrateRobotWorldHandEye(
+                R_base_tcp, t_base_tcp,     # A_i = T_base_tcp (TCP in base)
+                R_cam_marker, t_cam_marker, # B_i = T_cam_marker (marker in camera)
             )
         except cv2.error as e:
-            logger.exception("calibrateHandEye 失败: %s", e)
+            logger.error("calibrateRobotWorldHandEye 失败: %s", e)
             return None
 
-        logger.info("calibrateHandEye 结果: R_g2m 对角线=(%.6f, %.6f, %.6f) t_g2m=(%.6f, %.6f, %.6f)",
-                     R_g2m[0, 0], R_g2m[1, 1], R_g2m[2, 2],
-                     t_g2m[0, 0], t_g2m[1, 0], t_g2m[2, 0])
+        T_base_cam = np.eye(4)
+        T_base_cam[:3, :3] = R_bc
+        T_base_cam[:3, 3] = t_bc.flatten()
 
-        T_g2m = np.eye(4)
-        T_g2m[:3, :3] = R_g2m
-        T_g2m[:3, 3] = t_g2m.flatten()
-        inv_T_g2m = np.linalg.inv(T_g2m)
-
-        T_cb_list = []
-        for i in range(N):
-            T_cb = T_cam_marker[i] @ inv_T_g2m @ np.linalg.inv(T_base_tcp[i])
-            T_cb_list.append(T_cb)
-
-        R_cb_mean = np.mean([T[:3, :3] for T in T_cb_list], axis=0)
-        u, _, vt = np.linalg.svd(R_cb_mean)
-        R_cb_mean = u @ vt
-        t_cb_mean = np.mean([T[:3, 3] for T in T_cb_list], axis=0)
-
-        T_cb = np.eye(4)
-        T_cb[:3, :3] = R_cb_mean
-        T_cb[:3, 3] = t_cb_mean
-        T_bc = np.linalg.inv(T_cb)
+        T_tcp_marker = np.eye(4)
+        T_tcp_marker[:3, :3] = R_tm
+        T_tcp_marker[:3, 3] = t_tm.flatten()
 
         logger.info("T_base_cam 平移=(%.6f, %.6f, %.6f) 单位=m",
-                     T_bc[0, 3], T_bc[1, 3], T_bc[2, 3])
+                     T_base_cam[0, 3], T_base_cam[1, 3], T_base_cam[2, 3])
+        logger.info("T_tcp_marker 偏移=(%.6f, %.6f, %.6f) 单位=m",
+                     T_tcp_marker[0, 3], T_tcp_marker[1, 3], T_tcp_marker[2, 3])
 
+        # Reprojection: verify A_i * X = Y * B_i
+        # lhs = T_base_tcp_i @ T_base_cam
+        # rhs = T_tcp_marker @ T_cam_marker_i
+        # error = ||lhs - rhs||
         pos_errors = []
         rot_errors = []
         for i in range(N):
-            T_pred = T_cb @ T_base_tcp[i] @ T_g2m
-            pos_err = np.linalg.norm(T_pred[:3, 3] - T_cam_marker[i][:3, 3])
+            lhs = T_base_tcp[i] @ T_base_cam
+            rhs = T_tcp_marker @ T_cam_marker[i]
+
+            pos_err = np.linalg.norm(lhs[:3, 3] - rhs[:3, 3])
             pos_errors.append(pos_err)
 
-            R_diff = T_pred[:3, :3].T @ T_cam_marker[i][:3, :3]
+            R_diff = lhs[:3, :3].T @ rhs[:3, :3]
             cos_angle = np.clip((np.trace(R_diff) - 1.0) / 2.0, -1.0, 1.0)
             rot_err = np.arccos(cos_angle)
             rot_errors.append(rot_err)
 
-            logger.debug("  重投影 #%d: pos_err=%.6f mm, rot_err=%.4f deg",
-                         i, pos_err * 1000, rot_err * 180 / np.pi)
+            logger.debug("  重投影 #%d: pos_err=%.6f m, rot_err=%.4f deg",
+                         i, pos_err, np.rad2deg(rot_err))
 
         pos_rmse = float(np.sqrt(np.mean(np.array(pos_errors) ** 2)))
         rot_rmse = float(np.sqrt(np.mean(np.array(rot_errors) ** 2)))
 
-        logger.info("标定完成: pos_rmse=%.4f mm, rot_rmse=%.4f deg, samples=%d",
-                     pos_rmse * 1000, rot_rmse * 180 / np.pi, N)
+        logger.info("标定完成: pos_rmse=%.4f m, rot_rmse=%.4f deg, samples=%d",
+                     pos_rmse, np.rad2deg(rot_rmse), N)
 
         return {
-            "T_base_cam": T_bc.tolist(),
+            "T_base_cam": T_base_cam.tolist(),
+            "T_tcp_marker": T_tcp_marker.tolist(),
             "rmse_mm": pos_rmse * 1000.0,
-            "rmse_deg": rot_rmse * 180.0 / np.pi,
+            "rmse_deg": np.rad2deg(rot_rmse),
             "samples_used": self.count,
         }

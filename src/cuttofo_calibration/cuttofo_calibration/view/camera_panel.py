@@ -1,3 +1,5 @@
+import threading
+import time
 import tkinter as tk
 from tkinter import ttk
 
@@ -16,8 +18,21 @@ class CameraPanel(ttk.Frame):
         self._mode = tk.StringVar(value="overlay")
         self._show_axes = tk.BooleanVar(value=True)
 
+        # Worker-safe caches (written by main thread, read by worker)
+        self._current_mode = "overlay"
+        self._current_show_axes = True
+        self._canvas_width = 640
+        self._canvas_height = 480
         self._K = None
         self._axis_length = 0.03
+
+        def _on_mode_changed(*_):
+            self._current_mode = self._mode.get()
+        def _on_axes_changed(*_):
+            self._current_show_axes = bool(self._show_axes.get())
+
+        self._mode.trace_add("write", _on_mode_changed)
+        self._show_axes.trace_add("write", _on_axes_changed)
 
         topbar = ttk.Frame(self)
         ttk.Radiobutton(topbar, text="原始", variable=self._mode, value="raw").pack(side=tk.LEFT, padx=2)
@@ -34,33 +49,60 @@ class CameraPanel(ttk.Frame):
         self._canvas.pack(fill=tk.BOTH, expand=True)
         self._photo = None
 
+        self._processed_frame: np.ndarray | None = None
+        self._frame_lock = threading.Lock()
+
+        self._running = True
+        self._worker = threading.Thread(target=self._worker_loop, daemon=True)
+        self._worker.start()
+
     def set_camera_intrinsics(self, K: np.ndarray):
         self._K = np.asarray(K, dtype=float).reshape(3, 3)
 
-    def refresh(self):
-        frame = self._camera.get_latest_frame()
-        if frame is None:
-            return
+    def _worker_loop(self):
+        while self._running:
+            raw = self._camera.get_latest_frame()
+            if raw is None:
+                time.sleep(0.01)
+                continue
+            processed = self._process_frame(raw.copy())
+            with self._frame_lock:
+                self._processed_frame = processed
+            time.sleep(0.03)
 
-        if self._mode.get() == "debug":
+    def _process_frame(self, frame: np.ndarray) -> np.ndarray:
+        mode = self._current_mode
+        show_axes = self._current_show_axes
+
+        if mode == "debug":
             dbg = self._aruco.get_latest_debug_image()
             if dbg is not None:
                 frame = dbg.copy()
-        elif self._mode.get() == "overlay":
-            frame = self._draw_hud(frame.copy())
+        elif mode == "overlay":
+            frame = self._draw_hud(frame)
 
-        if self._show_axes.get() and self._K is not None:
+        if show_axes and self._K is not None:
             pose = self._aruco.get_latest_pose()
             if pose is not None:
                 self._draw_axes(frame, pose)
 
-        display = self._resize(frame)
-        img = Image.fromarray(cv2.cvtColor(display, cv2.COLOR_BGR2RGB))
-        self._photo = ImageTk.PhotoImage(img)
-        cw = self._canvas.winfo_width()
-        ch = self._canvas.winfo_height()
-        self._canvas.delete("all")
-        self._canvas.create_image(cw // 2, ch // 2, image=self._photo)
+        frame = self._resize(frame)
+        return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+    def refresh(self):
+        with self._frame_lock:
+            frame = self._processed_frame
+
+        self._canvas_width = self._canvas.winfo_width() or 640
+        self._canvas_height = self._canvas.winfo_height() or 480
+
+        if frame is not None:
+            img = Image.fromarray(frame)
+            self._photo = ImageTk.PhotoImage(img)
+            cw = self._canvas_width
+            ch = self._canvas_height
+            self._canvas.delete("all")
+            self._canvas.create_image(cw // 2, ch // 2, image=self._photo)
 
         self._fps_label.configure(text=f"FPS: {self._camera.fps:.0f}")
 
@@ -76,7 +118,6 @@ class CameraPanel(ttk.Frame):
         for i, line in enumerate(lines):
             cv2.putText(frame, line, (10, h - 30 + i * 20),
                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
-
         return frame
 
     def _draw_axes(self, frame: np.ndarray, pose):
@@ -126,8 +167,8 @@ class CameraPanel(ttk.Frame):
         cv2.putText(frame, "Z", pz, cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 1)
 
     def _resize(self, frame: np.ndarray) -> np.ndarray:
-        cw = self._canvas.winfo_width() or 640
-        ch = self._canvas.winfo_height() or 480
+        cw = self._canvas_width
+        ch = self._canvas_height
         if cw < 10 or ch < 10:
             return frame
         fh, fw = frame.shape[:2]
