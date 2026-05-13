@@ -238,8 +238,41 @@ float64[] current_joints                    # 当前关节角
 | `offset_a` | `0.03` | double | 水平偏移（m） |
 | `vertical_offset` | `0.03` | double | 垂直偏移（m） |
 | `publish_rate` | `10.0` | double | 发布频率 (Hz) |
-| `smoothing_alpha` | `0.4` | double | EMA 平滑系数（0=全平滑, 1=无平滑） |
+| `buffer_size` | `15` | int | 滑动窗口帧数（多帧平均抑制噪声） |
+| `jump_threshold` | `0.05` | double | 跳变检测阈值 (m)，超过则清空 buffer |
+| `min_buffer_frames` | `3` | int | buffer 最少帧数才输出有效结果 |
 | `valid_timeout` | `2.0` | double | 检测超时标记无效 (s) |
+
+**噪声抑制策略 — 滑动窗口多帧平均**:
+
+由于豆腐和相机在切削准备阶段都是静止的，深度噪声和 SAM3 分割边缘波动会导致
+角点坐标帧间抖动。采用滑动窗口对 `top_corners` 做多帧平均，在几何计算**之前**
+抑制噪声，使 `edge_dir` 和 `tcp_target` 输出稳定。
+
+```
+帧 t-14 ─┐
+帧 t-13 ─┤
+...      ─┼─→ buffer[15帧] ──→ mean(top_corners) ──→ 几何计算 ──→ 输出
+帧 t-1  ─┤
+帧 t    ─┘
+```
+
+**滑动窗口工作流程**:
+1. 每帧：`ObjectState → reconstruct_corners → extract_top_corners → 4个3D点`
+2. 将新帧 `top_corners` 推入 buffer（FIFO，满时弹出最老帧）
+3. 跳变检测：若新帧角点中心与 buffer 最后一帧中心距离 > `jump_threshold`，清空 buffer
+4. 若 buffer 帧数 ≥ `min_buffer_frames`：对 buffer 内所有帧的角点取均值
+5. 从平均后的角点计算 `edge_dir` 和 `tcp_target`
+6. 若 buffer 帧数 < `min_buffer_frames`：不输出（`is_valid=False`）
+
+**边界情况处理**:
+
+| 情况 | 处理 |
+|------|------|
+| buffer 未满（< buffer_size 帧） | 只要 ≥ min_buffer_frames 就正常输出 |
+| 豆腐消失（无检测） | 不推入新帧，buffer 保持不变，超时后 is_valid=False |
+| 豆腐位置突变（旋转后） | 跳变检测触发 → 清空 buffer → 重新积累 |
+| 首次启动 | buffer 为空，等待积累到 min_buffer_frames 后才输出 |
 
 **核心逻辑**:
 
@@ -250,19 +283,22 @@ class TofuStateNode(Node):
             ObjectStateArray, "/objects_with_pose", self._on_objects, 10)
         self._publisher = self.create_publisher(TofuState, "/tofu_state", 10)
         self._timer = self.create_timer(1.0 / publish_rate, self._publish_timer)
-        self._latest_state = None       # 最新 TofuState
-        self._last_update_time = 0.0    # 最后更新时间
-        self._smoothed_data = {}         # EMA 平滑缓存
+        self._buffer = []                # 滑动窗口: list of top_corners (4×3 ndarray)
+        self._latest_state = None        # 最新 TofuState
+        self._last_update_time = 0.0     # 最后更新时间
 
     def _on_objects(self, msg: ObjectStateArray):
         # 1. 过滤 class_id == class_filter 的目标
         # 2. 取第一个匹配目标
         # 3. 重建 8 角点: pose + quaternion + extents → corners_8
-        # 4. 取 Y 最大的 4 个 = top_corners
-        # 5. 计算 edge_dir: normalize(v), Y=0
-        # 6. 计算 tcp_target: compute_tcp_target_from_corners(top_corners, offset_a, vertical_offset)
-        # 7. EMA 平滑 (position, quaternion, extents, tcp_target)
-        # 8. 保存到 self._latest_state
+        # 4. 取 Y 最大的 4 个 = top_corners (4×3)
+        # 5. 跳变检测: 若 buffer 非空且新帧中心偏移 > jump_threshold → 清空 buffer
+        # 6. 推入 buffer，弹出最老帧（若满）
+        # 7. 若 len(buffer) < min_buffer_frames → 不计算，等待积累
+        # 8. avg_corners = mean(buffer, axis=0)  ← 多帧平均
+        # 9. edge_dir = compute_edge_dir(avg_corners)
+        # 10. tcp_target = compute_tcp_target_from_corners(avg_corners, offset_a, vertical_offset)
+        # 11. 保存到 self._latest_state
 
     def _publish_timer(self):
         # 构造 TofuState 消息

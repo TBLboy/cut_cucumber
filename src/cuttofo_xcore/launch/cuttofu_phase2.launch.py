@@ -1,5 +1,6 @@
 import os
 
+import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
@@ -23,7 +24,25 @@ def _find_perception_config():
     return ""
 
 
+def _load_cuttofo_config():
+    """Load cuttofo_config.yaml as the single source of truth for parameters."""
+    ws_root = os.environ.get(
+        "DEXBOT_WS_ROOT",
+        os.path.expanduser("~/Project/dexbot_ros2_ws"),
+    )
+    config_path = os.path.join(ws_root, "src", "cuttofo_xcore", "config", "cuttofo_config.yaml")
+    if os.path.exists(config_path):
+        with open(config_path, "r") as f:
+            return yaml.safe_load(f)
+    return {}
+
+
 def generate_launch_description():
+    # ── 加载项目配置文件（唯一真实来源） ─────────────────
+    cfg = _load_cuttofo_config()
+    vision_cfg = cfg.get("vision", {})
+    cutting_cfg = cfg.get("cutting", {})
+
     perception_config = _find_perception_config()
     sam3_params = [
         {
@@ -44,18 +63,24 @@ def generate_launch_description():
         pose_params.insert(0, perception_config)
 
     return LaunchDescription([
+        # ── Launch Arguments（默认值从 config 读取，命令行可覆盖） ──
         DeclareLaunchArgument("log_dir", default_value="/tmp/ros/log",
                               description="ROS log dir"),
         DeclareLaunchArgument("arm", default_value="", choices=["", "right", "left"],
                               description="Override active arm (empty=use config)"),
         DeclareLaunchArgument("cuttofo_config", default_value="",
                               description="Override config file path (empty=use default)"),
-        DeclareLaunchArgument("text_prompt", default_value="豆腐"),
+        DeclareLaunchArgument("text_prompt",
+                              default_value=vision_cfg.get("class_filter", "豆腐")),
         DeclareLaunchArgument("calibration_file", default_value=""),
-        DeclareLaunchArgument("plane_angle_deg", default_value="40.0"),
-        DeclareLaunchArgument("edge_align", default_value="false"),
-        DeclareLaunchArgument("offset_a", default_value="0.03"),
-        DeclareLaunchArgument("vertical_offset", default_value="0.03"),
+        DeclareLaunchArgument("plane_angle_deg",
+                              default_value=str(cutting_cfg.get("plane_angle_deg", 40.0))),
+        DeclareLaunchArgument("edge_align",
+                              default_value=str(cutting_cfg.get("edge_align", False)).lower()),
+        DeclareLaunchArgument("offset_a",
+                              default_value=str(cutting_cfg.get("offset_a", 0.03))),
+        DeclareLaunchArgument("vertical_offset",
+                              default_value=str(cutting_cfg.get("vertical_offset", 0.03))),
         DeclareLaunchArgument("enable_rviz", default_value="false"),
 
         SetEnvironmentVariable("ROS_LOG_DIR", LaunchConfiguration("log_dir")),
@@ -107,12 +132,14 @@ def generate_launch_description():
             name="tofu_state_node",
             output="screen",
             parameters=[{
-                "class_filter": "tofu",
+                "class_filter": vision_cfg.get("class_filter", "tofu"),
                 "offset_a": LaunchConfiguration("offset_a"),
                 "vertical_offset": LaunchConfiguration("vertical_offset"),
                 "publish_rate": 10.0,
-                "smoothing_alpha": 0.4,
-                "valid_timeout": 2.0,
+                "buffer_size": vision_cfg.get("buffer_size", 15),
+                "jump_threshold": vision_cfg.get("jump_threshold", 0.05),
+                "min_buffer_frames": vision_cfg.get("min_buffer_frames", 3),
+                "valid_timeout": vision_cfg.get("valid_timeout", 2.0),
             }],
         ),
 
@@ -123,10 +150,10 @@ def generate_launch_description():
             name="knife_prepare_action_server",
             output="screen",
             parameters=[{
-                "ik_retry_count": 20,
-                "arrival_tolerance_deg": 2.0,
-                "arrival_timeout_s": 10.0,
-                "joint_speed": 0.3,
+                "ik_retry_count": cutting_cfg.get("ik_retry_count", 20),
+                "arrival_tolerance_deg": cutting_cfg.get("arrival_tolerance_deg", 2.0),
+                "arrival_timeout_s": cutting_cfg.get("arrival_timeout_s", 10.0),
+                "joint_speed": cutting_cfg.get("joint_speed", 0.3),
                 "fk_verify": False,
             }],
         ),

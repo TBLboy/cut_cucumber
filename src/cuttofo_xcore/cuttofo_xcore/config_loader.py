@@ -17,10 +17,7 @@ def _resolve_path(rel: str) -> str:
 
 
 def load_config() -> Dict[str, Any]:
-    config_path = os.environ.get(
-        "CUTTOFO_CONFIG",
-        _resolve_path("config/cuttofo_config.yaml"),
-    )
+    config_path = os.environ.get("CUTTOFO_CONFIG", "") or _resolve_path("config/cuttofo_config.yaml")
     with open(config_path, "r") as f:
         return yaml.safe_load(f)
 

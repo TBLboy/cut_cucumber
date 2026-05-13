@@ -1947,5 +1947,62 @@ ros2 launch cuttofo_xcore cuttofu_phase2.launch.py
 - `cuttofo_xcore/cuttofo_xcore/tofu_geometry.py`（完全重写）
 - `.project-log/business-logic.md`（Section 12 全部重写，新增 10 个子节）
 - `.project-log/business-logic.md`（约束表、A/B 定义、edge_dir 注释等更新）
+
+## 2026-05-13 滑动窗口多帧平均噪声抑制
+
+### 背景
+
+豆腐和相机在切削准备阶段静止不动，深度噪声和 SAM3 分割边缘帧间抖动导致角点坐标每帧都在波动，影响 edge_dir 和 tcp_target 的稳定性。
+
+### 方案：滑动窗口多帧平均
+
+```
+帧 t-14 ─┐
+帧 t-13 ─┤
+...      ─┼─→ buffer[15帧] ──→ mean(top_corners) ──→ 几何计算 ──→ 输出
+帧 t-1  ─┤
+帧 t    ─┘
+```
+
+每帧：推入新 top_corners → 弹出最老帧 → buffer 内角点取均值 → 基于平均角点算 edge_dir 和 tcp_target。
+
+### 跳变检测
+
+单帧跳变（> threshold）：丢弃该帧，buffer 保留，consecutive_discards 计数 +1。
+连续丢弃 ≥ buffer_size 次：认定真实移动（如豆腐旋转），清空 buffer 重新积累。
+
+| 情况 | 行为 |
+|------|------|
+| 单帧跳变（噪声/异常） | **丢弃该帧**，buffer 不变，counter +1 |
+| 连续跳变 < buffer_size 次 | 持续丢弃，buffer 保持稳定 |
+| 连续跳变 ≥ buffer_size 次 | 真实移动，清空 buffer 重新积累 |
+
+### 参数（可调）
+
+| 参数 | 默认 | 说明 |
+|------|------|------|
+| `buffer_size` | 15 | 滑动窗口帧数 |
+| `jump_threshold` | 0.05m | 跳变检测阈值 |
+| `min_buffer_frames` | 3 | 最少帧数才输出有效结果 |
+
+### 噪声抑制效果
+
+2mm 深度噪声 → 15 帧平均后 ≈ 0.28mm（理论值 σ/√15 ≈ 0.52mm）。
+
+### 边界处理
+
+| 情况 | 处理 |
+|------|------|
+| buffer 未满（< buffer_size） | 积累到 min_buffer_frames 后正常输出 |
+| 豆腐消失 | buffer 保持，超时 is_valid=False |
+| 豆腐位置突变 | 跳变检测 → 清空 buffer 重新积累 |
+| 首次启动 | 等待 min_buffer_frames 后才输出 |
+
+### Files changed
+
+- `cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`（重写：移除 EMA，改用滑动窗口 buffer）
+- `cuttofo_xcore/config/cuttofo_config.yaml`（新增 buffer_size/jump_threshold/min_buffer_frames，移除 smoothing_alpha）
+- `cuttofo_xcore/launch/cuttofu_phase2.launch.py`（参数同步更新）
+- `.project-log/business-logic.md`（Section 5.1 tofu_state_node 重写）
 ```
 ```

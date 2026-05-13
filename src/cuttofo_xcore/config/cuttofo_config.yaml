@@ -44,8 +44,11 @@ arms:
 # ── 视觉感知 ────────────────────────────────────────
 vision:
   class_filter: "tofu"
-  smoothing_alpha: 0.4
   valid_timeout: 2.0
+  # 滑动窗口多帧平均（噪声抑制）
+  buffer_size: 15            # 滑动窗口帧数
+  jump_threshold: 0.05       # 跳变检测阈值 (m)，超过则清空 buffer
+  min_buffer_frames: 3       # buffer 最少帧数才输出有效结果
 
 # ── 切豆腐 ──────────────────────────────────────────
 cutting:
