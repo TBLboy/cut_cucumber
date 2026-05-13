@@ -1,0 +1,12 @@
+2026-05-12 19:03:58,161 [cuttofo_calibration.view.calibration_gui] INFO: 日志文件: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/log/calibration_2026-05-12_19-03-58.log
+2026-05-12 19:03:58,162 [cuttofo_calibration.view.calibration_gui] INFO: 参数: arm_side=left, arm_host=192.168.2.160, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:03:58,184 [cuttofo_calibration.view.control_panel] INFO: ControlPanel 初始化: arm_side=left, arm_host=192.168.2.160, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:03:58,198 [cuttofo_calibration.business.sample_manager] INFO: 加载 2 个保存采样: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data/samples.json
+2026-05-12 19:03:58,199 [cuttofo_calibration.view.control_panel] INFO: 启动时加载了 2 个保存采样
+2026-05-12 19:03:58,199 [cuttofo_calibration.view.calibration_gui] INFO: GUI 初始化完成, data_dir=/home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data
+2026-05-12 19:03:59,330 [cuttofo_calibration.business.xcore_drag_controller] INFO: XcoreDragController connected to 192.168.2.160
+2026-05-12 19:03:59,332 [cuttofo_calibration.view.control_panel] INFO: 机械臂连接成功: 192.168.2.160
+2026-05-12 19:04:05,068 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag enabled (space=DragParameterSpace.cartesianSpace, type=DragParameterType.freely, button=False)
+2026-05-12 19:04:05,072 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已开启
+2026-05-12 19:04:27,040 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag disabled, arm powered on
+2026-05-12 19:04:27,040 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已关闭，机械臂已上电

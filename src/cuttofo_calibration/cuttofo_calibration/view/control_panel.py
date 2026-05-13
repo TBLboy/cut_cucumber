@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import math
+import numbers
 import os
 import threading
 import time
@@ -33,6 +34,8 @@ class ControlPanel(ttk.Frame):
         self._arm_side = arm_side
         self._arm = XcoreDragController(host=arm_host, arm=arm_side)
         self._last_result: dict | None = None
+        self._tree_dirty = True
+        self._last_joint_values: tuple[float, ...] | None = None
         self._cached_joints: tuple[float, ...] | None = None
         self._joints_run = True
         self._joints_thread = threading.Thread(target=self._joints_worker, daemon=True)
@@ -140,6 +143,7 @@ class ControlPanel(ttk.Frame):
 
     def _load_samples(self):
         n = self._samples.load()
+        self._tree_dirty = True
         if n > 0:
             self._status_label.configure(text=f"● 已加载 {n} 个保存的采样", foreground="blue")
             logger.info("启动时加载了 %d 个保存采样", n)
@@ -244,15 +248,17 @@ class ControlPanel(ttk.Frame):
             logger.error("关闭拖动失败")
 
     def refresh(self):
-        for item in self._tree.get_children():
-            self._tree.delete(item)
-        for rec in self._samples.get_list():
-            tcp = rec.tcp_position
-            self._tree.insert("", tk.END, values=(
-                rec.index,
-                f"{tcp[0]:.2f}, {tcp[1]:.2f}, {tcp[2]:.2f}",
-                "✓" if rec.is_stable else "✗",
-            ))
+        if self._tree_dirty:
+            for item in self._tree.get_children():
+                self._tree.delete(item)
+            for rec in self._samples.get_list():
+                tcp = rec.tcp_position
+                self._tree.insert("", tk.END, values=(
+                    rec.index,
+                    f"{tcp[0]:.2f}, {tcp[1]:.2f}, {tcp[2]:.2f}",
+                    "✓" if rec.is_stable else "✗",
+                ))
+            self._tree_dirty = False
         n = self._samples.count
         max_n = self._max()
         self._progress["maximum"] = max_n
@@ -263,14 +269,21 @@ class ControlPanel(ttk.Frame):
 
     def _refresh_joints(self):
         if not self._arm.connected:
-            for lbl in self._joint_labels:
-                lbl.configure(foreground="gray")
+            if self._last_joint_values is not None:
+                for lbl in self._joint_labels:
+                    lbl.configure(foreground="gray")
+                self._last_joint_values = None
             return
         joints = self._cached_joints
         if joints is None or len(joints) < 7:
-            for lbl in self._joint_labels:
-                lbl.configure(foreground="orange")
+            if self._last_joint_values is not None:
+                for lbl in self._joint_labels:
+                    lbl.configure(foreground="orange")
+                self._last_joint_values = None
             return
+        if self._last_joint_values == joints:
+            return
+        self._last_joint_values = joints
         for i in range(7):
             deg = math.degrees(joints[i])
             self._joint_labels[i].configure(
@@ -292,14 +305,27 @@ class ControlPanel(ttk.Frame):
             )
             return
         self._btn_record.configure(state=tk.DISABLED)
-        aruco_pose = self._aruco.get_latest_pose()
-        is_stable = self._aruco.is_stable
-        self.after(50, self._do_record, aruco_pose, is_stable)
+        self._status_label.configure(text="● 采集中...", foreground="orange")
+        self.after(10, self._do_record)
 
-    def _do_record(self, aruco_pose, is_stable):
+    def _do_record(self):
+        import numpy as np
+        from scipy.spatial.transform import Rotation
+
         if self._samples.count >= self._max():
             self._btn_record.configure(state=tk.NORMAL)
             return
+
+        # 强制稳定性检查
+        if not self._aruco.is_stable:
+            self._status_label.configure(
+                text="● ArUco 不稳定，请保持静止后重试",
+                foreground="orange",
+            )
+            self._btn_record.configure(state=tk.NORMAL)
+            return
+
+        # 同步读取 TCP 和 ArUco（同一时刻）
         tcp = (0.0, 0.0, 0.0)
         tcp_ori = (0.0, 0.0, 0.0)
         try:
@@ -320,18 +346,38 @@ class ControlPanel(ttk.Frame):
             self._btn_record.configure(state=tk.NORMAL)
             return
 
-        if aruco_pose is None:
-            self._status_label.configure(text="● 警告: 未检测到ArUco", foreground="orange")
-            logger.warning("ArUco 位姿为 None")
+        # 使用多帧平均的 ArUco 位姿（精度更高）
+        T_avg = self._aruco.get_averaged_pose(min_frames=5)
+        if T_avg is None:
+            # 回退到单帧
+            aruco_pose = self._aruco.get_latest_pose()
+            if aruco_pose is None:
+                self._status_label.configure(text="● 警告: 未检测到ArUco", foreground="orange")
+                logger.warning("ArUco 位姿为 None")
+                self._btn_record.configure(state=tk.NORMAL)
+                return
+            aruco_pos = (aruco_pose.pose.position.x, aruco_pose.pose.position.y,
+                         aruco_pose.pose.position.z)
+            aruco_ori = (aruco_pose.pose.orientation.x, aruco_pose.pose.orientation.y,
+                         aruco_pose.pose.orientation.z, aruco_pose.pose.orientation.w)
+        else:
+            aruco_pos = tuple(T_avg[:3, 3].tolist())
+            q = Rotation.from_matrix(T_avg[:3, :3]).as_quat()  # [x, y, z, w]
+            aruco_ori = (float(q[0]), float(q[1]), float(q[2]), float(q[3]))
+
+        is_stable = self._aruco.is_stable
+        logger.info("ArUco(avg): pos=(%.6f, %.6f, %.6f) quat=(%.6f, %.6f, %.6f, %.6f) stable=%s",
+                    *aruco_pos, *aruco_ori, is_stable)
+
+        # 覆盖度检查：新样本 TCP 位置与已有样本至少相距 3cm
+        min_dist = self._check_coverage(tcp)
+        if min_dist is not None and min_dist < 0.03:
+            self._status_label.configure(
+                text=f"● 位置与已有样本太近 ({min_dist*1000:.0f}mm < 30mm)，请移动更远",
+                foreground="orange",
+            )
             self._btn_record.configure(state=tk.NORMAL)
             return
-
-        aruco_pos = (aruco_pose.pose.position.x, aruco_pose.pose.position.y,
-                     aruco_pose.pose.position.z)
-        aruco_ori = (aruco_pose.pose.orientation.x, aruco_pose.pose.orientation.y,
-                     aruco_pose.pose.orientation.z, aruco_pose.pose.orientation.w)
-        logger.info("ArUco: pos=(%.6f, %.6f, %.6f) quat=(%.6f, %.6f, %.6f, %.6f) stable=%s",
-                    *aruco_pos, *aruco_ori, is_stable)
 
         joints = self._arm.get_joints()
         joint_angles = tuple(joints) if joints else ()
@@ -346,43 +392,89 @@ class ControlPanel(ttk.Frame):
             is_stable=is_stable,
         )
         self._samples.add_sample(rec)
+        self._tree_dirty = True
         self._status_label.configure(
             text=f"● 已记录 #{rec.index} TCP=({tcp[0]:.3f},{tcp[1]:.3f},{tcp[2]:.3f})",
             foreground="green",
         )
         self._btn_record.configure(state=tk.NORMAL)
 
+    def _check_coverage(self, tcp_pos: tuple) -> float | None:
+        """检查新样本与已有样本的最小距离，返回最小距离(m)或None(无已有样本)"""
+        import numpy as np
+        samples = self._samples.get_list()
+        if not samples:
+            return None
+        new_pos = np.array(tcp_pos)
+        min_dist = float("inf")
+        for rec in samples:
+            dist = float(np.linalg.norm(new_pos - np.array(rec.tcp_position)))
+            if dist < min_dist:
+                min_dist = dist
+        return min_dist
+
     def on_delete(self):
         if self._samples.count > 0:
             self._samples.delete_last()
+            self._tree_dirty = True
             self._status_label.configure(text=f"● 已删除，剩余 {self._samples.count}", foreground="blue")
         else:
             self._status_label.configure(text="● 无可删除的样本", foreground="gray")
 
     def on_compute(self):
-        if self._samples.count < 6:
-            self._status_label.configure(text="● 至少需要6个样本", foreground="red")
+        if self._samples.count < 8:
+            self._status_label.configure(text="● 至少需要8个样本（建议15+）", foreground="red")
             return
         self._status_label.configure(text="● 计算中...", foreground="orange")
         self._btn_compute.configure(state=tk.DISABLED)
-        self.after(100, self._do_compute)
+        self._compute_result = None
+        threading.Thread(target=self._do_compute, daemon=True).start()
 
     def _do_compute(self):
-        result = self._samples.compute_hand_eye()
-        if result is not None:
-            self._last_result = result
-            rmse_mm = result.get("rmse_mm", 0)
-            rmse_deg = result.get("rmse_deg", 0)
-            self._status_label.configure(text=f"● 计算完成 RMSE={rmse_mm:.2f} mm, {rmse_deg:.2f}°", foreground="green")
-            if self._metrics is not None:
-                self._metrics.set_rmse(rmse_mm, rmse_deg)
-            logger.info("标定结果: rmse_mm=%.4f, rmse_deg=%.4f, T_base_cam 对角线=%s",
-                       rmse_mm, rmse_deg,
-                       [f"{v:.6f}" for v in result.get("T_base_cam", [])])
-        else:
-            self._status_label.configure(text="● 计算失败（样本不足或奇异)", foreground="red")
-            logger.error("标定计算失败")
-        self._btn_compute.configure(state=tk.NORMAL)
+        try:
+            result = self._samples.compute_hand_eye()
+            self._compute_result = result
+        except Exception:
+            logger.exception("后台计算失败")
+            self._compute_result = None
+        self.after(50, self._on_compute_done)
+
+    def _on_compute_done(self):
+        try:
+            result = self._to_builtin_types(self._compute_result)
+            if result is not None:
+                self._last_result = result
+                rmse_mm = float(result.get("rmse_mm", 0.0))
+                rmse_deg = float(result.get("rmse_deg", 0.0))
+                self._status_label.configure(text=f"● 计算完成 RMSE={rmse_mm:.2f} mm, {rmse_deg:.2f}°", foreground="green")
+                if self._metrics is not None:
+                    self._metrics.set_rmse(rmse_mm, rmse_deg)
+                T_base_cam = result.get("T_base_cam", [])
+                diag = [T_base_cam[i][i] for i in range(min(4, len(T_base_cam)))] if T_base_cam else []
+                logger.info("标定结果: rmse_mm=%.4f, rmse_deg=%.4f, T_base_cam 对角线=%s",
+                            rmse_mm, rmse_deg,
+                            [f"{float(v):.6f}" for v in diag])
+            else:
+                self._status_label.configure(text="● 计算失败（样本不足或奇异)", foreground="red")
+                logger.error("标定计算失败")
+        except Exception:
+            logger.exception("处理标定结果失败")
+            self._status_label.configure(text="● 处理标定结果失败", foreground="red")
+        finally:
+            self._btn_compute.configure(state=tk.NORMAL)
+
+    def _to_builtin_types(self, value):
+        if value is None:
+            return None
+        if isinstance(value, dict):
+            return {k: self._to_builtin_types(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [self._to_builtin_types(v) for v in value]
+        if hasattr(value, "item"):
+            return value.item()
+        if isinstance(value, numbers.Real):
+            return float(value)
+        return value
 
     def on_save_result(self):
         if self._last_result is None:
@@ -403,7 +495,8 @@ class ControlPanel(ttk.Frame):
             return
         try:
             with open(path, "w") as f:
-                yaml.safe_dump(self._last_result, f, default_flow_style=False, allow_unicode=True)
+                yaml.safe_dump(self._to_builtin_types(self._last_result), f,
+                               default_flow_style=False, allow_unicode=True)
             self._status_label.configure(text="● 结果已保存", foreground="green")
             logger.info("标定结果已保存: %s", path)
         except Exception as e:
@@ -433,5 +526,6 @@ class ControlPanel(ttk.Frame):
 
     def on_clear_saved(self):
         self._samples.clear_saved()
+        self._tree_dirty = True
         self._status_label.configure(text="● 已清除所有保存的点位", foreground="blue")
         logger.info("用户清除所有保存点位")

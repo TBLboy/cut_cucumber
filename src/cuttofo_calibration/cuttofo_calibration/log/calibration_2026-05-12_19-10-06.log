@@ -1,0 +1,8 @@
+2026-05-12 19:10:06,435 [cuttofo_calibration.view.calibration_gui] INFO: 日志文件: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/log/calibration_2026-05-12_19-10-06.log
+2026-05-12 19:10:06,435 [cuttofo_calibration.view.calibration_gui] INFO: 参数: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:10:06,462 [cuttofo_calibration.view.control_panel] INFO: ControlPanel 初始化: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:10:06,486 [cuttofo_calibration.business.sample_manager] INFO: 加载 1 个保存采样: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data/samples.json
+2026-05-12 19:10:06,486 [cuttofo_calibration.view.control_panel] INFO: 启动时加载了 1 个保存采样
+2026-05-12 19:10:06,487 [cuttofo_calibration.view.calibration_gui] INFO: GUI 初始化完成, data_dir=/home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data
+2026-05-12 19:10:07,496 [cuttofo_calibration.business.xcore_drag_controller] INFO: XcoreDragController connected to 192.168.2.161
+2026-05-12 19:10:07,496 [cuttofo_calibration.view.control_panel] INFO: 机械臂连接成功: 192.168.2.161

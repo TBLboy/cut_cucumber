@@ -1,0 +1,27 @@
+2026-05-12 19:13:36,098 [cuttofo_calibration.view.calibration_gui] INFO: 日志文件: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/log/calibration_2026-05-12_19-13-36.log
+2026-05-12 19:13:36,099 [cuttofo_calibration.view.calibration_gui] INFO: 参数: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:13:36,121 [cuttofo_calibration.view.control_panel] INFO: ControlPanel 初始化: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:13:36,139 [cuttofo_calibration.business.sample_manager] INFO: 加载 0 个保存采样: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data/samples.json
+2026-05-12 19:13:36,140 [cuttofo_calibration.view.calibration_gui] INFO: GUI 初始化完成, data_dir=/home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data
+2026-05-12 19:13:37,232 [cuttofo_calibration.business.xcore_drag_controller] INFO: XcoreDragController connected to 192.168.2.161
+2026-05-12 19:13:37,233 [cuttofo_calibration.view.control_panel] INFO: 机械臂连接成功: 192.168.2.161
+2026-05-12 19:14:00,815 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag enabled (space=DragParameterSpace.cartesianSpace, type=DragParameterType.freely, button=True)
+2026-05-12 19:14:00,817 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已开启
+2026-05-12 19:14:02,969 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag disabled, arm powered on
+2026-05-12 19:14:02,970 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已关闭，机械臂已上电
+2026-05-12 19:14:03,640 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180919) eul=(2.920754, -0.280507, -1.272858)
+2026-05-12 19:14:03,640 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 19:14:04,563 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180919) eul=(2.920754, -0.280507, -1.272858)
+2026-05-12 19:14:04,563 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 19:14:04,713 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180919) eul=(2.920755, -0.280506, -1.272859)
+2026-05-12 19:14:04,713 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 19:14:04,938 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180919) eul=(2.920755, -0.280506, -1.272859)
+2026-05-12 19:14:04,938 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 19:14:05,078 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180919) eul=(2.920755, -0.280506, -1.272859)
+2026-05-12 19:14:05,078 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 19:14:05,230 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180919) eul=(2.920755, -0.280506, -1.272859)
+2026-05-12 19:14:05,230 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 19:14:05,364 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180919) eul=(2.920755, -0.280506, -1.272859)
+2026-05-12 19:14:05,364 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None
+2026-05-12 19:15:50,292 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag enabled (space=DragParameterSpace.cartesianSpace, type=DragParameterType.freely, button=True)
+2026-05-12 19:15:50,293 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已开启

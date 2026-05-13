@@ -29,6 +29,7 @@ Date: 2026-02
 import sys
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image, CameraInfo
 from geometry_msgs.msg import PoseStamped, TransformStamped
 from cv_bridge import CvBridge
@@ -96,12 +97,17 @@ class ArucoDetectorNode(Node):
         self.bridge = CvBridge()
 
         # 订阅器
+        image_qos = QoSProfile(
+            history=HistoryPolicy.KEEP_LAST,
+            depth=5,
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+        )
         self.camera_info_sub = self.create_subscription(
             CameraInfo, camera_info_topic, self.camera_info_callback, 10
         )
 
         self.image_sub = self.create_subscription(
-            Image, image_topic, self.image_callback, 10
+            Image, image_topic, self.image_callback, image_qos
         )
 
         # ArUco码的位姿发布器
@@ -127,12 +133,25 @@ class ArucoDetectorNode(Node):
 
     def image_callback(self, msg):
         """处理图像并检测 ArUco 标记"""
-        if not self.camera_info_received:
-            return
-
         try:
             # 转换为 OpenCV 格式
             cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+            debug_img = cv_image.copy() if self.publish_debug else None
+
+            if not self.camera_info_received:
+                if debug_img is not None:
+                    cv2.putText(
+                        debug_img,
+                        "WAITING CAMERA INFO",
+                        (20, 40),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.8,
+                        (0, 165, 255),
+                        2,
+                    )
+                    self._publish_debug_image(debug_img, msg.header)
+                return
+
             gray = cv2.cvtColor(cv_image, cv2.COLOR_BGR2GRAY)
 
             # 检测标记
@@ -145,8 +164,10 @@ class ArucoDetectorNode(Node):
 
             if ids is not None and len(ids) > 0:
                 # 处理第一个检测到的标记
+                # SOLVEPNP_IPPE_SQUARE: 专为平面方形标记优化，旋转精度更高
                 ret, rvec, tvec = cv2.solvePnP(
-                    self.obj_points, corners[0], self.camera_matrix, self.dist_coeffs
+                    self.obj_points, corners[0], self.camera_matrix, self.dist_coeffs,
+                    flags=cv2.SOLVEPNP_IPPE_SQUARE,
                 )
 
                 if ret:
@@ -187,9 +208,7 @@ class ArucoDetectorNode(Node):
                         ts.transform.rotation = pose_msg.pose.orientation
                         self._tf_broadcaster.sendTransform(ts)
 
-                    # 发布调试图像
-                    if self.publish_debug:
-                        debug_img = cv_image.copy()
+                    if debug_img is not None:
                         cv2.drawFrameAxes(
                             debug_img,
                             self.camera_matrix,
@@ -199,15 +218,38 @@ class ArucoDetectorNode(Node):
                             0.03,
                         )
                         cv2.aruco.drawDetectedMarkers(debug_img, corners, ids)
+                elif debug_img is not None:
+                    cv2.aruco.drawDetectedMarkers(debug_img, corners, ids)
+                    cv2.putText(
+                        debug_img,
+                        "SOLVEPNP FAILED",
+                        (20, 40),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.8,
+                        (0, 0, 255),
+                        2,
+                    )
+            elif debug_img is not None:
+                cv2.putText(
+                    debug_img,
+                    "NO ARUCO DETECTED",
+                    (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (0, 0, 255),
+                    2,
+                )
 
-                        debug_msg = self.bridge.cv2_to_imgmsg(
-                            debug_img, encoding="bgr8"
-                        )
-                        debug_msg.header = msg.header
-                        self.debug_image_pub.publish(debug_msg)
+            if debug_img is not None:
+                self._publish_debug_image(debug_img, msg.header)
 
         except Exception as e:
             self.get_logger().error(f"图像处理错误: {str(e)}")
+
+    def _publish_debug_image(self, debug_img, header):
+        debug_msg = self.bridge.cv2_to_imgmsg(debug_img, encoding="bgr8")
+        debug_msg.header = header
+        self.debug_image_pub.publish(debug_msg)
 
 
 def main(args=None):

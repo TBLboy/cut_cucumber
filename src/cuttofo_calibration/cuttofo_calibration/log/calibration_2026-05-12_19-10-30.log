@@ -1,0 +1,16 @@
+2026-05-12 19:10:30,975 [cuttofo_calibration.view.calibration_gui] INFO: 日志文件: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/log/calibration_2026-05-12_19-10-30.log
+2026-05-12 19:10:30,975 [cuttofo_calibration.view.calibration_gui] INFO: 参数: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:10:30,998 [cuttofo_calibration.view.control_panel] INFO: ControlPanel 初始化: arm_side=right, arm_host=192.168.2.161, arm_r_ip=192.168.2.161, arm_l_ip=192.168.2.160
+2026-05-12 19:10:31,013 [cuttofo_calibration.business.sample_manager] INFO: 加载 1 个保存采样: /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data/samples.json
+2026-05-12 19:10:31,013 [cuttofo_calibration.view.control_panel] INFO: 启动时加载了 1 个保存采样
+2026-05-12 19:10:31,013 [cuttofo_calibration.view.calibration_gui] INFO: GUI 初始化完成, data_dir=/home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data
+2026-05-12 19:10:32,117 [cuttofo_calibration.business.xcore_drag_controller] INFO: XcoreDragController connected to 192.168.2.161
+2026-05-12 19:10:32,120 [cuttofo_calibration.view.control_panel] INFO: 机械臂连接成功: 192.168.2.161
+2026-05-12 19:10:36,272 [cuttofo_calibration.business.sample_manager] INFO: 删除采样 #1
+2026-05-12 19:10:36,273 [cuttofo_calibration.business.sample_manager] DEBUG: 自动保存 0 个采样到 /home/tbl/Project/dexbot_ros2_ws/build/cuttofo_calibration/cuttofo_calibration/data/samples.json
+2026-05-12 19:10:37,972 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag enabled (space=DragParameterSpace.cartesianSpace, type=DragParameterType.freely, button=True)
+2026-05-12 19:10:37,976 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已开启
+2026-05-12 19:11:06,284 [cuttofo_calibration.business.xcore_drag_controller] INFO: Drag disabled, arm powered on
+2026-05-12 19:11:06,289 [cuttofo_calibration.view.control_panel] INFO: 拖动模式已关闭，机械臂已上电
+2026-05-12 19:11:06,754 [cuttofo_calibration.view.control_panel] INFO: 读取TCP: pos=(0.406927, -0.177668, -0.180918) eul=(2.920754, -0.280508, -1.272856)
+2026-05-12 19:11:06,754 [cuttofo_calibration.view.control_panel] WARNING: ArUco 位姿为 None

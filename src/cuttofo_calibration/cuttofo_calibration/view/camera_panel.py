@@ -55,6 +55,8 @@ class CameraPanel(ttk.Frame):
         self._running = True
         self._worker = threading.Thread(target=self._worker_loop, daemon=True)
         self._worker.start()
+        self._canvas_image_id = None
+        self._last_canvas_size: tuple[int, int] = (0, 0)
 
     def set_camera_intrinsics(self, K: np.ndarray):
         self._K = np.asarray(K, dtype=float).reshape(3, 3)
@@ -84,6 +86,8 @@ class CameraPanel(ttk.Frame):
             pose = self._aruco.get_latest_pose()
             if pose is not None:
                 self._draw_axes(frame, pose)
+            else:
+                self._draw_missing_aruco(frame)
 
         frame = self._resize(frame)
         return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -100,24 +104,54 @@ class CameraPanel(ttk.Frame):
             self._photo = ImageTk.PhotoImage(img)
             cw = self._canvas_width
             ch = self._canvas_height
-            self._canvas.delete("all")
-            self._canvas.create_image(cw // 2, ch // 2, image=self._photo)
+            current_size = (cw, ch)
+            needs_recreate = (
+                self._canvas_image_id is None
+                or current_size != self._last_canvas_size
+            )
+            if needs_recreate:
+                if self._canvas_image_id is not None:
+                    self._canvas.delete(self._canvas_image_id)
+                self._canvas_image_id = self._canvas.create_image(
+                    cw // 2, ch // 2, image=self._photo
+                )
+                self._last_canvas_size = current_size
+            else:
+                self._canvas.itemconfig(self._canvas_image_id, image=self._photo)
 
         self._fps_label.configure(text=f"FPS: {self._camera.fps:.0f}")
 
     def _draw_hud(self, frame: np.ndarray) -> np.ndarray:
         pose = self._aruco.get_latest_pose()
         if pose is None:
+            self._draw_missing_aruco(frame)
             return frame
         h = frame.shape[0]
+        age = self._aruco.pose_age_sec
         lines = [
             f"Aruco X:{pose.pose.position.x:.4f} Y:{pose.pose.position.y:.4f} Z:{pose.pose.position.z:.4f}",
-            f"stable: {'YES' if self._aruco.is_stable else 'NO'}",
+            f"stable: {'YES' if self._aruco.is_stable else 'NO'} age:{age:.2f}s",
         ]
         for i, line in enumerate(lines):
             cv2.putText(frame, line, (10, h - 30 + i * 20),
                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
         return frame
+
+    def _draw_missing_aruco(self, frame: np.ndarray) -> None:
+        age = self._aruco.pose_age_sec
+        if np.isinf(age):
+            text = "NO ARUCO POSE"
+        else:
+            text = f"ARUCO STALE: {age:.1f}s"
+        cv2.putText(
+            frame,
+            text,
+            (20, 40),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.8,
+            (0, 0, 255),
+            2,
+        )
 
     def _draw_axes(self, frame: np.ndarray, pose):
         t = np.array([
