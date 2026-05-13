@@ -34,6 +34,7 @@ setup(
             'knife_prepare_action_server = cuttofo_xcore.knife_prepare_action_server:main',
             'tofu_cut_coordinator_node = cuttofo_xcore.tofu_cut_coordinator_node:main',
             'execute_prepare_pose = cuttofo_xcore.execute_prepare_pose:main',
+            'viz_hand_joint_bridge = cuttofo_xcore.viz_hand_joint_bridge:main',
         ],
     },
 )

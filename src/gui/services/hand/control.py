@@ -121,10 +121,7 @@ class HandControlService:
         if not directory.is_dir():
             _log.info("[hand] list_pose_files: directory not found: %s", directory)
             return []
-        if model == "o6":
-            files = sorted(path for path in directory.glob("*.json") if path.is_file())
-        else:
-            files = sorted(directory.glob("pose_*.json"))
+        files = sorted(path for path in directory.glob("pose_*.json") if path.is_file())
         _log.info("[hand] list_pose_files: found %d poses in %s", len(files), directory)
         return files
 
@@ -244,9 +241,6 @@ class HandControlService:
         result = [clamp(float(value)) for value in data.angles.to_list()]
         _log.info("[hand] readback_angles: ok angles=%s", result[:6] if result else None)
         return result
-
-    def save_pose(self, config: HandConfig, angles: list[float], note: str | None) -> str:
-        _log.info("[hand] save_pose: side=%s model=%s angles=%s note=%s", config.side, config.model, angles[:6] if angles else None, note)
 
     def _require_hand(self, config: HandConfig):
         if self._hand is None:

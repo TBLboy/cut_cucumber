@@ -78,7 +78,7 @@ class ArmHandPage(ttk.Frame):
         self._rtfollow_seg_s_var = tk.DoubleVar(value=0.6)
         self._rtfollow_state_ms_var = tk.DoubleVar(value=200.0)
 
-        self._robot_ip_var = tk.StringVar(value="192.168.2.84")
+        self._robot_ip_var = tk.StringVar(value="192.168.2.161")
         self._robot_class_var = tk.StringVar(value="xMateErProRobot")
         self._drag_name_var = tk.StringVar(value="record1")
         self._comfort_margin_vars = [tk.DoubleVar(value=10.0) for _ in range(7)]
@@ -428,6 +428,9 @@ class ArmHandPage(ttk.Frame):
             return "l25"
         return "o6"
 
+    def _hand_iface(self) -> str:
+        return (self._hand_iface_var.get() or "can0").strip()
+
     def _hand_config(self) -> HandConfig:
         return HandConfig(
             model=self._hand_model(),
@@ -492,6 +495,8 @@ class ArmHandPage(ttk.Frame):
     def _poll_joints(self) -> None:
         try:
             bridge = self._services.get_ros_bridge()
+            if bridge is None:
+                raise RuntimeError("no bridge")
             deg = bridge.get_latest_joint_deg(max_age_s=1.5)
             if deg is not None and len(deg) == 7:
                 for i, value in enumerate(deg):
@@ -502,7 +507,7 @@ class ArmHandPage(ttk.Frame):
         except Exception:
             for value in self._joint_reading_vars:
                 value.set("-")
-        self.after(80, self._poll_joints)
+        self.after(500, self._poll_joints)
 
     def _refresh_state(self) -> None:
         self._log.debug("[arm] refresh_state clicked")
@@ -868,10 +873,10 @@ class ArmHandPage(ttk.Frame):
             robot.setPowerState(False, ec)
             robot.moveReset(ec)
             trials = (
-                (xcore.DragParameterSpace.cartesianSpace, xcore.DragParameterType.freely, True),
                 (xcore.DragParameterSpace.cartesianSpace, xcore.DragParameterType.freely, False),
-                (xcore.DragParameterSpace.jointSpace, xcore.DragParameterType.freely, True),
+                (xcore.DragParameterSpace.cartesianSpace, xcore.DragParameterType.freely, True),
                 (xcore.DragParameterSpace.jointSpace, xcore.DragParameterType.freely, False),
+                (xcore.DragParameterSpace.jointSpace, xcore.DragParameterType.freely, True),
             )
             last_message = "enableDrag failed"
             for space, drag_type, enable_btn in trials:

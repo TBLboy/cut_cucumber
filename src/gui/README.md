@@ -1,8 +1,39 @@
 # Dexbot Arm-Hand GUI
 
-Dual-mode robot arm + hand control GUI. Runs either as a **local Tkinter desktop application** or as a **browser-accessible web service** on a LAN server.
+## Quick Start
+
+### 1. 启动 ROS2 节点（终端 1）
+
+```bash
+cd ~/Project/dexbot_ros2_ws
+source install/setup.bash
+ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
+    arm_r_robot_ip:=192.168.2.161 \
+    arm_l_robot_ip:=192.168.2.160
+```
+
+### 2. 启动 GUI（终端 2）
+
+```bash
+cd ~/Project/dexbot_ros2_ws
+source install/setup.bash
+python3 src/gui/main.py
+```
+
+**默认 IP**：右臂 `192.168.2.161`，左臂 `192.168.2.160`
+**默认 CAN 接口**：`can0`
+**默认手爪型号**：`o6`
+
+---
 
 ## Two Modes
+
+| Mode | How to run | Who uses it |
+|------|------------|-------------|
+| **Tkinter** (local) | `python3 src/gui/main.py` | Developer / single user at the robot workstation |
+| **Web** (server) | `uvicorn src/gui.web.server:app` | Multiple operators from any browser over LAN |
+
+Both modes share the same service layer (`services/`).
 
 | Mode | How to run | Who uses it |
 |------|-----------|-------------|

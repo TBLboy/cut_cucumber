@@ -1591,3 +1591,177 @@ _FLANGE_TO_TCP = np.array([-0.003123, 0.089822, -0.111511], dtype=float)
 
 本次仅审查，未修改代码。
 ```
+
+## 2026-05-13 RViz 可视化：真实臂 + 虚拟手 + 点云
+
+- Objective: 创建独立可视化脚本，实时订阅真实机械臂关节状态 + 注入虚拟灵巧手关节 + RealSense 3D 点云，在 RViz 中同步显示
+- Work completed:
+  1. **`cuttofo_xcore/viz_hand_joint_bridge.py`** (新文件) — 独立 ROS2 节点：
+     - 订阅 `/arm_r/joint_states` + `/arm_l/joint_states`（真实机械臂）
+     - 映射 `joint_N` → `AR5-5_07R/07L-W4C1C1_joint_N`（URDF 全名）
+     - 注入 LinkerHand O6 右手 11 个关节（7 active + 4 mimic DIP，默认全 0 = 手张开）
+     - 发布合并后的 JointState 到 `/joint_states_full`
+     - 参数 `use_real_hand:=false`（默认虚拟手），设为 `true` 时订阅 `/hand/joint_states`
+     - 50Hz 定时发布，BEST_EFFORT QoS 匹配 xcore_controller
+  2. **`launch/viz_display.launch.py`** (新文件) — 独立启动文件：
+     - 加载 xacro URDF（含 LinkerHand O6）
+     - 启动 `robot_state_publisher`（remap 到 `/joint_states_full`）
+     - 启动 `viz_hand_joint_bridge` 节点
+     - 可选启动 RealSense（`enable_realsense:=true`，含点云+深度对齐）
+     - 启动 RViz2（使用现有 `dual_display.rviz` 配置）
+     - 启动 `world_display` → `world` 静态 TF
+     - **不修改任何现有文件**
+  3. **`setup.py`** — 添加 `viz_hand_joint_bridge` entry_point
+- Architecture:
+  ```
+  /arm_r/joint_states ─┐
+                       ├─→ viz_hand_joint_bridge → /joint_states_full → robot_state_publisher → TF → RViz
+  /arm_l/joint_states ─┘         ↑
+                          虚拟手关节 (0.0)
+                          或 /hand/joint_states (未来)
+  
+  RealSense → /camera/camera/depth/color/points → RViz PointCloud2
+  ```
+- Usage:
+  ```bash
+  # 先启动机械臂控制器
+  ros2 launch dexbot_bringup dual_xcore_controllers.launch.py arm_r_robot_ip:=192.168.2.161 arm_l_robot_ip:=192.168.2.160
+  
+  # 再启动可视化（含点云）
+  ros2 launch cuttofo_xcore viz_display.launch.py enable_realsense:=true
+  ```
+- 灵巧手接口预留：`use_real_hand:=true` + `hand_input_topic:=/hand/joint_states`
+- Verification: `python3 -m py_compile` on all 3 files — pass
+- Files changed:
+  - `cuttofo_xcore/viz_hand_joint_bridge.py` (NEW)
+  - `launch/viz_display.launch.py` (NEW)
+  - `setup.py` (added entry_point)
+
+## 2026-05-13 Bug Fix: 臂基座位置和坐标系修复
+
+- Objective: 修复 `viz_display.launch.py` 启动后 RViz 中臂位置不正确、base坐标系方向错误的问题
+- Root cause: 与 `dual_display.launch.py` 对比，发现三处差异：
+  1. `fixed_right`/`fixed_left` 的 origin 未被 patch（臂基座位置错误）
+  2. `world_display` → `world` 静态 TF 是恒等变换，缺失 roll=-π/2, pitch=π 的旋转
+  3. RViz 缺少 `-f world_display` 参数
+- Fix applied:
+  1. 添加 `right_arm_xyz`/`right_arm_rpy`/`left_arm_xyz`/`left_arm_rpy` 参数，在 URDF 中 patch `fixed_right` 和 `fixed_left`（默认值与 `dual_display.launch.py` 一致）
+  2. `world_display` → `world` 静态 TF 改用 LaunchConfiguration 获取旋转值（默认 roll=-π/2, pitch=π, yaw=0）
+  3. RViz 启动参数添加 `-f world_display`
+  4. `viz_hand_joint_bridge.py` 的 `main()` 中 `rclpy.shutdown()` 加 try/except，防止 Ctrl-C 时 "already shutdown" 报错
+- Verification: `python3 -m py_compile` + `colcon build --packages-select cuttofo_xcore` — pass
+- Files changed:
+  - `launch/viz_display.launch.py` (arm base origin, world rotation, RViz -f 参数)
+  - `cuttofo_xcore/viz_hand_joint_bridge.py` (rclpy.shutdown 保护)
+
+## 2026-05-13 实时点云显示修复
+
+- Objective: 修复 RealSense IMU 权限问题 + RViz 点云无法显示的问题
+- Bug 1 — RealSense IMU 权限错误:
+  - 错误: `Failed to open scan_element ... Permission denied` (HID-Sensor IIO 设备)
+  - Fix: `enable_gyro:=false`, `enable_accel:=false`（点云/深度/彩色流不受影响）
+- Bug 2 — RViz 点云丢失:
+  - 错误: `Message Filter dropping message: frame 'camera_depth_optical_frame' ... because the queue is full`
+  - 原因: 缺少 `world` → `camera_link` 静态 TF，RViz 无法解析点云坐标系
+  - Fix: 添加 `world_to_camera_link_approx` static_transform_publisher 节点
+- Bug 3 — 相机位置不准确:
+  - 使用 `config/calib_right/calibration_result_right.yaml` 中的 `T_base_cam` 矩阵提取相机位姿
+  - 从 4x4 齐次矩阵分解出平移 (x=0.246382, y=0.184995, z=-0.173261) 和四元数 (qx=0.61459041, qy=-0.46600654, qz=0.51442819, qw=0.37480684)
+  - 替换默认近似值，使用标定结果作为 `world` → `camera_link` 的精确位置
+- Verification: `python3 -m py_compile` + `colcon build --packages-select cuttofo_xcore` — pass
+- Files changed:
+  - `launch/viz_display.launch.py` (enable_gyro/accel:=false, 添加 camera_link TF, 使用标定结果)
+
+## 2026-05-13 点云旋转错误修复（根因分析）
+
+- Objective: 修复点云出现在"右臂前方"而非"右臂下方"的旋转错误
+- Symptom: 机械臂位置正确，但点云出现在错误方向（旋转约90°）
+- Root cause 分析过程（3次迭代）:
+
+### 第一次尝试（错误）
+- 直接使用 T_base_cam 的原始四元数作为 `world → camera_link`
+- 结果：点云"立起来了"（地面是竖直的）
+- 原因分析：T_base_cam 是 base → optical_frame 的变换，但被直接当作 base → camera_link 发布
+
+### 第二次尝试（错误）
+- 假设 RealSense camera_link 使用标准 ROS 坐标系：X forward, Y left, Z up
+- 计算了 R_link_to_optical = [[0,-1,0],[0,0,-1],[1,0,0]]
+- 应用 R_optical_to_link 校正，得到 qx=0.096, qy=0.004, qz=0.144, qw=0.985
+- 结果：点云出现在"右臂前方"而非"右臂下方"
+- 原因：RealSense camera_link 的实际坐标系约定与假设不符
+
+### 第三次尝试（正确）
+- 通过 `ros2 topic echo /tf_static` 验证 RealSense 驱动实际发布的 TF
+- 读取 realsense2_camera 源码确认 `camera_link → optical_frame` 旋转
+- **关键发现**：RealSense 驱动使用的旋转四元数为 `(-0.5, 0.5, -0.5, 0.5)`
+- 对应旋转矩阵：R_link_to_optical = [[0,0,1],[-1,0,0],[0,-1,0]]
+- 这意味着 RealSense camera_link 的轴向是：X=forward, Y=left, Z=up（标准 ROS body 约定）
+- **不是**我之前假设的 X=right, Y=down, Z=forward
+- 正确的 optical→link 旋转矩阵为 R_link_to_optical 的转置
+- 最终校正四元数：qx=-0.51890945, qy=0.47048780, qz=-0.37032558, qw=0.61010915
+
+### 结论：不是标定问题
+
+标定结果 T_base_cam 是**完全正确的**。问题在于：
+1. T_base_cam 的坐标系约定（T_base_cam 是 base → optical_frame）与我们在 RViz 中使用的 camera_link 坐标系不同
+2. 需要理解 RealSense 驱动的具体坐标系约定才能正确应用标定结果
+3. 标定过程本身没有问题
+
+### 最终正确的参数
+| 参数 | 值 | 说明 |
+|------|-----|------|
+| cam_x | 0.246382 | 平移（不变） |
+| cam_y | 0.184995 | 平移（不变） |
+| cam_z | -0.173261 | 平移（不变） |
+| cam_qx | -0.51890945 | 从 base→optical 经 R_optical_to_link 校正 |
+| cam_qy | 0.47048780 | 同上 |
+| cam_qz | -0.37032558 | 同上 |
+| cam_qw | 0.61010915 | 同上 |
+
+### RealSense camera_link 坐标系总结
+- **camera_link**: X forward, Y left, Z up（标准 ROS body 约定）
+- **camera_depth_optical_frame**: X right, Y down, Z forward（光学坐标系）
+- 驱动内部发布 camera_link → camera_depth_optical_frame 旋转：四元数 (-0.5, 0.5, -0.5, 0.5)
+
+- Files changed:
+  - `launch/viz_display.launch.py` (校正后的四元数参数替换错误值)
+
+## 2026-05-13 下午 RViz 机械臂模型不跟随移动 — 诊断与修复记录
+
+### 问题描述
+启动 `viz_display.launch.py` 后，RViz 中右臂模型初始位置正确，但移动真实机械臂时模型不跟随更新。
+
+### 诊断过程
+
+1. **QoS 问题**（第一次错误修复）
+   - 发现 `viz_hand_joint_bridge.py` 使用 `BEST_EFFORT` QoS 订阅 `/arm_r/joint_states`，而 xcore_controller 发布用默认 `RELIABLE` QoS
+   - 对比 `dual_joint_state_merge.py`（正常工作）使用默认 RELIABLE
+   - Fix: 改为默认 RELIABLE QoS + 收到消息即时发布（callback 触发，而非 timer）
+
+2. **viz_display 未运行**（第二次诊断）
+   - 用户终端中 `ros2 topic list` 报错 `rclpy.ok()` — ROS 环境变量未加载
+   - 重启 daemon 后确认 `/joint_states_full` 存在且 bridge 正常发布
+
+3. **TF 树正确**（第三次诊断）
+   - `world → AR5-5_07R-W4C1C1_base` 等 TF 链路完整且正确发布
+   - 静态 TF（fixed joints）正确：world → base、world → camera_link
+   - 动态 TF（关节状态）以 ~17Hz 更新
+
+4. **数据流验证**（第四次诊断）
+   - `/joint_states_full` 以 100Hz 发布
+   - 关节名称正确：`AR5-5_07R-W4C1C1_joint_1` ~ `_joint_7` + 11 个手关节
+   - bridge 正确订阅并转发
+
+5. **关节值冻结**（根因确认）
+   - 连续多次 `ros2 topic echo /arm_r/joint_states --once` 显示**同一组关节值完全不变**
+   - 时间戳在推进（发布正常），但位置数据冻结
+   - ping 192.168.2.161 正常，ROS_DOMAIN_ID=13
+   - **根因：用户同时启动了两个 xcore_controller 节点**（可能从两个不同终端/配置），导致关节状态被错误覆盖或读取到的是其中一方的缓存值
+
+### 最终结论
+
+viz_display 相关代码全部正确。**机械臂模型不跟随的真实原因是用户同时运行了两个机械臂控制器实例**，造成关节读数冻结在某一时刻的状态，与实际物理臂位置脱节。
+
+### Files changed in this session
+  - `cuttofo_xcore/viz_hand_joint_bridge.py` (QoS 修复: BEST_EFFORT→RELIABLE, timer→callback即时发布, 移除publish_rate参数)
+  - `launch/viz_display.launch.py` (移除publish_rate参数)

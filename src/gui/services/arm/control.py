@@ -228,7 +228,7 @@ class ArmControlService:
             _log.error("[arm] goto_joint_positions: /robot/move_joints not reachable")
             raise RuntimeError("/robot/move_joints is not reachable")
         request = bridge.MoveJoints.Request()
-        request.joint_positions = [float(value) for value in joints_rad]
+        request.target_joints = [float(value) for value in joints_rad]
         request.speed = max(0.01, min(1.0, float(speed_scale)))
         response = bridge.call(bridge.cli_movej, request, timeout_s=120.0)
         if not getattr(response, "success", False):

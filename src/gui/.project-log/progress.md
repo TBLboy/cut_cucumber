@@ -401,3 +401,45 @@
 - Verification: `python3 -m py_compile` on all 8 modified files — all pass
 - Files changed: `services/arm/control.py`, `services/hand/control.py`, `pages/arm_hand.py`, `web/worker.py`, `web/server.py`
 - Next steps: Test both GUIs; verify log output is detailed enough for troubleshooting
+
+## 2026-05-13 10:52 GUI Bug Fixes (Tkinter Arm+Hand Page)
+
+- Objective: Fix critical bugs preventing hand operations and improve calibration accuracy
+- Bugs identified and fixed:
+  1. **Missing `_hand_iface()` method** (`pages/arm_hand.py:1019`) — `AttributeError` on every hand connect — added `def _hand_iface(self) -> str` returning `self._hand_iface_var.get()`
+  2. **Duplicate `save_pose` shadowing** (`services/hand/control.py:131,248`) — Python uses the second (broken) definition which only logs and returns None — deleted lines 248–249 to restore working implementation
+  3. **Wrong default robot IP** (`pages/arm_hand.py:81`) — changed from `192.168.2.84` to `192.168.2.161`
+  4. **`_poll_joints` infinite retry** (`pages/arm_hand.py:492`) — added bridge None check; poll interval 80ms → 500ms to reduce spam when ROS unavailable
+  5. **O6 pose file glob inconsistent** (`services/hand/control.py:118`) — O6 listed all `*.json` instead of `pose_*.json`; unified filter to `pose_*.json` for all models
+- All 5 fixes verified with `python3 -m py_compile` on both modified files — pass
+
+## 2026-05-13 Precision Hand-Eye Calibration Improvements
+
+- Objective: Improve calibration RMSE from ~3mm/1.15° to sub-1mm
+- Four improvement plans implemented:
+  A. **Stability gate + multi-frame averaging** (`business/aruco_monitor.py`) — position peak-to-peak <2mm + rotation spread <0.5°; `get_averaged_pose(min_frames=5)` returns quaternion-averaged pose
+  B. **Synchronous TCP-ArUco collection** (`view/control_panel.py`) — removed 50ms delay; both read in same callback; unstable poses rejected with "ArUco 不稳定，请保持静止后重试"
+  C. **IPPE_SQUARE solver** (`dexbot_toolbox/.../aruco_detector_node.py`) — `cv2.solvePnP(flags=cv2.SOLVEPNP_IPPE_SQUARE)` for planar marker optimization
+  D. **Coverage check + min samples** (`view/control_panel.py`) — new TCP must be >3cm from existing samples; min 8 samples to compute (recommend 15+)
+- Build: `colcon build --packages-select dexbot_toolbox cuttofo_calibration` — pass
+- Verification: `python3 -m py_compile` on all modified files — pass
+- Sampling protocol: wait 1–2s after drag-off before recording; confirm HUD shows `stable: YES`; collect 15–20 samples covering diverse poses; move ≥3cm between samples
+
+## 2026-05-13 11:20 Tkinter Arm+Hand Bug Fix — MoveJoints Attribute Name
+
+- Objective: Fix `'MoveJoints_Request' object has no attribute 'joint_positions'` error; audit all service request attribute names for similar mismatches
+- Bug fixed: `src/gui/services/arm/control.py:231` — `request.joint_positions` → `request.target_joints` (field name from `MoveJoints.srv` is `target_joints`, not `joint_positions`); this was the only mismatch in the GUI code
+- Audit performed: All other service request attributes in `services/arm/control.py` (MoveCartesian, EnableArm, EmergencyStop, ClearErrors, SetCollisionDetection, MoveRtCartesianSegment, MoveRtCartesianPath, StartRtFollow, StopRtFollow, StopMotion, OptimizeJointComfort) and all response field accesses match the `.srv` definitions — no other mismatches found
+- Verification: `python3 -m py_compile` on modified file — pass
+- Files changed: `src/gui/services/arm/control.py` (line 231)
+
+## 2026-05-13 11:25 Drag Mode Two-Step Confirmation Fix
+
+- Objective: Make Tkinter GUI drag mode match cuttofo_calibration behavior — requires physical button press after enableDrag, instead of enabling immediately
+- Root cause: `_drag_enable` in `pages/arm_hand.py` tried `enable_drag_button=True` combinations first, bypassing physical button requirement entirely; cuttofo_calibration tries `False` (button required) first
+- Fix: Reordered `trials` tuple in `pages/arm_hand.py:875-880` — now tries `enable_drag_button=False` first, falls back to `True` only if all `False` trials fail
+  - Before: `True` → `False` → `True` → `False`
+  - After: `False` → `True` → `False` → `True`
+- Behavior now matches cuttofo_calibration: Drag ON → must hold physical end-effector button → dragging enabled
+- Verification: `python3 -m py_compile` on `pages/arm_hand.py` — pass
+- Files changed: `src/gui/pages/arm_hand.py` (lines 875-880)
