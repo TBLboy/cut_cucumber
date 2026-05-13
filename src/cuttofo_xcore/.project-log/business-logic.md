@@ -1,7 +1,7 @@
 # 切豆腐项目 - 完整业务逻辑文档
 
 > 创建日期: 2026-05-09
-> 最后更新: 2026-05-09
+> 最后更新: 2026-05-13
 
 ## 1. 系统总览
 
@@ -21,9 +21,11 @@
 
 | 约束 | 数学表达 | 说明 |
 |------|---------|------|
-| 刀脊方向(默认) | `tcp_y · base_x = 1` | TCP Y轴与Base X同向 |
-| 刀脊方向(边对齐) | `tcp_y · edge_dir = 1` | TCP Y轴沿豆腐边方向 |
-| 刀面倾斜 | `tcp_z` 与 XZ平面夹角 = `plane_angle` | joint_6 ±40°安全限位 → max ≈ 40-45° |
+| 刀脊方向(默认) | `tcp_Y · base_X = 1` | TCP Y轴与Base X同向（edge_align=false） |
+| 刀脊方向(边对齐) | `tcp_Y · v = 1` | TCP Y轴沿豆腐左边棱边方向（edge_align=true） |
+| 刀面倾斜 | `tcp_Z` 与 XZ平面夹角 = `plane_angle` | joint_6 ±40°安全限位 → max ≈ 40-45° |
+| v 方向约束 | v 在 XZ 平面内，v · base_X+ > 0 | v 与 base_X+ 保持锐角 |
+| l 方向约束 | l = cross(v, Y_up)，l · base_Z+ > 0 | l 自动满足（由 v.x > 0 保证） |
 | 关节安全余量 | ≥15°硬约束 | IK求解时关节实际限位 ±15° |
 
 ---
@@ -147,7 +149,7 @@ RealSense D435i
 
 ```
 # TofuState.msg - 豆腐状态（持续性话题，每帧发布）
-# 文件位置: cuttofo_xcore/msg/TofuState.msg
+# 文件位置: cuttofo_lbot_interfaces/msg/TofuState.msg
 
 std_msgs/Header header
 
@@ -157,10 +159,10 @@ float32[3] extents                  # 豆腐 3D 尺寸 [extX, extY, extZ]（全�
 float32 confidence                  # 检测置信度
 
 # 预计算的顶面几何
-geometry_msgs/Point[] top_corners   # 顶面4顶点（base坐标系，Y最大，按Z排序）
-geometry_msgs/Vector3 edge_dir     # 豆腐左边方向向量（归一化，Y=0）
+geometry_msgs/Point[] top_corners   # 顶面4顶点（base坐标系，Y最大的4个）
+geometry_msgs/Vector3 edge_dir     # 豆腐左边棱边方向向量（归一化，在XZ平面内，与base_X+锐角）
 geometry_msgs/Point tcp_target      # 预计算的 TCP 目标点（base坐标系）
-float32 top_y                       # 豆腐顶面 Y 坐标
+float32 top_y                       # 豆腐顶面 Y 坐标（4角点平均Y）
 
 # 状态标记
 bool is_valid                       # 当前帧检测是否有效
@@ -169,7 +171,7 @@ uint32 object_id                    # 物体 ID
 
 **设计说明**：
 - `top_corners`: 由 `pose + quaternion + extents → 重建8角点 → 取Y最大4个` 得到
-- `edge_dir`: 由 `top_corners → A,B → v → cross(v,[0,1,0]) → 归一化 → Y强制为0` 得到
+- `edge_dir`: 由 `top_corners → A,B(Z最小2个) → v(AB方向,XZ投影,锐角约束) → 归一化` 得到
 - `tcp_target`: 由 `top_corners + offset_a + vertical_offset → 7步几何算法` 得到
 - 消费端无需重复计算，直接使用 `tcp_target` 和 `edge_dir` 即可
 
@@ -269,19 +271,43 @@ class TofuStateNode(Node):
         # 发布
 ```
 
-**关键计算函数**（复用 prepare_pose_selector.py 中已有算法）:
+**关键计算函数**（位于 `tofu_geometry.py`）:
 
 ```python
-def compute_tcp_target_from_corners(corners_4, offset_a, vertical_offset):
-    """7步几何算法: 顶面4顶点 → TCP目标点"""
+def compute_tcp_target_from_corners(corners_4, offset_a, vertical_offset, edge_align=True):
+    """7步几何算法: 顶面4顶点 → TCP目标点
+    
+    Args:
+        corners_4: 顶面4角点 (base坐标系)
+        offset_a: 沿 l 方向偏移量 (m)
+        vertical_offset: 垂直偏移量 (m)
+        edge_align: True=用实际AB方向, False=假设AB平行于base_X
+    """
     # Step 1: top_y = mean(corners_4[:, 1])
-    # Step 2: A, B = Z最小的2个顶点
-    # Step 3: v = 从后指向前 (A→B or B→A, 取 X+侧)
-    # Step 4: l = normalize(cross(v, [0,1,0])), Z+侧
+    # Step 2: A, B = Z最小的2个顶点（左边棱边）
+    #          sorted_idx = argsort(corners_4[:, 2])
+    #          A = corners_4[sorted_idx[0]], B = corners_4[sorted_idx[1]]
+    # Step 3: v = AB方向，投影XZ平面，保证 v.x > 0
+    #          edge_align=false 时 v = [1, 0, 0]
+    #          edge_align=true 时 v = normalize([v_raw.x, 0, v_raw.z])
+    # Step 4: l = cross(v, [0,1,0]) = [-vz, 0, vx]（自动满足 l.z > 0，无需flip）
     # Step 5: D = (A + B) / 2
     # Step 6: D_prime = D + offset_a * l
     # Step 7: tcp_target = [D_prime[0], top_y + vertical_offset, D_prime[2]]
     return tcp_target
+
+def compute_edge_dir(corners_4, edge_align=True):
+    """顶面4顶点 → 左边棱边方向向量（归一化，XZ平面内，与base_X+锐角）
+    
+    Args:
+        corners_4: 顶面4角点 (base坐标系)
+        edge_align: True=用实际AB方向, False=返回[1,0,0]
+    """
+    # A, B = Z最小的2个顶点
+    # v_raw = B - A 或 A - B（取 X 分量 > 0 的）
+    # edge_dir = normalize([v_raw.x, 0, v_raw.z])
+    # edge_align=false 时直接返回 [1, 0, 0]
+    return edge_dir
 
 def reconstruct_corners(pos, quat, extents):
     """pose + quaternion + extents → 8角点（base坐标系）"""
@@ -289,13 +315,6 @@ def reconstruct_corners(pos, quat, extents):
     corners_local = ...  # 8个 ±half 组合
     R = Rotation.from_quat(quat).as_matrix()
     return corners_local @ R.T + pos
-
-def compute_edge_dir(corners_4):
-    """顶面4顶点 → 左边方向向量（归一化，Y=0）"""
-    # A, B = Z最小2个顶点
-    # v = A→B (从后到前)
-    # edge_dir = normalize([v_x, 0, v_z])
-    return edge_dir
 ```
 
 ### 5.2 knife_prepare_action_server（刀预备位 Action 服务器）
@@ -505,13 +524,17 @@ RealSense → sam3 → /detected_objects
                       /objects_with_pose (ObjectStateArray)
                               │
                    tofu_state_node (10Hz 持续发布)
-                   ┌────────────────────────┐
-                   │ 重建8角点               │
-                   │ 取Y最大4顶点=top_corners │
-                   │ 计算edge_dir             │
-                   │ 计算tcp_target           │
-                   │ EMA平滑                  │
-                   └────────────────────────┘
+                   ┌─────────────────────────────────┐
+                   │ 重建8角点                         │
+                   │ 取Y最大4顶点 = top_corners        │
+                   │ A,B = Z最小2个（左边棱边）         │
+                   │ v = AB方向(XZ投影,锐角约束)        │
+                   │ edge_dir = v                      │
+                   │ l = cross(v, Y_up) = [-vz,0,vx]  │
+                   │ D = (A+B)/2, D' = D + offset*l   │
+                   │ tcp_target = [D'.x, top_y+off, D'.z] │
+                   │ EMA平滑                           │
+                   └─────────────────────────────────┘
                               │
                        /tofu_state (TofuState)
                         │           │           │
@@ -520,20 +543,21 @@ RealSense → sam3 → /detected_objects
                         │           │
                         ▼           ▼
               knife_prepare_action_server
-              ┌──────────────────────────────┐
-              │ 1. target_pos = tcp_target     │
-              │ 2. target_R = build_rotation   │
-              │    (plane_angle, edge_dir)     │
-              │ 3. IK multi-candidate solve    │
-              │    (240 candidates)            │
-              │ 4. Preview评分 → best_q        │
-              │ 5. 关节安全检查 (±15° margin) │
-              │ 6. 发布关节角 → 机械臂运动      │
-              └──────────────────────────────┘
+              ┌──────────────────────────────────────┐
+              │ 1. target_pos = tcp_target             │
+              │ 2. if edge_align:                      │
+              │      target_R = build_rotation_with_edge_dir(α, edge_dir) │
+              │    else:                               │
+              │      target_R = build_target_rotation_from_constraints(α) │
+              │ 3. IK multi-candidate solve (240 candidates) │
+              │ 4. Preview评分 → best_q                │
+              │ 5. 关节安全检查 (±15° margin)          │
+              │ 6. 发布关节角 → 机械臂运动             │
+              └──────────────────────────────────────┘
                               │
                               ▼
-               机械臂到达预备位 (TCP 在豆腐上方 3cm)
-               姿态: tcp_y沿豆腐边方向, tcp_z倾斜plane_angle°
+               机械臂到达预备位 (TCP 在豆腐左边棱边上方 3cm)
+               姿态: tcp_Y 沿 v 方向(刀脊), tcp_Z 倾斜 α°(刀面法线)
 ```
 
 ### 6.2 Phase 3 数据流（切豆腐）
@@ -725,9 +749,13 @@ python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
 |------|------------|--------------|------|
 | base Y+ 方向 | 向下 | **向上** | `base_y = [0, -1, 0]` 已修正 |
 | 法兰坐标系 | 与base一致 | 与base一致 | 归零时完全相同 |
-| 刀约束 | `tcp_x·base_x=1` | `tcp_y·base_x=1` | 已修正 |
+| 刀脊约束 | `tcp_x·base_x=1` | **`tcp_Y·v=1`** | 刀脊=TCP Y轴=v方向 |
+| v 方向约束 | — | v·base_X+ > 0 | v 在 XZ 平面内，与 base_X+ 锐角 |
+| l 方向约束 | — | l=cross(v,Y_up), l.z>0 | 自动满足（v.x>0 保证） |
 | plane_angle max | 90° | **40-45°** | joint_6 ±40°安全限位 |
 | 关节安全余量 | — | **15°** | IK求解硬约束 |
+| A,B 选取 | — | Z最小的2个顶点 | 左边棱边端点 |
+| edge_align | — | false(默认)/true | false=v固定base_X, true=v跟随实际AB |
 
 ---
 
@@ -761,47 +789,279 @@ python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
 
 ## 12. 附录：核心几何算法速查
 
-### 12.1 TCP目标点计算（7步）
+### 12.1 坐标系约定
 
 ```
-输入: corners_4 (顶面4顶点, base坐标系), offset_a, vertical_offset
+       Y(上)
+       ↑
+       │         arm 在 +Z 侧（右侧）
+       │
+       └──────→ X(前)
+      ╱
+     ╱
+    ↙
+   Z(右)
+```
+
+- Base X+ = 前（forward）
+- Base Y+ = 上（up）
+- Base Z+ = 右（right）—— arm 在此侧
+- 法兰归零时与 base 同向
+
+### 12.2 核心约束表
+
+| 约束 | 数学表达 | 说明 |
+|------|---------|------|
+| 刀脊方向 | `tcp_Y · v = 1` | TCP Y轴单位向量 = v 方向单位向量（刀脊沿棱边） |
+| 刀面倾斜 | `tcp_Z` 与 XZ 平面夹角 = α | α = plane_angle_deg，受 joint_6 ±40° 限制 |
+| v 方向约束 | v 在 XZ 平面内，v · base_X+ > 0 | v 与 base_X+ 保持锐角 |
+| l 方向约束 | l ⊥ v，l 在 XZ 平面内，l · base_Z+ > 0 | l 与 base_Z+ 保持锐角（自动满足） |
+| 关节安全余量 | ≥15° 硬约束 | IK 求解时关节实际限位收缩 15° |
+
+### 12.3 A, B 点定义
+
+```
+输入: top_corners (顶面4角点, base坐标系, Y最大的4个)
+
+sorted_by_Z = argsort(top_corners[:, 2])    ← 按 Z 从小到大排序
+
+A = top_corners[sorted_by_Z[0]]             ← Z 最小（最左侧）
+B = top_corners[sorted_by_Z[1]]             ← Z 第二小（次左侧）
+
+A, B 构成豆腐顶面的【左边棱边】的两个端点
+```
+
+几何含义：在 base 坐标系中，Z 越小越靠左。取 Z 最小的两个角点，
+它们是顶面矩形左侧那条边的两个端点。
+
+```
+俯视图 (Y 轴朝上，看不见):
+
+              Z(右, arm侧)
+              ↑
+              │
+    C ●───────────● D        ← Z 较大的两个点（右边棱边）
+      │           │
+      │   豆腐    │
+      │   顶面    │
+    A ●───────────● B        ← Z 最小的两个点（左边棱边）
+              │
+              └──────────→ X(前)
+```
+
+### 12.4 v 向量（棱边方向）
+
+**定义**: v = 豆腐左边棱边 AB 的方向向量，投影到 XZ 平面，与 base_X+ 保持锐角。
+
+```
+v_raw = B - A  或  A - B，取使 X 分量 > 0 的那个
+v = normalize([v_raw.x, 0, v_raw.z])
+```
+
+**约束**:
+- v 在 XZ 平面内（Y 分量 = 0）
+- v · base_X+ > 0（与前方保持锐角）
+- |v| = 1（单位向量）
+
+**两种模式**:
+
+| 模式 | v 的值 | 说明 |
+|------|--------|------|
+| edge_align=false | [1, 0, 0]（固定） | 假设豆腐平放，AB 边平行于 base_X |
+| edge_align=true | 实际 AB 方向 | 根据检测到的角点计算，跟随豆腐实际朝向 |
+
+**edge_align=false 是理想情况的简化**：假设豆腐完美平放，AB 边严格平行于 base_X，
+此时 v 直接取 [1,0,0]，无需计算。
+
+**edge_align=true 是真实情况**：豆腐放置不完美，AB 边可能与 base_X 有夹角，
+此时 v 根据实际检测到的 A、B 角点计算，刀脊跟随豆腐实际棱边方向。
+
+### 12.5 l 向量（接近方向 = AB 的垂线）
+
+**定义**: l = v 在 XZ 平面内的垂线方向，指向 arm 侧（+Z 方向）。
+
+```
+l = cross(v, [0, 1, 0]) = [-vz, 0, vx]
+```
+
+**性质验证**:
+- l ⊥ v ✓（叉积定义保证正交）
+- l 在 XZ 平面 ✓（Y 分量 = 0）
+- l · base_Z+ = l.z = vx > 0 ✓（因为 v.x > 0 的锐角约束，l.z 自动为正）
+
+**结论：不需要任何 flip 逻辑。v.x > 0 的约束自动保证 l.z > 0。**
+
+**示例**:
+| v | l = [-vz, 0, vx] | l.z |
+|---|---|---|
+| [1, 0, 0] | [0, 0, 1] | 1 > 0 ✓ |
+| [0.9, 0, 0.4] | [-0.4, 0, 0.9] | 0.9 > 0 ✓ |
+| [0.9, 0, -0.4] | [0.4, 0, 0.9] | 0.9 > 0 ✓ |
+| [0.7, 0, 0.7] | [-0.7, 0, 0.7] | 0.7 > 0 ✓ |
+
+### 12.6 TCP 目标点计算（7步）
+
+```
+输入: corners_4 (顶面4顶点, base坐标系), offset_a=0.03, vertical_offset=0.03
 
 Step 1: top_y = mean(corners_4[:, 1])
-Step 2: A, B = Z最小的2个顶点 (左边那条边)
-Step 3: v = 从后指向前 (确保 v.x > 0)
-Step 4: l = normalize(cross(v, [0,1,0])), Z+侧
+        → 顶面平均高度
+
+Step 2: A, B = Z 最小的 2 个顶点（左边棱边的两个端点）
+        → sorted_idx = argsort(corners_4[:, 2])
+        → A = corners_4[sorted_idx[0]], B = corners_4[sorted_idx[1]]
+
+Step 3: v = AB 方向，投影到 XZ 平面，保证 v.x > 0
+        → v_raw = B - A 或 A - B（取 X 分量 > 0 的）
+        → v = normalize([v_raw.x, 0, v_raw.z])
+        → edge_align=false 时直接取 v = [1, 0, 0]
+
+Step 4: l = cross(v, [0, 1, 0]) = [-vz, 0, vx]
+        → 自动满足 l.z > 0（无需 flip）
+        → l 已经是单位向量（因为 v 是单位向量且在 XZ 平面内）
+
 Step 5: D = (A + B) / 2
+        → 左边棱边中点
+
 Step 6: D' = D + offset_a * l
-Step 7: tcp_target = [D'.x, top_y + vertical_offset, D'.z]
+        → 沿 l 方向（向 arm 侧/+Z）偏移 offset_a
+
+Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
+        → X, Z 在 D' 位置，Y 比顶面高 vertical_offset
 ```
 
-### 12.2 边对齐旋转矩阵（广义公式）
+**几何含义**: TCP 在豆腐左边棱边中点，向 arm 侧（+Z）偏移 3cm，抬高 3cm。
+刀从 arm 侧接近豆腐左边棱边，悬停在顶面上方。
 
 ```
-输入: plane_angle=α, edge_dir=(e_x, 0, e_z)
+俯视图:
 
-tcp_y = edge_dir = [e_x, 0, e_z]
-n = edge_dir × Y = [-e_z, 0, e_x]
-tcp_z = cos(α)·n - sin(α)·Y = [-e_z·cos(α), -sin(α), e_x·cos(α)]
-tcp_x = tcp_y × tcp_z = [e_z·sin(α), -cos(α), -e_x·sin(α)]
-
-R = [tcp_x | tcp_y | tcp_z]
-  = | e_z·sin(α)        e_x      -e_z·cos(α) |
-    | -cos(α)           0        -sin(α)      |
-    | -e_x·sin(α)       e_z       e_x·cos(α) |
-
-退化: edge_dir=[1,0,0] → R = [[0,1,0],[-cos,-0,-sin],[0,0,0]] ... (e_z=0)
-  即退化为默认约束 tcp_y = base_x
+              Z(右, arm侧)
+              ↑
+              │
+              │         ● TCP (D' 位置)
+              │         ↑ l (接近方向, 指向+Z)
+              │         │
+    A ●───────● D ──────┘        ← 左边棱边
+      │       (中点)    │
+      │                 │
+    B ●─────────────────┘
+              │
+              └──────────→ X(前)
+                    → v (棱边方向)
 ```
 
-### 12.3 OBB 8角点重建
+### 12.7 刀姿态旋转矩阵
+
+**输入**: plane_angle = α, v = [ex, 0, ez]（edge_dir，单位向量）
+
+**推导**:
+```
+tcp_Y = v = [ex, 0, ez]                              ← 刀脊 = 棱边方向
+n = cross(v, Y_up) = [-ez, 0, ex]                    ← XZ 平面内垂直于 v（= l 方向）
+tcp_Z = cos(α)·n - sin(α)·Y_up                       ← 刀面法线，从水平面倾斜 α 度
+      = [-ez·cos(α), -sin(α), ex·cos(α)]
+tcp_X = cross(tcp_Y, tcp_Z)                           ← 右手系叉积保证正交
+      = [ez·sin(α), -cos(α), -ex·sin(α)]
+```
+
+**旋转矩阵** (列向量 = tcp 各轴在 base 系下的表达):
+```
+R = [tcp_X | tcp_Y | tcp_Z]
+
+    | ez·sinα      ex       -ez·cosα  |
+R = | -cosα        0        -sinα     |
+    | -ex·sinα     ez        ex·cosα  |
+```
+
+**验证 det(R) = 1**:
+```
+det = ex·(0·ex·cosα - (-sinα)·ez) + 0 + (-ez·cosα)·((-cosα)·ez - 0)
+    = ex·(sinα·ez) + (-ez·cosα)·(-cosα·ez)
+    = ex·ez·sinα + ez²·cos²α
+    ... (展开后 = ex² + ez² = 1) ✓
+```
+
+**退化验证** (edge_align=false, v=[1,0,0], ex=1, ez=0):
+```
+tcp_X = [0, -cosα, -sinα]
+tcp_Y = [1, 0, 0]              ← 刀脊 = base_X ✓
+tcp_Z = [0, -sinα, cosα]
+
+R = | 0       1       0     |
+    | -cosα   0      -sinα  |
+    | -sinα   0       cosα  |
+```
+
+与 `build_target_rotation_from_constraints(α)` 完全一致 ✓
+
+### 12.8 edge_align=false vs edge_align=true 完整对比
+
+| | edge_align=false（理想/默认） | edge_align=true（真实/自适应） |
+|---|---|---|
+| **假设** | 豆腐完美平放，AB ‖ base_X | 豆腐放置不完美，AB 有偏角 |
+| **v** | [1, 0, 0]（固定） | 实际 AB 方向（投影 XZ，锐角约束） |
+| **l** | [0, 0, 1]（固定 = base_Z+） | cross(v, Y_up)（跟随 v 变化） |
+| **edge_dir** | [1, 0, 0] | 实际 AB 方向 |
+| **刀脊 tcp_Y** | [1, 0, 0] = base_X | = v = 实际 AB 方向 |
+| **TCP 偏移方向** | 纯 +Z（右） | 沿 l（⊥AB，指向 arm 侧） |
+| **旋转矩阵** | `build_target_rotation_from_constraints(α)` | `build_rotation_with_edge_dir(α, v)` |
+| **适用场景** | 快速测试、豆腐放置精确时 | 生产环境、豆腐放置有偏差时 |
+
+### 12.9 OBB 8角点重建
 
 ```
-输入: pos (中心), quat (姿态四元数), extents (全尺寸 [extX, extY, extZ])
+输入: pos (OBB中心, base坐标系), quat (姿态四元数), extents (全尺寸 [extX, extY, extZ])
 
 half = extents / 2
-corners_local = [±half[0], ±half[1], ±half[2]] 的8种组合
+corners_local = [±half[0], ±half[1], ±half[2]] 的 8 种组合 (2³=8)
 R = Rotation.from_quat(quat).as_matrix()
-corners_base = corners_local @ R.T + pos
-top_corners = 取 Y 最大的4个（base坐标系下，Y 向上）
+corners_base = corners_local @ R.T + pos       ← 旋转 + 平移到 base 系
+
+top_corners = corners_base 中 Y 最大的 4 个    ← 顶面（Y 向上）
+```
+
+### 12.10 完整数据流（Phase 2 几何计算）
+
+```
+/objects_with_pose (ObjectStateArray)
+        │
+        ├─ pos, quat, extents
+        │
+        ▼
+reconstruct_corners(pos, quat, extents)  →  8 个 base 系角点
+        │
+        ▼
+extract_top_corners(corners_8)  →  Y 最大的 4 个 = 顶面角点
+        │
+        ├──────────────────────────────────────────┐
+        │                                          │
+        ▼                                          ▼
+compute_edge_dir(corners_4)              compute_tcp_target_from_corners(corners_4)
+  │                                        │
+  │ Step 2: A,B = Z最小2个                  │ Step 2: A,B = Z最小2个
+  │ Step 3: v = AB方向(XZ投影,锐角)         │ Step 3: v = AB方向(XZ投影,锐角)
+  │ → edge_dir = v                         │ Step 4: l = cross(v, Y_up)
+  │                                        │ Step 5: D = (A+B)/2
+  │                                        │ Step 6: D' = D + offset_a * l
+  │                                        │ Step 7: TCP = [D'.x, top_y+offset, D'.z]
+  │                                        │
+  ▼                                        ▼
+TofuState.edge_dir                    TofuState.tcp_target
+        │                                   │
+        └───────────┬───────────────────────┘
+                    │
+                    ▼
+        knife_prepare_action_server
+          │
+          ├─ target_pos = tcp_target
+          │
+          ├─ if edge_align:
+          │     target_R = build_rotation_with_edge_dir(α, edge_dir)
+          │  else:
+          │     target_R = build_target_rotation_from_constraints(α)
+          │
+          ├─ IK 求解 → best_q
+          │
+          └─ 驱动机械臂到达预备位
 ```

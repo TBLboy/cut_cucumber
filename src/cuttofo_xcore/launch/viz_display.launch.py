@@ -140,7 +140,28 @@ def _setup(context, *args, **kwargs):
     )
 
     # ---------------------------------------------------------------
-    # 6. RealSense camera (optional)
+    # 6. Tofu visualizer (MarkerArray for RViz)
+    # ---------------------------------------------------------------
+    actions.append(
+        Node(
+            package='cuttofo_xcore',
+            executable='tofu_visualizer_node',
+            name='tofu_visualizer_node',
+            output='screen',
+            parameters=[
+                {
+                    'tofu_state_topic': '/tofu_state',
+                    'marker_topic': '/tofu_visualization',
+                    'frame_id': 'world',
+                    'plane_angle_deg': 40.0,
+                    'knife_length': 0.12,
+                }
+            ],
+        )
+    )
+
+    # ---------------------------------------------------------------
+    # 7. RealSense camera (optional)
     # ---------------------------------------------------------------
     if enable_rs:
         rs_pkg = get_package_share_directory('realsense2_camera')

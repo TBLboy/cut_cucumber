@@ -38,16 +38,63 @@ ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
   right_hand_mount_pitch:=0 \
   right_hand_mount_yaw:=0
 
+
+
+
 # 真实机械臂可视化
 # 1. 编译
 colcon build --packages-select cuttofo_xcore
 
 # 2. 启动机械臂控制器（如果还没启动）
 ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
-  arm_r_robot_ip:=192.168.2.161 arm_l_robot_ip:=192.168.2.161
+  arm_r_robot_ip:=192.168.2.161 arm_l_robot_ip:=192.168.2.160
 
 # 3. 启动可视化（真实臂 + 虚拟手 + 点云）
 ros2 launch cuttofo_xcore viz_display.launch.py enable_realsense:=true
+
+
+
+
+# 可视化豆腐信息
+
+source /opt/ros/humble/setup.bash && source ~/Project/dexbot_ros2_ws/install/setup.bash
+ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
+  arm_r_robot_ip:=192.168.2.161 \
+  arm_l_robot_ip:=192.168.2.160
+
+source /opt/ros/humble/setup.bash && source ~/Project/dexbot_ros2_ws/install/setup.bash
+ros2 launch cuttofo_xcore cuttofu_phase2.launch.py \
+  enable_realsense:=true \
+  enable_aruco:=false
+
+source /opt/ros/humble/setup.bash && source ~/Project/Project/dexbot_ros2_ws/install/setup.bash
+ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
+  use_joint_gui:=false \
+  enable_realsense:=false \
+  enable_aruco:=false
+
+在 RViz 中：
+点击左下角 Add → By topic → 找到 /tofu_visualization → 选择 MarkerArray → OK
+
+# 发布测试数据
+source /opt/ros/humble/setup.bash && source ~/Project/dexbot_ros2_ws/install/setup.bash
+ros2 topic pub --once /tofu_state cuttofo_lbot_interfaces/msg/TofuState "{
+  header: {frame_id: world},
+  is_valid: true,
+  top_corners: [
+    {x: 0.30, y: 0.12, z: 0.15},
+    {x: 0.30, y: 0.12, z: 0.25},
+    {x: 0.38, y: 0.12, z: 0.25},
+    {x: 0.38, y: 0.12, z: 0.15}
+  ],
+  tcp_target: {x: 0.34, y: 0.15, z: 0.20},
+  edge_dir: {x: 1.0, y: 0.0, z: 0.0},
+  top_y: 0.12
+}"
+
+
+
+
 
 
 # 约束求解
@@ -85,6 +132,10 @@ ros2 launch dexbot_bringup calibration_manual_withUI.launch.py \
   marker_length:=0.038 \
   auto_joint_perturb_scale:=0.5 \
   output_file:=/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result_new.yaml
+
+
+
+
 
 # =====================================================
 # execute_prepare_pose — 实机执行约束求解

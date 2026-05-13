@@ -1765,3 +1765,187 @@ viz_display 相关代码全部正确。**机械臂模型不跟随的真实原因
 ### Files changed in this session
   - `cuttofo_xcore/viz_hand_joint_bridge.py` (QoS 修复: BEST_EFFORT→RELIABLE, timer→callback即时发布, 移除publish_rate参数)
   - `launch/viz_display.launch.py` (移除publish_rate参数)
+
+## 2026-05-13 豆腐检测可视化节点
+
+- Objective: 在 RViz 中实时显示豆腐检测结果（顶部4角点、TCP目标点、刀脊约束线、刀面法线方向）
+- Work completed:
+  1. **`cuttofo_xcore/tofu_visualizer_node.py`** (新文件) — ROS2 可视化节点：
+     - 订阅 `/tofu_state` (TofuState)
+     - 发布 `/tofu_visualization` (MarkerArray)
+     - 显示内容：
+       - 4 个顶部角点 ABCD（彩色球体 + 文字标签：A=红, B=绿, C=蓝, D=黄）
+       - TCP 目标点（洋红色大球 + "TCP" 标签）
+       - 刀脊方向（青色箭头，从 TCP 沿 edge_dir 方向延伸 12cm）
+       - 豆腐顶部轮廓（半透明金色 LINE_STRIP，凸包排序）
+       - 刀面法线方向（橙色箭头，从 TCP 沿 knife normal 方向延伸 6cm）
+     - 参数可配置：frame_id, plane_angle_deg, knife_length
+     - 当 `is_valid=False` 时自动清除所有 marker
+     - marker lifetime=500ms，自动过期防止残留
+  2. **`setup.py`** — 添加 `tofu_visualizer_node` entry_point
+  3. **`launch/viz_display.launch.py`** — 添加 tofu_visualizer_node 节点到启动文件
+- 集成方式：直接嵌入 `viz_display.launch.py`，启动即自动运行
+- RViz 中添加 MarkerArray display 订阅 `/tofu_visualization` 即可看到
+- Verification: `python3 -m py_compile` + `colcon build --packages-select cuttofo_xcore` — pass
+- Files changed:
+  - `cuttofo_xcore/tofu_visualizer_node.py` (NEW)
+  - `setup.py` (added entry_point)
+  - `launch/viz_display.launch.py` (added tofu_visualizer_node)
+
+## 2026-05-13 cuttofu_phase2.launch.py 启动失败修复
+
+### 问题描述
+
+运行 `ros2 launch cuttofo_xcore cuttofu_phase2.launch.py enable_realsense:=true enable_aruco:=false` 报错：
+
+```
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): [Errno 2] No such file or directory: ''
+```
+
+所有节点均未启动，日志中仅有以上一行错误信息，无完整 traceback。
+
+### 根因定位过程
+
+1. **Python traceback 捕获**：通过 monkey-patch `builtins.open` 捕获到 `open('')` 被调用
+2. **Stack trace 确认**：`rs_launch.py:116` 执行 `yaml_to_dict(_config_file)` 时 `_config_file` 为空字符串
+3. **参数冲突发现**：
+   - `cuttofu_phase2.launch.py` 声明 `DeclareLaunchArgument("config_file", default_value="")`
+   - RealSense `rs_launch.py:28` 也声明 `config_file`，默认值 `"''"`（两个单引号）
+   - 当 IncludeLaunchDescription 包含 rs_launch 时，ROS2 将父级 `config_file=""` 传入子级
+   - rs_launch.py:116 检查 `if _config_file == "''"`，但实际值为 `""`，判断为 False
+   - 导致执行 `yaml_to_dict("")` → `open('')` → OSError
+
+4. **对比 cuttofo_lbot**：cuttofo_lbot 版本同样有 `config_file=""`，但测试时意外通过——原因：IncludeLaunchDescription 参数传递行为在不同 launch 文件结构下表现不同
+
+### 修复内容
+
+| 文件 | 修改 |
+|------|------|
+| `launch/cuttofu_phase2.launch.py:51` | `DeclareLaunchArgument("config_file", ...)` → `DeclareLaunchArgument("cuttofo_config", ...)` |
+| `launch/cuttofu_phase2.launch.py:66` | `LaunchConfiguration("config_file")` → `LaunchConfiguration("cuttofo_config")` |
+
+参数重命名避免与 rs_launch.py 的 `config_file` 参数冲突。
+
+### 验证结果
+
+```bash
+source install/setup.bash
+ros2 launch cuttofo_xcore cuttofu_phase2.launch.py
+```
+
+启动成功，7 个节点全部运行：
+- realsense2_camera_node ✅
+- sam3_detector_node ✅
+- pose_estimator_node ✅
+- tofu_state_node ✅
+- knife_prepare_action_server ✅
+- tofu_cut_coordinator_node ✅
+- rviz2 ✅
+
+黄色 Warning（参数不支持）无害，来自 IncludeLaunchDescription 将父级 launch arguments 传递给子级，子级不接受的参数会打 warning。
+
+### Files changed
+
+- `launch/cuttofu_phase2.launch.py`（参数重命名 `config_file` → `cuttofo_config`）
+
+### 完整启动命令
+
+```bash
+# 终端 1：机械臂控制器
+ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
+  arm_r_robot_ip:=192.168.2.161 arm_l_robot_ip:=192.168.2.160
+
+# 终端 2：视觉管线 + 可视化
+ros2 launch cuttofo_xcore cuttofu_phase2.launch.py enable_realsense:=true
+
+# 终端 3：RViz（如需）
+ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
+  use_joint_gui:=false enable_realsense:=false enable_aruco:=false
+# RViz 中手动添加 /tofu_visualization MarkerArray
+
+## 2026-05-13 修复 cuttofu_phase2.launch.py 缺少 tofu_visualizer_node + 空 RViz 问题
+
+### 问题 1：`/tofu_visualization` topic 不存在
+
+`tofu_visualizer_node` 注册在 `setup.py` 中，但 `cuttofu_phase2.launch.py` 中**没有 Node 条目**。之前只加到了 `viz_display.launch.py`，`cuttofu_phase2.launch.py` 从未包含该节点。
+
+### 问题 2：启动时弹出空白 RViz
+
+`cuttofu_phase2.launch.py` 默认 `enable_rviz=true`，且未指定 `-d` 配置文件，导致每次运行都会弹出一个**空白 RViz 窗口**，与终端 3 中 `dual_display.launch.py` 带配置的 RViz 重复。
+
+### 修复
+
+| 文件 | 改动 |
+|------|------|
+| `launch/cuttofu_phase2.launch.py:59` | `DeclareLaunchArgument("enable_rviz", default_value="true")` → **`"false"`** |
+| `launch/cuttofu_phase2.launch.py:149-155` | 新增 `tofu_visualizer_node` Node 条目（#7，紧接在 tofu_cut_coordinator_node 后） |
+| | rviz2 顺延为 #8 |
+
+### 验证
+
+```bash
+ros2 launch cuttofo_xcore cuttofu_phase2.launch.py
+```
+
+启动后 8 个节点：
+1. realsense2_camera_node ✅
+2. sam3_detector_node ✅
+3. pose_estimator_node ✅
+4. tofu_state_node ✅
+5. knife_prepare_action_server ✅
+6. tofu_cut_coordinator_node ✅
+7. **tofu_visualizer_node** ✅（新增）
+8. **rviz2** ❌（默认关闭，不再弹出空白窗口）
+
+无 RViz 弹出，`/tofu_visualization` 话题存在。
+
+### Files changed
+
+- `launch/cuttofu_phase2.launch.py`（添加 tofu_visualizer_node 节点，修改 enable_rviz 默认值）
+
+## 2026-05-13 下午 豆腐检测几何逻辑修复
+
+### 背景
+
+业务逻辑审查发现代码与业务逻辑文档存在多处不一致：
+1. A, B 点选取错误（用了 Z 最大的点，实际应为 Z 最小的点）
+2. l 向量 flip 逻辑错误（应向 +Z 偏移，实际翻向了 -Z）
+3. `build_rotation_with_edge_dir` 轴分配错误（edge_dir 放入了 tcp_X，实际应放入 tcp_Y）
+
+### 业务逻辑确认
+
+| 约束 | 数学表达 |
+|------|---------|
+| 刀脊 | `tcp_Y = v`（沿豆腐左边棱边） |
+| 刀面倾斜 | `tcp_Z` 与 XZ 平面夹角 = plane_angle |
+| v 方向 | 在 XZ 平面内，`v · base_X+ > 0`（锐角） |
+| l 方向 | `l = cross(v, [0,1,0])`，自动满足 `l · base_Z+ > 0` |
+
+### 代码修复
+
+#### `tofu_geometry.py` 重写
+
+| 函数 | 修复内容 |
+|------|---------|
+| `compute_edge_dir()` | A,B 改为 `sorted_idx[0], [1]`（Z 最小=左侧），v 投影 XZ 平面并锐角约束 |
+| `compute_tcp_target_from_corners()` | 同上，移除 l flip 逻辑（`v.x > 0` 自动保证 `l.z > 0`），l 偏移方向改为 +Z（arm 侧） |
+| `build_rotation_with_edge_dir()` | 修正列分配：`tcp_Y = edge_dir`（刀脊），`tcp_Z` 刀面法线推导正确 |
+
+### 数学验证
+
+| 测试 | 结果 |
+|------|------|
+| 豆腐平放：edge_dir = [1,0,0] | ✅ |
+| 豆腐旋转 30°：edge_dir 与 base_X 夹角 = 30° | ✅ |
+| l ⊥ v 正交性 | ✅ |
+| 旋转矩阵 det=1，正交性 max=2.22e-16 | ✅ |
+| 退化验证：`build_rotation_with_edge_dir(α, [1,0,0])` = `build_target_rotation_from_constraints(α)` | ✅ |
+| 端到端管线：豆腐旋转 15° → edge_dir 正确 → TCP 正确 | ✅ |
+
+### Files changed
+
+- `cuttofo_xcore/cuttofo_xcore/tofu_geometry.py`（完全重写）
+- `.project-log/business-logic.md`（Section 12 全部重写，新增 10 个子节）
+- `.project-log/business-logic.md`（约束表、A/B 定义、edge_dir 注释等更新）
+```
+```

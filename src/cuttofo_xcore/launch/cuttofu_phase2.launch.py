@@ -44,11 +44,11 @@ def generate_launch_description():
         pose_params.insert(0, perception_config)
 
     return LaunchDescription([
-        DeclareLaunchArgument("log_dir", default_value="",
+        DeclareLaunchArgument("log_dir", default_value="/tmp/ros/log",
                               description="ROS log dir"),
         DeclareLaunchArgument("arm", default_value="", choices=["", "right", "left"],
                               description="Override active arm (empty=use config)"),
-        DeclareLaunchArgument("config_file", default_value="",
+        DeclareLaunchArgument("cuttofo_config", default_value="",
                               description="Override config file path (empty=use default)"),
         DeclareLaunchArgument("text_prompt", default_value="豆腐"),
         DeclareLaunchArgument("calibration_file", default_value=""),
@@ -56,14 +56,14 @@ def generate_launch_description():
         DeclareLaunchArgument("edge_align", default_value="false"),
         DeclareLaunchArgument("offset_a", default_value="0.03"),
         DeclareLaunchArgument("vertical_offset", default_value="0.03"),
-        DeclareLaunchArgument("enable_rviz", default_value="true"),
+        DeclareLaunchArgument("enable_rviz", default_value="false"),
 
         SetEnvironmentVariable("ROS_LOG_DIR", LaunchConfiguration("log_dir")),
         SetEnvironmentVariable(
             "CUTTOFO_ACTIVE_ARM", LaunchConfiguration("arm"),
         ),
         SetEnvironmentVariable(
-            "CUTTOFO_CONFIG", LaunchConfiguration("config_file"),
+            "CUTTOFO_CONFIG", LaunchConfiguration("cuttofo_config"),
         ),
 
         # ── 1. RealSense ────────────────────────────────────────
@@ -146,7 +146,15 @@ def generate_launch_description():
             }],
         ),
 
-        # ── 7. (可选) RViz2 ─────────────────────────────────────
+        # ── 7. 豆腐可视化节点 ─────────────────────────────────────
+        Node(
+            package="cuttofo_xcore",
+            executable="tofu_visualizer_node",
+            name="tofu_visualizer_node",
+            output="screen",
+        ),
+
+        # ── 8. (可选) RViz2 ─────────────────────────────────────
         Node(
             package="rviz2",
             executable="rviz2",

@@ -5,14 +5,22 @@ from scipy.spatial.transform import Rotation
 
 
 # ── 坐标系约定 ─────────────────────────────────────────
-# xCore (AR5): Base Y↑(上), X→(前), Z→(右)
+# xCore (AR5): Base X→(前), Y↑(上), Z→(右)
 # 法兰归零与 base 同向
+# arm 在 +Z 侧（右侧）
+#
+# 核心约束:
+#   刀脊 = tcp_Y = v 方向（沿豆腐左边棱边）
+#   刀面法线 = tcp_Z，与 XZ 平面夹角 = plane_angle
+#   v: 在 XZ 平面内，v · base_X+ > 0（锐角约束）
+#   l: ⊥ v，在 XZ 平面内，l · base_Z+ > 0（自动满足）
 # ────────────────────────────────────────────────────────
 
 
 def reconstruct_corners(
     pos: np.ndarray, quat: np.ndarray, extents: np.ndarray
 ) -> np.ndarray:
+    """OBB 中心 + 四元数 + 尺寸 → 8 个 base 系角点."""
     half = np.asarray(extents, dtype=float) / 2.0
     signs = np.array([
         [-1, -1, -1],
@@ -30,16 +38,26 @@ def reconstruct_corners(
 
 
 def extract_top_corners(corners_8: np.ndarray) -> np.ndarray:
+    """8 角点 → Y 最大的 4 个（顶面）."""
     indices = np.argsort(corners_8[:, 1])[-4:]
     return corners_8[indices]
 
 
 def compute_edge_dir(corners_4: np.ndarray) -> np.ndarray:
+    """顶面 4 角点 → 左边棱边方向向量（归一化，XZ 平面内，与 base_X+ 锐角）.
+
+    A, B = Z 最小的 2 个顶点（左边棱边端点）
+    v = AB 方向，投影到 XZ 平面，保证 v.x > 0
+    """
     sorted_idx = np.argsort(corners_4[:, 2])
-    A = corners_4[sorted_idx[-2]]
-    B = corners_4[sorted_idx[-1]]
-    v = B - A if B[0] > A[0] else A - B
-    edge_dir = np.array([v[0], 0.0, v[2]])
+    A = corners_4[sorted_idx[0]]   # Z 最小（最左）
+    B = corners_4[sorted_idx[1]]   # Z 第二小（次左）
+
+    # v = AB 方向，取使 X 分量 > 0 的方向
+    v_raw = B - A if B[0] > A[0] else A - B
+
+    # 投影到 XZ 平面（Y 分量置零）
+    edge_dir = np.array([v_raw[0], 0.0, v_raw[2]])
     norm = np.linalg.norm(edge_dir)
     if norm < 1e-12:
         return np.array([1.0, 0.0, 0.0])
@@ -51,37 +69,67 @@ def compute_tcp_target_from_corners(
     offset_a: float = 0.03,
     vertical_offset: float = 0.03,
 ) -> np.ndarray:
+    """7 步几何算法: 顶面 4 角点 → TCP 目标点.
+
+    Step 1: top_y = mean(corners_4[:, 1])
+    Step 2: A, B = Z 最小的 2 个顶点（左边棱边）
+    Step 3: v = AB 方向，投影 XZ，保证 v.x > 0
+    Step 4: l = cross(v, [0,1,0]) = [-vz, 0, vx]（自动满足 l.z > 0）
+    Step 5: D = (A + B) / 2
+    Step 6: D' = D + offset_a * l
+    Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
+    """
+    # Step 1
     top_y = float(np.mean(corners_4[:, 1]))
 
+    # Step 2: A, B = Z 最小的 2 个顶点（左边棱边）
     sorted_idx = np.argsort(corners_4[:, 2])
-    A = corners_4[sorted_idx[-2]]
-    B = corners_4[sorted_idx[-1]]
+    A = corners_4[sorted_idx[0]]   # Z 最小（最左）
+    B = corners_4[sorted_idx[1]]   # Z 第二小（次左）
 
-    v = A - B if A[0] > B[0] else B - A
+    # Step 3: v = AB 方向，投影 XZ，保证 v.x > 0
+    v_raw = B - A if B[0] > A[0] else A - B
+    v = np.array([v_raw[0], 0.0, v_raw[2]])
+    v_norm = np.linalg.norm(v)
+    if v_norm < 1e-12:
+        v = np.array([1.0, 0.0, 0.0])
+    else:
+        v = v / v_norm
 
-    l_raw = np.cross(v, np.array([0.0, 1.0, 0.0]))
-    l_norm = np.linalg.norm(l_raw)
-    if l_norm < 1e-12:
-        l_raw = np.array([0.0, 0.0, -1.0])
-        l_norm = 1.0
-    # ── 接近方向：如果垂直方向指向 base Z+(右)，翻转为 -Z(左) ──
-    # 这确保机械臂从左侧接近豆腐。如实际物理布置不同，需调整此处。
-    if l_raw[2] > 0.0:
-        l_raw = -l_raw
-    l = l_raw / l_norm
+    # Step 4: l = cross(v, Y_up) = [-vz, 0, vx]
+    # 由于 v.x > 0（锐角约束），l.z = vx > 0 自动满足，无需 flip
+    l = np.array([-v[2], 0.0, v[0]])
 
+    # Step 5: D = 左边棱边中点
     D = (A + B) / 2.0
+
+    # Step 6: D' = D + offset_a * l（向 arm 侧/+Z 偏移）
     D_prime = D + offset_a * l
 
+    # Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
     return np.array([D_prime[0], top_y + vertical_offset, D_prime[2]])
 
 
 def build_target_rotation_from_constraints(plane_angle_deg: float = 40.0) -> np.ndarray:
-    alpha = np.deg2rad(plane_angle_deg)
+    """默认刀姿态（edge_align=false）: 刀脊 = base_X, 刀面倾斜 α 度.
 
-    x_axis = np.array([0.0, -np.cos(alpha), -np.sin(alpha)])
+    等价于 build_rotation_with_edge_dir(α, [1, 0, 0])
+
+    约束:
+        tcp_Y = [1, 0, 0] = base_X（刀脊朝前）
+        tcp_Z 与 XZ 平面夹角 = α
+    """
+    alpha = np.deg2rad(plane_angle_deg)
+    s = np.sin(alpha)
+    c = np.cos(alpha)
+
+    # tcp_Y = [1, 0, 0]（刀脊 = base_X）
+    # n = cross(tcp_Y, Y_up) = [0, 0, 1]（= l 方向）
+    # tcp_Z = cos(α)·n - sin(α)·Y_up = [0, -sinα, cosα]
+    # tcp_X = cross(tcp_Y, tcp_Z) = [0, -cosα, -sinα]
+    x_axis = np.array([0.0, -c, -s])
     y_axis = np.array([1.0, 0.0, 0.0])
-    z_axis = np.array([0.0, -np.sin(alpha), np.cos(alpha)])
+    z_axis = np.array([0.0, -s, c])
 
     return np.column_stack([x_axis, y_axis, z_axis])
 
@@ -89,9 +137,26 @@ def build_target_rotation_from_constraints(plane_angle_deg: float = 40.0) -> np.
 def build_rotation_with_edge_dir(
     plane_angle_deg: float, edge_dir: np.ndarray
 ) -> np.ndarray:
+    """边对齐刀姿态（edge_align=true）: 刀脊 = edge_dir, 刀面倾斜 α 度.
+
+    约束:
+        tcp_Y = v = edge_dir（刀脊沿豆腐左边棱边）
+        tcp_Z 与 XZ 平面夹角 = α
+
+    推导:
+        tcp_Y = [ex, 0, ez]
+        n = cross(tcp_Y, Y_up) = [-ez, 0, ex]（= l 方向）
+        tcp_Z = cos(α)·n - sin(α)·Y_up = [-ez·cosα, -sinα, ex·cosα]
+        tcp_X = cross(tcp_Y, tcp_Z) = [ez·sinα, -cosα, -ex·sinα]
+
+    旋转矩阵 R = [tcp_X | tcp_Y | tcp_Z]:
+        | ez·sinα      ex       -ez·cosα  |
+        | -cosα        0        -sinα     |
+        | -ex·sinα     ez        ex·cosα  |
+    """
     alpha = np.deg2rad(plane_angle_deg)
     e = np.asarray(edge_dir, dtype=float).copy()
-    e[1] = 0.0
+    e[1] = 0.0  # 投影到 XZ 平面
     norm = np.linalg.norm(e)
     if norm < 1e-12:
         e = np.array([1.0, 0.0, 0.0])
@@ -103,15 +168,17 @@ def build_rotation_with_edge_dir(
     s = np.sin(alpha)
     c = np.cos(alpha)
 
-    flange_x = np.array([ex, 0.0, ez])
-    flange_y = np.array([-ez * s, c, ex * s])
-    flange_z = np.array([-ez * c, -s, ex * c])
+    # tcp_X = cross(tcp_Y, tcp_Z) = [ez·sinα, -cosα, -ex·sinα]
+    tcp_x = np.array([ez * s, -c, -ex * s])
+    # tcp_Y = edge_dir = [ex, 0, ez]（刀脊）
+    tcp_y = np.array([ex, 0.0, ez])
+    # tcp_Z = cos(α)·n - sin(α)·Y_up = [-ez·cosα, -sinα, ex·cosα]
+    tcp_z = np.array([-ez * c, -s, ex * c])
 
-    R = np.column_stack([flange_x, flange_y, flange_z])
-    for i in range(3):
-        R[:, i] /= np.linalg.norm(R[:, i])
+    R = np.column_stack([tcp_x, tcp_y, tcp_z])
     return R
 
 
 def rotation_to_euler(R_mat: np.ndarray, convention: str = "xyz") -> np.ndarray:
+    """旋转矩阵 → 欧拉角 (XYZ 内旋)."""
     return Rotation.from_matrix(R_mat).as_euler(convention)
