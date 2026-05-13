@@ -31,6 +31,7 @@ class XcoreArmAdapter:
         self._base_link = arm_cfg["urdf"]["base_link"]
         self._tip_link = arm_cfg["urdf"]["tip_link"]
         self._q_home = np.deg2rad(arm_cfg["q_home_deg"])
+        self._tcp_offset = np.array(arm_cfg.get("tcp_offset", [0.0, 0.0, 0.0]), dtype=float)
 
         self._get_state_cli = node.create_client(
             GetRobotState, f"{base_ns}/robot/get_state"
@@ -101,15 +102,21 @@ class XcoreArmAdapter:
         return resp
 
     def get_pose(self) -> Optional[Tuple[Tuple[float, ...], Tuple[float, ...]]]:
+        """Get current TCP pose (flange + tcp_offset) in base frame."""
         resp = self._call_get_state()
         if resp is None:
             return None
         p = resp.cartesian_pose.position
-        pos = (float(p.x), float(p.y), float(p.z))
+        flange_pos = np.array([float(p.x), float(p.y), float(p.z)])
 
         q = resp.cartesian_pose.orientation
         quat = [float(q.x), float(q.y), float(q.z), float(q.w)]
+        R_flange = R.from_quat(quat).as_matrix()
         eul = tuple(float(v) for v in R.from_quat(quat).as_euler("xyz"))
+
+        # Apply TCP offset: tcp_pos = flange_pos + R_flange @ tcp_offset
+        tcp_pos = flange_pos + R_flange @ self._tcp_offset
+        pos = tuple(float(v) for v in tcp_pos)
 
         return pos, eul
 
@@ -126,12 +133,17 @@ class XcoreArmAdapter:
     def compute_fk(
         self, joints: np.ndarray
     ) -> Optional[Tuple[Tuple[float, ...], Tuple[float, ...]]]:
+        """Compute TCP pose from joint angles (flange FK + tcp_offset)."""
         if self._kin is None:
             logger.error("OfflineURDFKinematics not initialized")
             return None
         T = self._kin.fk_matrix(joints)
-        pos = tuple(float(v) for v in T[:3, 3])
-        eul = tuple(float(v) for v in R.from_matrix(T[:3, :3]).as_euler("xyz"))
+        flange_pos = T[:3, 3]
+        R_flange = T[:3, :3]
+        # Apply TCP offset
+        tcp_pos = flange_pos + R_flange @ self._tcp_offset
+        pos = tuple(float(v) for v in tcp_pos)
+        eul = tuple(float(v) for v in R.from_matrix(R_flange).as_euler("xyz"))
         return pos, eul
 
     def solve_ik(
@@ -141,6 +153,18 @@ class XcoreArmAdapter:
         seed_joints: Optional[np.ndarray] = None,
         num_retries: int = 20,
     ) -> Optional[np.ndarray]:
+        """Solve IK for a TCP target pose.
+
+        Args:
+            target_pos: Desired TCP position in base frame (not flange).
+            target_eul: Desired orientation (xyz euler, same for TCP and flange).
+            seed_joints: Initial seed for IK solver.
+            num_retries: Number of random seeds to try.
+
+        Returns:
+            Joint angles that place the TCP at target_pos with target orientation,
+            or None if no solution found.
+        """
         if self._kin is None:
             logger.error("OfflineURDFKinematics not initialized")
             return None
@@ -148,6 +172,11 @@ class XcoreArmAdapter:
         target_pos = np.asarray(target_pos, dtype=float)
         target_eul = np.asarray(target_eul, dtype=float)
         target_R = R.from_euler("xyz", target_eul).as_matrix()
+
+        # Convert TCP target to flange target:
+        # tcp_pos = flange_pos + R_flange @ tcp_offset
+        # => flange_pos = tcp_pos - R_target @ tcp_offset
+        flange_target_pos = target_pos - target_R @ self._tcp_offset
 
         lower, upper = self._kin.joint_bounds()
         lower_safe = lower + _SAFETY_MARGIN_RAD
@@ -159,7 +188,7 @@ class XcoreArmAdapter:
             T = self._kin.fk_matrix(q)
             pos = T[:3, 3]
             R_now = T[:3, :3]
-            pos_err = pos - target_pos
+            pos_err = pos - flange_target_pos
             rot_err = R.from_matrix(target_R.T @ R_now).as_rotvec()
             center_err = (q - joint_center) / half_range
             return np.concatenate([
@@ -201,7 +230,7 @@ class XcoreArmAdapter:
             rot_err = float(
                 np.linalg.norm(R.from_matrix(target_R.T @ T[:3, :3]).as_rotvec())
             )
-            pos_err = float(np.linalg.norm(pos - target_pos))
+            pos_err = float(np.linalg.norm(pos - flange_target_pos))
 
             if pos_err < 1e-4 and rot_err < np.deg2rad(0.1):
                 return q

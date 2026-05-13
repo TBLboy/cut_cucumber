@@ -1,4 +1,5 @@
 ros2 launch realsense2_camera rs_launch.py   # 启动相机节点
+sudo ip link set can0 down && sudo ip link set can0 type can bitrate 1000000 restart-ms 100 && sudo ip link set can0 up # 灵巧手
 
 # 启动sam3节点，订阅正确的话题(原始的same3节点程序不支持参数化订阅话题名称，需要修改)
 ros2 run dexbot_middle_layer sam3_detector_node --ros-args \
@@ -30,7 +31,7 @@ ros2 launch ar5_07r_w4c1c1_description display.launch.py use_joint_gui:=false
 ros2 launch ar5_07l_w4c1c1_description display.launch.py use_joint_gui:=true
 
 ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
-  use_joint_gui:=true \
+  use_joint_gui:=false \
   enable_realsense:=false \
   enable_aruco:=false \
   right_hand_mount_xyz:="0 0 0" \
@@ -57,16 +58,19 @@ ros2 launch cuttofo_xcore viz_display.launch.py enable_realsense:=true
 
 # 可视化豆腐信息
 
+# 控制器节点
 source /opt/ros/humble/setup.bash && source ~/Project/dexbot_ros2_ws/install/setup.bash
 ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
   arm_r_robot_ip:=192.168.2.161 \
   arm_l_robot_ip:=192.168.2.160
 
+# 视觉管线
 source /opt/ros/humble/setup.bash && source ~/Project/dexbot_ros2_ws/install/setup.bash
 ros2 launch cuttofo_xcore cuttofu_phase2.launch.py \
   enable_realsense:=true \
   enable_aruco:=false
 
+# rviz
 source /opt/ros/humble/setup.bash && source ~/Project/Project/dexbot_ros2_ws/install/setup.bash
 ros2 launch ar5_dual_arm_bringup dual_display.launch.py \
   use_joint_gui:=false \
@@ -92,6 +96,23 @@ ros2 topic pub --once /tofu_state cuttofo_lbot_interfaces/msg/TofuState "{
   top_y: 0.12
 }"
 
+
+
+
+
+# TCP标定
+# 终端 1: 启动控制器（拖动模式）
+ros2 run dexbot_bottom_layer xcore_controller_node \
+  --ros-args -p robot_ip:=192.168.2.161 -p arm_side:=right
+
+# 终端 2: 运行标定
+source install/setup.bash
+ros2 run cuttofo_xcore calibrate_tcp_offset --arm right --min-poses 6
+
+1. 拖动机械臂，让刀刃中心触碰圆锥尖端 → 按 Enter
+2. 换姿态（旋转手腕/肘部），再次对准 → 按 Enter
+3. 重复至少 6 次（3 组以上会实时显示当前估计值和 RMSE）
+4. 按 q 结束 → 自动求解并写入 cuttofo_config.yaml
 
 
 

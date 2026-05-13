@@ -437,7 +437,7 @@ def parse_args():
     parser.add_argument("--z", type=float, default=0.40)
     parser.add_argument("--plane-angle-deg", type=float, default=90.0)
     parser.add_argument("--base-link", type=str, default="AR5-5_07R-W4C1C1_base")
-    parser.add_argument("--tip-link", type=str, default="AR5-5_07R-W4C1C1_link_tcp")
+    parser.add_argument("--tip-link", type=str, default="AR5-5_07R-W4C1C1_link7")
     parser.add_argument("--cut-depth", type=float, default=0.017)
     parser.add_argument("--preview-steps", type=int, default=8)
     parser.add_argument("--candidate-count", type=int, default=80)

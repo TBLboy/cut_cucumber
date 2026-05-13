@@ -8,10 +8,11 @@ arms:
   right:
     namespace: "/arm_r"
     hand_eye_calib: "config/arm_r_hand_eye_calib.yaml"
+    tcp_offset: [0.0, 0.0, 0.0]   # 法兰→刀刃中心平移 (法兰坐标系, 米). 标定后填入实际值.
     urdf:
       path: "ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf"
       base_link: "AR5-5_07R-W4C1C1_base"
-      tip_link: "AR5-5_07R-W4C1C1_link_tcp"
+      tip_link: "AR5-5_07R-W4C1C1_link7"
       joint_names:
         - AR5-5_07R-W4C1C1_joint_1
         - AR5-5_07R-W4C1C1_joint_2
@@ -26,10 +27,11 @@ arms:
   left:
     namespace: "/arm_l"
     hand_eye_calib: "config/arm_l_hand_eye_calib.yaml"
+    tcp_offset: [0.0, 0.0, 0.0]   # 法兰→刀刃中心平移 (法兰坐标系, 米). 标定后填入实际值.
     urdf:
       path: "ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf"
       base_link: "AR5-5_07L-W4C1C1_base"
-      tip_link: "AR5-5_07L-W4C1C1_link_tcp"
+      tip_link: "AR5-5_07L-W4C1C1_link7"
       joint_names:
         - AR5-5_07L-W4C1C1_joint_1
         - AR5-5_07L-W4C1C1_joint_2
@@ -44,6 +46,8 @@ arms:
 # ── 视觉感知 ────────────────────────────────────────
 vision:
   class_filter: "tofu"
+  calibration_file_right: "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml"
+  calibration_file_left: "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml"
   valid_timeout: 2.0
   # 滑动窗口多帧平均（噪声抑制）
   buffer_size: 15            # 滑动窗口帧数

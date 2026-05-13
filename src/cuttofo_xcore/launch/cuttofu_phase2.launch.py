@@ -43,6 +43,23 @@ def generate_launch_description():
     vision_cfg = cfg.get("vision", {})
     cutting_cfg = cfg.get("cutting", {})
 
+    # 确定当前活跃臂（环境变量 > config 文件，默认 right）
+    active_arm = os.environ.get("CUTTOFO_ACTIVE_ARM", "").strip()
+    if not active_arm:
+        active_arm = cfg.get("active_arm", "right")
+
+    # 根据活跃臂选择标定文件
+    if active_arm == "left":
+        default_calib = vision_cfg.get(
+            "calibration_file_left",
+            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml",
+        )
+    else:
+        default_calib = vision_cfg.get(
+            "calibration_file_right",
+            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml",
+        )
+
     perception_config = _find_perception_config()
     sam3_params = [
         {
@@ -72,7 +89,8 @@ def generate_launch_description():
                               description="Override config file path (empty=use default)"),
         DeclareLaunchArgument("text_prompt",
                               default_value=vision_cfg.get("class_filter", "豆腐")),
-        DeclareLaunchArgument("calibration_file", default_value=""),
+        DeclareLaunchArgument("calibration_file",
+                              default_value=default_calib),
         DeclareLaunchArgument("plane_angle_deg",
                               default_value=str(cutting_cfg.get("plane_angle_deg", 40.0))),
         DeclareLaunchArgument("edge_align",

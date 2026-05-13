@@ -2003,6 +2003,278 @@ ros2 launch cuttofo_xcore cuttofu_phase2.launch.py
 - `cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`（重写：移除 EMA，改用滑动窗口 buffer）
 - `cuttofo_xcore/config/cuttofo_config.yaml`（新增 buffer_size/jump_threshold/min_buffer_frames，移除 smoothing_alpha）
 - `cuttofo_xcore/launch/cuttofu_phase2.launch.py`（参数同步更新）
-- `.project-log/business-logic.md`（Section 5.1 tofu_state_node 重写）
+## 2026-05-13 下午 — pose_estimator_node 标定文件路径修复
+
+### 问题描述
+
+`pose_estimator_node` 的 `calibration_file` 参数默认值为空字符串，导致节点无法加载标定文件，发布到 `/objects_with_pose` 的豆腐位姿全为零。
+
+### 根因分析
+
+| 路径 | 状态 |
+|------|------|
+| `install/dexbot_bottom_layer/share/.../calibration_result.yaml` | 不存在 |
+| `/home/kim/projects/dexbot_ros2_ws/src/config/calibration_result.yaml` | 不存在 |
+| `calibration_file=""`（launch 默认） | 空字符串，触发 fallback 逻辑，仍找不到 |
+
+### 标定文件格式对比
+
+| | 旧格式 `calibration_result.yaml` | 新格式 `calib_right/calibration_result_right.yaml` |
+|---|---|---|
+| 结构 | `calibration_result.rotation_matrix` + `translation_vector` | 顶层 `T_base_cam: [[4x4 matrix]]` |
+| 样本数 | 28 | 10 |
+| RMSE | 4.6mm / 1.37° | 3.38mm / 1.58° |
+| 平移 | [0.125, -0.006, -0.076]m | [0.246, 0.185, -0.173]m |
+
+### 修复内容
+
+#### 1. `pose_estimator_node.py` — `_load_calibration()` 重写
+
+支持 3 种格式自动识别：
+
+```python
+# Format 1: 顶层 T_base_cam 4x4 矩阵（新格式，优先检测）
+if "T_base_cam" in calib_data and isinstance(calib_data["T_base_cam"], list):
+    mat = np.array(calib_data["T_base_cam"])
+    if mat.shape == (4, 4):
+        T_base_cam = mat
+
+# Format 2: legacy rotation_matrix + translation_vector
+if "rotation_matrix" in cr and "translation_vector" in cr:
+    T_base_cam[:3,:3] = rot_matrix; T_base_cam[:3,3] = trans_vector
+
+# Format 3: legacy T_base_cam 4x4 inside calibration_result
+if "T_base_cam" in cr and isinstance(cr["T_base_cam"], list):
+    T_base_cam = np.array(cr["T_base_cam"])
 ```
+
+#### 2. `cuttofo_config.yaml` — 标定路径按臂分离
+
+```yaml
+vision:
+  calibration_file_right: ".../src/config/calib_right/calibration_result_right.yaml"
+  calibration_file_left:  ".../src/config/calib_left/calibration_result_left.yaml"
 ```
+
+#### 3. `cuttofu_phase2.launch.py` — 自动选择标定文件
+
+根据 `active_arm`（环境变量 > config 文件 > 默认 right）自动选择对应的标定文件作为 `calibration_file` 默认值。
+
+### 验证结果
+
+```bash
+colcon build --packages-select dexbot_middle_layer cuttofo_xcore  # ✅ 通过
+
+ros2 launch cuttofo_xcore cuttofu_phase2.launch.py --show-args \
+  | grep calibration_file
+  # default: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml
+```
+
+### Files changed
+
+- `src/dexbot_middle_layer/dexbot_middle_layer/pose_estimator_node.py`（`_load_calibration()` 重写，支持 3 种格式）
+- `src/cuttofo_xcore/config/cuttofo_config.yaml`（新增 `calibration_file_right/left`）
+- `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`（根据 active_arm 自动选择标定文件）
+
+---
+
+## 2026-05-13 — 坐标系变换分析：optical→link 校正是否需要应用于视觉管线
+
+### 问题
+
+RViz 点云显示中使用了 optical→link 坐标系校正（`viz_display.launch.py` 中 `T_base_cam` 去除 optical 旋转后发布 `world→camera_link`），而 `pose_estimator_node` 的 `_load_calibration()` 直接对 optical frame 的点应用 `T_base_cam`。疑问：视觉管线是否也需要同样处理？
+
+### 分析结论：不需要
+
+两条路径使用同一个 `T_base_cam`，但变换方式不同：
+
+#### Path A：RViz 点云显示
+
+```
+点云数据 (camera_depth_optical_frame)
+    ↓ [RealSense 驱动内部 TF: camera_link → optical_frame]
+camera_link
+    ↓ [viz_display.launch.py: world → camera_link]
+    ↓ = T_base_cam × (optical→link)⁻¹   ← 必须去除 optical 旋转
+world
+```
+
+RealSense 驱动内部发布 `camera_link → camera_depth_optical_frame`。因此 `viz_display.launch.py` 必须发布 `world → camera_link`（把标定结果中的 optical 旋转去掉），否则会被驱动的 TF 重复应用导致错乱。
+
+#### Path B：视觉管线位姿估计
+
+```
+深度像素 + mask
+    ↓ [针孔反投影: (u,v,d) → 3D]
+3D 点 (已在 optical_frame: X右, Y下, Z前)
+    ↓ [T_base_cam @ pose_cam]   ← 直接左乘，无需校正
+pose_base (Body_Base_link)
+```
+
+`vision_utils.py` 的 `get_pose_from_mask()` 通过针孔模型反投影得到的 3D 点天然就在 optical frame 中。`T_base_cam` 本身就是 optical→base 的 4x4 矩阵，直接左乘即可变换到机器人 base 坐标系。
+
+### 为什么不冲突
+
+| | RViz 点云 | 视觉管线 |
+|---|---|---|
+| 输入坐标系 | optical_frame（点云 topic） | optical_frame（针孔反投影） |
+| T_base_cam 含义 | base ← optical | base ← optical |
+| 是否需要 optical→link 校正 | **需要**（TF 链路中间有 RealSense 驱动的 link→optical） | **不需要**（直接对 optical 坐标做矩阵变换，不经过 TF 树） |
+
+### 结论
+
+`/objects_with_pose` 发布的 6D pose 是正确的，无需额外处理。RViz 中的 optical→link 校正是 TF 树链路结构需要，视觉管线直接在代码中对 optical frame 的点做矩阵乘法，不经过 TF 树，因此不存在重复变换的问题。
+
+---
+
+## 2026-05-13 — TCP Offset 标定与补偿方案设计
+
+### 问题分析
+
+| 问题 | 说明 |
+|------|------|
+| 当前 IK 目标 | `link_tcp` = 法兰 + [0, 0, 0.097]（URDF 虚拟偏移，无物理含义） |
+| 实际刀刃中心 | 法兰 + `tcp_offset`（标定值，如 [-0.003, 0.090, -0.209]） |
+| 视觉目标语义 | "刀刃中心应到达的位置" |
+| 当前误差 | IK 把 link_tcp 放到目标位置，实际刀刃中心偏差可达 300mm |
+| `tool_offset.yaml` | 存在但 cuttofo_xcore 包完全不加载 |
+| `/robot/get_state` | 始终返回法兰位姿（flangeInBase），代码注释+测试确认 |
+
+### 方案设计
+
+核心思路：将 `tip_link` 改为 `link7`（法兰），在 adapter 层统一处理 TCP offset 补偿。
+
+```
+视觉输出: tcp_target_pos, target_R
+    ↓
+TCP→法兰: flange_target = tcp_target - target_R @ tcp_offset
+    ↓
+IK 求解: 把 link7(法兰) 放到 flange_target, 姿态 = target_R
+    ↓
+Preview 评分: 每个 preview 点同样做 TCP→法兰补偿
+    ↓
+运动执行: move_to_joints(best_q)
+```
+
+### 关键设计决策
+
+| 决策 | 选择 | 理由 |
+|------|------|------|
+| IK 目标 frame | link7（法兰） | 消除 link_tcp 的 97mm 虚拟偏移 |
+| TCP offset 存储 | `cuttofo_config.yaml` 按臂分离 | 与现有配置体系一致 |
+| 补偿层位置 | `xcore_arm_adapter.py` 内部 | 上层代码无需感知 offset |
+| 标定前默认值 | [0, 0, 0] | TCP = 法兰原点，比 link_tcp 更直观 |
+| 姿态处理 | 不变（纯平移标定） | 法兰姿态 = TCP 姿态 |
+
+### 文档更新
+
+- `.project-log/business-logic.md` Section 1.2 更新坐标系定义
+- `.project-log/business-logic.md` Section 6.1 更新 Phase 2 数据流（加入 TCP→法兰补偿步骤）
+- `.project-log/business-logic.md` 新增 Section 13: TCP Offset 标定与补偿（完整设计）
+
+### 代码修改清单（待实施）
+
+| # | 文件 | 修改 | 影响 |
+|---|------|------|------|
+| 1 | `cuttofo_config.yaml` | 新增 `tcp_offset`，`tip_link` 改为 link7 | 配置 |
+| 2 | `xcore_arm_adapter.py` | 加载 tcp_offset，solve_ik/compute_fk/get_pose 内部补偿 | 核心 |
+| 3 | `execute_prepare_pose.py` | 删除硬编码 `_FLANGE_TO_TCP`，改用 adapter | 清理 |
+| 4 | `prepare_pose_selector.py` | tip_link 改为 link7，preview 加入补偿 | 离线工具 |
+| 5 | `knife_prepare_action_server.py` | 无需修改 | — |
+| 6 | `tofu_state_node.py` | 无需修改 | — |
+| 7 | `tofu_geometry.py` | 无需修改 | — |
+
+### Next steps
+
+等待用户确认方案后开始实施代码修改。
+
+---
+
+## 2026-05-13 — TCP Offset 代码实施
+
+### 改动文件
+
+| # | 文件 | 改动 |
+|---|------|------|
+| 1 | `config/cuttofo_config.yaml` | 两臂新增 `tcp_offset: [0,0,0]`；`tip_link` 从 `link_tcp` 改为 `link7` |
+| 2 | `xcore_arm_adapter.py` | 加载 `tcp_offset`；`get_pose()` 返回 TCP 位姿；`compute_fk()` 返回 TCP 位姿；`solve_ik()` 内部做 TCP→法兰补偿 |
+| 3 | `execute_prepare_pose.py` | 删除硬编码 `_FLANGE_TO_TCP` 和 `_FLANGE_LINK`；从 config 读取 `tcp_offset` 和 `tip_link`；`--x/y/z` 语义改为 TCP 目标位置 |
+| 4 | `prepare_pose_selector.py` | `--tip-link` 默认值从 `link_tcp` 改为 `link7` |
+
+### adapter 补偿逻辑
+
+```python
+# solve_ik: TCP目标 → 法兰目标 → IK求解
+flange_target_pos = target_pos - target_R @ tcp_offset
+IK(flange_target_pos, target_eul)
+
+# compute_fk / get_pose: 法兰FK → 加TCP偏移
+tcp_pos = flange_pos + R_flange @ tcp_offset
+tcp_eul = flange_eul  # 姿态不变
+```
+
+### 验证结果
+
+| 测试 | 结果 |
+|------|------|
+| `py_compile` xcore_arm_adapter.py | ✅ |
+| `py_compile` execute_prepare_pose.py | ✅ |
+| `py_compile` prepare_pose_selector.py | ✅ |
+| `colcon build --packages-select cuttofo_xcore` | ✅ |
+| FK(link7, q=0) = [0, 0, 0.7605] | ✅ |
+| FK inverse check (tcp_offset=[0,0,-0.15]) | ✅ |
+| Launch args `calibration_file` default | ✅ |
+| `knife_prepare_action_server.py` 无需修改 | ✅（semantic不变） |
+
+### 当前行为
+
+`tcp_offset: [0, 0, 0]` 时，TCP = 法兰原点。等效于 IK 直接把法兰放到目标位置。标定后填入实际偏移值即可生效，无需改代码。
+
+---
+
+## 2026-05-13 — TCP 标定方案讨论
+
+### 用户条件
+
+- 有专用圆锥标定工具
+- 机械臂支持拖动模式
+- 准备多采集几个点
+
+### 标定方法：N点法（≥4点）
+
+**原理**：
+```
+P_knife = flange_pos + R_flange @ tcp_offset
+```
+同一空间参考点 P_ref，多个法兰姿态满足：
+```
+flange_pos_i + R_i @ tcp_offset = P_ref
+(R_1 - R_i) @ tcp_offset = flange_pos_i - flange_pos_1
+```
+构成超定方程组，最小二乘求解 `tcp_offset`。
+
+**物理准备**：
+1. 固定参考点：圆锥标定工具的尖端
+2. LinkerHand O6 以切豆腐姿势握刀，关节角度锁定
+3. 拖动示教模式移动机械臂
+
+**采集要求**：
+- 至少 4 个姿态，建议 6 个
+- 法兰姿态多样性越大越好（绕多个轴旋转）
+- 每次让刀刃中心精确触碰圆锥尖端同一点
+
+**求解**：
+```python
+A = [(R_i - R_1) for i in 2..N]  # shape: (3*(N-1), 3)
+b = [flange_pos_i - flange_pos_1 for i in 2..N]
+tcp_offset, residuals = np.linalg.lstsq(A, b)
+rmse = np.sqrt(mean(residuals))
+```
+
+**保存**：写入 `cuttofo_config.yaml` → `arms.right.tcp_offset`
+
+### 待实施
+
+- 交互式标定脚本（ros2 run 脚本）
+- 采集 → 求解 → 写入配置
+- 实机验证标定精度

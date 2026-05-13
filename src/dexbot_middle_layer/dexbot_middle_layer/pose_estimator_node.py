@@ -148,6 +148,10 @@ class PoseEstimatorNode(Node):
         """
         Load camera-to-base transformation from calibration file.
 
+        Supports two YAML formats:
+          1. Legacy format (calibration_result.rotation_matrix + translation_vector)
+          2. Direct 4x4 matrix format (T_base_cam as top-level 4x4 list)
+
         Args:
             filepath (str): Path to calibration YAML file
 
@@ -158,19 +162,36 @@ class PoseEstimatorNode(Node):
             with open(filepath, "r") as f:
                 calib_data = yaml.safe_load(f)
 
-            # Extract rotation and translation
-            rot_matrix = np.array(calib_data["calibration_result"]["rotation_matrix"])
-            trans_vector = np.array(
-                calib_data["calibration_result"]["translation_vector"]
+            T_base_cam = None
+
+            # Format 1: Direct 4x4 matrix at top level (e.g. calibration_result_right.yaml)
+            if "T_base_cam" in calib_data and isinstance(calib_data["T_base_cam"], list):
+                mat = np.array(calib_data["T_base_cam"])
+                if mat.shape == (4, 4):
+                    T_base_cam = mat
+
+            # Format 2: Legacy nested format (calibration_result.rotation_matrix + translation_vector)
+            if T_base_cam is None and "calibration_result" in calib_data:
+                cr = calib_data["calibration_result"]
+                if "rotation_matrix" in cr and "translation_vector" in cr:
+                    rot_matrix = np.array(cr["rotation_matrix"])
+                    trans_vector = np.array(cr["translation_vector"])
+                    T_base_cam = np.eye(4)
+                    T_base_cam[:3, :3] = rot_matrix
+                    T_base_cam[:3, 3] = trans_vector
+                elif "T_base_cam" in cr and isinstance(cr["T_base_cam"], list):
+                    mat = np.array(cr["T_base_cam"])
+                    if mat.shape == (4, 4):
+                        T_base_cam = mat
+
+            if T_base_cam is not None:
+                self.get_logger().info(f"Loaded calibration from {filepath}")
+                return T_base_cam
+
+            self.get_logger().error(
+                f"Calibration file {filepath} has unrecognized format"
             )
-
-            # Construct 4x4 transformation matrix
-            T_base_cam = np.eye(4)
-            T_base_cam[:3, :3] = rot_matrix
-            T_base_cam[:3, 3] = trans_vector
-
-            self.get_logger().info(f"Loaded calibration from {filepath}")
-            return T_base_cam
+            return None
 
         except Exception as e:
             self.get_logger().error(f"Failed to load calibration: {e}")

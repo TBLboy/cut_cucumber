@@ -36,6 +36,7 @@ setup(
             'execute_prepare_pose = cuttofo_xcore.execute_prepare_pose:main',
             'viz_hand_joint_bridge = cuttofo_xcore.viz_hand_joint_bridge:main',
             'tofu_visualizer_node = cuttofo_xcore.tofu_visualizer_node:main',
+            'calibrate_tcp_offset = cuttofo_xcore.calibrate_tcp_offset:main',
         ],
     },
 )
