@@ -63,9 +63,10 @@ def generate_launch_description():
     perception_config = _find_perception_config()
     sam3_params = [
         {
+            "image_topic": "/camera/camera/color/image_raw",
             "text_prompt": LaunchConfiguration("text_prompt"),
             "auto_detect": True,
-            "detection_rate": 10.0,
+            "detection_rate": 5.0,
             "detection_threshold": ParameterValue(0.30, value_type=float),
             "only_max_mask": ParameterValue(True, value_type=bool),
         },
@@ -73,6 +74,9 @@ def generate_launch_description():
     pose_params = [
         {
             "calibration_file": LaunchConfiguration("calibration_file"),
+            "depth_topic": "/camera/camera/depth/image_rect_raw",
+            "camera_info_topic": "/camera/camera/color/camera_info",
+            "pose_smoothing_alpha": 0.5,
         },
     ]
     if perception_config:

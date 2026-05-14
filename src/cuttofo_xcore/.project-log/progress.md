@@ -2278,3 +2278,114 @@ rmse = np.sqrt(mean(residuals))
 - 交互式标定脚本（ros2 run 脚本）
 - 采集 → 求解 → 写入配置
 - 实机验证标定精度
+
+---
+
+## 2026-05-14 — 代码审查修复（BUG 修复）
+
+### 修复清单
+
+| # | 严重度 | 文件:行 | 问题 | 修复 |
+|---|--------|---------|------|------|
+| P0 #1 | 高 | `tofu_geometry.py:57,91` | `v.x==0` 时 edge_dir 违反约束 | 增加 `abs(v.x/norm) < 1e-6` 回退检测 |
+| P0 #10 | 高 | `xcore_arm_adapter.py:254-255` | `block=False` 时直接调 `future.result()` 崩溃 | 跳过 result 调用，直接返回 True |
+| P1 #2 | 高 | `tofu_state_node.py:182,199` | 左臂 `top_y` 在 mirror 前计算，坐标系错误 | 移到 mirror 之后计算 |
+| P1 #3 | 高 | `tofu_state_node.py:193,227` | 有效消息用输入 header，超时消息硬编码 `"base_link"` | 统一存 `_last_frame_id`，超时消息复用 |
+| P1 #4 | 高 | `knife_prepare_action_server.py:182-190` | FK 验证只打印不检查，超误差也运动 | 增加 5mm 阈值检查，超限则 abort |
+| P1 #5 | 高 | `knife_prepare_action_server.py:162-163` | 左臂 + edge_align 时旋转被镜像两次 | edge_align 路径不额外 mirror（tofu_state_node 已处理） |
+| P1 #6 | 中 | `xcore_arm_adapter.py:171-241` | IK 求解无超时，困难位姿可阻塞数分钟 | 增加 `timeout_s=30.0` 参数 |
+| P2 #16 | 中 | `tofu_cut_coordinator_node.py:85-102` | `future.result()` 无 try/except，abort 时抛异常 | 增加异常捕获和 None 检查 |
+
+### 修复详情
+
+**P1 #1 `tofu_geometry.py` edge_dir 退化情况**
+
+```python
+# 旧代码
+v_raw = B - A if B[0] > A[0] else A - B
+edge_dir = [v_raw[0], 0, v_raw[2]]
+norm = np.linalg.norm(edge_dir)
+if norm < 1e-12: return [1,0,0]
+return edge_dir / norm
+
+# 新代码：增加 v.x 退化检测
+norm = np.linalg.norm(edge_dir)
+if norm < 1e-12 or abs(edge_dir[0] / norm) < 1e-6:
+    return np.array([1.0, 0.0, 0.0])  # 回退
+return edge_dir / norm
+```
+
+**P1 #5 knife_prepare_action_server 双重镜像**
+
+```python
+# 旧代码：所有路径统一 mirror
+if self._arm_side == "left":
+    target_R = mirror_rotmat(target_R)
+
+# 新代码：edge_align 路径不 mirror（tofu_state_node 已处理）
+if goal.edge_align:
+    target_R = build_rotation_with_edge_dir(plane_angle_deg, edge_dir)
+    # edge_dir 已在 tofu_state_node 中做了左右臂适配，不额外 mirror
+else:
+    target_R = build_target_rotation_from_constraints(plane_angle_deg)
+    if self._arm_side == "left":
+        target_R = mirror_rotmat(target_R)  # 仅非 edge_align 路径需要
+```
+
+**P1 #6 xcore_arm_adapter solve_ik 超时**
+
+```python
+def solve_ik(..., timeout_s: float = 30.0):
+    t_start = time.time()
+    for q_seed in seeds:
+        if time.time() - t_start > timeout_s:
+            logger.error("IK timeout after %.1fs", timeout_s)
+            return None
+        # ... least_squares 求解
+```
+
+### 编译验证
+
+```
+colcon build --packages-select cuttofo_xcore  ✅
+py_compile 所有修改文件 ✅
+```
+
+### 未修复项（需要较大重构）
+
+| # | 说明 |
+|---|------|
+| P1 #7 cancellation 未检查 | `_execute_callback` 全程不检查 `goal_handle.is_cancel_requested`，需重构为异步 or 轮询 |
+| P2 #8 prepare_pose_selector 硬编码右臂 | 离线调试工具，不影响 Phase 2 主链路 |
+
+## 2026-05-14 Local Time
+
+- Objective: 将豆腐可视化集成到 `viz_display.launch.py`，实现一条命令启动臂+点云+豆腐视觉
+- Work completed:
+  - **viz_display.launch.py 集成豆腐视觉管线**：
+    - 新增 `enable_vision:=true`（默认）启动 SAM3 → pose_estimator → tofu_state_node
+    - `tofu_visualizer_node` 始终运行，订阅 `/tofu_state` 发布 `/tofu_visualization` MarkerArray
+    - 新增启动参数：`enable_vision`, `text_prompt`, `calibration_file`, `plane_angle_deg`, `offset_a`, `vertical_offset`
+    - 从 `cuttofo_config.yaml` 自动读取视觉/切削参数
+    - 自动根据 `active_arm` 选择标定文件（calib_right/calib_left）
+    - 添加 `_load_cuttofo_config()` / `_find_perception_config()` 辅助函数
+  - **修复话题不匹配问题**（导致视觉管线不通）：
+    - `sam3_detector_node`: `image_topic` 设为 `/camera/camera/color/image_raw`（RealSense ns=/camera, 节点名=camera）
+    - `pose_estimator_node`: `depth_topic` 设为 `/camera/camera/depth/image_rect_raw`，`camera_info_topic` 设为 `/camera/camera/color/camera_info`
+    - `detection_rate` 从 10.0 降至 5.0（减少 GPU 负载）
+  - **同步修复 cuttofu_phase2.launch.py** 同样的话题参数问题
+- Problems encountered:
+  - RealSense 相机段错误退出（SIGSEGV, exit code -11）— 已知 USB/UVC 驱动问题，不影响本次修复
+  - `tofu_state_node` 未出现在节点列表 — 原因：`pose_estimator_node` 启动失败（话题不匹配），launch 整体报错
+  - SAM3 检测到豆腐但 `/detected_objects` 无数据 — SAM3 输出 segmentation mask 图像，但检测结果需 SAM3 模型成功分割目标才发布
+- Resolution: 通过在 launch 文件中显式指定 RealSense 话题路径解决
+- Verification:
+  - `colcon build --packages-select cuttofo_xcore`: ✅ 通过
+  - launch 文件语法检查（`generate_launch_description` 加载成功，29 个 entities）: ✅
+- Files changed:
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`: 集成视觉管线节点，添加 enable_vision 标志和参数
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`: 修复 sam3/pose_estimator 话题参数
+- Next steps:
+  1. 插上 RealSense 相机，实机验证完整视觉链路（SAM3 检测 → /tofu_state → /tofu_visualization）
+  2. 验证 RViz 中豆腐角点、TCP 目标、刀面法线是否正确显示
+  3. 完成 TCP 标定（当前 `tcp_offset=[0,0,0]`，需用 `calibrate_tcp_offset.py` 标定刀刃中心）
