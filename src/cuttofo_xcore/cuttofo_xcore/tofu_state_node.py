@@ -84,7 +84,7 @@ class TofuStateNode(Node):
         # ── 状态 ─────────────────────────────────────────
         self._latest: TofuState | None = None
         self._last_update_time: float = 0.0
-        self._last_header = None
+        self._last_frame_id: str = "base_link"
         self._last_confidence: float = 0.0
         self._last_object_id: int = 0
         self._last_pose = None
@@ -179,7 +179,6 @@ class TofuStateNode(Node):
         tcp_target = compute_tcp_target_from_corners(
             avg_corners, self._offset_a, self._vertical_offset
         )
-        top_y = float(np.mean(avg_corners[:, 1]))
 
         # ── 10. 左臂镜像（输出前） ──────────────────────
         if is_left:
@@ -187,9 +186,14 @@ class TofuStateNode(Node):
             edge_dir = mirror_pos(edge_dir)
             avg_corners = mirror_corners(avg_corners)
 
+        # top_y 从镜像后的角点计算，确保坐标系一致
+        top_y = float(np.mean(avg_corners[:, 1]))
+
         # ── 11. 构建 TofuState 消息 ─────────────────────
         state = TofuState()
-        state.header = msg.header
+        state.header.stamp = msg.header.stamp
+        state.header.frame_id = msg.header.frame_id
+        self._last_frame_id = msg.header.frame_id
         state.pose = target.pose
         state.extents = [float(e) for e in extents]
         state.confidence = target.confidence
@@ -224,7 +228,7 @@ class TofuStateNode(Node):
     def _publish_timer(self):
         msg = TofuState()
         msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = "base_link"
+        msg.header.frame_id = self._last_frame_id
         msg.is_valid = False
 
         if self._latest is not None:

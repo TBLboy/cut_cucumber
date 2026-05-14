@@ -59,7 +59,8 @@ def compute_edge_dir(corners_4: np.ndarray) -> np.ndarray:
     # 投影到 XZ 平面（Y 分量置零）
     edge_dir = np.array([v_raw[0], 0.0, v_raw[2]])
     norm = np.linalg.norm(edge_dir)
-    if norm < 1e-12:
+    if norm < 1e-12 or abs(edge_dir[0] / norm) < 1e-6:
+        # 退化情况：AB 边平行于 Z 轴（v.x ≈ 0），无法满足锐角约束，回退默认
         return np.array([1.0, 0.0, 0.0])
     return edge_dir / norm
 
@@ -91,7 +92,8 @@ def compute_tcp_target_from_corners(
     v_raw = B - A if B[0] > A[0] else A - B
     v = np.array([v_raw[0], 0.0, v_raw[2]])
     v_norm = np.linalg.norm(v)
-    if v_norm < 1e-12:
+    if v_norm < 1e-12 or abs(v[0] / v_norm) < 1e-6:
+        # 退化情况：AB 边平行于 Z 轴，回退默认
         v = np.array([1.0, 0.0, 0.0])
     else:
         v = v / v_norm

@@ -145,6 +145,8 @@ class KnifePrepareActionServer(Node):
                     tofu.edge_dir.y,
                     tofu.edge_dir.z,
                 ])
+                # edge_dir is already in the active arm's frame (tofu_state_node mirrors it)
+                # so build_rotation_with_edge_dir produces the correct rotation directly
                 target_R = build_rotation_with_edge_dir(
                     goal.plane_angle_deg, edge_dir
                 )
@@ -152,15 +154,17 @@ class KnifePrepareActionServer(Node):
                 target_R = build_target_rotation_from_constraints(
                     goal.plane_angle_deg
                 )
+                # Non-edge-align uses right-arm convention; mirror for left arm
+                if self._arm_side == "left":
+                    target_R = mirror_rotmat(target_R)
         else:
             p = goal.manual_target_pose.position
             target_pos = np.array([p.x, p.y, p.z])
             target_R = build_target_rotation_from_constraints(
                 goal.plane_angle_deg
             )
-
-        if self._arm_side == "left":
-            target_R = mirror_rotmat(target_R)
+            if self._arm_side == "left":
+                target_R = mirror_rotmat(target_R)
 
         target_eul = rotation_to_euler(target_R)
 
@@ -188,6 +192,12 @@ class KnifePrepareActionServer(Node):
                     target_eul,
                     fk_eul,
                 )
+                if pos_err > 5.0:
+                    result.success = False
+                    result.message = f"FK verification failed: pos_err={pos_err:.2f}mm > 5mm"
+                    goal_handle.abort()
+                    return result
+                result.position_error_mm = pos_err
 
         feedback.current_phase = "moving"
         feedback.progress = 0.6
@@ -220,7 +230,6 @@ class KnifePrepareActionServer(Node):
 
         result.success = True
         result.reached_joints = joints.tolist()
-        result.position_error_mm = 0.0
         reached_pose = Pose()
         reached_pose.position.x = float(target_pos[0])
         reached_pose.position.y = float(target_pos[1])

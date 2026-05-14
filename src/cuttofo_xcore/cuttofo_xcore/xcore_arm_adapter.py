@@ -152,6 +152,7 @@ class XcoreArmAdapter:
         target_eul: np.ndarray,
         seed_joints: Optional[np.ndarray] = None,
         num_retries: int = 20,
+        timeout_s: float = 30.0,
     ) -> Optional[np.ndarray]:
         """Solve IK for a TCP target pose.
 
@@ -160,6 +161,7 @@ class XcoreArmAdapter:
             target_eul: Desired orientation (xyz euler, same for TCP and flange).
             seed_joints: Initial seed for IK solver.
             num_retries: Number of random seeds to try.
+            timeout_s: Maximum time for IK solving (seconds).
 
         Returns:
             Joint angles that place the TCP at target_pos with target orientation,
@@ -211,7 +213,12 @@ class XcoreArmAdapter:
         for _ in range(max(num_retries, 80)):
             seeds.append(rng.uniform(lower_safe, upper_safe))
 
+        t_start = time.time()
         for q_seed in seeds:
+            if time.time() - t_start > timeout_s:
+                logger.error("IK timeout after %.1fs", timeout_s)
+                return None
+
             result = least_squares(
                 _residual,
                 q_seed,
@@ -250,8 +257,10 @@ class XcoreArmAdapter:
         req.label = "prepare_pose"
 
         future = self._move_joints_cli.call_async(req)
-        if block:
-            rclpy.spin_until_future_complete(self._node, future, timeout_sec=60.0)
+        if not block:
+            # Non-blocking: return True immediately (fire-and-forget)
+            return True
+        rclpy.spin_until_future_complete(self._node, future, timeout_sec=60.0)
         resp = future.result()
         if resp is None or not resp.success:
             logger.error("MoveJoints failed: %s", resp.message if resp else "no response")

@@ -82,8 +82,13 @@ class TofuCutCoordinatorNode(Node):
         future.add_done_callback(self._goal_response_callback)
 
     def _goal_response_callback(self, future):
-        goal_handle = future.result()
-        if not goal_handle.accepted:
+        try:
+            goal_handle = future.result()
+        except Exception as e:
+            self.get_logger().error("Goal send failed: %s", e)
+            self._state = ERROR
+            return
+        if goal_handle is None or not goal_handle.accepted:
             self.get_logger().error("Goal rejected by action server")
             self._state = ERROR
             return
@@ -99,7 +104,12 @@ class TofuCutCoordinatorNode(Node):
         )
 
     def _result_callback(self, future):
-        result = future.result().result
+        try:
+            result = future.result().result
+        except Exception as e:
+            self.get_logger().error("Action result failed: %s", e)
+            self._state = ERROR
+            return
         if result.success:
             self._state = PREPARE_DONE
             self.get_logger().info(
