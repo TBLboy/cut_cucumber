@@ -165,15 +165,16 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
         points_base = points_3d
 
     # 业务用顶面角点：直接从 base 点云估计，而不是由 PCA OBB 二次反推。
-    # xCore/right-arm base: X 前, Y 上, Z 右。顶面取 Y 高分位点，
-    # A/B 为 Z 最小侧且 A→B 沿 +X，C/D 为 Z 最大侧。
+    # xCore/right-arm base: X 前, Y 上, Z 右。
+    # Y 用顶面高分位估计；X/Z 边界用完整目标点云估计，避免顶面筛选
+    # 把低一点的左侧边缘点排除后导致 AB 向 +Z 内缩。
     y_cut = np.percentile(points_base[:, 1], 80.0)
     top_points = points_base[points_base[:, 1] >= y_cut]
     if top_points.shape[0] < 10:
         top_points = points_base
 
-    x_min, x_max = np.percentile(top_points[:, 0], [2.0, 98.0])
-    z_min, z_max = np.percentile(top_points[:, 2], [2.0, 98.0])
+    x_min, x_max = np.percentile(points_base[:, 0], [1.0, 99.0])
+    z_min, z_max = np.percentile(points_base[:, 2], [1.0, 99.0])
     top_y = float(np.percentile(top_points[:, 1], 90.0))
     top_corners_base = np.array([
         [x_min, top_y, z_min],

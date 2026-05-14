@@ -2426,3 +2426,88 @@ py_compile 所有修改文件 ✅
   2. 验证 tofu_state_node 滑动窗口是否正常工作（buffer 积累后输出有效 /tofu_state）
   3. 完成 TCP 标定（当前 `tcp_offset=[0,0,0]`）
   4. 推进 Phase 2 端到端：/tofu_state → knife_prepare_action_server → 臂运动
+
+## 2026-05-14 Local Time（续）
+
+- Objective: 修复 ABCD 角点严重偏离点云的问题
+- Root cause analysis:
+  - **症状**: ABCD 严重偏离点云，但机械臂点云/URDF 偏差仅 3-4cm（正常标定误差）
+  - **根因链路**:
+    1. `pose_estimator_node` 用 `/camera/camera/depth/image_rect_raw` (848x480 原始深度) + `/camera/camera/color/camera_info` (1280x720 彩色内参)
+       → 用 1280x720 的 K 去反投影 848x480 的 depth，3D 位置系统性严重偏差
+    2. `tofu_state_node` 用 `pose + quaternion + extents` 反推角点 → PLACEHOLDER PCA 算法对只露一面的豆腐不可靠
+    3. `extract_top_corners` 只取 Y 最大的 4 点但无稳定 A/B/C/D 排序 → visualizer 标注顺序任意
+- Work completed:
+  1. **修复 depth/camera_info 不匹配**
+     - `viz_display.launch.py`: depth_topic → `/camera/camera/aligned_depth_to_color/image_raw`，camera_info_topic → `/camera/camera/aligned_depth_to_color/camera_info`
+     - RealSense 参数名统一：`rgb_camera.color_profile` / `depth_module.depth_profile`
+     - `cuttofu_phase2.launch.py` 同步修复
+  2. **修复 K 内参在 mask/depth 尺寸不匹配时的缩放**
+     - `vision_utils.py`: mask resize 时同步按比例缩放 K 的 fx, fy, cx, cy
+  3. **ABCD 改用点云直接估计，不依赖不可靠的 PCA OBB 反推**
+     - `vision_utils.get_pose_from_mask`: 从 base 坐标系下点云直接算顶面 XZ 分位角点 → A/B/C/D
+     - 通过 `geometric_features[8:20]` 传递
+     - `tofu_state_node`: 优先用直接计算的角点，fallback 才用 pose+extents 重建
+  4. **A/B/C/D 排序修复**（业务定义：AB = Z 最小侧且 A→B 沿 +X）
+     - `tofu_geometry.extract_top_corners`: 先按 Z 分成 left/right 两侧，再各自按 X 排序
+     - A = left 侧 X 最小的点，B = left 侧 X 次小的点（保证 A→B 沿 +X）
+     - C = right 侧 X 最小的点，D = right 侧 X 次小的点
+  5. **PCA extents 排序 bug 修复**
+     - `vision_utils`: 移除 `np.sort(extents)[::-1]`，改为 `proj_max - proj_min` 保留轴对应关系
+  6. **frame_id 修复**
+     - `tofu_state_node`: frame_id 强制设为 `"world"`（不依赖 xcore 控制器的 `Body_Base_link` TF）
+     - `tofu_visualizer_node`: marker 用 `msg.header.frame_id`（跟随 `/tofu_state` 的 frame）
+  7. **tofu_state_node 滑动窗口调参**
+     - `buffer_size`: 15 → **30**
+     - `min_buffer_frames`: 3 → **5**
+     - 跳变检测改为与 buffer 平均中心比较（更稳定）
+  8. **`world→camera_link` TF 自动计算**
+     - `viz_display.launch.py`: 从 `T_base_cam` 自动计算，不再依赖手填硬编码值
+  9. **pose_estimator_node 启动时打印 image geometry 日志**
+     - 一次性打印 depth 分辨率和 K 参数，便于确认 depth/K 匹配
+- Problems encountered:
+  - ABCD 仍可能有小量偏差（3-4cm 来自标定 RMSE），待进一步评估
+  - PLACEHOLDER 算法仍有警告，需后续升级为更稳定的 6D 姿态估计算法
+  - `T_base_cam` RMSE 4.36mm，豆腐角点误差可能达 1-2cm（杠杆放大）
+- Verification:
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore`: ✅
+  - 实机：ABCD 贴合点云表面 ✅
+  - 日志：`Pose image geometry: depth=1280x720, K=[...]` ✅
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`: ABCD 从点云直接算，K 缩放，PCA extents 不再排序
+  - `src/dexbot_middle_layer/dexbot_middle_layer/pose_estimator_node.py`: 传递直接计算的 ABCD，日志打印 image geometry
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_geometry.py`: `extract_top_corners` 稳定 A/B/C/D 排序
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`: frame_id="world"，buffer 调参，优先用直接计算角点
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_visualizer_node.py`: marker 用 `msg.header.frame_id`
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`: aligned depth 话题，TF 自动计算
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`: aligned depth 话题同步修复
+- Next steps:
+  1. 评估 ABCD 剩余偏差是否可接受（是否来自 T_base_cam 标定误差）
+  2. 完成 TCP 标定（当前 `tcp_offset=[0,0,0]`）
+  3. 端到端测试：/tofu_state → knife_prepare_action_server → 臂运动
+  4. 升级 PLACEHOLDER 算法为稳定 6D 姿态估计
+
+## 2026-05-14 Local Time（续）
+
+- Objective: 修复 AB 角点内缩（AB 整体沿 +Z 偏移）和视野变窄问题
+- Work completed:
+  1. **AB 内缩根因修复**
+     - 根因：ABCD 中 Z 边界从 `top_points`（Y 高分位点）里取，但 SAM3 mask/深度噪声/边缘倾斜导致左侧边缘点 Y 略低，被顶面筛选排除，使 Z min 向 +Z 内缩
+     - 修复：Z/X 边界改为从**完整目标点云**（`points_base`）取 1%/99% 分位，不再依赖顶面筛选
+     - 同时 Y（top_y）仍从顶面点云高分位估计，保证 Y 正确
+  2. **视野变窄根因修复**
+     - 根因：之前强制 `rgb_camera.profile=640x480x30`，可能导致 D435I FOV 裁切
+     - 修复：恢复 `rgb_camera.profile=1280x720x30`，`depth_module.profile=848x480x30`（接近 D435I 默认值）
+     - 保持 aligned_depth 链路（保证 K/depth 匹配），不回到 K/depth 错配问题
+- Problems encountered:
+  - 需实机验证 AB 内缩是否修复
+  - 需确认 RealSense 分辨率恢复后 FOV 正常
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`: Z/X 边界改用完整点云分位估计
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`: RealSense color profile 改回 1280x720
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`: RealSense profile 同步修改
+- Next steps:
+  1. 实机验证 AB 贴豆腐左边，FOV 恢复正常
+  2. 评估 Z 偏移残余是否来自标定误差
+  3. TCP 标定
+  4. 端到端测试

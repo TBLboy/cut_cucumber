@@ -58,7 +58,7 @@ vision:
 cutting:
   plane_angle_deg: 40.0
   edge_align: false
-  offset_a: 0.03
+  offset_a: 0.0
   vertical_offset: 0.03
   joint_speed: 0.3
   ik_retry_count: 20

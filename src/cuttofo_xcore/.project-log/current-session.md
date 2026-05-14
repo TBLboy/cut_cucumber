@@ -6,48 +6,32 @@
 
 ## Current Objective
 
-修复 `tofu_state_node` 崩溃问题，实现 RViz 中豆腐可视化 marker 正常显示
+修复 AB 角点内缩（沿 +Z 偏移）和视野变窄问题
 
 ## Completed This Session
 
-### Bug #1：参数类型不匹配（tofu_state_node exit code 1）
-- **根因**：`LaunchConfiguration('offset_a').perform()` 返回字符串 `"0.03"`，YAML 参数文件中变成 `offset_a: '0.03'`（字符串），与节点声明的 `float` 类型冲突
-- **修复**：
-  - viz_display.launch.py：`float(LaunchConfiguration(...).perform(context))`
-  - cuttofu_phase2.launch.py：`ParameterValue(LaunchConfiguration(...), value_type=float)`
-  - 涉及参数：`offset_a`, `vertical_offset`, `buffer_size`, `jump_threshold`, `min_buffer_frames`, `valid_timeout`
+### Bug #1: AB 内缩，沿 +Z 偏移
 
-### Bug #2：RcutilsLogger C 扩展不支持 % 格式化多参数
-- **根因**：ROS2 Humble `RcutilsLogger.debug/info` C 扩展只接受 `(self, msg)`，不接受 variadic `*args`
-- **崩溃点**：tofu_state_node.py 第 168 行 `_on_objects` 回调首次触发（buffer 不足 min_frames 时）
-- **修复**：3 处 debug/info 调用改为 f-string
-  - Line 168: `"Buffer accumulating: %d/%d frames", len, min` → `f"Buffer accumulating: {len}/{min} frames"`
-  - Line 154: `"Frame discarded: jump=%.3fm > threshold=%.3fm (#%d)"` → f-string
-  - Line 145: `"Sustained position change detected (%d consecutive discards)"` → f-string
+- **根因**: ABCD 的 Z/X 边界从 `top_points`（Y 高分位点）里取，但 SAM3 mask 边缘深度噪声导致左侧点 Y 略低，被顶面筛选排除，Z min 向 +Z 内缩
+- **修复**: Z/X 边界改从**完整目标点云** (`points_base`) 取 1%/99% 分位；Y (top_y) 仍从顶面点云高分位估计
+- **文件**: `src/dexbot_middle_layer/.../vision_utils.py`
 
-### 实机验证结果
-- SAM3 检测 tofu ✅：`Detection #N: Found 1 objects for prompt "tofu"`
-- pose_estimator 发布 ✅：`Published 1 objects with poses (total: N)`
-- tofu_state_node INFO 日志正常：`TofuStateNode: arm=right, buffer_size=15, jump_threshold=0.050`
-- tofu_visualizer_node 启动成功 ✅：`/tofu_state -> /tofu_visualization (frame=world)`
-- **待验证**：RViz 中 marker 显示（bug #2 修复后需重新启动）
+### Bug #2: 视野右侧部分消失
 
-## Files Changed
-
-- `src/cuttofo_xcore/launch/viz_display.launch.py`: float() 类型转换修复
-- `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`: ParameterValue 类型转换修复
-- `src/cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`: f-string 格式化修复（3处）
+- **根因**: 强制 `rgb_camera.profile=640x480x30` 可能导致 D435I FOV 裁切
+- **修复**: 恢复 `rgb_camera.profile=1280x720x30`（D435I 默认），保持 aligned_depth 链路（K/depth 匹配）
+- **文件**: `viz_display.launch.py`, `cuttofu_phase2.launch.py`
 
 ## Current State
 
-- 视觉链路已通：SAM3 → pose_estimator → /objects_with_pose
-- tofu_state_node 修复后重新启动即可（colcon build 已通过）
-- tofu_visualizer_node 始终运行，订阅 /tofu_state
-- pose_estimator 使用 PLACEHOLDER 算法（非生产级）
+- ABCD 已贴合豆腐表面 ✅
+- AB 内缩问题待验证
+- 视野恢复正常待验证
+- T_base_cam 标定 RMSE 4.36mm，AB 偏差可能部分来自标定误差
 
 ## Next Steps
 
-1. `ros2 launch cuttofo_xcore viz_display.launch.py enable_realsense:=true` 重新启动
-2. 验证 RViz 中豆腐 marker（A/B/C/D 彩色角点球 + TCP 目标品红球 + 刀面法线箭头）
-3. 确认 /tofu_state 在 buffer 积累足够帧后输出有效数据
-4. 完成 TCP 标定（tcp_offset=[0,0,0] 当前为 0）
+1. 实机验证 AB 贴豆腐左边，FOV 恢复正常
+2. 评估 Z 偏移残余是否可接受
+3. TCP 标定（tcp_offset=[0,0,0]）
+4. 端到端测试

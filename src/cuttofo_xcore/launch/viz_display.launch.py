@@ -355,8 +355,8 @@ def _setup(context, *args, **kwargs):
                     'enable_accel': 'false',
                     'pointcloud.enable': 'true',
                     'align_depth.enable': 'true',
-                    'rgb_camera.color_profile': '640x480x30',
-                    'depth_module.depth_profile': '640x480x30',
+                    'rgb_camera.color_profile': '1280x720x30',
+                    'depth_module.depth_profile': '848x480x30',
                 }.items(),
             )
         )
