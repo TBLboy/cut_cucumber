@@ -50,24 +50,36 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
         logger.error("[PLACEHOLDER] Invalid input: mask or depth_image is None")
         return None, None, None, None
 
-    # 如果 mask 和 depth 尺寸不匹配，resize mask 以匹配 depth
+    K_eff = np.array(K, dtype=float).copy()
+
+    # 如果 mask 和 depth 尺寸不匹配，resize mask 以匹配 depth，同时缩放内参。
+    # 正确配置下应使用 aligned_depth_to_color，mask/depth/K 三者同分辨率；
+    # 这里保留 fallback，避免尺寸不一致时反投影继续系统性偏移。
     if mask.shape[:2] != depth_image.shape[:2]:
         import cv2
+        mask_h, mask_w = mask.shape[:2]
+        depth_h, depth_w = depth_image.shape[:2]
+        sx = depth_w / float(mask_w)
+        sy = depth_h / float(mask_h)
         logger.warning(
             f"[PLACEHOLDER] Mask size {mask.shape[:2]} != Depth size {depth_image.shape[:2]}, "
-            f"resizing mask to match depth"
+            f"resizing mask to match depth and scaling K by ({sx:.3f}, {sy:.3f})"
         )
         mask = cv2.resize(mask, (depth_image.shape[1], depth_image.shape[0]))
+        K_eff[0, 0] *= sx
+        K_eff[0, 2] *= sx
+        K_eff[1, 1] *= sy
+        K_eff[1, 2] *= sy
 
     mask_pixels = np.where(mask > 0)
     if len(mask_pixels[0]) == 0:
         logger.warning("[PLACEHOLDER] Empty mask, cannot estimate pose")
         return None, None, None, None
 
-    fx = K[0, 0]
-    fy = K[1, 1]
-    cx = K[0, 2]
-    cy = K[1, 2]
+    fx = K_eff[0, 0]
+    fy = K_eff[1, 1]
+    cx = K_eff[0, 2]
+    cy = K_eff[1, 2]
 
     y_coords, x_coords = mask_pixels
     depths = depth_image[y_coords, x_coords] * depth_scale / 1000.0
@@ -124,8 +136,7 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
     projected = centered_points @ rotation_matrix
     proj_min = np.min(projected, axis=0)
     proj_max = np.max(projected, axis=0)
-    extents = proj_max - proj_min
-    extents_3d = np.sort(extents)[::-1]  # 降序：主轴长 > 次轴长 > 第三轴长
+    extents_3d = proj_max - proj_min
 
     # OBB 角点（主轴坐标系下计算后变换回相机系）
     corners_local = np.array([
@@ -140,21 +151,43 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
     ])
     corners = corners_local @ rotation_matrix.T + position
 
-    # 将位姿从相机坐标系变换到基坐标系
+    # 将位姿和点云从相机坐标系变换到基坐标系
     if T_base_cam is not None:
         pose_base = T_base_cam @ pose_cam
         ones = np.ones((corners.shape[0], 1))
         corners_h = np.hstack([corners, ones])
         corners = (T_base_cam @ corners_h.T).T[:, :3]
+
+        points_h = np.hstack([points_3d, np.ones((points_3d.shape[0], 1))])
+        points_base = (T_base_cam @ points_h.T).T[:, :3]
     else:
         pose_base = pose_cam
+        points_base = points_3d
+
+    # 业务用顶面角点：直接从 base 点云估计，而不是由 PCA OBB 二次反推。
+    # xCore/right-arm base: X 前, Y 上, Z 右。顶面取 Y 高分位点，
+    # A/B 为 Z 最小侧且 A→B 沿 +X，C/D 为 Z 最大侧。
+    y_cut = np.percentile(points_base[:, 1], 80.0)
+    top_points = points_base[points_base[:, 1] >= y_cut]
+    if top_points.shape[0] < 10:
+        top_points = points_base
+
+    x_min, x_max = np.percentile(top_points[:, 0], [2.0, 98.0])
+    z_min, z_max = np.percentile(top_points[:, 2], [2.0, 98.0])
+    top_y = float(np.percentile(top_points[:, 1], 90.0))
+    top_corners_base = np.array([
+        [x_min, top_y, z_min],
+        [x_max, top_y, z_min],
+        [x_min, top_y, z_max],
+        [x_max, top_y, z_max],
+    ], dtype=float)
 
     logger.debug(
         f"[PLACEHOLDER] Estimated pose: pos={pose_base[:3, 3]}, "
         f"angle={np.degrees(angle_rad):.1f}°, extents={extents_3d}"
     )
 
-    return pose_base, corners, extents_3d, angle_rad
+    return pose_base, top_corners_base, extents_3d, angle_rad
 
 
 def compute_object_center(mask, depth_image, K, T_base_cam, depth_scale=1.0):

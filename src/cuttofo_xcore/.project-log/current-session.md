@@ -6,47 +6,48 @@
 
 ## Current Objective
 
-将豆腐视觉管线集成到 viz_display.launch.py，实现单命令启动臂+点云+豆腐可视化
+修复 `tofu_state_node` 崩溃问题，实现 RViz 中豆腐可视化 marker 正常显示
 
 ## Completed This Session
 
-- **viz_display.launch.py 集成豆腐视觉管线**
-  - 新增 `enable_vision:=true`（默认开启），启动 SAM3 → pose_estimator → tofu_state_node
-  - `tofu_visualizer_node` 始终运行，订阅 `/tofu_state` → 发布 `/tofu_visualization` MarkerArray
-  - 从 `cuttofo_config.yaml` 自动读取视觉/切削参数
-  - 自动根据 `active_arm` 选择标定文件
-- **修复话题不匹配问题**
-  - `sam3_detector_node`: `image_topic` → `/camera/camera/color/image_raw`
-  - `pose_estimator_node`: `depth_topic` → `/camera/camera/depth/image_rect_raw`, `camera_info_topic` → `/camera/camera/color/camera_info`
-  - `detection_rate` 从 10.0 降至 5.0
-- **同步修复 cuttofu_phase2.launch.py**
+### Bug #1：参数类型不匹配（tofu_state_node exit code 1）
+- **根因**：`LaunchConfiguration('offset_a').perform()` 返回字符串 `"0.03"`，YAML 参数文件中变成 `offset_a: '0.03'`（字符串），与节点声明的 `float` 类型冲突
+- **修复**：
+  - viz_display.launch.py：`float(LaunchConfiguration(...).perform(context))`
+  - cuttofu_phase2.launch.py：`ParameterValue(LaunchConfiguration(...), value_type=float)`
+  - 涉及参数：`offset_a`, `vertical_offset`, `buffer_size`, `jump_threshold`, `min_buffer_frames`, `valid_timeout`
 
-## Problems And Resolutions
+### Bug #2：RcutilsLogger C 扩展不支持 % 格式化多参数
+- **根因**：ROS2 Humble `RcutilsLogger.debug/info` C 扩展只接受 `(self, msg)`，不接受 variadic `*args`
+- **崩溃点**：tofu_state_node.py 第 168 行 `_on_objects` 回调首次触发（buffer 不足 min_frames 时）
+- **修复**：3 处 debug/info 调用改为 f-string
+  - Line 168: `"Buffer accumulating: %d/%d frames", len, min` → `f"Buffer accumulating: {len}/{min} frames"`
+  - Line 154: `"Frame discarded: jump=%.3fm > threshold=%.3fm (#%d)"` → f-string
+  - Line 145: `"Sustained position change detected (%d consecutive discards)"` → f-string
 
-- **RealSense 段错误（SIGSEGV）**: 已知 USB/UVC 驱动问题，相机断开连接，需重新连接实机测试
-- **tofu_state_node 未出现在节点列表**: 因 pose_estimator_node 启动失败（话题不匹配），launch 整体报错；已通过显式指定话题路径修复
-- **SAM3 检测到分割结果但 /detected_objects 无数据**: 分割 mask 图像有输出，但 /detected_objects 发布需要 SAM3 成功分割目标；待实机验证
-
-## Verification
-
-- `colcon build --packages-select cuttofo_xcore`: ✅
-- launch 文件语法验证（29 entities 加载成功）: ✅
-- RealSense 相机关闭（exit code -11），尚未实机端到端验证
+### 实机验证结果
+- SAM3 检测 tofu ✅：`Detection #N: Found 1 objects for prompt "tofu"`
+- pose_estimator 发布 ✅：`Published 1 objects with poses (total: N)`
+- tofu_state_node INFO 日志正常：`TofuStateNode: arm=right, buffer_size=15, jump_threshold=0.050`
+- tofu_visualizer_node 启动成功 ✅：`/tofu_state -> /tofu_visualization (frame=world)`
+- **待验证**：RViz 中 marker 显示（bug #2 修复后需重新启动）
 
 ## Files Changed
 
-- `src/cuttofo_xcore/launch/viz_display.launch.py`: 集成视觉管线，添加 enable_vision 参数
-- `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`: 修复 sam3/pose_estimator 话题参数
+- `src/cuttofo_xcore/launch/viz_display.launch.py`: float() 类型转换修复
+- `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`: ParameterValue 类型转换修复
+- `src/cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`: f-string 格式化修复（3处）
 
 ## Current State
 
-- 集成代码已完成，编译通过
-- RealSense 相机当前断开，待重连后验证完整链路
-- tofu_state_node 依赖 pose_estimator_node 输出（/objects_with_pose），需相机开启后验证
+- 视觉链路已通：SAM3 → pose_estimator → /objects_with_pose
+- tofu_state_node 修复后重新启动即可（colcon build 已通过）
+- tofu_visualizer_node 始终运行，订阅 /tofu_state
+- pose_estimator 使用 PLACEHOLDER 算法（非生产级）
 
 ## Next Steps
 
-1. 连接 RealSense 相机，实机验证完整视觉链路
-2. 验证 RViz 中 /tofu_visualization MarkerArray 显示（角点 A/B/C/D、TCP 目标、刀面法线）
-3. 完成 TCP 标定（当前 tcp_offset=[0,0,0]，需标定刀刃中心）
-4. Phase 2 端到端测试（感知 → 就位 → 切削协调）
+1. `ros2 launch cuttofo_xcore viz_display.launch.py enable_realsense:=true` 重新启动
+2. 验证 RViz 中豆腐 marker（A/B/C/D 彩色角点球 + TCP 目标品红球 + 刀面法线箭头）
+3. 确认 /tofu_state 在 buffer 积累足够帧后输出有效数据
+4. 完成 TCP 标定（tcp_offset=[0,0,0] 当前为 0）

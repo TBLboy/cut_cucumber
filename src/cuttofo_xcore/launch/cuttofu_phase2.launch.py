@@ -74,8 +74,8 @@ def generate_launch_description():
     pose_params = [
         {
             "calibration_file": LaunchConfiguration("calibration_file"),
-            "depth_topic": "/camera/camera/depth/image_rect_raw",
-            "camera_info_topic": "/camera/camera/color/camera_info",
+            "depth_topic": "/camera/camera/aligned_depth_to_color/image_raw",
+            "camera_info_topic": "/camera/camera/aligned_depth_to_color/camera_info",
             "pose_smoothing_alpha": 0.5,
         },
     ]

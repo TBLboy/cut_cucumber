@@ -42,9 +42,9 @@ class TofuStateNode(Node):
         self.declare_parameter("publish_rate", 10.0)
         self.declare_parameter("valid_timeout", 2.0)
         # 滑动窗口参数
-        self.declare_parameter("buffer_size", 15)
+        self.declare_parameter("buffer_size", 30)
         self.declare_parameter("jump_threshold", 0.05)
-        self.declare_parameter("min_buffer_frames", 3)
+        self.declare_parameter("min_buffer_frames", 5)
 
         self._class_filter = self.get_parameter("class_filter").value
         self._offset_a = self.get_parameter("offset_a").value
@@ -84,7 +84,7 @@ class TofuStateNode(Node):
         # ── 状态 ─────────────────────────────────────────
         self._latest: TofuState | None = None
         self._last_update_time: float = 0.0
-        self._last_frame_id: str = "base_link"
+        self._last_frame_id: str = "world"
         self._last_confidence: float = 0.0
         self._last_object_id: int = 0
         self._last_pose = None
@@ -126,18 +126,26 @@ class TofuStateNode(Node):
             pos_geom = pos
             quat_geom = quat
 
-        # ── 4. 重建角点 ─────────────────────────────────
-        corners_8 = reconstruct_corners(pos_geom, quat_geom, extents)
-        top_corners = extract_top_corners(corners_8)  # 4×3
+        # ── 4. 获取顶面角点 ─────────────────────────────
+        # 优先使用 pose_estimator 从 base 点云直接计算的 A/B/C/D。
+        # fallback 才使用 pose + quaternion + extents 重建 OBB 角点。
+        if len(gf) >= 20:
+            top_corners = np.array(gf[8:20], dtype=float).reshape(4, 3)
+            if is_left:
+                top_corners = mirror_corners(top_corners)
+        else:
+            corners_8 = reconstruct_corners(pos_geom, quat_geom, extents)
+            top_corners = extract_top_corners(corners_8)  # 4×3
 
         # ── 5. 跳变检测 ─────────────────────────────────
-        # 策略：检测到跳变时丢弃该帧（不更新 buffer），保护已有数据。
+        # 策略：与新帧 top_corners 中心 vs buffer 平均中心比较。
+        # 使用 buffer 平均更稳定（vs 与上一帧比较，减少帧间噪声误判）。
         # 如果连续丢弃超过 buffer_size 次，认为是真实移动（如豆腐旋转），
         # 此时清空 buffer 并接受新数据。
         if len(self._buffer) > 0:
-            last_center = np.mean(self._buffer[-1], axis=0)
+            avg_center = np.mean(np.mean(self._buffer, axis=0), axis=0)
             new_center = np.mean(top_corners, axis=0)
-            jump_dist = float(np.linalg.norm(new_center - last_center))
+            jump_dist = float(np.linalg.norm(new_center - avg_center))
             if jump_dist > self._jump_threshold:
                 self._consecutive_discards += 1
                 if self._consecutive_discards >= self._buffer_size:
@@ -182,7 +190,8 @@ class TofuStateNode(Node):
         if is_left:
             tcp_target = mirror_pos(tcp_target)
             edge_dir = mirror_pos(edge_dir)
-            avg_corners = mirror_corners(avg_corners)
+            if len(gf) < 20:
+                avg_corners = mirror_corners(avg_corners)
 
         # top_y 从镜像后的角点计算，确保坐标系一致
         top_y = float(np.mean(avg_corners[:, 1]))
@@ -190,8 +199,8 @@ class TofuStateNode(Node):
         # ── 11. 构建 TofuState 消息 ─────────────────────
         state = TofuState()
         state.header.stamp = msg.header.stamp
-        state.header.frame_id = msg.header.frame_id
-        self._last_frame_id = msg.header.frame_id
+        state.header.frame_id = "world"
+        self._last_frame_id = "world"
         state.pose = target.pose
         state.extents = [float(e) for e in extents]
         state.confidence = target.confidence

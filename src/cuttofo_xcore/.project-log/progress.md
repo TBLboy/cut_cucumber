@@ -2389,3 +2389,40 @@ py_compile 所有修改文件 ✅
   1. 插上 RealSense 相机，实机验证完整视觉链路（SAM3 检测 → /tofu_state → /tofu_visualization）
   2. 验证 RViz 中豆腐角点、TCP 目标、刀面法线是否正确显示
   3. 完成 TCP 标定（当前 `tcp_offset=[0,0,0]`，需用 `calibrate_tcp_offset.py` 标定刀刃中心）
+
+## 2026-05-14 Local Time（续）
+
+- Objective: 修复 `tofu_state_node` 启动崩溃和 RViz 无 marker 显示问题
+- Work completed:
+  - **Bug #1：参数类型不匹配导致 `tofu_state_node` 启动失败（exit code 1）**
+    - 根因：`LaunchConfiguration('offset_a').perform()` 返回字符串 `"0.03"`，写入参数文件后变成 YAML 字符串 `'0.03'`，与节点声明的 `float` 类型冲突
+    - 修复 viz_display.launch.py：`float(LaunchConfiguration('offset_a').perform(context))`
+    - 修复 cuttofu_phase2.launch.py：`ParameterValue(LaunchConfiguration("offset_a"), value_type=float)`
+    - 同理修复 `vertical_offset`、`buffer_size`、`jump_threshold`、`min_buffer_frames`、`valid_timeout`
+  - **Bug #2：`RcutilsLogger.debug/info` C 扩展不支持 C 风格 `%` 格式化多参数**
+    - 根因：ROS2 Humble 的 `RcutilsLogger.debug()` C 扩展只接受 `(self, msg)`，不接受 variadic `*args`
+    - 崩溃位置：`_on_objects` 第 168 行首次触发
+    - 修复：将所有 `self.get_logger().debug/info("msg %d", arg)` 改为 f-string
+    - 影响 3 处调用（tofu_state_node.py 第 145、154、168 行）
+  - **实机验证：视觉链路已通**
+    - SAM3 检测到 tofu：`Detection #N: Found 1 objects for prompt "tofu"` ✅
+    - pose_estimator 输出 6D pose：`Published 1 objects with poses` ✅
+    - tofu_state_node 修复后正常启动，但因 bug #2 崩溃（本次已修复）
+- Problems encountered:
+  - RealSense 相机分辨率与 SAM3 不匹配：D435I 实际发出 RGB=1280x720，Depth=848x480，但 pose_estimator 的 PLACEHOLDER 算法会 resize mask 补偿
+  - pose_estimator 使用 PLACEHOLDER 算法（`⚠️ Using PLACEHOLDER get_pose_from_mask`）— 非生产级算法豆腐 6D pose
+- Resolution: 修复了 launch 参数类型 + f-string 格式化
+- Verification:
+  - `colcon build --packages-select cuttofo_xcore`: ✅ 通过
+  - 实机运行：`tofu_state_node` INFO 日志正常打印（arm=right, buffer_size=15）
+  - SAM3 检测 + pose_estimator 发布链路验证通过（/objects_with_pose 有数据）
+  - tofu_visualizer_node 启动成功：`/tofu_state -> /tofu_visualization (frame=world)` ✅
+- Files changed:
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`: `tofu_state_node` 参数 `float()` 类型转换
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`: `tofu_state_node` 参数 `ParameterValue(..., value_type=float)`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`: f-string 格式化修复 3 处 debug/info 调用
+- Next steps:
+  1. 重新启动 viz_display.launch.py，验证 RViz 中豆腐 marker 显示（A/B/C/D 角点 + TCP 目标 + 刀面法线）
+  2. 验证 tofu_state_node 滑动窗口是否正常工作（buffer 积累后输出有效 /tofu_state）
+  3. 完成 TCP 标定（当前 `tcp_offset=[0,0,0]`）
+  4. 推进 Phase 2 端到端：/tofu_state → knife_prepare_action_server → 臂运动

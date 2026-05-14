@@ -122,6 +122,7 @@ class PoseEstimatorNode(Node):
         )
 
         self.pose_count = 0
+        self._logged_image_geometry = False
         self.get_logger().info(
             f"Pose sync config: queue_size={self.sync_queue_size}, "
             f"slop={self.sync_slop_sec:.3f}s, "
@@ -291,6 +292,14 @@ class PoseEstimatorNode(Node):
             self.get_logger().warning("No camera intrinsics available")
             return
 
+        if not self._logged_image_geometry:
+            self.get_logger().info(
+                f"Pose image geometry: depth={depth_image.shape[1]}x{depth_image.shape[0]}, "
+                f"K=[fx={self.K[0, 0]:.1f}, fy={self.K[1, 1]:.1f}, "
+                f"cx={self.K[0, 2]:.1f}, cy={self.K[1, 2]:.1f}]"
+            )
+            self._logged_image_geometry = True
+
         # Create output message
         output_msg = ObjectStateArray()
         output_msg.header = objects_msg.header
@@ -309,7 +318,7 @@ class PoseEstimatorNode(Node):
 
             # Estimate pose from mask
             try:
-                pose_base, bbox_3d, extents_3d, angle_rad = get_pose_from_mask(
+                pose_base, top_corners_base, extents_3d, angle_rad = get_pose_from_mask(
                     mask_binary,
                     depth_image,
                     self.K,
@@ -361,6 +370,12 @@ class PoseEstimatorNode(Node):
                     float(smoothed_ext[1]),
                     float(smoothed_ext[2]),
                 ])
+
+                # indices 8:20: top surface A/B/C/D computed directly from base-frame point cloud
+                if top_corners_base is not None and np.asarray(top_corners_base).shape == (4, 3):
+                    obj_with_pose.geometric_features.extend(
+                        [float(v) for v in np.asarray(top_corners_base, dtype=float).reshape(-1)]
+                    )
 
                 # 主轴方向（从平滑后的四元数计算）
                 rot_smoothed = R.from_quat(smoothed_quat)

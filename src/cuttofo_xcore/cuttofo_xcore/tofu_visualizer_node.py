@@ -72,7 +72,7 @@ class TofuVisualizerNode(Node):
 
         tofu_topic = self.get_parameter('tofu_state_topic').value
         marker_topic = self.get_parameter('marker_topic').value
-        self._frame_id = self.get_parameter('frame_id').value
+        self._frame_id_fallback = self.get_parameter('frame_id').value
         self._plane_angle = self.get_parameter('plane_angle_deg').value
         self._knife_length = self.get_parameter('knife_length').value
 
@@ -80,7 +80,7 @@ class TofuVisualizerNode(Node):
         self.create_subscription(TofuState, tofu_topic, self._on_tofu_state, 10)
 
         self.get_logger().info(
-            f'TofuVisualizerNode started: {tofu_topic} -> {marker_topic} (frame={self._frame_id})'
+            f'TofuVisualizerNode started: {tofu_topic} -> {marker_topic} (frame={self._frame_id_fallback})'
         )
 
     def _on_tofu_state(self, msg: TofuState) -> None:
@@ -102,7 +102,7 @@ class TofuVisualizerNode(Node):
         for i, corner in enumerate(corners[:4]):
             # Sphere
             m = Marker()
-            m.header = Header(stamp=stamp, frame_id=self._frame_id)
+            m.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
             m.ns = 'tofu_corners'
             m.id = marker_id
             m.type = Marker.SPHERE
@@ -117,7 +117,7 @@ class TofuVisualizerNode(Node):
 
             # Label
             m_text = Marker()
-            m_text.header = Header(stamp=stamp, frame_id=self._frame_id)
+            m_text.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
             m_text.ns = 'tofu_labels'
             m_text.id = marker_id
             m_text.type = Marker.TEXT_VIEW_FACING
@@ -135,7 +135,7 @@ class TofuVisualizerNode(Node):
 
         # --- TCP target point (larger sphere, magenta) ---
         m_tcp = Marker()
-        m_tcp.header = Header(stamp=stamp, frame_id=self._frame_id)
+        m_tcp.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
         m_tcp.ns = 'tcp_target'
         m_tcp.id = marker_id
         m_tcp.type = Marker.SPHERE
@@ -150,7 +150,7 @@ class TofuVisualizerNode(Node):
 
         # TCP label
         m_tcp_label = Marker()
-        m_tcp_label.header = Header(stamp=stamp, frame_id=self._frame_id)
+        m_tcp_label.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
         m_tcp_label.ns = 'tcp_label'
         m_tcp_label.id = marker_id
         m_tcp_label.type = Marker.TEXT_VIEW_FACING
@@ -172,7 +172,7 @@ class TofuVisualizerNode(Node):
         if edge_len > 1e-6:
             arrow_length = self._knife_length
             m_edge = Marker()
-            m_edge.header = Header(stamp=stamp, frame_id=self._frame_id)
+            m_edge.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
             m_edge.ns = 'knife_spine'
             m_edge.id = marker_id
             m_edge.type = Marker.ARROW
@@ -193,7 +193,7 @@ class TofuVisualizerNode(Node):
 
             # Edge label
             m_edge_label = Marker()
-            m_edge_label.header = Header(stamp=stamp, frame_id=self._frame_id)
+            m_edge_label.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
             m_edge_label.ns = 'knife_spine_label'
             m_edge_label.id = marker_id
             m_edge_label.type = Marker.TEXT_VIEW_FACING
@@ -210,7 +210,7 @@ class TofuVisualizerNode(Node):
         # --- Tofu top surface (LINE_STRIP connecting 4 corners) ---
         if len(corners) >= 4:
             m_surface = Marker()
-            m_surface.header = Header(stamp=stamp, frame_id=self._frame_id)
+            m_surface.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
             m_surface.ns = 'tofu_surface'
             m_surface.id = marker_id
             m_surface.type = Marker.LINE_STRIP
@@ -240,7 +240,7 @@ class TofuVisualizerNode(Node):
         knife_normal = R[:, 2]
         normal_length = 0.06
         m_normal = Marker()
-        m_normal.header = Header(stamp=stamp, frame_id=self._frame_id)
+        m_normal.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
         m_normal.ns = 'knife_normal'
         m_normal.id = marker_id
         m_normal.type = Marker.ARROW
@@ -262,7 +262,7 @@ class TofuVisualizerNode(Node):
 
         # Knife normal label
         m_normal_label = Marker()
-        m_normal_label.header = Header(stamp=stamp, frame_id=self._frame_id)
+        m_normal_label.header = Header(stamp=stamp, frame_id=msg.header.frame_id)
         m_normal_label.ns = 'knife_normal_label'
         m_normal_label.id = marker_id
         m_normal_label.type = Marker.TEXT_VIEW_FACING

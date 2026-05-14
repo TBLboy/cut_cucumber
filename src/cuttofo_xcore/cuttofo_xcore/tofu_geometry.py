@@ -38,9 +38,25 @@ def reconstruct_corners(
 
 
 def extract_top_corners(corners_8: np.ndarray) -> np.ndarray:
-    """8 角点 → Y 最大的 4 个（顶面）."""
+    """8 角点 → 按业务定义排序后的顶面 4 点 A/B/C/D.
+
+    A, B 是 base Z 最小侧的两个顶点，A→B 方向保证 X 分量为正；
+    C, D 是另一侧顶点，同样按 X 方向排序。这样 visualizer 标注的
+    A/B 与 compute_edge_dir()/compute_tcp_target_from_corners() 的定义一致。
+    """
     indices = np.argsort(corners_8[:, 1])[-4:]
-    return corners_8[indices]
+    top = corners_8[indices]
+
+    by_z = top[np.argsort(top[:, 2])]
+    left = by_z[:2]
+    right = by_z[2:]
+
+    left = left[np.argsort(left[:, 0])]
+    right = right[np.argsort(right[:, 0])]
+
+    A, B = left[0], left[1]
+    C, D = right[0], right[1]
+    return np.vstack([A, B, C, D])
 
 
 def compute_edge_dir(corners_4: np.ndarray) -> np.ndarray:

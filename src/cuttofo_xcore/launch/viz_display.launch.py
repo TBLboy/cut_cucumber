@@ -23,6 +23,7 @@ from __future__ import annotations
 import os
 import xml.etree.ElementTree as ET
 
+import numpy as np
 import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
@@ -56,6 +57,46 @@ def _find_perception_config():
         if os.path.exists(p):
             return p
     return ""
+
+
+def _compute_camera_link_tf(calib_file):
+    """Load T_base_cam from calibration file, compute world→camera_link TF.
+
+    Returns (x, y, z, qx, qy, qz, qw) or None.
+    """
+    if not calib_file or not os.path.exists(calib_file):
+        return None
+    try:
+        with open(calib_file, "r") as f:
+            data = yaml.safe_load(f)
+        if "T_base_cam" not in data:
+            return None
+        T_base_cam = np.array(data["T_base_cam"], dtype=float)
+        if T_base_cam.shape != (4, 4):
+            return None
+
+        T_optical_to_link = np.array([
+            [0, -1, 0, 0],
+            [0, 0, -1, 0],
+            [1, 0, 0, 0],
+            [0, 0, 0, 1],
+        ], dtype=float)
+        T_world_camlink = T_base_cam @ T_optical_to_link
+
+        tx = float(T_world_camlink[0, 3])
+        ty = float(T_world_camlink[1, 3])
+        tz = float(T_world_camlink[2, 3])
+
+        R = T_world_camlink[:3, :3]
+        qw = float(np.sqrt(1.0 + R[0, 0] + R[1, 1] + R[2, 2]) / 2.0)
+        qx = float((R[2, 1] - R[1, 2]) / (4.0 * qw))
+        qy = float((R[0, 2] - R[2, 0]) / (4.0 * qw))
+        qz = float((R[1, 0] - R[0, 1]) / (4.0 * qw))
+
+        return tx, ty, tz, qx, qy, qz, qw
+    except Exception as e:
+        print(f"Warning: failed to compute camera TF from {calib_file}: {e}")
+        return None
 
 
 def _set_fixed_joint_origin(root: ET.Element, joint_name: str, xyz: str, rpy: str) -> None:
@@ -122,6 +163,24 @@ def _setup(context, *args, **kwargs):
     if not active_arm:
         active_arm = cfg.get("active_arm", "right")
 
+    # Determine calibration file for camera TF (same logic as vision block)
+    if active_arm == "left":
+        calib_file = vision_cfg.get(
+            "calibration_file_left",
+            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml",
+        )
+    else:
+        calib_file = vision_cfg.get(
+            "calibration_file_right",
+            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml",
+        )
+
+    # Compute world→camera_link TF from calibration T_base_cam
+    cam_tf = _compute_camera_link_tf(calib_file)
+    if cam_tf is None:
+        cam_tf = (0.246382, 0.184995, -0.173261,
+                  -0.51890945, 0.47048780, -0.37032558, 0.61010915)
+
     actions = []
 
     # ---------------------------------------------------------------
@@ -183,20 +242,9 @@ def _setup(context, *args, **kwargs):
     # 6. Vision pipeline (SAM3 → pose_estimator → tofu_state)
     # ---------------------------------------------------------------
     if enable_vision:
-        if active_arm == "left":
-            default_calib = vision_cfg.get(
-                "calibration_file_left",
-                "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml",
-            )
-        else:
-            default_calib = vision_cfg.get(
-                "calibration_file_right",
-                "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml",
-            )
-
         calibration_file = LaunchConfiguration('calibration_file').perform(context).strip()
         if not calibration_file:
-            calibration_file = default_calib
+            calibration_file = calib_file
 
         perception_config = _find_perception_config()
         sam3_params = [
@@ -212,8 +260,8 @@ def _setup(context, *args, **kwargs):
         pose_params = [
             {
                 "calibration_file": calibration_file,
-                "depth_topic": "/camera/camera/depth/image_rect_raw",
-                "camera_info_topic": "/camera/camera/color/camera_info",
+                "depth_topic": "/camera/camera/aligned_depth_to_color/image_raw",
+                "camera_info_topic": "/camera/camera/aligned_depth_to_color/camera_info",
                 "pose_smoothing_alpha": 0.5,
             },
         ]
@@ -307,29 +355,30 @@ def _setup(context, *args, **kwargs):
                     'enable_accel': 'false',
                     'pointcloud.enable': 'true',
                     'align_depth.enable': 'true',
-                    'color_module.profile': '640x480x30',
-                    'depth_module.profile': '640x480x30',
+                    'rgb_camera.color_profile': '640x480x30',
+                    'depth_module.depth_profile': '640x480x30',
                 }.items(),
             )
         )
 
-        # Static TF: world → camera_link (from hand-eye calibration T_base_cam)
+        # Static TF: world → camera_link (computed from T_base_cam)
+        tx, ty, tz, qx, qy, qz, qw = cam_tf
         actions.append(
             Node(
                 package='tf2_ros',
                 executable='static_transform_publisher',
-                name='world_to_camera_link_approx',
+                name='world_to_camera_link',
                 output='log',
                 arguments=[
                     '--frame-id', 'world',
                     '--child-frame-id', 'camera_link',
-                    '--x', LaunchConfiguration('cam_x').perform(context),
-                    '--y', LaunchConfiguration('cam_y').perform(context),
-                    '--z', LaunchConfiguration('cam_z').perform(context),
-                    '--qx', LaunchConfiguration('cam_qx').perform(context),
-                    '--qy', LaunchConfiguration('cam_qy').perform(context),
-                    '--qz', LaunchConfiguration('cam_qz').perform(context),
-                    '--qw', LaunchConfiguration('cam_qw').perform(context),
+                    '--x', f'{tx:.6f}',
+                    '--y', f'{ty:.6f}',
+                    '--z', f'{tz:.6f}',
+                    '--qx', f'{qx:.9f}',
+                    '--qy', f'{qy:.9f}',
+                    '--qz', f'{qz:.9f}',
+                    '--qw', f'{qw:.9f}',
                 ],
             )
         )
@@ -383,18 +432,7 @@ def generate_launch_description() -> LaunchDescription:
 
         # RealSense
         DeclareLaunchArgument('enable_realsense', default_value='true'),
-
-        # Camera position (world → camera_link, derived from hand-eye calibration T_base_cam)
-        # T_base_cam is base→optical_frame; corrected by removing optical→link rotation
-        # RealSense camera_link: X forward, Y left, Z up (standard ROS body frame)
-        # RealSense optical: X right, Y down, Z forward
-        DeclareLaunchArgument('cam_x', default_value='0.246382'),
-        DeclareLaunchArgument('cam_y', default_value='0.184995'),
-        DeclareLaunchArgument('cam_z', default_value='-0.173261'),
-        DeclareLaunchArgument('cam_qx', default_value='-0.51890945'),
-        DeclareLaunchArgument('cam_qy', default_value='0.47048780'),
-        DeclareLaunchArgument('cam_qz', default_value='-0.37032558'),
-        DeclareLaunchArgument('cam_qw', default_value='0.61010915'),
+        # Camera TF auto-computed from T_base_cam in calibration file (see _setup)
 
         # Hand mode
         DeclareLaunchArgument('use_real_hand', default_value='false',
