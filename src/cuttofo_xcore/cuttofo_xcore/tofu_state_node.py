@@ -143,17 +143,16 @@ class TofuStateNode(Node):
                 if self._consecutive_discards >= self._buffer_size:
                     # 连续丢弃太多次 → 真实移动，清空 buffer 重新积累
                     self.get_logger().info(
-                        "Sustained position change detected (%d consecutive discards), "
-                        "resetting buffer",
-                        self._consecutive_discards,
+                        f"Sustained position change detected ({self._consecutive_discards} "
+                        f"consecutive discards), resetting buffer"
                     )
                     self._buffer.clear()
                     self._consecutive_discards = 0
                 else:
                     # 单帧跳变 → 丢弃该帧，保留 buffer
                     self.get_logger().debug(
-                        "Frame discarded: jump=%.3fm > threshold=%.3fm (discard #%d)",
-                        jump_dist, self._jump_threshold, self._consecutive_discards,
+                        f"Frame discarded: jump={jump_dist:.3f}m > threshold={self._jump_threshold:.3f}m "
+                        f"(discard #{self._consecutive_discards})"
                     )
                     return
             else:
@@ -166,8 +165,7 @@ class TofuStateNode(Node):
         # ── 7. 检查 buffer 是否足够 ─────────────────────
         if len(self._buffer) < self._min_buffer_frames:
             self.get_logger().debug(
-                "Buffer accumulating: %d/%d frames",
-                len(self._buffer), self._min_buffer_frames,
+                f"Buffer accumulating: {len(self._buffer)}/{self._min_buffer_frames} frames"
             )
             return  # 不输出，等待积累
 
