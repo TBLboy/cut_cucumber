@@ -157,7 +157,6 @@ def _setup(context, *args, **kwargs):
 
     cfg = _load_cuttofo_config()
     vision_cfg = cfg.get("vision", {})
-    cutting_cfg = cfg.get("cutting", {})
 
     active_arm = os.environ.get("CUTTOFO_ACTIVE_ARM", "").strip()
     if not active_arm:
@@ -439,22 +438,21 @@ def generate_launch_description() -> LaunchDescription:
                              description='false=virtual hand (open), true=subscribe to /hand/joint_states'),
 
         # Vision pipeline
-        DeclareLaunchArgument('enable_vision', default_value='true',
-                             description='Enable SAM3 + pose_estimator + tofu_state pipeline'),
+        DeclareLaunchArgument('enable_vision', default_value='false',
+                              description='Enable SAM3 + pose_estimator + tofu_state pipeline'),
         DeclareLaunchArgument('text_prompt',
                              default_value=_load_cuttofo_config().get("vision", {}).get("class_filter", "豆腐"),
                              description='SAM3 text prompt for object detection'),
         DeclareLaunchArgument('calibration_file', default_value='',
                              description='Hand-eye calibration file (empty=auto-select by active_arm)'),
         DeclareLaunchArgument('plane_angle_deg',
-                             default_value=str(_load_cuttofo_config().get("cutting", {}).get("plane_angle_deg", 40.0)),
-                             description='Knife plane angle (degrees)'),
+                             default_value=str(_load_cuttofo_config().get("cutting", {}).get("phase2_prepare", {}).get("plane_angle_deg", 40.0)),
+                             description='Phase2 prepare knife plane angle (degrees)'),
         DeclareLaunchArgument('offset_a',
-                             default_value=str(_load_cuttofo_config().get("cutting", {}).get("offset_a", 0.03)),
-                             description='Horizontal offset from tofu center (m)'),
+                             default_value=str(_load_cuttofo_config().get("cutting", {}).get("phase2_prepare", {}).get("offset_a", 0.03)),
+                             description='Phase2 prepare horizontal offset from tofu reference corner (m)'),
         DeclareLaunchArgument('vertical_offset',
-                             default_value=str(_load_cuttofo_config().get("cutting", {}).get("vertical_offset", 0.03)),
-                             description='Vertical offset above tofu surface (m)'),
-
+                              default_value=str(_load_cuttofo_config().get("cutting", {}).get("phase2_prepare", {}).get("vertical_offset", 0.03)),
+                              description='Phase2 prepare vertical offset above tofu surface (m)'),
         OpaqueFunction(function=_setup),
     ])

@@ -37,6 +37,8 @@ setup(
             'viz_hand_joint_bridge = cuttofo_xcore.viz_hand_joint_bridge:main',
             'tofu_visualizer_node = cuttofo_xcore.tofu_visualizer_node:main',
             'calibrate_tcp_offset = cuttofo_xcore.calibrate_tcp_offset:main',
+            'phase_manager_node = cuttofo_xcore.phase_manager_node:main',
+            'knife_cut_action_server = cuttofo_xcore.knife_cut_action_server:main',
         ],
     },
 )

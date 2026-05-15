@@ -1,66 +1,189 @@
-# ── cuttofo_xcore 项目配置文件 ──────────────────────
-# 切换手臂时只需修改 active_arm 字段: "right" / "left"
-
-active_arm: "right"
-
-# ── 各臂独立配置 ────────────────────────────────────
+active_arm: right
 arms:
   right:
-    namespace: "/arm_r"
-    hand_eye_calib: "config/arm_r_hand_eye_calib.yaml"
-    tcp_offset: [0.0, 0.0, 0.0]   # 法兰→刀刃中心平移 (法兰坐标系, 米). 标定后填入实际值.
+    namespace: /arm_r
+    hand_eye_calib: config/arm_r_hand_eye_calib.yaml
+    tcp_offset:
+    - 0.027
+    - 0.15
+    - 0.23
     urdf:
-      path: "ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf"
-      base_link: "AR5-5_07R-W4C1C1_base"
-      tip_link: "AR5-5_07R-W4C1C1_link7"
+      path: ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
+      base_link: AR5-5_07R-W4C1C1_base
+      tip_link: AR5-5_07R-W4C1C1_link7
       joint_names:
-        - AR5-5_07R-W4C1C1_joint_1
-        - AR5-5_07R-W4C1C1_joint_2
-        - AR5-5_07R-W4C1C1_joint_3
-        - AR5-5_07R-W4C1C1_joint_4
-        - AR5-5_07R-W4C1C1_joint_5
-        - AR5-5_07R-W4C1C1_joint_6
-        - AR5-5_07R-W4C1C1_joint_7
-    q_home_deg: [0.0, -30.0, 0.0, 60.0, 0.0, 45.0, 0.0]
-    coord_comment: "X→(前) Y↑(上) Z→(右)"
-
+      - AR5-5_07R-W4C1C1_joint_1
+      - AR5-5_07R-W4C1C1_joint_2
+      - AR5-5_07R-W4C1C1_joint_3
+      - AR5-5_07R-W4C1C1_joint_4
+      - AR5-5_07R-W4C1C1_joint_5
+      - AR5-5_07R-W4C1C1_joint_6
+      - AR5-5_07R-W4C1C1_joint_7
+    q_home_deg:
+    - 0.0
+    - -30.0
+    - 0.0
+    - 60.0
+    - 0.0
+    - 45.0
+    - 0.0
+    coord_comment: X→(前) Y↑(上) Z→(右)
   left:
-    namespace: "/arm_l"
-    hand_eye_calib: "config/arm_l_hand_eye_calib.yaml"
-    tcp_offset: [0.0, 0.0, 0.0]   # 法兰→刀刃中心平移 (法兰坐标系, 米). 标定后填入实际值.
+    namespace: /arm_l
+    hand_eye_calib: config/arm_l_hand_eye_calib.yaml
+    tcp_offset:
+    - 0.0
+    - 0.0
+    - 0.0
     urdf:
-      path: "ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf"
-      base_link: "AR5-5_07L-W4C1C1_base"
-      tip_link: "AR5-5_07L-W4C1C1_link7"
+      path: ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf
+      base_link: AR5-5_07L-W4C1C1_base
+      tip_link: AR5-5_07L-W4C1C1_link7
       joint_names:
-        - AR5-5_07L-W4C1C1_joint_1
-        - AR5-5_07L-W4C1C1_joint_2
-        - AR5-5_07L-W4C1C1_joint_3
-        - AR5-5_07L-W4C1C1_joint_4
-        - AR5-5_07L-W4C1C1_joint_5
-        - AR5-5_07L-W4C1C1_joint_6
-        - AR5-5_07L-W4C1C1_joint_7
-    q_home_deg: [0.0, 30.0, 0.0, -60.0, 0.0, -45.0, 0.0]
-    coord_comment: "X→(前) Y↓(下) Z←(左)"
-
-# ── 视觉感知 ────────────────────────────────────────
+      - AR5-5_07L-W4C1C1_joint_1
+      - AR5-5_07L-W4C1C1_joint_2
+      - AR5-5_07L-W4C1C1_joint_3
+      - AR5-5_07L-W4C1C1_joint_4
+      - AR5-5_07L-W4C1C1_joint_5
+      - AR5-5_07L-W4C1C1_joint_6
+      - AR5-5_07L-W4C1C1_joint_7
+    q_home_deg:
+    - 0.0
+    - 30.0
+    - 0.0
+    - -60.0
+    - 0.0
+    - -45.0
+    - 0.0
+    coord_comment: X→(前) Y↓(下) Z←(左)
 vision:
-  class_filter: "tofu"
-  calibration_file_right: "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml"
-  calibration_file_left: "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml"
+  class_filter: tofu
+  calibration_file_right: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml
+  calibration_file_left: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml
   valid_timeout: 2.0
-  # 滑动窗口多帧平均（噪声抑制）
-  buffer_size: 15            # 滑动窗口帧数
-  jump_threshold: 0.05       # 跳变检测阈值 (m)，超过则清空 buffer
-  min_buffer_frames: 3       # buffer 最少帧数才输出有效结果
-
-# ── 切豆腐 ──────────────────────────────────────────
+  buffer_size: 15
+  jump_threshold: 0.05
+  min_buffer_frames: 3
 cutting:
-  plane_angle_deg: 40.0
-  edge_align: false
-  offset_a: 0.0
-  vertical_offset: 0.03
-  joint_speed: 0.3
-  ik_retry_count: 20
-  arrival_tolerance_deg: 2.0
-  arrival_timeout_s: 10.0
+  # Phase2: move knife to the pre-cut prepare pose.
+  phase2_prepare:
+    # Knife plane tilt angle in degrees when edge_align=false.
+    plane_angle_deg: 150.0
+    # false: use default knife orientation; true: align knife spine with tofu edge direction.
+    edge_align: false
+    # Horizontal offset from tofu reference corner toward arm side, in meters.
+    offset_a: 0.05
+    # Height offset above tofu top surface for the prepare TCP, in meters.
+    vertical_offset: 0.03
+    # NRT joint move speed scale for moving to the prepare pose.
+    joint_speed: 0.3
+    # IK retry count per candidate pose.
+    ik_retry_count: 20
+    # Number of candidate knife orientations sampled around the nominal pose.
+    candidate_count: 240
+    # Number of preview points used to score whether the future cut path stays inside joint limits.
+    preview_steps: 15
+    # Preview cut depth used only for Phase2 candidate scoring, in meters.
+    cut_depth: 0.017
+    # Minimum joint-limit margin required by the Phase2 cut-preview scorer, in degrees.
+    safety_margin_deg: 15.0
+    # Allowed final joint-position error after prepare movement, in degrees.
+    arrival_tolerance_deg: 2.0
+    # Max wait time for prepare movement arrival check, in seconds.
+    arrival_timeout_s: 10.0
+
+  # Phase3: first tofu cut. Executed by RT Cartesian path after Phase2 prepare pose.
+  phase3_first_cut:
+    # Prefer RT Cartesian impedance mode for cutting precision/compliance.
+    prefer_rt_impedance: true
+    # If impedance start/execution fails, retry once with RT Cartesian position mode.
+    fallback_to_rt_position: true
+    # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    # Number of repeated cut cycles in this phase.
+    cycles: 3
+    # Main cut direction: base_y or flange_z.
+    cut_direction: base_y
+    # Main cut displacement per cycle, in meters.
+    cut_move: 0.02
+    # Optional tangential drag along base X during the cut, in meters.
+    cut_drag_x: 0.002
+    # Drag shape during cut: linear or saw.
+    cut_drag_mode: saw
+    # Saw-drag oscillation amplitude, in meters.
+    cut_drag_osc: 0.001
+    # Saw-drag oscillation count inside one cut segment.
+    cut_drag_osc_cycles: 2
+    # Normal press distance along flange +Z before the main cut, in meters.
+    press_normal: 0.008
+    # Duration of normal press segment, in seconds.
+    press_normal_duration_s: 0.35
+    # Duration of normal retract segment, in seconds.
+    retract_normal_duration_s: 0.35
+    # Duration of main cut segment, in seconds.
+    cut_duration_s: 0.30
+    # Duration of return-to-anchor segment after retract, in seconds.
+    return_duration_s: 0.30
+    # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
+    step_x: 0.0
+    # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
+    step_y: 0.0
+    # Per-cycle step along base Z after one cut, in meters. Right-arm left-to-right cutting uses +Z.
+    step_z: 0.015
+    # Duration of per-cycle step segment, in seconds.
+    step_duration_s: 1.5
+    # Hold time between cycles, in seconds.
+    between_s: 0.0
+    # Hold time at final pose after this phase, in seconds.
+    end_hold_s: 2.0
+    # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
+    duration_s: 0.0
+    # MoveRtCartesianPath speed scale used when duration_s=0.
+    speed_scale: 1.0
+    # Max linear velocity for RT Cartesian path auto timing, in m/s.
+    max_linear_velocity: 0.05
+    # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
+    max_acceleration: 0.35
+    # Max angular velocity for RT Cartesian path auto timing, in rad/s.
+    max_angular_velocity: 0.5
+
+  # Phase4: test logic before tofu rotation is finalized.
+  phase4_return_to_prepare:
+    # Test-mode Phase4: return knife from Phase3 final anchor back to Phase2 prepare anchor.
+    enabled: true
+    # Source cut phase whose cycles and step_x/y/z define the accumulated offset.
+    source_phase: phase3_first_cut
+    # Return offset is -(source.cycles - 1) * [source.step_x, source.step_y, source.step_z] in base frame.
+    return_offset_mode: inverse_source_step
+    # Return is free-space motion, so RT position is preferred by default.
+    prefer_rt_impedance: false
+    # If impedance is explicitly enabled and fails, retry with RT position mode.
+    fallback_to_rt_position: true
+    # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz] if prefer_rt_impedance=true.
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
+    duration_s: 0.0
+    # MoveRtCartesianPath speed scale used when duration_s=0.
+    speed_scale: 1.0
+    # Max linear velocity for RT Cartesian path auto timing, in m/s.
+    max_linear_velocity: 0.05
+    # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
+    max_acceleration: 0.35
+    # Max angular velocity for RT Cartesian path auto timing, in rad/s.
+    max_angular_velocity: 0.5
+
+  # Phase5: temporary test logic. Reuse Phase3 cut settings after Phase4 returns to prepare.
+  phase5_second_cut:
+    # Reuse all cut parameters from Phase3 for now.
+    reuse_phase: phase3_first_cut
+    # Prefer RT Cartesian impedance mode for cutting precision/compliance.
+    prefer_rt_impedance: true
+    # If impedance start/execution fails, retry once with RT Cartesian position mode.
+    fallback_to_rt_position: true
+    # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+phases:
+  start_phase: PHASE_1_GRAB_KNIFE
+  manual_phase_override: false
+  manual_jump_phase: IDLE
+  auto_advance: true

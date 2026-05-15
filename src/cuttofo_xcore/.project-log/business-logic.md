@@ -117,13 +117,46 @@ base → joint_1~7 → link7(法兰) → [tcp_offset 纯平移] → 刀具TCP(�
 |--------|------|---|------|------|
 | `sam3_detector_node` | 已有 | dexbot_middle_layer | ✅ | SAM3 分割 → /detected_objects |
 | `pose_estimator_node` | 已有 | dexbot_middle_layer | ✅ | 6D姿态估计 → /objects_with_pose |
-| `tofu_state_node` | **新建** | cuttofo_xcore | 🆕 | 豆腐状态持续发布 → /tofu_state |
-| `knife_prepare_action_server` | **新建** | cuttofo_xcore | 🆕 | 刀预备位 Action Server |
-| `tofu_cut_coordinator_node` | **新建** | cuttofo_xcore | 🆕 | 整体状态机协调 |
+| `tofu_state_node` | **新建** | cuttofo_xcore | ✅ | 豆腐状态持续发布 → /tofu_state |
+| `knife_prepare_action_server` | **新建** | cuttofo_xcore | ✅ | 刀预备位 Action Server (Phase2) |
+| `knife_cut_action_server` | **新建** | cuttofo_xcore | ✅ | 切割 Action Server (Phase3/5); Action: /execute_knife_cut |
+| `phase_manager_node` | **新建** | cuttofo_xcore | ✅ | 完整5相状态机协调 (Phase1→2→3→4→5→DONE) |
 | `xcore_controller_node` | 已有 | dexbot_bottom_layer | ✅ | 机械臂低层控制 (RT Service) |
 
 ### 3.2 话题/服务/Action 通信图
 
+```
+RealSense D435i
+  ├── /camera/color/image_raw ──▶ sam3_detector_node ──▶ /detected_objects
+  ├── /camera/depth/image_raw ┐                              │
+  └── /camera/color/camera_info ┘─▶ pose_estimator_node ──▶ /objects_with_pose
+                                                                     │
+                                                             tofu_state_node
+                                                           (10Hz 持续发布)
+                                                                     │
+                                                              /tofu_state
+                                                           (TofuState 自定义消息)
+                                                                   │
+                   ┌──────────────────────────────────────────────┤
+                   │                                              │
+       phase_manager_node                            knife_prepare_action_server
+       (状态机编排)                                    Action: /move_to_prepare_pose (Phase2)
+       订阅: /knife_grabbed                              订阅: /tofu_state
+       订阅: /tofu_state                                  订阅: /joint_states
+       订阅: /cutting_start                               发布: /joint_states_remapped
+       订阅: /tofu_rotated                               调用 Service: /arm_r/robot/move_joints
+       订阅: /phase_jump
+       发布: /phase_state
+       发布: /phase_status
+                   │                                     机械臂到达预备位
+                   │
+       knife_cut_action_server
+       Action: /execute_knife_cut (Phase3/5)
+       调用 Service: /arm_r/robot/move_rt_cartesian_path (RT阻抗优先，失败后RT位置)
+
+           ── 外部信号 ──────────────────────────────────────
+           /knife_grabbed (Bool)  ← 外部发布: 刀已拿好
+           /tofu_rotated (Bool)   ← 外部发布: 豆腐旋转完毕
 ```
 RealSense D435i
   ├── /camera/color/image_raw ──▶ sam3_detector_node ──▶ /detected_objects
@@ -216,17 +249,40 @@ float64 position_error_mm                   # 当前位置误差
 float64[] current_joints                    # 当前关节角
 ```
 
-### 4.3 已有接口（复用）
+### 4.3 新增 Action: ExecuteKnifeCut.action
+
+```
+# ExecuteKnifeCut.action - Phase3/5 RT 切削执行
+# 文件位置: cuttofo_lbot_interfaces/action/ExecuteKnifeCut.action
+
+# Goal
+string phase_name              # "PHASE_3_FIRST_CUT" 或 "PHASE_5_SECOND_CUT"
+---
+# Result
+bool success
+string message                # 成功/失败原因
+int32 executed_waypoints      # 实际执行路点数
+float64 elapsed_s             # 总耗时
+---
+# Feedback
+string current_phase          # 当前阶段标签
+float32 progress               # 进度 0.0 ~ 1.0
+int32 waypoint_index          # 当前路点索引
+int32 waypoint_count          # 总路点数
+```
+
+### 4.4 已有接口（复用）
 
 | 接口 | 类型 | 消息 | 说明 |
 |------|------|------|------|
 | `/objects_with_pose` | Topic | ObjectStateArray | 感知管线输出 |
 | `/joint_states` | Topic | JointState | 机械臂关节角 |
 | `/joint_states_remapped` | Topic | JointState | RViz 显示用（双臂合并） |
-| `/arm_r/robot/move_rt_cartesian_segment` | Service | MoveRtCartesianSegment | RT 切削运动 |
+| `/arm_r/robot/move_rt_cartesian_path` | Service | MoveRtCartesianPath | RT 笛卡尔路径（阻抗/位置） |
 | `/arm_r/robot/get_state` | Service | GetRobotState | 获取当前位姿 |
 | `/knife_grabbed` | Topic | Bool | 外部发布：刀已拿好 |
 | `/tofu_rotated` | Topic | Bool | 外部发布：豆腐旋转完毕 |
+| `/execute_knife_cut` | Action | ExecuteKnifeCut | Phase3/5 切削执行 |
 
 ---
 

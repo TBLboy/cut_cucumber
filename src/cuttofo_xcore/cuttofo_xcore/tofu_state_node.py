@@ -88,6 +88,10 @@ class TofuStateNode(Node):
         self._last_confidence: float = 0.0
         self._last_object_id: int = 0
         self._last_pose = None
+        self._stable_frames: int = 0
+        self._last_health_state: int = TofuState.HEALTH_LOST
+        self._last_source_status: str = "waiting_for_detection"
+        self._last_lost_reason: str = "waiting_for_first_detection"
 
     def _on_objects(self, msg: ObjectStateArray):
         # ── 1. 过滤目标 ──────────────────────────────────
@@ -213,6 +217,10 @@ class TofuStateNode(Node):
 
         self._latest = state
         self._last_update_time = time.time()
+        self._stable_frames = min(self._stable_frames + 1, self._buffer_size)
+        self._last_health_state = TofuState.HEALTH_TRACKING
+        self._last_source_status = "tracking"
+        self._last_lost_reason = ""
 
     @staticmethod
     def _make_point(arr):
@@ -236,18 +244,57 @@ class TofuStateNode(Node):
         msg = TofuState()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = self._last_frame_id
+        msg.health_state = TofuState.HEALTH_LOST
+        msg.last_update_age = 0.0
+        msg.stable_frames = 0
+        msg.source_status = self._last_source_status
+        msg.lost_reason = self._last_lost_reason
         msg.is_valid = False
 
         if self._latest is not None:
             elapsed = time.time() - self._last_update_time
+            msg.last_update_age = float(elapsed)
             if elapsed < self._valid_timeout:
                 msg = self._latest
                 msg.header.stamp = self.get_clock().now().to_msg()
-            else:
+                msg.health_state = TofuState.HEALTH_TRACKING
+                msg.last_update_age = float(elapsed)
+                msg.stable_frames = int(self._stable_frames)
+                msg.source_status = "tracking"
+                msg.lost_reason = ""
+                msg.is_valid = True
+                self._last_health_state = TofuState.HEALTH_TRACKING
+                self._last_source_status = "tracking"
+                self._last_lost_reason = ""
+            elif elapsed < self._valid_timeout * 2.0:
+                msg = self._latest
+                msg.header.stamp = self.get_clock().now().to_msg()
+                msg.health_state = TofuState.HEALTH_STALE
+                msg.last_update_age = float(elapsed)
+                msg.stable_frames = int(self._stable_frames)
+                msg.source_status = "stale"
+                msg.lost_reason = "timeout"
                 msg.is_valid = False
+                self._last_health_state = TofuState.HEALTH_STALE
+                self._last_source_status = "stale"
+                self._last_lost_reason = "timeout"
+            else:
+                msg.health_state = TofuState.HEALTH_LOST
+                msg.source_status = "lost"
+                msg.lost_reason = "timeout"
+                msg.is_valid = False
+                self._stable_frames = 0
+                self._last_health_state = TofuState.HEALTH_LOST
+                self._last_source_status = "lost"
+                self._last_lost_reason = "timeout"
                 self.get_logger().warn(
                     "Tofu detection timeout (%.1fs)", elapsed
                 )
+        else:
+            msg.health_state = TofuState.HEALTH_LOST
+            msg.source_status = "lost"
+            msg.lost_reason = "waiting_for_first_detection"
+            msg.is_valid = False
 
         self._pub.publish(msg)
 

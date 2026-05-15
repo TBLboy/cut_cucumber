@@ -9,6 +9,7 @@
 
   <build_depend>dexbot_bottom_layer</build_depend>
   <build_depend>dexbot_interfaces_low</build_depend>
+  <build_depend>cuttofo_lbot_interfaces</build_depend>
   <exec_depend>cuttofo_lbot_interfaces</exec_depend>
   <exec_depend>dexbot_bottom_layer</exec_depend>
   <exec_depend>dexbot_interfaces_low</exec_depend>

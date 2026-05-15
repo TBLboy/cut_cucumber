@@ -12,6 +12,15 @@ from cuttofo_lbot_interfaces.msg import TofuState
 from geometry_msgs.msg import Pose
 
 from cuttofo_xcore.xcore_arm_adapter import XcoreArmAdapter
+from cuttofo_xcore.offline_urdf_kinematics import OfflineURDFKinematics
+from cuttofo_xcore.prepare_pose_selector import (
+    Q_HOME,
+    generate_cut_preview_poses,
+    make_safe_bounds,
+    rollout_cut_preview,
+    score_preview_trajectory,
+    solve_prepare_candidates,
+)
 from cuttofo_xcore.tofu_geometry import (
     build_target_rotation_from_constraints,
     build_rotation_with_edge_dir,
@@ -19,6 +28,7 @@ from cuttofo_xcore.tofu_geometry import (
 )
 from cuttofo_xcore.config_loader import (
     get_arm_config,
+    get_urdf_path,
     mirror_rotmat,
 )
 
@@ -32,13 +42,25 @@ class KnifePrepareActionServer(Node):
         arm_cfg = get_arm_config()
         self._arm_side = arm_cfg["side"]
         self._arm_namespace = arm_cfg["namespace"]
+        self._tcp_offset = np.array(arm_cfg.get("tcp_offset", [0.0, 0.0, 0.0]), dtype=float)
 
         self.declare_parameter("arm_namespace", self._arm_namespace)
         self.declare_parameter("ik_retry_count", 20)
+        self.declare_parameter("candidate_count", 240)
+        self.declare_parameter("preview_steps", 15)
+        self.declare_parameter("cut_depth", 0.017)
+        self.declare_parameter("safety_margin_deg", 15.0)
         self.declare_parameter("arrival_tolerance_deg", 2.0)
         self.declare_parameter("arrival_timeout_s", 10.0)
         self.declare_parameter("joint_speed", 0.3)
         self.declare_parameter("fk_verify", False)
+
+        self._kin = OfflineURDFKinematics(
+            urdf_path=get_urdf_path(arm_cfg),
+            active_joint_names=arm_cfg["urdf"]["joint_names"],
+            base_link=arm_cfg["urdf"]["base_link"],
+            tip_link=arm_cfg["urdf"]["tip_link"],
+        )
 
         self._arm: XcoreArmAdapter | None = None
 
@@ -100,7 +122,10 @@ class KnifePrepareActionServer(Node):
         feedback = MoveToPreparePose.Feedback()
         result = MoveToPreparePose.Result()
 
-        ik_retry_count = self.get_parameter("ik_retry_count").value
+        candidate_count = int(self.get_parameter("candidate_count").value)
+        preview_steps = int(self.get_parameter("preview_steps").value)
+        cut_depth = float(self.get_parameter("cut_depth").value)
+        safety_margin_deg = float(self.get_parameter("safety_margin_deg").value)
         arrival_tol = self.get_parameter("arrival_tolerance_deg").value
         arrival_timeout = self.get_parameter("arrival_timeout_s").value
         joint_speed = self.get_parameter("joint_speed").value
@@ -172,15 +197,107 @@ class KnifePrepareActionServer(Node):
         feedback.progress = 0.3
         goal_handle.publish_feedback(feedback)
 
-        joints = arm.solve_ik(target_pos, target_eul, num_retries=ik_retry_count)
-        if joints is None:
+        current_joints = arm.get_joints()
+        lower_raw, upper_raw = self._kin.joint_bounds()
+        safety_rad = np.deg2rad(safety_margin_deg)
+        try:
+            lower_safe, upper_safe = make_safe_bounds(lower_raw, upper_raw, safety_rad)
+        except ValueError as exc:
+            result.success = False
+            result.message = f"Invalid IK safety bounds: {exc}"
+            goal_handle.abort()
+            return result
+
+        if current_joints is None:
+            self.get_logger().warning("No current joints received, using q_home as seed")
+            current_joints = np.clip(Q_HOME, lower_safe, upper_safe)
+        else:
+            current_joints = np.clip(np.asarray(current_joints, dtype=float), lower_safe, upper_safe)
+
+        # Prepare-pose preview solver works on flange/link7 poses. The action goal
+        # target_pos is the desired TCP point in base frame.
+        flange_target_pos = target_pos - target_R @ self._tcp_offset
+        candidates, candidate_stats = solve_prepare_candidates(
+            kin=self._kin,
+            target_pos=flange_target_pos,
+            target_R=target_R,
+            current_joints=current_joints,
+            lower_safe=lower_safe,
+            upper_safe=upper_safe,
+            candidate_count=candidate_count,
+        )
+        self.get_logger().info(
+            "IK candidates: seeds=%d valid=%d rejected=%d duplicates=%d",
+            candidate_stats["seeds_tried"],
+            candidate_stats["valid_prepare_candidates"],
+            candidate_stats["rejected_pose"],
+            candidate_stats["duplicates"],
+        )
+
+        if not candidates:
             result.success = False
             result.message = "IK failed: no solution found"
             goal_handle.abort()
             return result
 
+        feedback.current_phase = "previewing_cut"
+        feedback.progress = 0.45
+        goal_handle.publish_feedback(feedback)
+
+        preview_poses = generate_cut_preview_poses(
+            flange_target_pos, target_R, cut_depth, preview_steps
+        )
+        evaluated = []
+        preview_failures = 0
+        margin_rejects = 0
+        for q_prepare in candidates:
+            rollout = rollout_cut_preview(
+                self._kin, preview_poses, q_prepare, lower_safe, upper_safe
+            )
+            if not rollout["success"]:
+                preview_failures += 1
+                continue
+            score = score_preview_trajectory(
+                q_traj=rollout["q_traj"],
+                lower_safe=lower_safe,
+                upper_safe=upper_safe,
+                q_prepare=q_prepare,
+                current_joints=current_joints,
+                lower_raw=lower_raw,
+                upper_raw=upper_raw,
+            )
+            if score["min_margin_deg"] < safety_margin_deg - 1e-6:
+                margin_rejects += 1
+                continue
+            evaluated.append({"q_prepare": q_prepare, "q_traj": rollout["q_traj"], "score": score})
+
+        self.get_logger().info(
+            "Cut preview: candidates=%d failure=%d margin_reject=%d success=%d",
+            len(candidates),
+            preview_failures,
+            margin_rejects,
+            len(evaluated),
+        )
+
+        if not evaluated:
+            result.success = False
+            result.message = "No prepare candidate passed cut preview"
+            goal_handle.abort()
+            return result
+        else:
+            evaluated.sort(key=lambda item: item["score"]["total"])
+            best = evaluated[0]
+            joints = best["q_prepare"]
+            score = best["score"]
+            self.get_logger().info(
+                "Selected preview candidate: total=%.6f min_margin=%.2fdeg max_step=%.2fdeg",
+                score["total"],
+                score["min_margin_deg"],
+                score["max_step_deg"],
+            )
+
         if fk_verify:
-            feedback.progress = 0.5
+            feedback.progress = 0.55
             goal_handle.publish_feedback(feedback)
             fk_result = arm.compute_fk(joints)
             if fk_result is not None:

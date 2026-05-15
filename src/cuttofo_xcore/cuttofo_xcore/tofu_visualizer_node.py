@@ -58,6 +58,10 @@ _SURFACE_COLOR = _color(0.8, 0.6, 0.2, 0.3)  # semi-transparent gold
 _KNIFE_COLOR = _color(1.0, 0.5, 0.0, 0.5)    # semi-transparent orange
 
 
+def _dim_color(color: ColorRGBA, alpha: float) -> ColorRGBA:
+    return _color(color.r, color.g, color.b, alpha)
+
+
 class TofuVisualizerNode(Node):
     """Visualize tofu state in RViz."""
 
@@ -75,6 +79,9 @@ class TofuVisualizerNode(Node):
         self._frame_id_fallback = self.get_parameter('frame_id').value
         self._plane_angle = self.get_parameter('plane_angle_deg').value
         self._knife_length = self.get_parameter('knife_length').value
+        self._lost_clear_timeout = 2.5
+        self._last_seen_stamp = None
+        self._last_markers: MarkerArray | None = None
 
         self._pub = self.create_publisher(MarkerArray, marker_topic, 10)
         self.create_subscription(TofuState, tofu_topic, self._on_tofu_state, 10)
@@ -84,18 +91,22 @@ class TofuVisualizerNode(Node):
         )
 
     def _on_tofu_state(self, msg: TofuState) -> None:
-        if not msg.is_valid:
-            # Publish empty marker array to clear old markers
+        self._last_seen_stamp = msg.header.stamp
+
+        if msg.health_state == TofuState.HEALTH_LOST:
             clear = MarkerArray()
             m = Marker()
             m.action = Marker.DELETEALL
             clear.markers.append(m)
             self._pub.publish(clear)
+            self._last_markers = None
             return
 
         markers = MarkerArray()
         stamp = msg.header.stamp
         marker_id = 0
+        is_stale = msg.health_state == TofuState.HEALTH_STALE
+        dim_alpha = 0.18 if is_stale else 1.0
 
         # --- Top corners (A, B, C, D) as spheres ---
         corners = msg.top_corners
@@ -110,7 +121,8 @@ class TofuVisualizerNode(Node):
             m.pose.position = corner
             m.pose.orientation.w = 1.0
             m.scale = _scale(0.012, 0.012, 0.012)
-            m.color = _CORNER_COLORS[i] if i < len(_CORNER_COLORS) else _color(1, 1, 1)
+            base_color = _CORNER_COLORS[i] if i < len(_CORNER_COLORS) else _color(1, 1, 1)
+            m.color = _dim_color(base_color, dim_alpha)
             m.lifetime = Duration(sec=0, nanosec=500_000_000)
             markers.markers.append(m)
             marker_id += 1
@@ -127,7 +139,8 @@ class TofuVisualizerNode(Node):
             )
             m_text.pose.orientation.w = 1.0
             m_text.scale = _scale(0.0, 0.0, 0.015)
-            m_text.color = _CORNER_COLORS[i] if i < len(_CORNER_COLORS) else _color(1, 1, 1)
+            base_color = _CORNER_COLORS[i] if i < len(_CORNER_COLORS) else _color(1, 1, 1)
+            m_text.color = _dim_color(base_color, dim_alpha)
             m_text.text = _CORNER_LABELS[i] if i < len(_CORNER_LABELS) else f'P{i}'
             m_text.lifetime = Duration(sec=0, nanosec=500_000_000)
             markers.markers.append(m_text)
@@ -143,7 +156,7 @@ class TofuVisualizerNode(Node):
         m_tcp.pose.position = msg.tcp_target
         m_tcp.pose.orientation.w = 1.0
         m_tcp.scale = _scale(0.018, 0.018, 0.018)
-        m_tcp.color = _TCP_COLOR
+        m_tcp.color = _dim_color(_TCP_COLOR, dim_alpha)
         m_tcp.lifetime = Duration(sec=0, nanosec=500_000_000)
         markers.markers.append(m_tcp)
         marker_id += 1
@@ -160,8 +173,8 @@ class TofuVisualizerNode(Node):
         )
         m_tcp_label.pose.orientation.w = 1.0
         m_tcp_label.scale = _scale(0.0, 0.0, 0.015)
-        m_tcp_label.color = _TCP_COLOR
-        m_tcp_label.text = 'TCP'
+        m_tcp_label.color = _dim_color(_TCP_COLOR, dim_alpha)
+        m_tcp_label.text = 'TCP' if not is_stale else 'TCP (stale)'
         m_tcp_label.lifetime = Duration(sec=0, nanosec=500_000_000)
         markers.markers.append(m_tcp_label)
         marker_id += 1
@@ -186,7 +199,7 @@ class TofuVisualizerNode(Node):
             )
             m_edge.points = [start, end]
             m_edge.scale = _scale(0.006, 0.012, 0.0)  # shaft diameter, head diameter
-            m_edge.color = _EDGE_COLOR
+            m_edge.color = _dim_color(_EDGE_COLOR, dim_alpha)
             m_edge.lifetime = Duration(sec=0, nanosec=500_000_000)
             markers.markers.append(m_edge)
             marker_id += 1
@@ -201,8 +214,8 @@ class TofuVisualizerNode(Node):
             m_edge_label.pose.position = end
             m_edge_label.pose.orientation.w = 1.0
             m_edge_label.scale = _scale(0.0, 0.0, 0.012)
-            m_edge_label.color = _EDGE_COLOR
-            m_edge_label.text = 'knife spine'
+            m_edge_label.color = _dim_color(_EDGE_COLOR, dim_alpha)
+            m_edge_label.text = 'knife spine' if not is_stale else 'knife spine (stale)'
             m_edge_label.lifetime = Duration(sec=0, nanosec=500_000_000)
             markers.markers.append(m_edge_label)
             marker_id += 1
@@ -227,7 +240,7 @@ class TofuVisualizerNode(Node):
                 m_surface.points.append(_point(*pts[idx]))
             m_surface.points.append(_point(*pts[order[0]]))  # close the loop
             m_surface.scale = _scale(0.004, 0.0, 0.0)  # line width
-            m_surface.color = _SURFACE_COLOR
+            m_surface.color = _dim_color(_SURFACE_COLOR, dim_alpha)
             m_surface.lifetime = Duration(sec=0, nanosec=500_000_000)
             markers.markers.append(m_surface)
             marker_id += 1
@@ -255,7 +268,7 @@ class TofuVisualizerNode(Node):
             ),
         ]
         m_normal.scale = _scale(0.004, 0.008, 0.0)
-        m_normal.color = _KNIFE_COLOR
+        m_normal.color = _dim_color(_KNIFE_COLOR, dim_alpha)
         m_normal.lifetime = Duration(sec=0, nanosec=500_000_000)
         markers.markers.append(m_normal)
         marker_id += 1
@@ -274,13 +287,14 @@ class TofuVisualizerNode(Node):
         )
         m_normal_label.pose.orientation.w = 1.0
         m_normal_label.scale = _scale(0.0, 0.0, 0.010)
-        m_normal_label.color = _KNIFE_COLOR
+        m_normal_label.color = _dim_color(_KNIFE_COLOR, dim_alpha)
         m_normal_label.text = f'knife normal ({self._plane_angle:.0f} deg)'
         m_normal_label.lifetime = Duration(sec=0, nanosec=500_000_000)
         markers.markers.append(m_normal_label)
         marker_id += 1
 
         self._pub.publish(markers)
+        self._last_markers = markers
 
 
 def main() -> None:

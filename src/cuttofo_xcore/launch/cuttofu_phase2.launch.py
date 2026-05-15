@@ -42,6 +42,8 @@ def generate_launch_description():
     cfg = _load_cuttofo_config()
     vision_cfg = cfg.get("vision", {})
     cutting_cfg = cfg.get("cutting", {})
+    phase2_cfg = cutting_cfg.get("phase2_prepare", {})
+    phases_cfg = cfg.get("phases", {})
 
     # 确定当前活跃臂（环境变量 > config 文件，默认 right）
     active_arm = os.environ.get("CUTTOFO_ACTIVE_ARM", "").strip()
@@ -96,13 +98,31 @@ def generate_launch_description():
         DeclareLaunchArgument("calibration_file",
                               default_value=default_calib),
         DeclareLaunchArgument("plane_angle_deg",
-                              default_value=str(cutting_cfg.get("plane_angle_deg", 40.0))),
+                              default_value=str(phase2_cfg.get("plane_angle_deg", 40.0))),
         DeclareLaunchArgument("edge_align",
-                              default_value=str(cutting_cfg.get("edge_align", False)).lower()),
+                              default_value=str(phase2_cfg.get("edge_align", False)).lower()),
         DeclareLaunchArgument("offset_a",
-                              default_value=str(cutting_cfg.get("offset_a", 0.03))),
+                              default_value=str(phase2_cfg.get("offset_a", 0.03))),
         DeclareLaunchArgument("vertical_offset",
-                              default_value=str(cutting_cfg.get("vertical_offset", 0.03))),
+                              default_value=str(phase2_cfg.get("vertical_offset", 0.03))),
+        DeclareLaunchArgument("candidate_count",
+                              default_value=str(phase2_cfg.get("candidate_count", 240))),
+        DeclareLaunchArgument("preview_steps",
+                              default_value=str(phase2_cfg.get("preview_steps", 15))),
+        DeclareLaunchArgument("cut_depth",
+                              default_value=str(phase2_cfg.get("cut_depth", 0.017))),
+        DeclareLaunchArgument("safety_margin_deg",
+                              default_value=str(phase2_cfg.get("safety_margin_deg", 15.0))),
+        DeclareLaunchArgument("start_phase",
+                              default_value=str(phases_cfg.get("start_phase", "PHASE_1_GRAB_KNIFE"))),
+        DeclareLaunchArgument("manual_phase_override",
+                              default_value=str(phases_cfg.get("manual_phase_override", False)).lower()),
+        DeclareLaunchArgument("manual_jump_phase",
+                              default_value=str(phases_cfg.get("manual_jump_phase", "IDLE"))),
+        DeclareLaunchArgument("auto_advance",
+                              default_value=str(phases_cfg.get("auto_advance", True)).lower()),
+        DeclareLaunchArgument("enable_legacy_coordinator", default_value="false"),
+        DeclareLaunchArgument("phase2_timeout_s", default_value="5.0"),
         DeclareLaunchArgument("enable_rviz", default_value="false"),
 
         SetEnvironmentVariable("ROS_LOG_DIR", LaunchConfiguration("log_dir")),
@@ -172,11 +192,29 @@ def generate_launch_description():
             name="knife_prepare_action_server",
             output="screen",
             parameters=[{
-                "ik_retry_count": cutting_cfg.get("ik_retry_count", 20),
-                "arrival_tolerance_deg": cutting_cfg.get("arrival_tolerance_deg", 2.0),
-                "arrival_timeout_s": cutting_cfg.get("arrival_timeout_s", 10.0),
-                "joint_speed": cutting_cfg.get("joint_speed", 0.3),
+                "ik_retry_count": phase2_cfg.get("ik_retry_count", 20),
+                "candidate_count": ParameterValue(LaunchConfiguration("candidate_count"), value_type=int),
+                "preview_steps": ParameterValue(LaunchConfiguration("preview_steps"), value_type=int),
+                "cut_depth": ParameterValue(LaunchConfiguration("cut_depth"), value_type=float),
+                "safety_margin_deg": ParameterValue(LaunchConfiguration("safety_margin_deg"), value_type=float),
+                "arrival_tolerance_deg": phase2_cfg.get("arrival_tolerance_deg", 2.0),
+                "arrival_timeout_s": phase2_cfg.get("arrival_timeout_s", 10.0),
+                "joint_speed": phase2_cfg.get("joint_speed", 0.3),
                 "fk_verify": False,
+            }],
+        ),
+
+        # ── 5.5 Phase3/5 切割 Action Server ─────────────────────
+        Node(
+            package="cuttofo_xcore",
+            executable="knife_cut_action_server",
+            name="knife_cut_action_server",
+            output="screen",
+            parameters=[{
+                "phase3_name": "phase3_first_cut",
+                "phase4_name": "phase4_return_to_prepare",
+                "phase5_name": "phase5_second_cut",
+                "service_timeout_s": 120.0,
             }],
         ),
 
@@ -186,12 +224,32 @@ def generate_launch_description():
             executable="tofu_cut_coordinator_node",
             name="tofu_cut_coordinator_node",
             output="screen",
+            condition=IfCondition(LaunchConfiguration("enable_legacy_coordinator")),
             parameters=[{
                 "plane_angle_deg": LaunchConfiguration("plane_angle_deg"),
                 "edge_align": LaunchConfiguration("edge_align"),
                 "offset_a": LaunchConfiguration("offset_a"),
                 "vertical_offset": LaunchConfiguration("vertical_offset"),
                 "knife_grabbed_timeout": 300.0,
+            }],
+        ),
+
+        # ── 6.5 全局 Phase 管理器 ──────────────────────────────
+        Node(
+            package="cuttofo_xcore",
+            executable="phase_manager_node",
+            name="phase_manager_node",
+            output="screen",
+            parameters=[{
+                "start_phase": LaunchConfiguration("start_phase"),
+                "manual_phase_override": ParameterValue(LaunchConfiguration("manual_phase_override"), value_type=bool),
+                "manual_jump_phase": LaunchConfiguration("manual_jump_phase"),
+                "auto_advance": ParameterValue(LaunchConfiguration("auto_advance"), value_type=bool),
+                "plane_angle_deg": ParameterValue(LaunchConfiguration("plane_angle_deg"), value_type=float),
+                "edge_align": ParameterValue(LaunchConfiguration("edge_align"), value_type=bool),
+                "offset_a": ParameterValue(LaunchConfiguration("offset_a"), value_type=float),
+                "vertical_offset": ParameterValue(LaunchConfiguration("vertical_offset"), value_type=float),
+                "phase2_timeout_s": ParameterValue(LaunchConfiguration("phase2_timeout_s"), value_type=float),
             }],
         ),
 

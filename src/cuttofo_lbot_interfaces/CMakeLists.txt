@@ -10,6 +10,7 @@ find_package(action_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/TofuState.msg"
   "action/MoveToPreparePose.action"
+  "action/ExecuteKnifeCut.action"
   DEPENDENCIES geometry_msgs std_msgs action_msgs
 )
 

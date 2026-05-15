@@ -10,7 +10,7 @@ from rclpy.node import Node
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as R
 
-from dexbot_interfaces_low.srv import EnableArm, GetRobotState, MoveJoints
+from dexbot_interfaces_low.srv import EnableArm, GetRobotState, MoveJoints, MoveRtCartesianPath
 from cuttofo_xcore.offline_urdf_kinematics import OfflineURDFKinematics
 from cuttofo_xcore.config_loader import get_arm_config, get_urdf_path
 
@@ -39,6 +39,9 @@ class XcoreArmAdapter:
         self._move_joints_cli = node.create_client(
             MoveJoints, f"{base_ns}/robot/move_joints"
         )
+        self._move_rt_cartesian_path_cli = node.create_client(
+            MoveRtCartesianPath, f"{base_ns}/robot/move_rt_cartesian_path"
+        )
         self._enable_arm_cli = node.create_client(
             EnableArm, f"{base_ns}/robot/enable_arm"
         )
@@ -51,8 +54,9 @@ class XcoreArmAdapter:
             return True
         state_ok = self._get_state_cli.wait_for_service(timeout_sec=timeout)
         joints_ok = self._move_joints_cli.wait_for_service(timeout_sec=timeout)
+        rt_ok = self._move_rt_cartesian_path_cli.wait_for_service(timeout_sec=timeout)
         enable_ok = self._enable_arm_cli.wait_for_service(timeout_sec=timeout)
-        if not state_ok or not joints_ok or not enable_ok:
+        if not state_ok or not joints_ok or not rt_ok or not enable_ok:
             logger.error("xCore services not available")
             return False
         self._kin = OfflineURDFKinematics(
@@ -119,6 +123,19 @@ class XcoreArmAdapter:
         pos = tuple(float(v) for v in tcp_pos)
 
         return pos, eul
+
+    def get_flange_pose(self) -> Optional[Tuple[Tuple[float, ...], Tuple[float, ...]]]:
+        """Get current flange pose in base frame."""
+        resp = self._call_get_state()
+        if resp is None:
+            return None
+        p = resp.cartesian_pose.position
+        flange_pos = (float(p.x), float(p.y), float(p.z))
+
+        q = resp.cartesian_pose.orientation
+        quat = [float(q.x), float(q.y), float(q.z), float(q.w)]
+        eul = tuple(float(v) for v in R.from_quat(quat).as_euler("xyz"))
+        return flange_pos, eul
 
     def get_joints(self) -> Optional[np.ndarray]:
         resp = self._call_get_state()
@@ -266,6 +283,42 @@ class XcoreArmAdapter:
             logger.error("MoveJoints failed: %s", resp.message if resp else "no response")
             return False
         return True
+
+    def move_rt_cartesian_path(
+        self,
+        waypoints,
+        *,
+        duration_s: float = 0.0,
+        speed_scale: float = 1.0,
+        max_linear_velocity: float = 0.05,
+        max_acceleration: float = 0.35,
+        max_angular_velocity: float = 0.5,
+        use_impedance: bool = True,
+        stiffness: Optional[list[float]] = None,
+        timeout_s: float = 120.0,
+    ) -> MoveRtCartesianPath.Response | None:
+        if not self._connected:
+            logger.error("Not connected to xCore services")
+            return None
+        req = MoveRtCartesianPath.Request()
+        req.waypoints = list(waypoints)
+        req.duration_s = float(duration_s)
+        req.speed_scale = float(speed_scale)
+        req.max_linear_velocity = float(max_linear_velocity)
+        req.max_acceleration = float(max_acceleration)
+        req.max_angular_velocity = float(max_angular_velocity)
+        req.use_impedance = bool(use_impedance)
+        req.stiffness = list(stiffness or []) if use_impedance else []
+
+        future = self._move_rt_cartesian_path_cli.call_async(req)
+        rclpy.spin_until_future_complete(self._node, future, timeout_sec=timeout_s)
+        resp = future.result()
+        if resp is None:
+            logger.error("MoveRtCartesianPath timed out")
+            return None
+        if not resp.success:
+            logger.error("MoveRtCartesianPath failed: %s", resp.message)
+        return resp
 
     def verify_arrival(
         self,

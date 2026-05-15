@@ -1,0 +1,11 @@
+string phase_name
+---
+bool success
+string message
+int32 executed_waypoints
+float64 elapsed_s
+---
+string current_phase
+float32 progress
+int32 waypoint_index
+int32 waypoint_count

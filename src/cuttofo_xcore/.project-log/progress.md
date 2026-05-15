@@ -1,5 +1,160 @@
 # Progress Log
 
+## 2026-05-15 Local Time
+
+- Objective: Refactor Phase2 into the new long-lived perception + phase-manager framework without changing core business motion logic.
+- Work completed:
+  - Added `PHASE_REFACTOR_PLAN.md` as the implementation plan for robust tofu perception and multi-phase orchestration.
+  - Extended `TofuState.msg` with health fields: `HEALTH_TRACKING`, `HEALTH_STALE`, `HEALTH_LOST`, `health_state`, `last_update_age`, `stable_frames`, `source_status`, `lost_reason`.
+  - Updated `tofu_state_node.py` to keep publishing continuous health state while preserving existing geometry computation logic.
+  - Updated `tofu_visualizer_node.py` to distinguish tracking/stale/lost states and dim stale markers instead of treating all invalid states the same.
+  - Added `phase_manager_node.py` as the new top-level phase state-machine shell.
+  - Migrated Phase2 execution trigger into `phase_manager_node`: it now waits for valid `/tofu_state`, sends `MoveToPreparePose` action goals, publishes `/cutting_start` on success, and advances to `PHASE_3_FIRST_CUT`.
+  - Kept `knife_prepare_action_server.py` as the Phase2 business action executor, including multi-candidate IK and cut-preview scoring.
+  - Updated `cuttofu_phase2.launch.py` to start `phase_manager_node`, pass Phase2 parameters, and disable legacy `tofu_cut_coordinator_node` by default via `enable_legacy_coordinator:=false`.
+  - Updated `viz_display.launch.py` to start `phase_manager_node` for status visibility with `auto_advance` disabled to avoid accidental motion during visualization-only launches.
+  - Added phase-related config under `cuttofo_config.yaml:phases`.
+- Business logic impact:
+  - Main Phase2 control path is now: perception publishes `/tofu_state` -> `phase_manager_node` gates on valid tofu state -> `MoveToPreparePose` action -> `knife_prepare_action_server` executes Phase2 -> phase manager publishes `/cutting_start` and advances state.
+  - Perception is treated as a long-lived service; health labels do not stop detection.
+  - Phase3/4/5 are represented as states but their business action handlers are not implemented yet.
+- Problems encountered:
+  - `cuttofo_lbot_interfaces` is also present in the installed underlay; colcon warns about overriding it.
+  - Existing worktree contains unrelated user/calibration/log changes; they were not modified or reverted.
+- Resolution:
+  - Rebuilt `cuttofo_lbot_interfaces` and `cuttofo_xcore`; build succeeded despite override warning.
+  - Left unrelated worktree changes untouched.
+- Verification:
+  - `python3 -m py_compile` passed for modified Python files and launch files.
+  - `colcon build --packages-select cuttofo_lbot_interfaces cuttofo_xcore` passed.
+  - `colcon build --packages-select cuttofo_xcore` passed after Phase2 manager updates.
+- Files changed:
+  - `src/cuttofo_lbot_interfaces/msg/TofuState.msg`
+  - `src/cuttofo_xcore/PHASE_REFACTOR_PLAN.md`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_visualizer_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`
+  - `src/cuttofo_xcore/setup.py`
+- Next steps:
+  1. Test Phase2 through `phase_manager_node` with `start_phase:=PHASE_2_MOVE_TO_PREPARE`.
+  2. Implement Phase3/4/5 action handlers and connect them to `phase_manager_node`.
+  3. Refine tofu health recovery thresholds based on real occlusion/move/remove tests.
+
+## 2026-05-15 Local Time (Phase Full-Chain Review Fixes)
+
+- Objective: Fix confirmed issues found during Phase2-5 full-chain review.
+- Work completed:
+  - Cleaned Phase5 config: kept only `reuse_phase: phase3_first_cut` plus RT override fields, removed ignored duplicate cut parameters.
+  - Implemented saw drag waypoint generation in `cut_trajectory.py`: `cut_drag_mode=saw` now inserts intermediate cut waypoints with base-X sinusoidal oscillation.
+  - Fixed `ExecuteKnifeCut` feedback: `waypoint_count` and `waypoint_index` now report actual generated waypoint counts before/after execution.
+  - Removed unused `/tofu_state` subscription and unused stored tofu state from `knife_cut_action_server.py`.
+  - Removed `phase_manager_node` self-subscription to `/cutting_start`; Phase2 success still publishes `/cutting_start` for external observation, but no longer feeds back into the same node.
+  - Removed Phase4 dummy cut-config use: Phase4 now extracts only RT parameters and uses dedicated return-to-prepare waypoint generation.
+- Business logic impact:
+  - Phase5 configuration is now unambiguous: while `reuse_phase` is set, all cut geometry comes from Phase3.
+  - `cut_drag_mode=saw` now has runtime effect instead of being a dead config field.
+  - Phase status/debug feedback now reports real waypoint totals.
+  - PhaseManager no longer relies on a redundant `/cutting_start` self-loop.
+- Verification:
+  - `python3 -m py_compile` passed for `phase_manager_node.py`, `knife_cut_action_server.py`, `cut_trajectory.py`, and both launch files.
+  - YAML/config assertions passed: `phase3_first_cut.step_z > 0`, `phase5_second_cut.reuse_phase == "phase3_first_cut"`, and no duplicate `cycles` key remains under Phase5.
+  - Lightweight trajectory assertion passed: Phase3 saw-drag config generates 12 waypoints for one cycle with 2 oscillation cycles.
+- Files changed:
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/cuttofo_xcore/cut_trajectory.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+- Next steps:
+  1. Build interfaces and package to regenerate `ExecuteKnifeCut` bindings.
+  2. Test full Phase2→3→4→5 chain on hardware.
+  3. Tune saw drag amplitude/count and RT velocity/acceleration from real cut behavior.
+
+## 2026-05-15 Local Time (Phase4/Phase3 step_z Correction)
+
+- Objective: Clarify Phase3 step direction (right-arm base +Z = "right"), implement Phase4 test logic as return-to-prepare, fix Phase5 to reuse Phase3 config.
+- Work completed:
+  - Corrected `phase3_first_cut.step_z` from `-0.015` to `+0.015`. Right-arm base +Z points right; cutting left-to-right means each pass steps along +Z. Comment updated to: "Right-arm left-to-right cutting uses +Z."
+  - Added `cutting.phase4_return_to_prepare` section: Phase4 test logic reads `source_phase` (phase3_first_cut), `cycles`, `step_x/y/z`, computes `return_offset = -(cycles-1) * [step_x, step_y, step_z]` in base frame, issues a single-waypoint RT move to return knife to Phase2 prepare anchor. Prefers RT position mode (free-space travel, not cutting contact).
+  - Added `reuse_phase: phase3_first_cut` to `phase5_second_cut`: Phase5 action server checks this field and merges all cut parameters from Phase3, overriding only RT-mode preference fields. Phase5 now truly reuses Phase3 logic without duplicating parameters.
+  - Updated `knife_cut_action_server.py`: added `PHASE_4_ROTATE_TOFU` goal handling; added `_phase4_waypoints()` method; Phase5 reuse logic in `_current_phase_cfg()`.
+  - Updated `phase_manager_node.py`: Phase4 no longer waits for `/tofu_rotated`. Instead, `_tick_phase4_return()` sends an `ExecuteKnifeCut` goal with `phase_name=PHASE_4_ROTATE_TOFU`; on success, `tofu_rotated` flag is set and transition advances to Phase5.
+  - Updated both launch files to pass `phase4_name: phase4_return_to_prepare` to `knife_cut_action_server`.
+- Business logic impact:
+  - Phase3 final anchor = Phase2 prepare + (cycles-1) * [step_x, step_y, step_z] in base frame.
+  - With cycles=3, step_z=+0.015: Phase3 final position = Phase2 prepare + [0, 0, +0.030] (30mm right of prepare).
+  - Phase4 return offset = -(3-1) * [0, 0, +0.015] = [0, 0, -0.030] (30mm left, back to prepare).
+  - Phase5 reuse means no parameter duplication; changing Phase3 step/cut params automatically propagates to Phase5.
+- Verification:
+  - `python3 -m py_compile` passed for all modified Python files.
+  - `yaml.safe_load` passed with assertions: `phase3_first_cut.step_z > 0`, `phase5_second_cut.reuse_phase == "phase3_first_cut"`.
+- Files changed:
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`
+- Next steps:
+  1. Build `cuttofo_lbot_interfaces` to generate `ExecuteKnifeCut` Python bindings.
+  2. Test Phase3 with real hardware: verify +Z step direction matches actual tofu cutting direction.
+  3. Test Phase4 return-to-prepare: verify knife returns to Phase2 prepare position after Phase3.
+  4. Test Phase5 reuse: verify Phase5 cuts using Phase3 parameters after Phase4 return.
+  5. When real tofu rotation method is determined, replace Phase4 placeholder with actual rotation action.
+
+## 2026-05-15 Local Time (Phase3/5 Implementation)
+
+- Objective: Fully implement Phase3 and Phase5 execution — RT Cartesian impedance cutting with position-mode fallback, per-phase config, phase-manager state transitions.
+- Work completed:
+  - Added `ExecuteKnifeCut.action` interface (cuttofo_lbot_interfaces/action/ExecuteKnifeCut.action): Goal=phase_name, Result=success/message/executed_waypoints/elapsed_s, Feedback=current_phase/progress/waypoint_index/waypoint_count.
+  - Added `cut_trajectory.py`: pure waypoint generation from anchor pose + phase config. Exports `CutTrajectoryConfig` dataclass, `build_cut_waypoints()`, `pose6_to_matrix16()`, `matrix16_to_pose()`, `matrix16_to_pose6()`, `flange_z_unit_in_base()`. Computes press/cut/retract/step waypoints per cycle respecting step-axis mutual-exclusion rule.
+  - Added `knife_cut_action_server.py`: ROS2 action server on `/execute_knife_cut`. Reads current flange pose via `XcoreArmAdapter.get_flange_pose()`, builds waypoints from phase config, calls `MoveRtCartesianPath` service. Attempts RT impedance first; if failed, retries with RT position mode (`prefer_rt_impedance` / `fallback_to_rt_position` from config). Terminates with `succeed()` on success, `abort()` on all failures.
+  - Extended `XcoreArmAdapter`: added `get_flange_pose()` returning raw flange (position + euler, not TCP-offset compensated) and `move_rt_cartesian_path()` wrapping the `/arm_*/robot/move_rt_cartesian_path` service with full `MoveRtCartesianPath.Request` field support including `use_impedance` and `stiffness`.
+  - Rewrote `phase_manager_node.py`: full 5-phase state machine. Phase2 result callback auto-advances to Phase3. Phase3 result callback advances to Phase4. Phase4 waits for `/tofu_rotated` boolean signal then advances to Phase5. Phase5 result callback advances to DONE. Phase3 and Phase5 use `cut_goal_active` flag (not `phase2_goal_active`) to prevent re-entrant goal sending. Phase3/5 `can_enter` returns False to block auto-advance; transitions driven only by action result callbacks.
+  - Refactored `cuttofo_config.yaml`: `cutting` key split into `phase2_prepare`, `phase3_first_cut`, `phase5_second_cut`. Each parameter annotated with description, unit, and which motion segment it affects. Phase3/5 entries include RT mode preference, stiffness, all cut/timing/step parameters.
+  - Updated `cuttofu_phase2.launch.py`: now starts `knife_cut_action_server` node alongside `phase_manager_node`. All Phase2 parameters read from `cutting.phase2_prepare` path. `enable_legacy_coordinator` defaults false.
+  - Updated `viz_display.launch.py`: starts `knife_cut_action_server` and `phase_manager_node` so full demo pipeline is launchable from either entry point. Phase-manager auto_advance=false here for safety during viz-only runs.
+  - Updated `cuttofo_xcore/setup.py`: added `knife_cut_action_server` console script entry point.
+  - Updated `cuttofo_xcore/package.xml`: added `build_depend>cuttofo_lbot_interfaces`.
+  - Updated `cuttofo_lbot_interfaces/CMakeLists.txt`: registered `ExecuteKnifeCut.action`.
+- Business logic impact:
+  - Phase3 (PHASE_3_FIRST_CUT): action server reads flange pose → builds cut waypoints from `phase3_first_cut` config → RT impedance first, RT position fallback → on success advances to Phase4.
+  - Phase5 (PHASE_5_SECOND_CUT): same pattern from `phase5_second_cut` config → on success advances to DONE.
+  - Phase4 (PHASE_4_ROTATE_TOFU): placeholder — listens for `/tofu_rotated` boolean on `/tofu_rotated` topic. No actual rotation motion implemented yet.
+  - Phase1 (PHASE_1_GRAB_KNIFE): unchanged — waits for `/knife_grabbed` signal.
+- Problems encountered:
+  - Old `phase_manager_node.py` had no Phase3/5 handlers — completely rewritten.
+  - Phase3/5 must not auto-advance from `_advance_if_ready()` before action result callback fires — `can_enter` set to `False` for both phases; transitions driven by result callbacks only.
+  - Old `knife_cut_action_server` anchor matrix used identity rotation (丢朝向) — patched to use actual flange position + euler from `get_flange_pose()`.
+  - `_anchor_pose` method was unused and returned Pose with zero orientation — removed to eliminate dead code and avoid confusion.
+- Resolution:
+  - Phase3/5 action链路 fully wired: `phase_manager_node` sends `ExecuteKnifeCut` goal → `knife_cut_action_server` executes `MoveRtCartesianPath` → result callback advances state.
+  - Phase4 placeholder with manual `/tofu_rotated` signal allows end-to-end flow without blocking.
+- Verification:
+  - `python3 -m py_compile` passed for all new and modified Python files: `phase_manager_node.py`, `knife_cut_action_server.py`, `cut_trajectory.py`, `xcore_arm_adapter.py`, both launch files.
+  - `yaml.safe_load(cuttofo_config.yaml)` passed.
+- Files changed:
+  - `src/cuttofo_lbot_interfaces/action/ExecuteKnifeCut.action` (new)
+  - `src/cuttofo_lbot_interfaces/CMakeLists.txt`
+  - `src/cuttofo_lbot_interfaces/package.xml`
+  - `src/cuttofo_xcore/cuttofo_xcore/cut_trajectory.py` (new)
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py` (new)
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py` (rewritten)
+  - `src/cuttofo_xcore/cuttofo_xcore/xcore_arm_adapter.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`
+  - `src/cuttofo_xcore/setup.py`
+  - `src/cuttofo_xcore/package.xml`
+- Next steps:
+  1. Implement Phase4 rotation action (currently placeholder waiting for `/tofu_rotated`; needs real motion or a vision-based detection of tofu rotation completion).
+  2. Build and deploy `cuttofo_lbot_interfaces` to generate `ExecuteKnifeCut` Python bindings before runtime.
+  3. Test full Phase3 execution: verify RT impedance path executes, verify fallback to RT position on failure, verify phase manager advances to Phase4 on success.
+  4. Test Phase5 execution similarly after Phase4 rotation.
+  5. Tune Phase3/5 cut parameters in `cuttofo_config.yaml` based on real tofu cutting tests.
+
 ## 2026-05-06 Local Time
 
 - Objective: Record current working state; understand existing perception pipeline for arm grasping task
@@ -2511,3 +2666,25 @@ py_compile 所有修改文件 ✅
   2. 评估 Z 偏移残余是否来自标定误差
   3. TCP 标定
   4. 端到端测试
+
+## 2026-05-14 Local Time（续）
+
+- Objective: 修复 GUI 灵巧手控制反问题和 CAN 初始化失败问题
+- Work completed:
+  1. **Open/Close 手指映射修复**
+     - 根因：GUI 代码 Open 发 `[0]*dof`，Close 发 `[100]*dof`；实测 linkerbot-py 中 0=握紧，100=张开，语义完全相反
+     - 修复：`_hand_open` → `[100.0]*dof`，`_hand_close` → `[0.0]*dof`
+  2. **CAN 接口自动提权优化**
+     - 根因：原代码只调 `pkexec bash -c ...`，GUI（Tk / 非 polkit agent）环境下弹出密码框可能失败
+     - 修复：三段 fallback 策略：
+       - ① 直接执行（适合 root / CAP_NET_ADMIN）
+       - ② `sudo -n ...`（适合 sudo 缓存 / 免密配置）
+       - ③ `pkexec env DISPLAY=... XAUTHORITY=... bash -lc ...`（带图形环境变量）
+     - 失败提示改为完整 `sudo` 手动命令，便于拷贝执行
+- Files changed:
+  - `src/gui/pages/arm_hand.py`: Open/Close 角度值互换
+  - `src/gui/services/hand/control.py`: CAN 初始化三段 fallback + 失败提示优化
+- Next steps:
+  1. 实机测试手 Open/Close
+  2. 评估 CAN 自动 up 是否修复
+  3. 若仍失败则配置 systemd can0 预启动或 sudo 免密规则

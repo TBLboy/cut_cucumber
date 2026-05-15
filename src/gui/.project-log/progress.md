@@ -443,3 +443,19 @@
 - Behavior now matches cuttofo_calibration: Drag ON → must hold physical end-effector button → dragging enabled
 - Verification: `python3 -m py_compile` on `pages/arm_hand.py` — pass
 - Files changed: `src/gui/pages/arm_hand.py` (lines 875-880)
+
+## 2026-05-14 Local Time
+
+- Objective: Fix hand Open/Close inversion and CAN initialization failure in GUI
+- Bug 1 — Open/Close finger command inverted:
+  - Root cause: GUI sent Open → `[0]*dof`, Close → `[100]*dof`; linkerbot-py maps 0=grasp, 100=open
+  - Fix: Swapped values — Open → `[100.0]*dof`, Close → `[0.0]*dof`
+- Bug 2 — CAN auto-setup failed with `pkexec cancelled or wrong password`:
+  - Root cause: Only attempted `pkexec bash -c ...`; Tk environment may lack polkit agent / DISPLAY
+  - Fix: Three-tier fallback: ① direct execution (root/CAP_NET_ADMIN), ② `sudo -n ...` (cached credentials), ③ `pkexec env DISPLAY=... XAUTHORITY=... bash -lc ...` (with display env vars)
+  - Error message now includes full `sudo` command for manual copy-paste
+- Files changed:
+  - `src/gui/pages/arm_hand.py`: Open/Close angle values swapped
+  - `src/gui/services/hand/control.py`: CAN init fallback logic + env propagation
+- Verification: `python3 -m py_compile` on both files — pass
+- Next steps: Real-test hand Open/Close + CAN auto-up in GUI
