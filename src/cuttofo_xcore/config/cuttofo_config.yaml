@@ -68,7 +68,7 @@ cutting:
   # Phase2: move knife to the pre-cut prepare pose.
   phase2_prepare:
     # Knife plane tilt angle in degrees when edge_align=false.
-    plane_angle_deg: 150.0
+    plane_angle_deg: 90.0
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: false
     # Horizontal offset from tofu reference corner toward arm side, in meters.

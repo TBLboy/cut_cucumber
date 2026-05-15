@@ -438,7 +438,7 @@ def generate_launch_description() -> LaunchDescription:
                              description='false=virtual hand (open), true=subscribe to /hand/joint_states'),
 
         # Vision pipeline
-        DeclareLaunchArgument('enable_vision', default_value='false',
+        DeclareLaunchArgument('enable_vision', default_value='true',
                               description='Enable SAM3 + pose_estimator + tofu_state pipeline'),
         DeclareLaunchArgument('text_prompt',
                              default_value=_load_cuttofo_config().get("vision", {}).get("class_filter", "豆腐"),

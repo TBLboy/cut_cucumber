@@ -2,52 +2,63 @@
 
 ## Last Updated
 
-- 2026-05-15 Local Time (after full-chain review fixes)
+- 2026-05-15 Local Time (after Phase2 printf-style logger bugs fixed)
 
 ## Current Objective
 
-- Full-chain Phase2-5 review fixes: remove misleading config, implement saw drag waypoints, fix action feedback, and clean redundant subscriptions.
+- Get Phase2 execution working: arm should move to prepare pose after tofu is detected.
+- Phase manager sends goal → knife_prepare_action_server executes → arm moves.
 
-## Completed This Session
+## Bugs Found and Fixed
 
-- Corrected `phase3_first_cut.step_z` from `-0.015` to `+0.015` (right-arm cutting left-to-right uses base +Z).
-- Implemented Phase4 test logic: reads Phase3 `cycles` and `step_x/y/z`, computes inverse offset, returns knife to Phase2 prepare anchor via RT position mode.
-- Added `reuse_phase: phase3_first_cut` to `phase5_second_cut` so Phase5 reuses Phase3 cut parameters without duplication.
-- Phase4 no longer waits for `/tofu_rotated`; it is now an active return-to-prepare motion that auto-advances to Phase5.
-- PhaseManager Phase4 callback sets `tofu_rotated=True` on success then advances to Phase5.
-- Cleaned Phase5 config so ignored duplicate cut fields are removed while `reuse_phase` is active.
-- Implemented saw drag waypoint generation for `cut_drag_mode=saw`.
-- Fixed `ExecuteKnifeCut` feedback to publish real `waypoint_count` and completion `waypoint_index`.
-- Removed unused `/tofu_state` subscription from `knife_cut_action_server.py`.
-- Removed redundant `/cutting_start` self-subscription from `phase_manager_node.py`.
+### Bug 1: `cuttofu_phase2.launch.py` missing visualization infrastructure
+- No `robot_state_publisher` → RobotModel empty
+- No `viz_hand_joint_bridge` → `/joint_states_full` missing
+- No `world_display` → `world` TF chain broken
+- RViz launched without `-d` config → blank window
+- Fix: added `_viz_setup` OpaqueFunction with all viz nodes; fixed RViz args
+
+### Bug 2: `viz_display.launch.py` `enable_vision` default was `false`
+- Fix: reverted to `true`
+
+### Bug 3: `knife_prepare_action_server.py` printf-style logger calls
+- ROS2 Humble logger does NOT support printf-style formatting (multiple args to info/error/warning)
+- 4 occurrences caused `TypeError: RcutilsLogger.info() takes 2 positional arguments but 6 were given`
+- Fix: converted all to f-strings
+- Files: `knife_prepare_action_server.py` lines 240-246, 285-291, 303-308, 317-322
+
+### Bug 4: Exception handler used `exc_info=True`
+- ROS2 Humble logger does NOT support `exc_info=True`
+- Fix: removed `exc_info=True`, use `traceback.format_exc()` instead
 
 ## Files Changed
 
-- `src/cuttofo_xcore/config/cuttofo_config.yaml`
-- `src/cuttofo_xcore/cuttofo_xcore/cut_trajectory.py`
-- `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
-- `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
 - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
 - `src/cuttofo_xcore/launch/viz_display.launch.py`
+- `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+- `src/cuttofo_xcore/README_PHASE_FRAMEWORK.md`
 
-## Current State
+## Phase2 Monitoring Commands
 
-- Phase3: implemented; step along base +Z.
-- Phase4: implemented as return-to-prepare; reads Phase3 cycles/step to compute return offset.
-- Phase5: reuses Phase3 cut parameters via `reuse_phase` field; duplicate ignored fields removed from config.
-- Saw drag mode now inserts intermediate oscillation waypoints instead of being ignored.
-- Phase1, Phase2: unchanged.
+Monitor what Phase2 is doing in real-time:
 
-## Verification
+```bash
+# 阶段状态（当前在哪个阶段）
+ros2 topic echo /phase_state
 
-- `python3 -m py_compile` passed.
-- `yaml.safe_load` with assertions: `phase3_first_cut.step_z > 0`, `phase5_second_cut.reuse_phase == "phase3_first_cut"`.
-- Lightweight trajectory assertion passed: Phase3 saw-drag single-cycle path generates 12 waypoints.
+# 阶段详情（tofu_valid / prepare_done / error_reason）
+ros2 topic echo /phase_status
+
+# knife_prepare_action_server 执行回调的进度反馈
+# 阶段：connecting → waiting_tofu → computing_ik → previewing_cut → moving → verifying
+ros2 topic echo /move_to_prepare_pose/_action/feedback
+
+# 如果 phase manager 进了 ERROR，看具体原因
+ros2 topic echo /phase_status | grep error
+```
 
 ## Next Steps
 
-1. Build `cuttofo_lbot_interfaces` to generate `ExecuteKnifeCut` Python bindings.
-2. Test Phase3 with real hardware: verify +Z step direction matches cutting direction.
-3. Test Phase4 return-to-prepare: verify knife returns to Phase2 prepare after Phase3.
-4. Test Phase5 reuse: verify Phase5 uses Phase3 parameters after Phase4 return.
-5. When real tofu rotation method is determined, replace Phase4 placeholder with actual rotation action.
+1. Rebuild and rerun Phase2: `colcon build --packages-select cuttofo_xcore && ros2 launch cuttofo_xcore cuttofu_phase2.launch.py start_phase:=PHASE_2_MOVE_TO_PREPARE enable_rviz:=true`
+2. Confirm arm moves to prepare pose
+3. If still fails, check terminal output for new exception

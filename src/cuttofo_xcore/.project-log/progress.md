@@ -98,11 +98,41 @@
   - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
   - `src/cuttofo_xcore/launch/viz_display.launch.py`
 - Next steps:
-  1. Build `cuttofo_lbot_interfaces` to generate `ExecuteKnifeCut` Python bindings.
-  2. Test Phase3 with real hardware: verify +Z step direction matches actual tofu cutting direction.
-  3. Test Phase4 return-to-prepare: verify knife returns to Phase2 prepare position after Phase3.
-  4. Test Phase5 reuse: verify Phase5 cuts using Phase3 parameters after Phase4 return.
-  5. When real tofu rotation method is determined, replace Phase4 placeholder with actual rotation action.
+   1. Build `cuttofo_lbot_interfaces` to generate `ExecuteKnifeCut` Python bindings.
+   2. Test Phase3 with real hardware: verify +Z step direction matches cutting direction.
+   3. Test Phase4 return-to-prepare: verify knife returns to Phase2 prepare after Phase3.
+   4. Test Phase5 reuse: verify Phase5 uses Phase3 parameters after Phase4 return.
+   5. When real tofu rotation method is determined, replace Phase4 placeholder with actual rotation action.
+
+## 2026-05-15 Local Time (Visualization & Launch Fix)
+
+- Objective: Fix RViz showing nothing in Phase2 launch. Separate viz_display into pure-display, merge visualization infrastructure into cuttofu_phase2.
+- Problems discovered during testing:
+  - **`cuttofu_phase2.launch.py` had NO visualization infrastructure**: missing `robot_state_publisher` (no `/robot_description` → RViz RobotModel empty), missing `viz_hand_joint_bridge` (no `/joint_states_full` → no arm joint data), missing `world_display→world` static TF, and RViz launched without `-d` config file (blank window).
+  - **`viz_display.launch.py` `enable_vision` default changed to `false`** during refactoring, causing tofu markers to be empty when user ran `viz_display.launch.py enable_realsense:=true` without also passing `enable_vision:=true`.
+  - Business nodes (`phase_manager_node`, `knife_cut_action_server`) were correctly removed from `viz_display.launch.py` — this is correct behavior.
+- Work completed:
+  - Rewrote `README_PHASE_FRAMEWORK.md` in Chinese: full demo startup flow, single-phase test, pure visualization, debug commands.
+  - Simplified `viz_display.launch.py` as pure display entry: removed `phase_manager_node`, `knife_cut_action_server`, `start_phase`/`manual_phase_override`/`manual_jump_phase`/`auto_advance` launch args. (Later reverted `enable_vision` default back to `true` per user feedback).
+- Pending fixes:
+  - Add `robot_state_publisher`, `viz_hand_joint_bridge`, `world_display` TF, and `-d dual_display.rviz` to `cuttofu_phase2.launch.py`.
+  - Revert `enable_vision` default to `true` in `viz_display.launch.py`.
+- Files changed:
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/README_PHASE_FRAMEWORK.md`
+- Fix execution:
+  - Added `_viz_setup` OpaqueFunction to `cuttofu_phase2.launch.py`: builds robot_description from xacro, adds `robot_state_publisher`, `viz_hand_joint_bridge`, `world_display` TF, and `world→camera_link` TF for point cloud alignment.
+  - Added 14 visualization launch arguments to `cuttofu_phase2.launch.py` (arm positions, world rotation, joint topics, hand mode, hand mount).
+  - Fixed RViz in `cuttofu_phase2.launch.py`: now loads `dual_display.rviz` config with `-f world_display` fixed frame.
+  - Reverted `viz_display.launch.py` `enable_vision` default from `false` to `true`.
+  - Discovered `ExecuteKnifeCut` action Python bindings missing: `cuttofo_lbot_interfaces` was never rebuilt after `ExecuteKnifeCut.action` was added → `phase_manager_node` and `knife_cut_action_server` crash on import.
+  - Symptom: `ros2 node list` showed no `phase_manager_node` or `knife_cut_action_server`, RViz blank despite `/tofu_state` valid.
+  - Resolution: rebuild `cuttofo_lbot_interfaces` to generate `ExecuteKnifeCut` Python bindings.
+
+## 2026-05-15 Local Time (Phase3/5 Implementation)
+
+(continues with the existing next entry...)
 
 ## 2026-05-15 Local Time (Phase3/5 Implementation)
 

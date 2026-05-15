@@ -11,7 +11,7 @@
 ```bash
 source install/setup.bash
 ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
-  arm_r_robot_ip:=192.168.2.161 \
+  arm_r_robot_ip:=192.168.2.161 arm_l_robot_ip:=192.168.2.160 \
   enable_internal_hand:=false
 ```
 
@@ -83,8 +83,8 @@ ros2 launch cuttofo_xcore viz_display.launch.py enable_realsense:=true
 - 显示双臂模型
 - 显示虚拟手
 - 显示 RealSense 点云
-- 默认只做机器人和点云展示，不做动作控制
-- 如果要显示 tofu 几何 marker，单独加 `enable_vision:=true`
+- 显示 tofu 几何 marker
+- 只做展示，不做动作控制
 
 ### 只看机器人，不开视觉链路
 

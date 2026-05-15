@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import traceback
 
 import numpy as np
 from rclpy.node import Node
@@ -118,6 +119,17 @@ class KnifePrepareActionServer(Node):
         return self._arm
 
     def _execute_callback(self, goal_handle):
+        try:
+            return self._execute_callback_impl(goal_handle)
+        except Exception as e:
+            self.get_logger().error(f"Unhandled exception in execute callback: {e}\n{traceback.format_exc()}")
+            result = MoveToPreparePose.Result()
+            result.success = False
+            result.message = f"Internal error: {e}"
+            goal_handle.abort()
+            return result
+
+    def _execute_callback_impl(self, goal_handle):
         goal = goal_handle.request
         feedback = MoveToPreparePose.Feedback()
         result = MoveToPreparePose.Result()
@@ -227,11 +239,7 @@ class KnifePrepareActionServer(Node):
             candidate_count=candidate_count,
         )
         self.get_logger().info(
-            "IK candidates: seeds=%d valid=%d rejected=%d duplicates=%d",
-            candidate_stats["seeds_tried"],
-            candidate_stats["valid_prepare_candidates"],
-            candidate_stats["rejected_pose"],
-            candidate_stats["duplicates"],
+            f"IK candidates: seeds={candidate_stats['seeds_tried']} valid={candidate_stats['valid_prepare_candidates']} rejected={candidate_stats['rejected_pose']} duplicates={candidate_stats['duplicates']}"
         )
 
         if not candidates:
@@ -272,11 +280,7 @@ class KnifePrepareActionServer(Node):
             evaluated.append({"q_prepare": q_prepare, "q_traj": rollout["q_traj"], "score": score})
 
         self.get_logger().info(
-            "Cut preview: candidates=%d failure=%d margin_reject=%d success=%d",
-            len(candidates),
-            preview_failures,
-            margin_rejects,
-            len(evaluated),
+            f"Cut preview: candidates={len(candidates)} failure={preview_failures} margin_reject={margin_rejects} success={len(evaluated)}"
         )
 
         if not evaluated:
@@ -290,10 +294,7 @@ class KnifePrepareActionServer(Node):
             joints = best["q_prepare"]
             score = best["score"]
             self.get_logger().info(
-                "Selected preview candidate: total=%.6f min_margin=%.2fdeg max_step=%.2fdeg",
-                score["total"],
-                score["min_margin_deg"],
-                score["max_step_deg"],
+                f"Selected preview candidate: total={score['total']:.6f} min_margin={score['min_margin_deg']:.2f}deg max_step={score['max_step_deg']:.2f}deg"
             )
 
         if fk_verify:
@@ -304,10 +305,7 @@ class KnifePrepareActionServer(Node):
                 fk_pos, fk_eul = fk_result
                 pos_err = np.linalg.norm(np.array(fk_pos) - target_pos) * 1000.0
                 logger.info(
-                    "FK verify: pos_err=%.2fmm, target_eul=%s, fk_eul=%s",
-                    pos_err,
-                    target_eul,
-                    fk_eul,
+                    f"FK verify: pos_err={pos_err:.2f}mm, target_eul={target_eul}, fk_eul={fk_eul}"
                 )
                 if pos_err > 5.0:
                     result.success = False
