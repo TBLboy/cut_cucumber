@@ -41,9 +41,8 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
             - extents_3d (np.ndarray): Sorted extents [major, mid, minor] in meters
             - angle_rad (float): Rotation angle in radians
     """
-    logger.warning(
-        "⚠️  Using PLACEHOLDER get_pose_from_mask implementation. "
-        "Replace with actual pose estimation for production use."
+    logger.debug(
+        "PLACEHOLDER get_pose_from_mask (replace with actual pose estimation for production)"
     )
 
     if mask is None or depth_image is None:

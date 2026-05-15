@@ -388,7 +388,7 @@ class PoseEstimatorNode(Node):
                 output_msg.objects.append(obj_with_pose)
 
                 self.pose_count += 1
-                self.get_logger().info(
+                self.get_logger().debug(
                     f"Estimated pose for object {obj.id}: "
                     f"pos=[{pose_base[0, 3]:.3f}, {pose_base[1, 3]:.3f}, {pose_base[2, 3]:.3f}], "
                     f"size=[{extents_3d[0]:.3f}, {extents_3d[1]:.3f}, {extents_3d[2]:.3f}]m"
@@ -401,7 +401,7 @@ class PoseEstimatorNode(Node):
         # Publish results
         if len(output_msg.objects) > 0:
             self.pose_pub.publish(output_msg)
-            self.get_logger().info(
+            self.get_logger().debug(
                 f"Published {len(output_msg.objects)} objects with poses "
                 f"(total: {self.pose_count})"
             )

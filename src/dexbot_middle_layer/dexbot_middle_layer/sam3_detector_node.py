@@ -288,7 +288,7 @@ class SAM3DetectorNode(Node):
 
             self.detection_count += 1
             if self.detection_count <= 3 or self.detection_count % 20 == 0:
-                self.get_logger().info(
+                self.get_logger().debug(
                     f"Detection #{self.detection_count}: Found {len(masks)} objects "
                     f'for prompt "{text_prompt}"'
                 )

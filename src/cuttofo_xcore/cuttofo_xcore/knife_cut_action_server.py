@@ -98,12 +98,7 @@ class KnifeCutActionServer(Node):
         target[7] += dy
         target[11] += dz
         self.get_logger().info(
-            "Phase4 return-to-prepare: source=%s cycles=%d offset=(%.4f, %.4f, %.4f)m",
-            source_phase,
-            cycles,
-            dx,
-            dy,
-            dz,
+            f"Phase4 return-to-prepare: source={source_phase} cycles={cycles} offset=({dx:.4f}, {dy:.4f}, {dz:.4f})m"
         )
         return [matrix16_to_pose(target)]
 
