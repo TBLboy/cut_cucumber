@@ -92,7 +92,7 @@ cutting:
     # Max wait time for prepare movement arrival check, in seconds.
     arrival_timeout_s: 10.0
 
-  # Phase3: first tofu cut. Executed by RT Cartesian path after Phase2 prepare pose.
+  # Phase3: first tofu cut. Per cycle: cut along flange_z/base_y, retract, step.
   phase3_first_cut:
     # Prefer RT Cartesian impedance mode for cutting precision/compliance.
     prefer_rt_impedance: true
@@ -104,38 +104,14 @@ cutting:
     cycles: 5
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
-    # Main cut displacement per cycle, in meters.
+    # Cut displacement per cycle, in meters.
     cut_move: 0.04
-    # Optional tangential drag along base X during the cut, in meters.
-    cut_drag_x: 0.0
-    # Drag shape during cut: linear or saw.
-    cut_drag_mode: saw
-    # Saw-drag oscillation amplitude, in meters.
-    cut_drag_osc: 0.001
-    # Saw-drag oscillation count inside one cut segment.
-    cut_drag_osc_cycles: 2
-    # Normal press distance along flange +Z before the main cut, in meters.
-    press_normal: 0.008
-    # Duration of normal press segment, in seconds.
-    press_normal_duration_s: 0.35
-    # Duration of normal retract segment, in seconds.
-    retract_normal_duration_s: 0.35
-    # Duration of main cut segment, in seconds.
-    cut_duration_s: 0.30
-    # Duration of return-to-anchor segment after retract, in seconds.
-    return_duration_s: 0.30
     # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
     step_y: 0.0
     # Per-cycle step along base Z after one cut, in meters. Right-arm left-to-right cutting uses +Z.
     step_z: 0.015
-    # Duration of per-cycle step segment, in seconds.
-    step_duration_s: 1.5
-    # Hold time between cycles, in seconds.
-    between_s: 0.0
-    # Hold time at final pose after this phase, in seconds.
-    end_hold_s: 2.0
     # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
     duration_s: 0.0
     # MoveRtCartesianPath speed scale used when duration_s=0.

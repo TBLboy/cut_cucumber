@@ -6,10 +6,6 @@ from dataclasses import dataclass
 from geometry_msgs.msg import Pose
 
 
-def lerp(a: float, b: float, t: float) -> float:
-    return a + (b - a) * t
-
-
 def rpy_to_rot(rx: float, ry: float, rz: float) -> list[list[float]]:
     cx, sx = math.cos(rx), math.sin(rx)
     cy, sy = math.cos(ry), math.sin(ry)
@@ -67,7 +63,6 @@ def matrix16_to_pose(mat16: list[float]) -> Pose:
     pose.position.y = float(pose6[1])
     pose.position.z = float(pose6[2])
     rx, ry, rz = pose6[3], pose6[4], pose6[5]
-    # Convert XYZ Euler to quaternion.
     cx, sx = math.cos(rx * 0.5), math.sin(rx * 0.5)
     cy, sy = math.cos(ry * 0.5), math.sin(ry * 0.5)
     cz, sz = math.cos(rz * 0.5), math.sin(rz * 0.5)
@@ -78,10 +73,6 @@ def matrix16_to_pose(mat16: list[float]) -> Pose:
     return pose
 
 
-def mat_xyz(mat16: list[float]) -> tuple[float, float, float]:
-    return (float(mat16[3]), float(mat16[7]), float(mat16[11]))
-
-
 def flange_z_unit_in_base(mat16: list[float]) -> tuple[float, float, float]:
     zx, zy, zz = float(mat16[2]), float(mat16[6]), float(mat16[10])
     ln = math.sqrt(zx * zx + zy * zy + zz * zz)
@@ -90,42 +81,14 @@ def flange_z_unit_in_base(mat16: list[float]) -> tuple[float, float, float]:
     return (zx / ln, zy / ln, zz / ln)
 
 
-def _drag_x_profile(
-    *,
-    x0: float,
-    x1: float,
-    t: float,
-    mode: str,
-    osc_amp_m: float,
-    osc_cycles: int,
-) -> float:
-    tt = max(0.0, min(1.0, float(t)))
-    if mode != "saw" or osc_amp_m <= 0.0 or osc_cycles <= 0:
-        return lerp(x0, x1, tt)
-    base = lerp(x0, x1, tt)
-    return base + float(osc_amp_m) * math.sin(2.0 * math.pi * float(osc_cycles) * tt)
-
-
 @dataclass(frozen=True)
 class CutTrajectoryConfig:
     cycles: int
     cut_direction: str
     cut_move_m: float
-    cut_drag_x_m: float
-    cut_drag_mode: str
-    cut_drag_osc_m: float
-    cut_drag_osc_cycles: int
-    press_normal_m: float
-    press_normal_duration_s: float
-    retract_normal_duration_s: float
-    cut_duration_s: float
-    return_duration_s: float
     step_x_m: float
     step_y_m: float
     step_z_m: float
-    step_duration_s: float
-    between_s: float
-    end_hold_s: float
     duration_s: float
     speed_scale: float
     max_linear_velocity: float
@@ -164,14 +127,7 @@ def build_cut_waypoints(anchor_pose16: list[float], cfg: CutTrajectoryConfig) ->
         anchor_i[7] = float(anchor_pose16[7]) + ci * delta[1]
         anchor_i[11] = float(anchor_pose16[11]) + ci * delta[2]
 
-        press = list(anchor_i)
-        if abs(cfg.press_normal_m) > 1e-12:
-            nx, ny, nz = flange_z_unit_in_base(anchor_i)
-            press[3] += nx * cfg.press_normal_m
-            press[7] += ny * cfg.press_normal_m
-            press[11] += nz * cfg.press_normal_m
-
-        cut = list(press)
+        cut = list(anchor_i)
         if cfg.cut_direction == "flange_z":
             nx, ny, nz = flange_z_unit_in_base(anchor_i)
             cut[3] += nx * cfg.cut_move_m
@@ -179,14 +135,8 @@ def build_cut_waypoints(anchor_pose16: list[float], cfg: CutTrajectoryConfig) ->
             cut[11] += nz * cfg.cut_move_m
         else:
             cut[7] += cfg.cut_move_m
-        cut[3] += cfg.cut_drag_x_m
 
-        retract = list(cut)
-        if abs(cfg.press_normal_m) > 1e-12:
-            nx, ny, nz = flange_z_unit_in_base(anchor_i)
-            retract[3] -= nx * cfg.press_normal_m
-            retract[7] -= ny * cfg.press_normal_m
-            retract[11] -= nz * cfg.press_normal_m
+        retract = list(anchor_i)
 
         next_anchor = list(base_rot)
         if ci + 1 < cfg.cycles:
@@ -196,26 +146,6 @@ def build_cut_waypoints(anchor_pose16: list[float], cfg: CutTrajectoryConfig) ->
         else:
             next_anchor = list(anchor_i)
 
-        cut_waypoints = []
-        cut_samples = max(1, int(cfg.cut_drag_osc_cycles) * 4)
-        if cfg.cut_drag_mode == "saw" and cfg.cut_drag_osc_m > 0.0 and cfg.cut_drag_osc_cycles > 0:
-            for si in range(1, cut_samples + 1):
-                t = si / cut_samples
-                sample = list(press)
-                sample[3] = _drag_x_profile(
-                    x0=float(press[3]),
-                    x1=float(cut[3]),
-                    t=t,
-                    mode=cfg.cut_drag_mode,
-                    osc_amp_m=cfg.cut_drag_osc_m,
-                    osc_cycles=cfg.cut_drag_osc_cycles,
-                )
-                sample[7] = lerp(float(press[7]), float(cut[7]), t)
-                sample[11] = lerp(float(press[11]), float(cut[11]), t)
-                cut_waypoints.append(sample)
-        else:
-            cut_waypoints.append(cut)
-
-        waypoints.extend([anchor_i, press, *cut_waypoints, retract, next_anchor])
+        waypoints.extend([cut, retract, next_anchor])
 
     return waypoints
