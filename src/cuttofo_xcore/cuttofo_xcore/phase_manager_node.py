@@ -10,6 +10,7 @@ from std_msgs.msg import Bool, String
 
 from cuttofo_lbot_interfaces.action import ExecuteKnifeCut, MoveToPreparePose
 from cuttofo_lbot_interfaces.msg import TofuState
+from cuttofo_xcore.config_loader import load_config
 
 
 PHASE_IDLE = "IDLE"
@@ -18,6 +19,8 @@ PHASE_2_MOVE_TO_PREPARE = "PHASE_2_MOVE_TO_PREPARE"
 PHASE_3_FIRST_CUT = "PHASE_3_FIRST_CUT"
 PHASE_4_ROTATE_TOFU = "PHASE_4_ROTATE_TOFU"
 PHASE_5_SECOND_CUT = "PHASE_5_SECOND_CUT"
+PHASE_6_ROTATE_TOFU = "PHASE_6_ROTATE_TOFU"
+PHASE_7_THIRD_CUT = "PHASE_7_THIRD_CUT"
 PHASE_DONE = "DONE"
 PHASE_ERROR = "ERROR"
 
@@ -31,8 +34,11 @@ class PhaseContext:
     knife_grabbed: bool = False
     tofu_rotated: bool = False
     prepare_done: bool = False
+    prepare_next_phase: str = PHASE_3_FIRST_CUT
     phase2_goal_active: bool = False
     cut_goal_active: bool = False
+    publish_cutting_start: bool = True
+    phase7_placeholder_logged: bool = False
     error_reason: str = ""
 
 
@@ -65,6 +71,7 @@ class PhaseManagerNode(Node):
         self.declare_parameter("phase2_timeout_s", 5.0)
 
         self._ctx = PhaseContext(current_phase=self.get_parameter("start_phase").value)
+        self._config = load_config()
         self._manual_override = bool(self.get_parameter("manual_phase_override").value)
         self._manual_jump_phase = str(self.get_parameter("manual_jump_phase").value)
         self._auto_advance = bool(self.get_parameter("auto_advance").value)
@@ -98,7 +105,7 @@ class PhaseManagerNode(Node):
             PHASE_2_MOVE_TO_PREPARE: PhaseHandler(
                 PHASE_2_MOVE_TO_PREPARE,
                 can_enter=lambda ctx: ctx.prepare_done,
-                next_phase=PHASE_3_FIRST_CUT,
+                next_phase=None,
             ),
             PHASE_3_FIRST_CUT: PhaseHandler(
                 PHASE_3_FIRST_CUT,
@@ -112,6 +119,16 @@ class PhaseManagerNode(Node):
             ),
             PHASE_5_SECOND_CUT: PhaseHandler(
                 PHASE_5_SECOND_CUT,
+                can_enter=lambda ctx: False,
+                next_phase=None,
+            ),
+            PHASE_6_ROTATE_TOFU: PhaseHandler(
+                PHASE_6_ROTATE_TOFU,
+                can_enter=lambda ctx: False,
+                next_phase=None,
+            ),
+            PHASE_7_THIRD_CUT: PhaseHandler(
+                PHASE_7_THIRD_CUT,
                 can_enter=lambda ctx: False,
                 next_phase=None,
             ),
@@ -151,6 +168,9 @@ class PhaseManagerNode(Node):
         if target == PHASE_2_MOVE_TO_PREPARE:
             self._ctx.prepare_done = False
             self._ctx.phase2_goal_active = False
+            if self._ctx.previous_phase not in (PHASE_4_ROTATE_TOFU, PHASE_6_ROTATE_TOFU):
+                self._ctx.prepare_next_phase = PHASE_3_FIRST_CUT
+                self._ctx.publish_cutting_start = True
         elif target == PHASE_3_FIRST_CUT:
             self._ctx.cut_goal_active = False
         elif target == PHASE_4_ROTATE_TOFU:
@@ -158,11 +178,23 @@ class PhaseManagerNode(Node):
             self._ctx.cut_goal_active = False
         elif target == PHASE_5_SECOND_CUT:
             self._ctx.cut_goal_active = False
+        elif target == PHASE_6_ROTATE_TOFU:
+            self._ctx.tofu_rotated = False
+            self._ctx.cut_goal_active = False
+        elif target == PHASE_7_THIRD_CUT:
+            self._ctx.cut_goal_active = False
+            self._ctx.phase7_placeholder_logged = False
         elif target == PHASE_DONE:
             self._ctx.cut_goal_active = False
             self._ctx.phase2_goal_active = False
 
-        if target in (PHASE_3_FIRST_CUT, PHASE_4_ROTATE_TOFU, PHASE_5_SECOND_CUT):
+        if target in (
+            PHASE_3_FIRST_CUT,
+            PHASE_4_ROTATE_TOFU,
+            PHASE_5_SECOND_CUT,
+            PHASE_6_ROTATE_TOFU,
+            PHASE_7_THIRD_CUT,
+        ):
             self.get_logger().info(f"Entered {target}; reason={reason}")
 
         self.get_logger().info(
@@ -187,6 +219,10 @@ class PhaseManagerNode(Node):
             self._tick_phase4_return()
         elif self._ctx.current_phase == PHASE_5_SECOND_CUT:
             self._tick_phase5_cut()
+        elif self._ctx.current_phase == PHASE_6_ROTATE_TOFU:
+            self._tick_phase6_return()
+        elif self._ctx.current_phase == PHASE_7_THIRD_CUT:
+            self._tick_phase7_placeholder()
 
     def _tick_phase2_prepare(self):
         if self._ctx.prepare_done or self._ctx.phase2_goal_active:
@@ -198,20 +234,41 @@ class PhaseManagerNode(Node):
             self.get_logger().debug("Phase2 waiting for /move_to_prepare_pose action server")
             return
 
+        prepare_cfg = self._prepare_cfg_for_current_step()
+
         goal_msg = MoveToPreparePose.Goal()
         goal_msg.use_vision = True
-        goal_msg.plane_angle_deg = float(self.get_parameter("plane_angle_deg").value)
-        goal_msg.edge_align = bool(self.get_parameter("edge_align").value)
-        goal_msg.offset_a = float(self.get_parameter("offset_a").value)
-        goal_msg.vertical_offset = float(self.get_parameter("vertical_offset").value)
+        goal_msg.plane_angle_deg = float(prepare_cfg.get("plane_angle_deg", self.get_parameter("plane_angle_deg").value))
+        goal_msg.edge_align = bool(prepare_cfg.get("edge_align", self.get_parameter("edge_align").value))
+        goal_msg.offset_a = float(prepare_cfg.get("offset_a", self.get_parameter("offset_a").value))
+        goal_msg.vertical_offset = float(prepare_cfg.get("vertical_offset", self.get_parameter("vertical_offset").value))
         goal_msg.timeout_s = float(self.get_parameter("phase2_timeout_s").value)
+        goal_msg.candidate_count = int(prepare_cfg.get("candidate_count", 0))
+        goal_msg.preview_steps = int(prepare_cfg.get("preview_steps", 0))
+        goal_msg.cut_depth = float(prepare_cfg.get("cut_depth", 0.0))
+        goal_msg.safety_margin_deg = float(prepare_cfg.get("safety_margin_deg", 0.0))
+        goal_msg.joint_speed = float(prepare_cfg.get("joint_speed", 0.0))
+        goal_msg.arrival_tolerance_deg = float(prepare_cfg.get("arrival_tolerance_deg", 0.0))
+        goal_msg.arrival_timeout_s = float(prepare_cfg.get("arrival_timeout_s", 0.0))
 
         self._ctx.phase2_goal_active = True
         self.get_logger().info(
-            f"Phase2 sending prepare goal: plane={goal_msg.plane_angle_deg:.1f} edge_align={goal_msg.edge_align} timeout={goal_msg.timeout_s:.1f}s"
+            f"Phase2 sending prepare goal: cfg={prepare_cfg.get('_name', 'phase2_prepare')} plane={goal_msg.plane_angle_deg:.1f} "
+            f"edge_align={goal_msg.edge_align} offset_a={goal_msg.offset_a:.3f} vertical_offset={goal_msg.vertical_offset:.3f} "
+            f"candidate_count={goal_msg.candidate_count} timeout={goal_msg.timeout_s:.1f}s"
         )
         future = self._prepare_client.send_goal_async(goal_msg, feedback_callback=self._phase2_feedback_callback)
         future.add_done_callback(self._phase2_goal_response_callback)
+
+    def _prepare_cfg_for_current_step(self) -> dict:
+        cutting = self._config.get("cutting", {})
+        if self._ctx.prepare_next_phase == PHASE_7_THIRD_CUT:
+            cfg = dict(cutting.get("phase6_prepare", cutting.get("phase2_prepare", {})))
+            cfg["_name"] = "phase6_prepare"
+            return cfg
+        cfg = dict(cutting.get("phase2_prepare", {}))
+        cfg["_name"] = "phase2_prepare"
+        return cfg
 
     def _tick_phase3_cut(self):
         if self._ctx.cut_goal_active:
@@ -240,6 +297,28 @@ class PhaseManagerNode(Node):
         self.get_logger().info("Phase5 sending cut goal")
         future = self._cut_client.send_goal_async(goal_msg, feedback_callback=self._phase5_feedback_callback)
         future.add_done_callback(self._phase5_goal_response_callback)
+
+    def _tick_phase6_return(self):
+        if self._ctx.cut_goal_active:
+            return
+        if not self._cut_client.wait_for_server(timeout_sec=0.0):
+            self.get_logger().debug("Phase6 waiting for /execute_knife_cut action server")
+            return
+
+        goal_msg = ExecuteKnifeCut.Goal()
+        goal_msg.phase_name = PHASE_6_ROTATE_TOFU
+        self._ctx.cut_goal_active = True
+        self.get_logger().info("Phase6 sending return-to-prepare goal")
+        future = self._cut_client.send_goal_async(goal_msg, feedback_callback=self._phase6_feedback_callback)
+        future.add_done_callback(self._phase6_goal_response_callback)
+
+    def _tick_phase7_placeholder(self):
+        if self._ctx.phase7_placeholder_logged:
+            return
+        self._ctx.phase7_placeholder_logged = True
+        self.get_logger().info(
+            "Phase7 placeholder reached; third-cut logic is intentionally not implemented yet"
+        )
 
     def _tick_phase4_return(self):
         if self._ctx.cut_goal_active:
@@ -277,6 +356,12 @@ class PhaseManagerNode(Node):
         fb = feedback_msg.feedback
         self.get_logger().debug(
             f"Phase4 feedback: {fb.current_phase} {fb.progress * 100.0:.0f}% waypoint={int(fb.waypoint_index)}/{int(fb.waypoint_count)}"
+        )
+
+    def _phase6_feedback_callback(self, feedback_msg):
+        fb = feedback_msg.feedback
+        self.get_logger().debug(
+            f"Phase6 feedback: {fb.current_phase} {fb.progress * 100.0:.0f}% waypoint={int(fb.waypoint_index)}/{int(fb.waypoint_count)}"
         )
 
     def _phase2_goal_response_callback(self, future):
@@ -343,6 +428,22 @@ class PhaseManagerNode(Node):
         result_future = goal_handle.get_result_async()
         result_future.add_done_callback(self._phase4_result_callback)
 
+    def _phase6_goal_response_callback(self, future):
+        try:
+            goal_handle = future.result()
+        except Exception as exc:
+            self._ctx.cut_goal_active = False
+            self._ctx.error_reason = f"phase6 goal send failed: {exc}"
+            self._set_phase(PHASE_ERROR, reason="phase6_goal_send_failed")
+            return
+        if goal_handle is None or not goal_handle.accepted:
+            self._ctx.cut_goal_active = False
+            self._ctx.error_reason = "phase6 goal rejected"
+            self._set_phase(PHASE_ERROR, reason="phase6_goal_rejected")
+            return
+        result_future = goal_handle.get_result_async()
+        result_future.add_done_callback(self._phase6_result_callback)
+
     def _phase2_result_callback(self, future):
         self._ctx.phase2_goal_active = False
         try:
@@ -357,7 +458,14 @@ class PhaseManagerNode(Node):
             return
         self._ctx.prepare_done = True
         self.get_logger().info(f"Phase2 prepare pose reached: {result.message}")
-        self._cutting_start_pub.publish(Bool(data=True))
+        next_phase = self._ctx.prepare_next_phase
+        if next_phase == PHASE_3_FIRST_CUT and self._ctx.publish_cutting_start:
+            self._cutting_start_pub.publish(Bool(data=True))
+        if next_phase == PHASE_5_SECOND_CUT:
+            self.get_logger().info("Phase2 re-prepare complete; proceeding to Phase5")
+        elif next_phase == PHASE_7_THIRD_CUT:
+            self.get_logger().info("Phase2 re-prepare complete; proceeding to Phase7 placeholder")
+        self._set_phase(next_phase, reason="phase2_done")
 
     def _phase3_result_callback(self, future):
         self._ctx.cut_goal_active = False
@@ -387,7 +495,7 @@ class PhaseManagerNode(Node):
             self._set_phase(PHASE_ERROR, reason="phase5_failed")
             return
         self.get_logger().info(f"Phase5 cut complete: {result.message}")
-        self._set_phase(PHASE_DONE, reason="phase5_done")
+        self._set_phase(PHASE_6_ROTATE_TOFU, reason="phase5_done")
 
     def _phase4_result_callback(self, future):
         self._ctx.cut_goal_active = False
@@ -403,7 +511,27 @@ class PhaseManagerNode(Node):
             return
         self._ctx.tofu_rotated = True
         self.get_logger().info(f"Phase4 return-to-prepare complete: {result.message}")
-        self._set_phase(PHASE_5_SECOND_CUT, reason="phase4_done")
+        self._ctx.prepare_next_phase = PHASE_5_SECOND_CUT
+        self._ctx.publish_cutting_start = False
+        self._set_phase(PHASE_2_MOVE_TO_PREPARE, reason="phase4_done_reprepare")
+
+    def _phase6_result_callback(self, future):
+        self._ctx.cut_goal_active = False
+        try:
+            result = future.result().result
+        except Exception as exc:
+            self._ctx.error_reason = f"phase6 result failed: {exc}"
+            self._set_phase(PHASE_ERROR, reason="phase6_result_failed")
+            return
+        if not result.success:
+            self._ctx.error_reason = f"phase6 failed: {result.message}"
+            self._set_phase(PHASE_ERROR, reason="phase6_failed")
+            return
+        self._ctx.tofu_rotated = True
+        self.get_logger().info(f"Phase6 return-to-prepare complete: {result.message}")
+        self._ctx.prepare_next_phase = PHASE_7_THIRD_CUT
+        self._ctx.publish_cutting_start = False
+        self._set_phase(PHASE_2_MOVE_TO_PREPARE, reason="phase6_done_reprepare")
 
     def _publish_state(self):
         if self._manual_override and self._manual_jump_phase != PHASE_IDLE:

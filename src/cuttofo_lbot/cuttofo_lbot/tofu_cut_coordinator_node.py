@@ -72,6 +72,13 @@ class TofuCutCoordinatorNode(Node):
         goal_msg.offset_a = self.get_parameter("offset_a").value
         goal_msg.vertical_offset = self.get_parameter("vertical_offset").value
         goal_msg.timeout_s = 5.0
+        goal_msg.candidate_count = 0
+        goal_msg.preview_steps = 0
+        goal_msg.cut_depth = 0.0
+        goal_msg.safety_margin_deg = 0.0
+        goal_msg.joint_speed = 0.0
+        goal_msg.arrival_tolerance_deg = 0.0
+        goal_msg.arrival_timeout_s = 0.0
 
         self._state = MOVING_TO_PREPARE
         self.get_logger().info("Sending move_to_prepare_pose goal")

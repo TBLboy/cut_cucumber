@@ -56,9 +56,9 @@ ros2 launch cuttofo_xcore viz_display.launch.py enable_realsense:=true
 
 
 # 测试target坐标
-x: 0.4994017153978348
-y: -0.3989669907093048
-z: 0.02044432435184717
+x: 0.5901781161626181
+y: -0.4020487638314565
+z: 0.05562729272060096
 
 
 
@@ -140,20 +140,13 @@ ros2 run cuttofo_xcore execute_prepare_pose \
 
 source install/setup.bash
 ros2 run cuttofo_xcore execute_prepare_pose \
-  --x 0.48370555837949114 \
-  --y -0.39990285158157346 \
-  --z 0.03267679723600547 \
+  --x 0.5901781161626181 \
+  --y -0.4020487638314565 \
+  --z 0.05562729272060096 \
   --plane-angle-deg 135 \
   --dry-run
 
 
-# phase2 全链路测试
-# 1
-cd /home/tbl/Project/dexbot_ros2_ws
-source install/setup.bash
 
-ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
-  arm_r_robot_ip:=192.168.2.161 \
-  enable_internal_hand:=false
-
-# 2
+touch /tmp/cuttofo_phase4_continue
+touch /tmp/cuttofo_phase6_continue

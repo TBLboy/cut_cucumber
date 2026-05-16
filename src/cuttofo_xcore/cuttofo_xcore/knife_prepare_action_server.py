@@ -25,6 +25,7 @@ from cuttofo_xcore.prepare_pose_selector import (
 from cuttofo_xcore.tofu_geometry import (
     build_target_rotation_from_constraints,
     build_rotation_with_edge_dir,
+    compute_tcp_target_from_corners,
     rotation_to_euler,
 )
 from cuttofo_xcore.config_loader import (
@@ -143,6 +144,21 @@ class KnifePrepareActionServer(Node):
         joint_speed = self.get_parameter("joint_speed").value
         fk_verify = self.get_parameter("fk_verify").value
 
+        if int(getattr(goal, "candidate_count", 0)) > 0:
+            candidate_count = int(goal.candidate_count)
+        if int(getattr(goal, "preview_steps", 0)) > 0:
+            preview_steps = int(goal.preview_steps)
+        if float(getattr(goal, "cut_depth", 0.0)) > 0.0:
+            cut_depth = float(goal.cut_depth)
+        if float(getattr(goal, "safety_margin_deg", 0.0)) > 0.0:
+            safety_margin_deg = float(goal.safety_margin_deg)
+        if float(getattr(goal, "joint_speed", 0.0)) > 0.0:
+            joint_speed = float(goal.joint_speed)
+        if float(getattr(goal, "arrival_tolerance_deg", 0.0)) > 0.0:
+            arrival_tol = float(goal.arrival_tolerance_deg)
+        if float(getattr(goal, "arrival_timeout_s", 0.0)) > 0.0:
+            arrival_timeout = float(goal.arrival_timeout_s)
+
         feedback.current_phase = "connecting"
         feedback.progress = 0.0
         goal_handle.publish_feedback(feedback)
@@ -171,11 +187,22 @@ class KnifePrepareActionServer(Node):
                 result.message = "No valid tofu state received within timeout"
                 goal_handle.abort()
                 return result
-            target_pos = np.array([
-                tofu.tcp_target.x,
-                tofu.tcp_target.y,
-                tofu.tcp_target.z,
-            ])
+            if len(tofu.top_corners) >= 4:
+                corners_4 = np.array(
+                    [[p.x, p.y, p.z] for p in tofu.top_corners[:4]],
+                    dtype=float,
+                )
+                target_pos = compute_tcp_target_from_corners(
+                    corners_4,
+                    offset_a=float(goal.offset_a),
+                    vertical_offset=float(goal.vertical_offset),
+                )
+            else:
+                target_pos = np.array([
+                    tofu.tcp_target.x,
+                    tofu.tcp_target.y,
+                    tofu.tcp_target.z,
+                ])
             if goal.edge_align:
                 edge_dir = np.array([
                     tofu.edge_dir.x,

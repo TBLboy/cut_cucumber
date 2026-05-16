@@ -1,5 +1,222 @@
 # Progress Log
 
+## 2026-05-16 19:05 CST (Phase6 Independent Re-Prepare Parameters)
+
+- Objective: Let Phase6 reuse Phase2 prepare logic after manual tofu rotation, but with an independent prepare parameter set from config.
+- Work completed:
+  - Extended `MoveToPreparePose.action` goal fields with prepare solver/execution parameters: `candidate_count`, `preview_steps`, `cut_depth`, `safety_margin_deg`, `joint_speed`, `arrival_tolerance_deg`, `arrival_timeout_s`.
+  - Added `cutting.phase6_prepare` to `cuttofo_config.yaml` with independent values:
+    - `plane_angle_deg: 140.0`
+    - `edge_align: true`
+    - `offset_a: 0`
+    - `vertical_offset: 0.02`
+    - `joint_speed: 0.3`
+    - `ik_retry_count: 20`
+    - `candidate_count: 40`
+    - `preview_steps: 15`
+    - `cut_depth: 0.017`
+    - `safety_margin_deg: 15.0`
+    - `arrival_tolerance_deg: 2.0`
+    - `arrival_timeout_s: 10.0`
+  - Updated `phase_manager_node.py`:
+    - Loads config via `load_config()`.
+    - `_prepare_cfg_for_current_step()` selects `phase6_prepare` when `prepare_next_phase == PHASE_7_THIRD_CUT`; otherwise selects `phase2_prepare`.
+    - Sends selected prepare geometry and solver/execution parameters inside each `MoveToPreparePose.Goal`.
+    - Logs prepare config name and key parameters (`cfg`, `plane`, `edge_align`, `offset_a`, `vertical_offset`, `candidate_count`).
+  - Updated `knife_prepare_action_server.py`:
+    - Per-goal solver/execution overrides now apply to `candidate_count`, `preview_steps`, `cut_depth`, `safety_margin_deg`, `joint_speed`, `arrival_tolerance_deg`, and `arrival_timeout_s` when positive values are provided.
+    - Recomputes `target_pos` from `tofu.top_corners` using `compute_tcp_target_from_corners(goal.offset_a, goal.vertical_offset)` instead of relying on `/tofu_state.tcp_target`, so per-goal `offset_a` and `vertical_offset` are actually honored.
+  - Updated legacy coordinators to populate new action fields with zero defaults for compatibility.
+  - Added `phase6_name: phase6_return_to_prepare` to `cuttofu_phase2.launch.py` knife cut action server parameters.
+- Business logic impact:
+  - Phase2 prepare remains the default prepare behavior.
+  - Phase6 post-rotation re-prepare now uses `cutting.phase6_prepare`, not `cutting.phase2_prepare`.
+  - Per-goal prepare geometry is now authoritative for `offset_a` and `vertical_offset`; this fixes the previous issue where those action goal fields were set but not used by `knife_prepare_action_server`.
+- Verification:
+  - `python3 -m py_compile` passed for updated Python files and launch file.
+  - YAML validation passed for `phase6_prepare` (`candidate_count=40`, `vertical_offset=0.02`).
+  - Rebuilt interface and dependent packages: `colcon build --packages-select cuttofo_lbot_interfaces cuttofo_xcore cuttofo_lbot --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded.
+  - Generated action verified: new `MoveToPreparePose.Goal` fields exist after `source install/setup.bash`.
+  - Installed code verified contains `phase6_prepare` selection and `compute_tcp_target_from_corners(goal.offset_a, goal.vertical_offset)`.
+- Files changed:
+  - `src/cuttofo_lbot_interfaces/action/MoveToPreparePose.action`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_cut_coordinator_node.py`
+  - `src/cuttofo_lbot/cuttofo_lbot/tofu_cut_coordinator_node.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `install/cuttofo_lbot_interfaces/`, `install/cuttofo_xcore/`, `install/cuttofo_lbot/` (rebuilt)
+- Next steps:
+  1. Relaunch after sourcing `install/setup.bash` so new action bindings are used.
+  2. Verify normal Phase2 logs `cfg=phase2_prepare`.
+  3. Verify post-Phase6 re-prepare logs `cfg=phase6_prepare candidate_count=40` and transitions to Phase7 placeholder.
+
+## 2026-05-16 18:45 CST (Added Phase6 Rotation Flow And Phase7 Placeholder)
+
+- Objective: Add Phase6 with the same return-to-prepare + wait-pose + human rotation + trigger + re-prepare flow as Phase4, then enter Phase7 as a placeholder for future cutting logic.
+- Work completed:
+  - Added new state constants in `phase_manager_node.py`: `PHASE_6_ROTATE_TOFU` and `PHASE_7_THIRD_CUT`.
+  - Added Phase6/Phase7 handlers to the state-machine handler table.
+  - Added `_tick_phase6_return()` to send an `ExecuteKnifeCut` goal with `phase_name=PHASE_6_ROTATE_TOFU`.
+  - Added Phase6 feedback, goal-response, and result callbacks.
+  - Changed Phase5 result transition: Phase5 success now enters Phase6 instead of DONE.
+  - Phase6 result now sets `prepare_next_phase=PHASE_7_THIRD_CUT`, `publish_cutting_start=False`, and returns to Phase2 for re-prepare.
+  - Second re-prepare after Phase6 now transitions to Phase7 placeholder.
+  - Added `_tick_phase7_placeholder()` which logs that third-cut logic is intentionally not implemented yet and does no motion.
+  - Generalized `knife_cut_action_server.py` Phase4 logic into shared Phase4/Phase6 logic:
+    - `PHASE_6_ROTATE_TOFU` supported by the action server.
+    - New `phase6_name` parameter defaults to `phase6_return_to_prepare`.
+    - Shared return-to-prepare waypoint builder logs `Phase4`/`Phase6` labels.
+    - Shared wait pose + trigger-file confirmation logic for Phase4 and Phase6.
+    - Phase6 uses separate continue file by default/config: `/tmp/cuttofo_phase6_continue`.
+  - Added `cutting.phase6_return_to_prepare` config section mirroring Phase4 wait pose and return behavior.
+  - Added `cutting.phase7_third_cut.enabled: false` as explicit placeholder config.
+- Business logic impact:
+  - Main chain now extends to: Phase1 → Phase2 → Phase3 → Phase4 rotation/re-prepare → Phase5 → Phase6 rotation/re-prepare → Phase7 placeholder.
+  - Phase6 behavior is intentionally identical to Phase4: return-to-prepare, move to wait joint pose, wait for human tofu rotation signal, then re-run Phase2 visual servo.
+  - Phase7 is present as a state but does not execute cutting yet.
+- Verification:
+  - `python3 -m py_compile` passed for `phase_manager_node.py` and `knife_cut_action_server.py`.
+  - YAML validation passed for `phase6_return_to_prepare`, `phase7_third_cut`, and Phase6 7-joint wait pose.
+  - `colcon build --packages-select cuttofo_xcore --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded.
+  - Installed code verified for `PHASE_6_ROTATE_TOFU`, `PHASE_7_THIRD_CUT`, `phase6_name`, and Phase6 config.
+  - `importlib.metadata.distribution('cuttofo-xcore')` still resolves after rebuild.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `install/cuttofo_xcore/` (rebuilt)
+- Next steps:
+  1. Test full Phase5 → Phase6 transition on hardware.
+  2. At Phase6 wait pose, trigger continuation with `touch /tmp/cuttofo_phase6_continue`.
+  3. Confirm second re-prepare after Phase6 transitions to `PHASE_7_THIRD_CUT` and only logs placeholder.
+  4. Define Phase7 cutting logic when ready.
+
+## 2026-05-16 18:32 CST (Phase4 Continue Trigger Fixed For ros2 launch)
+
+- Objective: Make Phase4 user-confirmation work when nodes are launched by `ros2 launch`, where child processes usually do not receive terminal stdin.
+- Symptom:
+  - Phase4 successfully returned to prepare and moved to the wait pose.
+  - Log printed `Phase4 ready: rotate tofu manually, then press Enter...`, but the operator did not see an interactive prompt and pressing Enter in the launch terminal did not continue.
+- Root cause:
+  - `input()` inside a `ros2 launch` child process is not a reliable operator interaction mechanism because stdin is not attached to the child node in the expected way.
+- Work completed:
+  - Added `os`/`sys` handling in `knife_cut_action_server.py`.
+  - If stdin is a TTY, Phase4 still supports direct `input()`.
+  - If stdin is not a TTY, Phase4 now waits for a trigger file instead.
+  - Added config field `cutting.phase4_return_to_prepare.wait_continue_file: /tmp/cuttofo_phase4_continue`.
+  - On Phase4 wait entry, stale trigger file is cleared first to avoid accidental continuation.
+  - Operator continuation command logged by node: `touch /tmp/cuttofo_phase4_continue`.
+  - Also logs an Enter-style helper command: `bash -lc 'read -p "[Phase4] Rotate tofu, then press Enter..."; touch /tmp/cuttofo_phase4_continue'`.
+- Business logic impact:
+  - Phase4 confirmation remains human-gated, but runtime trigger is now file-based under `ros2 launch`.
+  - No change to motion sequence: return-to-prepare → wait pose → human confirmation → re-prepare → Phase5.
+- Verification:
+  - `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py` passed.
+  - `colcon build --packages-select cuttofo_xcore --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded.
+  - Installed code verified with `wait_continue_file`, `isatty`, and `touch` logic present.
+  - Installed config verified contains `wait_continue_file: /tmp/cuttofo_phase4_continue`.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `install/cuttofo_xcore/` (rebuilt)
+- Next steps:
+  1. Relaunch and, when Phase4 reaches wait pose, rotate tofu and run `touch /tmp/cuttofo_phase4_continue` from any terminal.
+  2. Confirm Phase4 then transitions back to Phase2 and second Phase2 success goes to Phase5.
+
+## 2026-05-16 18:20 CST (Fixed Phase4 Logger Runtime Error)
+
+- Objective: Fix Phase4 runtime crash after return-to-prepare when moving to the user-rotation wait pose.
+- Symptom:
+  - Phase2 succeeded with `valid=2`; Phase3 cut completed successfully.
+  - Phase4 return-to-prepare executed, then `knife_cut_action_server` crashed before wait-pose motion.
+  - Error: `TypeError: RcutilsLogger.info() takes 2 positional arguments but 4 were given`.
+- Root cause:
+  - `rclpy` `RcutilsLogger.info()` does not support Python logging printf-style extra args in this context. The code used `self.get_logger().info("...%s...", arg1, arg2)`.
+- Work completed:
+  - Replaced the problematic Phase4 wait-pose log call with an f-string single-message call.
+  - Checked `cuttofo_xcore` Python files for similar multi-argument `get_logger()` calls; none found.
+  - Rebuilt `cuttofo_xcore` without `--symlink-install` to preserve working package metadata.
+- Business logic impact: None. Runtime logging fix only.
+- Verification:
+  - `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py` passed.
+  - `colcon build --packages-select cuttofo_xcore --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded.
+  - Installed file verified at `install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/knife_cut_action_server.py` contains the f-string log call.
+  - `importlib.metadata.distribution('cuttofo-xcore')` still resolves after rebuild.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `install/cuttofo_xcore/` (rebuilt)
+- Next steps:
+  1. Relaunch and resume testing Phase4 from return-to-prepare → wait-pose motion → terminal Enter → re-prepare.
+
+## 2026-05-16 18:10 CST (Fixed Python Package Metadata Install Regression)
+
+- Objective: Fix runtime launch failures where ROS2 Python entry points could not find package metadata for `cuttofo-xcore` and `dexbot-middle-layer`.
+- Work completed:
+  - Reproduced the launch failure: `importlib.metadata.PackageNotFoundError` for both packages, causing `tofu_state_node`, `knife_prepare_action_server`, `knife_cut_action_server`, `phase_manager_node`, `tofu_visualizer_node`, `viz_hand_joint_bridge`, and `sam3_detector_node` to exit immediately.
+  - Confirmed the broken install state used `*.egg-link` files in `install/.../site-packages` instead of full `*.egg-info` metadata directories.
+  - Rebuilt both packages without `--symlink-install` after cleaning `build/` and `install/` for `cuttofo_xcore` and `dexbot_middle_layer`.
+  - Verified that `install/.../site-packages` now contains `cuttofo_xcore-0.0.0-py3.10.egg-info` and `dexbot_middle_layer-0.0.0-py3.10.egg-info`.
+  - Verified `importlib.metadata.distribution('cuttofo-xcore')` and `importlib.metadata.distribution('dexbot-middle-layer')` both resolve successfully after sourcing `install/setup.bash`.
+- Business logic impact: None. This is a packaging/install fix only.
+- Problems encountered:
+  - Launching with stale `egg-link` install artifacts caused Python console scripts to fail before node startup.
+- Resolution:
+  - Rebuilt the two Python packages as normal installed packages so metadata is available to `importlib.metadata`.
+- Verification:
+  - `colcon build --packages-select cuttofo_xcore dexbot_middle_layer --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded.
+  - `source install/setup.bash && python3 -c "import importlib.metadata as m; ..."` succeeded for both packages.
+- Files changed:
+  - `build/cuttofo_xcore/` (recreated)
+  - `build/dexbot_middle_layer/` (recreated)
+  - `install/cuttofo_xcore/` (recreated)
+  - `install/dexbot_middle_layer/` (recreated)
+- Next steps:
+  1. Relaunch the system and confirm all Python nodes start normally.
+  2. Continue Phase4 hardware testing: return-to-prepare → wait pose → Enter → re-prepare.
+
+## 2026-05-16 18:00 CST (Phase4 Redesign: Wait Pose + User Rotation + Re-Prepare)
+
+- Objective: Extend Phase4 from a simple "return to prepare" into a full tofu-rotation flow: return → wait pose → user rotates tofu and presses Enter → re-run Phase2 visual serve → Phase4 complete → Phase5.
+- Work completed:
+  - **Build fix**: `cuttofo_lbot_interfaces` failed with symlink because `--symlink-install` created an `egg-link` file pointing to a build directory that couldn't be symlinked over an existing directory. Cleaned `build/` and `install/` for that package, rebuilt without `--symlink-install`. Build succeeded: `17 packages finished`.
+  - **Phase 2 IK failure investigation**: `IK candidates: seeds=263 valid=0 rejected=263` — all IK solutions passed `least_squares` but were rejected by strict tolerances (`POS_TOL_M = 1e-4 m`, `ROT_TOL_RAD = np.deg2rad(0.06)`). Likely cause: `edge_align=true` + `plane_angle_deg=140.0` + `offset_a=0` creates a very tight target orientation constraint; with `offset_a=0` the TCP sits exactly on the right edge with no geometric margin. This is a pre-existing issue separate from Phase 4 work.
+  - **Phase 4 full redesign**:
+    - Added `wait_joint_positions: [0.677, 1.457, -1.830, 1.502, 1.335, 0.355, 0.720]` and `wait_joint_speed: 0.3` to `cutting.phase4_return_to_prepare` in `cuttofo_config.yaml`.
+    - Added `wait_joint_positions` and `wait_joint_speed` parameter declarations to `knife_cut_action_server.py`.
+    - Added `_phase4_wait_for_enter()` helper reading `wait_for_enter` from phase config (defaults to `True`).
+    - Added `from threading import Event` and `_phase4_enter_event` instance variable.
+    - Extended `_execute_once()` for `PHASE_4_ROTATE_TOFU`: after successful RT path return-to-prepare, the server now (1) calls `arm.move_to_joints(wait_joints, speed)` to move to the user-rotation wait pose, (2) logs a blocking `input()` prompt reading "Rotate tofu, then press Enter in this terminal to continue", (3) sets `_phase4_enter_event`.
+    - Added `phase4_wait_for_enter` ROS parameter to `knife_cut_action_server` (defaults `True`).
+    - **State machine change in `phase_manager_node.py`**: `PhaseContext` gained `prepare_next_phase` (default `PHASE_3_FIRST_CUT`) and `publish_cutting_start` (default `True`).
+    - Phase2 `can_enter` now returns `False` (auto-advance blocked); transitions driven by `_phase2_result_callback` which reads `_ctx.prepare_next_phase`.
+    - `_set_phase(PHASE_2_MOVE_TO_PREPARE)` now resets `prepare_next_phase` to `PHASE_3_FIRST_CUT` and `publish_cutting_start=True` only when entering from a non-Phase4 state.
+    - `_phase2_result_callback` now uses `_ctx.prepare_next_phase` for the transition target. First Phase2 → Phase3 and publishes `/cutting_start`. Second Phase2 (after Phase4) → Phase5 without publishing `/cutting_start`.
+    - `_phase4_result_callback` now sets `prepare_next_phase = PHASE_5_SECOND_CUT`, `publish_cutting_start = False`, then transitions back to `PHASE_2_MOVE_TO_PREPARE` (not directly to Phase5).
+    - Added a `wait_for_enter` config key to `phase4_return_to_prepare` section (defaults `True`).
+- Business logic impact:
+  - Phase4 is no longer a single-step return. Complete flow: Phase3 done → Phase4 return-to-prepare → move to wait pose → **block on terminal Enter** → Phase4 transitions back to Phase2 → Phase2 re-serves tofu → second Phase2 success → Phase5.
+  - `cutting_start` is published only before the first Phase3, not after the rotation/re-prepare step.
+  - `offset_a: 0` in config means TCP sits exactly on the right-edge midpoint with no horizontal margin — this may contribute to IK failures.
+- Problems encountered:
+  - `cuttofo_lbot_interfaces` symlink failure on rebuild due to stale build directory.
+  - Phase2 IK returning zero candidates (pre-existing, investigated but not resolved).
+- Verification:
+  - `python3 -m py_compile` passed for `phase_manager_node.py`, `knife_cut_action_server.py`, `cut_trajectory.py`.
+  - `colcon build --packages-select cuttofo_xcore dexbot_middle_layer` succeeded (0.81s).
+  - New Phase4 flow confirmed in code: return → wait pose → `input()` → re-prepare → Phase5.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+- Next steps:
+  1. Verify Phase4 wait pose motion on hardware (joint positions confirmed from user-provided data).
+  2. Confirm terminal `input()` blocks correctly in the launch terminal and Enter proceeds to re-prepare.
+  3. Verify second Phase2 success transitions to Phase5 (not Phase3).
+  4. Investigate Phase2 IK `valid=0` issue: try `edge_align=false` or increase `offset_a` from 0 to 0.01–0.03.
+  5. Consider relaxing `POS_TOL_M` / `ROT_TOL_RAD` in `prepare_pose_selector.py` if IK candidates are genuinely close but filtered by threshold.
+
 ## 2026-05-16 14:35 CST (Configurable Corner Detector Mode)
 
 - Objective: Keep stable legacy AABB as fallback while allowing experimental PCA-constrained rotated corner detection by config.

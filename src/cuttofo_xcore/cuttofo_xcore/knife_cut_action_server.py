@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import logging
 import math
+import os
+import sys
 import time
+from threading import Event
 
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.node import Node
@@ -38,9 +41,13 @@ class KnifeCutActionServer(Node):
         self.declare_parameter("phase3_name", "phase3_first_cut")
         self.declare_parameter("phase4_name", "phase4_return_to_prepare")
         self.declare_parameter("phase5_name", "phase5_second_cut")
+        self.declare_parameter("phase6_name", "phase6_return_to_prepare")
         self.declare_parameter("service_timeout_s", 120.0)
+        self.declare_parameter("phase4_wait_for_enter", True)
 
         self._arm: XcoreArmAdapter | None = None
+        self._phase4_enter_event = Event()
+        self._phase6_enter_event = Event()
 
         self._action_server = ActionServer(
             self,
@@ -72,6 +79,8 @@ class KnifeCutActionServer(Node):
     def _current_phase_cfg(self, phase_name: str) -> dict:
         if phase_name == "PHASE_4_ROTATE_TOFU":
             return _phase_config(self._config, self.get_parameter("phase4_name").value)
+        if phase_name == "PHASE_6_ROTATE_TOFU":
+            return _phase_config(self._config, self.get_parameter("phase6_name").value)
         if phase_name == "PHASE_5_SECOND_CUT":
             phase_cfg = _phase_config(self._config, self.get_parameter("phase5_name").value)
             # Phase5 is intentionally the same dead-script cut as Phase3:
@@ -87,7 +96,9 @@ class KnifeCutActionServer(Node):
             return reused
         return _phase_config(self._config, self.get_parameter("phase3_name").value)
 
-    def _phase4_waypoints(self, anchor_mat: list[float], phase_cfg: dict) -> list:
+    def _return_to_prepare_waypoints(
+        self, anchor_mat: list[float], phase_cfg: dict, phase_label: str
+    ) -> list:
         source_phase = str(phase_cfg.get("source_phase", "phase3_first_cut"))
         source_cfg = _phase_config(self._config, source_phase)
         cycles = max(1, int(source_cfg.get("cycles", 1)))
@@ -100,9 +111,29 @@ class KnifeCutActionServer(Node):
         target[7] += dy
         target[11] += dz
         self.get_logger().info(
-            f"Phase4 return-to-prepare: source={source_phase} cycles={cycles} offset=({dx:.4f}, {dy:.4f}, {dz:.4f})m"
+            f"{phase_label} return-to-prepare: source={source_phase} cycles={cycles} offset=({dx:.4f}, {dy:.4f}, {dz:.4f})m"
         )
         return [matrix16_to_pose(target)]
+
+    def _wait_joint_positions(self, phase_cfg: dict, phase_label: str) -> list[float]:
+        joints = phase_cfg.get("wait_joint_positions")
+        if joints is None:
+            raise ValueError(f"{phase_label}.wait_joint_positions is required")
+        joints = list(joints)
+        if len(joints) != 7:
+            raise ValueError(f"{phase_label} wait_joint_positions must contain 7 joints, got {len(joints)}")
+        return [float(v) for v in joints]
+
+    def _wait_for_enter_enabled(self, phase_cfg: dict) -> bool:
+        if "wait_for_enter" in phase_cfg:
+            return bool(phase_cfg.get("wait_for_enter"))
+        return bool(self.get_parameter("phase4_wait_for_enter").value)
+
+    @staticmethod
+    def _phase_label(phase_name: str) -> str:
+        if phase_name == "PHASE_6_ROTATE_TOFU":
+            return "Phase6"
+        return "Phase4"
 
     def _build_cfg(self, phase_cfg: dict, use_impedance: bool) -> CutTrajectoryConfig:
         stiffness = list(phase_cfg.get("stiffness", [])) if use_impedance else []
@@ -151,8 +182,9 @@ class KnifeCutActionServer(Node):
             float(flange_eul[1]),
             float(flange_eul[2]),
         ])
-        if phase_name == "PHASE_4_ROTATE_TOFU":
-            waypoints = self._phase4_waypoints(anchor_mat, phase_cfg)
+        if phase_name in ("PHASE_4_ROTATE_TOFU", "PHASE_6_ROTATE_TOFU"):
+            phase_label = self._phase_label(phase_name)
+            waypoints = self._return_to_prepare_waypoints(anchor_mat, phase_cfg, phase_label)
             rt_params = self._rt_params(phase_cfg, use_impedance=use_impedance)
         else:
             cfg = self._build_cfg(phase_cfg, use_impedance=use_impedance)
@@ -227,6 +259,54 @@ class KnifeCutActionServer(Node):
             return False, "move_rt_cartesian_path timed out", len(waypoints), elapsed
         if not resp.success:
             return False, resp.message, resp.executed_steps, elapsed
+
+        if phase_name in ("PHASE_4_ROTATE_TOFU", "PHASE_6_ROTATE_TOFU"):
+            phase_label = self._phase_label(phase_name)
+            wait_joints = self._wait_joint_positions(phase_cfg, phase_label)
+            wait_speed = float(phase_cfg.get("wait_joint_speed", 0.3))
+            self.get_logger().info(
+                f"{phase_label} moving to user-rotation wait pose: joints={[round(v, 6) for v in wait_joints]} speed={wait_speed:.2f}"
+            )
+            if not arm.move_to_joints(wait_joints, speed=wait_speed):
+                return False, f"Failed to move to {phase_label} wait pose", len(waypoints), elapsed
+
+            wait_for_enter = self._wait_for_enter_enabled(phase_cfg)
+            if wait_for_enter:
+                default_continue_file = f"/tmp/cuttofo_{phase_label.lower()}_continue"
+                continue_file = str(
+                    phase_cfg.get("wait_continue_file", default_continue_file)
+                )
+                try:
+                    if os.path.exists(continue_file):
+                        os.unlink(continue_file)
+                except OSError as exc:
+                    return False, f"Failed to clear stale phase4 continue file: {exc}", len(waypoints), elapsed
+
+                if sys.stdin is not None and sys.stdin.isatty():
+                    self.get_logger().info(
+                        f"{phase_label} ready: rotate tofu manually, then press Enter in this terminal to continue"
+                    )
+                    try:
+                        input(f"[{phase_label}] Rotate tofu, then press Enter to re-run prepare... ")
+                    except KeyboardInterrupt:
+                        return False, "Interrupted while waiting for user confirmation", len(waypoints), elapsed
+                else:
+                    self.get_logger().info(
+                        f"{phase_label} ready: rotate tofu manually, then signal continue with: "
+                        f"touch {continue_file}"
+                    )
+                    self.get_logger().info(
+                        "For Enter-style confirmation in another terminal: "
+                        f"bash -lc 'read -p \"[{phase_label}] Rotate tofu, then press Enter...\"; touch {continue_file}'"
+                    )
+                    while not os.path.exists(continue_file):
+                        time.sleep(0.2)
+
+            enter_event = self._phase6_enter_event if phase_name == "PHASE_6_ROTATE_TOFU" else self._phase4_enter_event
+            if not enter_event.is_set():
+                enter_event.set()
+            self.get_logger().info(f"{phase_label} user confirmed rotation; ready to re-run prepare")
+
         return True, resp.message or "Success", resp.executed_steps, elapsed
 
     def _execute_callback(self, goal_handle):
@@ -242,7 +322,12 @@ class KnifeCutActionServer(Node):
             return result
 
         phase_name = goal.phase_name.strip()
-        if phase_name not in ("PHASE_3_FIRST_CUT", "PHASE_4_ROTATE_TOFU", "PHASE_5_SECOND_CUT"):
+        if phase_name not in (
+            "PHASE_3_FIRST_CUT",
+            "PHASE_4_ROTATE_TOFU",
+            "PHASE_5_SECOND_CUT",
+            "PHASE_6_ROTATE_TOFU",
+        ):
             result.success = False
             result.message = f"Unsupported phase: {phase_name}"
             goal_handle.abort()
