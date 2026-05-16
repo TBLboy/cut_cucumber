@@ -1757,17 +1757,17 @@ class RobotControllerNode(Node):
             else:
                 response.joint_positions = []
 
-            # 与 joint_positions 同源：优先 FK(当前关节)，避免 UDP 关节缓存与 SDK TCP 缓存不同步。
-            current_pose = None
+            # 与 RT Cartesian path 同源：优先使用 SDK 原生 flangeInBase/posture。
+            # Phase3/5 以当前法兰位姿为相对运动 anchor；若这里优先 FK，
+            # 会和 RT path 内部 posture(flangeInBase) anchor 不一致，导致首段大跳。
+            current_pose = self.controller.get_current_pose()
             if current_joints is not None:
                 jarr = np.array(current_joints, dtype=float).reshape(-1)
-                if jarr.size == 7:
+                if current_pose is None and jarr.size == 7:
                     try:
                         current_pose = self.controller.get_pose_from_joints_fk(jarr)
                     except Exception:
                         current_pose = None
-            if current_pose is None:
-                current_pose = self.controller.get_current_pose()
 
             # 统一状态接口语义：始终返回 flangeInBase 位姿。
             if current_pose is not None:

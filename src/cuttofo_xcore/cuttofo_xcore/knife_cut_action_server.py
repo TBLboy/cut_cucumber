@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import time
 
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
@@ -73,16 +74,17 @@ class KnifeCutActionServer(Node):
             return _phase_config(self._config, self.get_parameter("phase4_name").value)
         if phase_name == "PHASE_5_SECOND_CUT":
             phase_cfg = _phase_config(self._config, self.get_parameter("phase5_name").value)
-            reuse_phase = str(phase_cfg.get("reuse_phase", "")).strip()
-            if reuse_phase:
-                reused = _phase_config(self._config, reuse_phase)
-                reused.update({k: v for k, v in phase_cfg.items() if k in (
-                    "prefer_rt_impedance",
-                    "fallback_to_rt_position",
-                    "stiffness",
-                )})
-                return reused
-            return phase_cfg
+            # Phase5 is intentionally the same dead-script cut as Phase3:
+            # current flange pose -> flange Z+ cut -> retract -> base step.
+            # Only RT execution mode overrides are allowed here.
+            reuse_phase = str(phase_cfg.get("reuse_phase", "phase3_first_cut")).strip() or "phase3_first_cut"
+            reused = _phase_config(self._config, reuse_phase)
+            reused.update({k: v for k, v in phase_cfg.items() if k in (
+                "prefer_rt_impedance",
+                "fallback_to_rt_position",
+                "stiffness",
+            )})
+            return reused
         return _phase_config(self._config, self.get_parameter("phase3_name").value)
 
     def _phase4_waypoints(self, anchor_mat: list[float], phase_cfg: dict) -> list:
@@ -155,6 +157,41 @@ class KnifeCutActionServer(Node):
         else:
             cfg = self._build_cfg(phase_cfg, use_impedance=use_impedance)
             waypoints16 = build_cut_waypoints(anchor_mat, cfg)
+            if waypoints16:
+                first = waypoints16[0]
+                dx = float(first[3]) - float(anchor_mat[3])
+                dy = float(first[7]) - float(anchor_mat[7])
+                dz = float(first[11]) - float(anchor_mat[11])
+                first_dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+                r_anchor = [
+                    [float(anchor_mat[0]), float(anchor_mat[1]), float(anchor_mat[2])],
+                    [float(anchor_mat[4]), float(anchor_mat[5]), float(anchor_mat[6])],
+                    [float(anchor_mat[8]), float(anchor_mat[9]), float(anchor_mat[10])],
+                ]
+                r_first = [
+                    [float(first[0]), float(first[1]), float(first[2])],
+                    [float(first[4]), float(first[5]), float(first[6])],
+                    [float(first[8]), float(first[9]), float(first[10])],
+                ]
+                trace_delta = sum(
+                    r_anchor[k][i] * r_first[k][i]
+                    for i in range(3)
+                    for k in range(3)
+                )
+                rot_arg = max(-1.0, min(1.0, (trace_delta - 1.0) * 0.5))
+                rot_deg = math.degrees(math.acos(rot_arg))
+                msg = (
+                    f"{phase_name} waypoint sanity: count={len(waypoints16)} "
+                    f"anchor=({float(anchor_mat[3]):.4f},{float(anchor_mat[7]):.4f},{float(anchor_mat[11]):.4f}) "
+                    f"first=({float(first[3]):.4f},{float(first[7]):.4f},{float(first[11]):.4f}) "
+                    f"first_delta=({dx:.4f},{dy:.4f},{dz:.4f})m "
+                    f"first_dist={first_dist:.4f}m expected_cut={cfg.cut_move_m:.4f}m "
+                    f"first_rot_delta={rot_deg:.2f}deg"
+                )
+                if first_dist > max(0.10, cfg.cut_move_m * 2.5) or rot_deg > 5.0:
+                    self.get_logger().warn(msg)
+                else:
+                    self.get_logger().info(msg)
             waypoints = [matrix16_to_pose(m) for m in waypoints16]
             rt_params = {
                 "duration_s": cfg.duration_s,
@@ -263,7 +300,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

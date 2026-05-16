@@ -1,5 +1,116 @@
 # Progress Log
 
+## 2026-05-16 11:55 CST (Hardened Phase5 As Phase3 Reuse)
+
+- Objective: Check and enforce that Phase5 remains exactly the same dead-script relative cut as Phase3.
+- Work completed:
+  - Reviewed `phase_manager_node.py`, `knife_cut_action_server.py`, and `cuttofo_config.yaml` Phase5 flow.
+  - Confirmed Phase5 sends `PHASE_5_SECOND_CUT` to the same `/execute_knife_cut` action server and then uses the same `_execute_once()` path as Phase3.
+  - Hardened `knife_cut_action_server.py`: Phase5 now defaults to `phase3_first_cut` as its source even if `reuse_phase` is absent, and only allows RT-mode overrides (`prefer_rt_impedance`, `fallback_to_rt_position`, `stiffness`).
+  - Synced updated `knife_cut_action_server.py` to install.
+- Business logic impact:
+  - Phase5 is now guaranteed by code to reuse Phase3 cut geometry: cycles, cut direction, cut distance, step direction, and RT path generation.
+  - Phase5 remains a current-position relative script: current flange pose -> flange Z+ cut -> retract -> base step.
+- Verification:
+  - `python3 -m py_compile` passed for `knife_cut_action_server.py`.
+  - YAML assertions passed: Phase5 reuses `phase3_first_cut` and does not define separate cut geometry keys.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/knife_cut_action_server.py`
+- Next steps:
+  1. In runtime logs, confirm Phase5 prints `PHASE_5_SECOND_CUT waypoint sanity` with `first_dist≈cut_move` and `first_rot_delta≈0deg`.
+
+## 2026-05-16 11:53 CST (Fixed RViz A/B and Phase3 Anchor Semantics)
+
+- Objective: Fix user-reported issues after right-side prepare change: RViz A/B still on left edge; Phase3 jumped away from prepare and changed orientation before cutting.
+- Work completed:
+  - Updated `tofu_state_node.py` so all top-corner sources are canonicalized after mirror/source handling. Even when `pose_estimator_node` provides `geometric_features[8:20]`, `/tofu_state.top_corners[0:2]` is reordered to the max-Z right edge.
+  - Updated `dexbot_bottom_layer/xcore_controller_node.py` `/robot/get_state` implementation to prefer `controller.get_current_pose()` (SDK native `posture(flangeInBase)`) before FK. This matches RT Cartesian path's internal anchor source and avoids Phase3 first-segment jumps caused by FK/SDK pose mismatch.
+  - Added Phase3/5 waypoint sanity logging in `knife_cut_action_server.py`: logs anchor, first waypoint, first delta, first distance, expected cut distance, and first rotation delta. Warns if first segment is unexpectedly large or rotates.
+  - Fixed Ctrl-C shutdown noise in `phase_manager_node.py`, `tofu_state_node.py`, `knife_prepare_action_server.py`, and `knife_cut_action_server.py` by guarding `rclpy.shutdown()` with `if rclpy.ok()`.
+  - Synced changed source files into install directories for immediate runtime use.
+- Business logic impact:
+  - `/tofu_state.top_corners` now matches the formal right-side A/B business logic, so RViz should display A/B on the right edge.
+  - Phase3 remains simple relative motion: current flange pose -> flange Z+ cut -> retract -> base step. The implementation now uses the same current flange pose source as RT execution.
+- Verification:
+  - `python3 -m py_compile` passed for all modified Python files.
+  - Lightweight geometry/path assertions passed: right-edge A/B, leftward TCP offset, Phase3 first waypoint exactly `cut_move=0.04m`, no first-waypoint rotation delta, negative `step_z` applied.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_state_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py`
+  - install copies under `install/cuttofo_xcore` and `install/dexbot_bottom_layer`
+- Next steps:
+  1. Relaunch and verify RViz A/B labels are on the right edge.
+  2. Check `knife_cut_action_server` log line `waypoint sanity`: `first_dist` should be ~0.0400m and `first_rot_delta` should be ~0deg.
+  3. Confirm Phase3 starts cutting from the prepare pose without a large reposition segment.
+
+## 2026-05-16 11:28 CST (Implemented Right-Side Phase2 Prepare Logic)
+
+- Objective: Implement the confirmed right-side Phase2 prepare logic and align visualization/preview behavior.
+- Work completed:
+  - Updated `tofu_geometry.py`: `extract_top_corners()` now labels A/B as the two top-corner points with maximum base-frame Z; C/D are the opposite side.
+  - Updated `compute_edge_dir()` to compute edge direction from the right-side A/B edge while preserving `v.x > 0`.
+  - Updated `compute_tcp_target_from_corners()` to select right-side A/B and choose the horizontal perpendicular `l` so `l.z < 0`; `offset_a > 0` now shifts TCP from the right edge toward base Z-.
+  - Updated Phase2 preview in `prepare_pose_selector.py`: preview cut direction is now target pose flange Z+ (`target_R[:, 2]`) instead of hardcoded base Y-.
+  - Updated `tofu_visualizer_node.py`: knife normal visualization now respects `edge_align=true` by using `build_rotation_with_edge_dir()` when enabled.
+  - Updated `cuttofu_phase2.launch.py` and `viz_display.launch.py` to pass `edge_align`/`plane_angle_deg` into `tofu_visualizer_node`.
+  - Updated `cuttofo_config.yaml`: Phase3 `step_z` changed to `-0.015` for right-to-left cutting after right-side prepare.
+  - Synced changed files into `install/cuttofo_xcore` so launch/runtime uses the new logic immediately.
+- Business logic impact:
+  - Phase2 implementation now matches the documented right-side prepare target logic.
+  - Phase2 preview now matches Phase3's flange-Z cutting direction.
+  - Phase3/5 configured step direction now matches the new right-to-left sequence.
+- Verification:
+  - `python3 -m py_compile` passed for `tofu_geometry.py`, `prepare_pose_selector.py`, `tofu_visualizer_node.py`, `cuttofu_phase2.launch.py`, and `viz_display.launch.py`.
+  - YAML parsed successfully and asserted `phase3_first_cut.step_z < 0`.
+  - Lightweight geometry assertion passed: A/B selected from max-Z edge, `edge_dir.x > 0`, and positive `offset_a` moved TCP toward lower Z.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_geometry.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_visualizer_node.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `install/cuttofo_xcore/...` synced copies
+- Next steps:
+  1. Run Phase2 in RViz/hardware and confirm A/B markers appear on the tofu right edge.
+  2. Confirm TCP marker is offset from the right edge toward base Z- when `offset_a > 0`.
+  3. Run Phase2→3 and confirm step motion goes base Z- between cuts.
+
+## 2026-05-16 11:19 CST (Phase2 Right-Side Prepare Logic Documentation)
+
+- Objective: Update project business logic records to match the newly confirmed Phase2/Phase3/Phase5 cutting strategy before implementation.
+- Work completed:
+  - Updated `.project-log/business-logic.md` to define Phase2 prepare from the tofu right-side edge instead of the left-side edge.
+  - Formalized new A/B edge selection: choose the two top-corner points with maximum base-frame Z as the right-side edge endpoints.
+  - Preserved `v` constraint: AB direction is projected into base XZ plane and selected so `v` has acute angle with base X+.
+  - Formalized `l` constraint: `l` is perpendicular to AB, lies in the base XZ plane, and is selected so it has acute angle with base Z- (`l.z < 0`).
+  - Documented that `offset_a > 0` moves the Phase2 TCP target from the tofu right edge toward the left/base-Z- direction.
+  - Updated Phase3/5 main business logic to the simplified three-atomic-action cycle: cut along flange Z+, retract along flange Z-, then step along configured base step axis.
+  - Updated Phase4/5 documentation: Phase4 returns to prepare by applying `-(cycles-1) * [step_x, step_y, step_z]`; Phase5 reuses Phase3 config and runs the same simplified cut logic.
+- Business logic impact:
+  - Main prepare-point semantics changed from “place knife near tofu left edge and offset toward +Z” to “place knife near tofu right edge and offset toward -Z.”
+  - Future Phase3/5 config should use negative `step_z` when the desired cutting sequence is right-to-left along base Z-.
+  - Phase2 code still needs implementation update in `tofu_geometry.py` to match this documented logic.
+- Problems encountered:
+  - Existing business-logic document contained old and duplicated coordinator-era descriptions with `/tofu_rotated` and left-edge assumptions.
+- Resolution:
+  - Updated the core geometry, phase flow, and data-flow sections. Some historical/legacy references remain where they describe old interfaces rather than current implementation target.
+- Verification:
+  - Documentation edit only; no code or runtime verification performed.
+- Files changed:
+  - `src/cuttofo_xcore/.project-log/business-logic.md`
+  - `src/cuttofo_xcore/.project-log/progress.md`
+  - `src/cuttofo_xcore/.project-log/current-session.md`
+- Next steps:
+  1. Implement Phase2 geometry update in `tofu_geometry.py`: use Z-maximum A/B and choose `l.z < 0`.
+  2. Update comments/docstrings in `tofu_state_node.py` and visualizer labels if they mention left edge.
+  3. Fix Phase2 preview direction to match Phase3's flange-Z cutting logic.
+  4. Update Phase3/5 config `step_z` to negative when switching to right-to-left cutting.
+
 ## 2026-05-15 Local Time
 
 - Objective: Refactor Phase2 into the new long-lived perception + phase-manager framework without changing core business motion logic.

@@ -238,7 +238,12 @@ def solve_prepare_candidates(
 
 def generate_cut_preview_poses(target_pos, target_R, cut_depth, preview_steps):
     poses = []
-    cut_dir_base = np.array([0.0, -1.0, 0.0])
+    cut_dir_base = np.asarray(target_R, dtype=float)[:, 2]
+    norm = np.linalg.norm(cut_dir_base)
+    if norm < 1e-12:
+        cut_dir_base = np.array([0.0, 0.0, 1.0])
+    else:
+        cut_dir_base = cut_dir_base / norm
     for i in range(preview_steps + 1):
         s = i / preview_steps if preview_steps > 0 else 0.0
         pos_i = target_pos + s * cut_depth * cut_dir_base

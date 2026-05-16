@@ -6,7 +6,7 @@ arms:
     tcp_offset:
     - 0.027
     - 0.15
-    - 0.225
+    - 0.235
     urdf:
       path: ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
       base_link: AR5-5_07R-W4C1C1_base
@@ -68,11 +68,11 @@ cutting:
   # Phase2: move knife to the pre-cut prepare pose.
   phase2_prepare:
     # Knife plane tilt angle in degrees when edge_align=false.
-    plane_angle_deg: 90.0
+    plane_angle_deg: 140.0
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
-    edge_align: false
+    edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: 0.05
+    offset_a: 0
     # Height offset above tofu top surface for the prepare TCP, in meters.
     vertical_offset: 0.03
     # NRT joint move speed scale for moving to the prepare pose.
@@ -110,8 +110,8 @@ cutting:
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
     step_y: 0.0
-    # Per-cycle step along base Z after one cut, in meters. Right-arm left-to-right cutting uses +Z.
-    step_z: 0.015
+    # Per-cycle step along base Z after one cut, in meters. Right-side prepare uses base Z- for right-to-left cutting.
+    step_z: -0.015
     # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
     duration_s: 0.0
     # MoveRtCartesianPath speed scale used when duration_s=0.

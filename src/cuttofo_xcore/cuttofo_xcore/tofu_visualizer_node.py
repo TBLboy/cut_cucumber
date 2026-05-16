@@ -23,7 +23,10 @@ from geometry_msgs.msg import Point, Vector3
 from std_msgs.msg import ColorRGBA, Header
 from visualization_msgs.msg import Marker, MarkerArray
 
-from cuttofo_xcore.tofu_geometry import build_target_rotation_from_constraints
+from cuttofo_xcore.tofu_geometry import (
+    build_rotation_with_edge_dir,
+    build_target_rotation_from_constraints,
+)
 
 
 def _point(x: float, y: float, z: float) -> Point:
@@ -72,12 +75,14 @@ class TofuVisualizerNode(Node):
         self.declare_parameter('marker_topic', '/tofu_visualization')
         self.declare_parameter('frame_id', 'world')
         self.declare_parameter('plane_angle_deg', 40.0)
+        self.declare_parameter('edge_align', False)
         self.declare_parameter('knife_length', 0.12)
 
         tofu_topic = self.get_parameter('tofu_state_topic').value
         marker_topic = self.get_parameter('marker_topic').value
         self._frame_id_fallback = self.get_parameter('frame_id').value
         self._plane_angle = self.get_parameter('plane_angle_deg').value
+        self._edge_align = bool(self.get_parameter('edge_align').value)
         self._knife_length = self.get_parameter('knife_length').value
         self._lost_clear_timeout = 2.5
         self._last_seen_stamp = None
@@ -247,7 +252,11 @@ class TofuVisualizerNode(Node):
 
         # --- Knife plane indicator (line showing knife tilt at TCP) ---
         # Show the knife face normal direction as a short arrow from TCP
-        R = build_target_rotation_from_constraints(self._plane_angle)
+        edge_vec = np.array([msg.edge_dir.x, msg.edge_dir.y, msg.edge_dir.z], dtype=float)
+        if self._edge_align and np.linalg.norm(edge_vec) > 1e-6:
+            R = build_rotation_with_edge_dir(self._plane_angle, edge_vec)
+        else:
+            R = build_target_rotation_from_constraints(self._plane_angle)
         # R columns: [x_axis, y_axis, z_axis] of the flange frame
         # z_axis = knife face normal direction
         knife_normal = R[:, 2]

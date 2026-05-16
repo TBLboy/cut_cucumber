@@ -316,6 +316,7 @@ def _setup(context, *args, **kwargs):
     #     until the vision pipeline publishes valid data.
     # ---------------------------------------------------------------
     plane_angle = float(LaunchConfiguration('plane_angle_deg').perform(context))
+    edge_align = LaunchConfiguration('edge_align').perform(context).lower() in ('1', 'true', 'yes', 'on')
     actions.append(
         Node(
             package='cuttofo_xcore',
@@ -328,6 +329,7 @@ def _setup(context, *args, **kwargs):
                     'marker_topic': '/tofu_visualization',
                     'frame_id': 'world',
                     'plane_angle_deg': plane_angle,
+                    'edge_align': edge_align,
                     'knife_length': 0.12,
                 }
             ],
@@ -448,6 +450,9 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('plane_angle_deg',
                              default_value=str(_load_cuttofo_config().get("cutting", {}).get("phase2_prepare", {}).get("plane_angle_deg", 40.0)),
                              description='Phase2 prepare knife plane angle (degrees)'),
+        DeclareLaunchArgument('edge_align',
+                             default_value=str(_load_cuttofo_config().get("cutting", {}).get("phase2_prepare", {}).get("edge_align", False)).lower(),
+                             description='Align knife spine with tofu right-edge direction'),
         DeclareLaunchArgument('offset_a',
                              default_value=str(_load_cuttofo_config().get("cutting", {}).get("phase2_prepare", {}).get("offset_a", 0.03)),
                              description='Phase2 prepare horizontal offset from tofu reference corner (m)'),

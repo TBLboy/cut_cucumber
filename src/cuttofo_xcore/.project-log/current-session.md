@@ -2,63 +2,70 @@
 
 ## Last Updated
 
-- 2026-05-15 Local Time (after Phase2 printf-style logger bugs fixed)
+- 2026-05-16 11:53 CST
 
 ## Current Objective
 
-- Get Phase2 execution working: arm should move to prepare pose after tofu is detected.
-- Phase manager sends goal → knife_prepare_action_server executes → arm moves.
+- Fix RViz A/B label alignment and Phase3 anchor semantics after right-side prepare change.
 
-## Bugs Found and Fixed
+## Current Business Logic Position
 
-### Bug 1: `cuttofu_phase2.launch.py` missing visualization infrastructure
-- No `robot_state_publisher` → RobotModel empty
-- No `viz_hand_joint_bridge` → `/joint_states_full` missing
-- No `world_display` → `world` TF chain broken
-- RViz launched without `-d` config → blank window
-- Fix: added `_viz_setup` OpaqueFunction with all viz nodes; fixed RViz args
+- Main path: Phase1 grab knife → Phase2 prepare from tofu right edge → Phase3 right-to-left cut → Phase4 return-to-prepare → Phase5 second cut → DONE.
+- Active node: Phase3 relative cutting from current flange pose.
+- Active edge: current flange pose → flange Z+ cut → retract → base step.
+- Active branch: None.
 
-### Bug 2: `viz_display.launch.py` `enable_vision` default was `false`
-- Fix: reverted to `true`
+## Completed This Session
 
-### Bug 3: `knife_prepare_action_server.py` printf-style logger calls
-- ROS2 Humble logger does NOT support printf-style formatting (multiple args to info/error/warning)
-- 4 occurrences caused `TypeError: RcutilsLogger.info() takes 2 positional arguments but 6 were given`
-- Fix: converted all to f-strings
-- Files: `knife_prepare_action_server.py` lines 240-246, 285-291, 303-308, 317-322
+- Implemented right-side A/B selection in `tofu_geometry.py`.
+- Implemented leftward/base-Z- `l` selection for TCP offset.
+- Updated Phase2 preview to use target flange Z+ instead of hardcoded base Y-.
+- Updated visualizer to respect `edge_align` for knife normal visualization.
+- Passed `edge_align` into visualizer from both launch files.
+- Changed Phase3 `step_z` to `-0.015` for right-to-left cutting.
+- Synced modified files to `install/cuttofo_xcore`.
+- Fixed `/tofu_state.top_corners` canonical order so RViz A/B uses the right edge even when pose estimator provides `gf[8:20]`.
+- Changed `/robot/get_state` to prefer SDK native `flangeInBase` pose, matching RT Cartesian path anchor source.
+- Added Phase3/5 waypoint sanity logging for first waypoint distance and rotation delta.
+- Guarded core node shutdown with `if rclpy.ok()` to suppress Ctrl-C RCLError noise.
 
-### Bug 4: Exception handler used `exc_info=True`
-- ROS2 Humble logger does NOT support `exc_info=True`
-- Fix: removed `exc_info=True`, use `traceback.format_exc()` instead
+## Problems And Resolutions
+
+- Found Phase2 preview still used hardcoded base Y- direction, inconsistent with current Phase3 flange-Z cutting. Fixed to use `target_R[:, 2]`.
+- Found visualizer ignored `edge_align` for knife normal display. Fixed by using `build_rotation_with_edge_dir()` when `edge_align=true`.
+- Found RViz A/B still used old order because `tofu_state_node.py` trusted pose estimator `gf[8:20]` ordering. Fixed by reordering all top-corner sources after source/mirror handling.
+- Found Phase3 first segment could jump because `/robot/get_state` used FK pose while RT path internally anchors on SDK `posture(flangeInBase)`. Fixed `/get_state` to prefer SDK native pose.
+
+## Verification
+
+- `python3 -m py_compile` passed for changed Python and launch files.
+- YAML load/assertion passed: `phase3_first_cut.step_z < 0`.
+- Lightweight geometry test passed: A/B selected from max-Z edge, edge direction points base X+, positive `offset_a` shifts TCP toward lower Z.
+- Lightweight Phase3 path test passed: generated 15 waypoints for 5 cycles, first segment equals `cut_move=0.04m`, first waypoint has no rotation delta, and `step_z=-0.015` is applied.
 
 ## Files Changed
 
-- `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
-- `src/cuttofo_xcore/launch/viz_display.launch.py`
-- `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
-- `src/cuttofo_xcore/README_PHASE_FRAMEWORK.md`
+- `cuttofo_xcore/tofu_geometry.py`
+- `cuttofo_xcore/prepare_pose_selector.py`
+- `cuttofo_xcore/tofu_visualizer_node.py`
+- `cuttofo_xcore/knife_cut_action_server.py`
+- `cuttofo_xcore/knife_prepare_action_server.py`
+- `cuttofo_xcore/phase_manager_node.py`
+- `dexbot_bottom_layer/xcore_controller_node.py`
+- `launch/cuttofu_phase2.launch.py`
+- `launch/viz_display.launch.py`
+- `config/cuttofo_config.yaml`
+- `.project-log/progress.md`
+- `.project-log/current-session.md`
+- Install copies under `install/cuttofo_xcore/`
 
-## Phase2 Monitoring Commands
+## Current State
 
-Monitor what Phase2 is doing in real-time:
-
-```bash
-# 阶段状态（当前在哪个阶段）
-ros2 topic echo /phase_state
-
-# 阶段详情（tofu_valid / prepare_done / error_reason）
-ros2 topic echo /phase_status
-
-# knife_prepare_action_server 执行回调的进度反馈
-# 阶段：connecting → waiting_tofu → computing_ik → previewing_cut → moving → verifying
-ros2 topic echo /move_to_prepare_pose/_action/feedback
-
-# 如果 phase manager 进了 ERROR，看具体原因
-ros2 topic echo /phase_status | grep error
-```
+- Source and install copies are synced.
+- Code now matches the newly documented Phase2 right-side prepare logic and Phase3 simple relative cutting semantics.
 
 ## Next Steps
 
-1. Rebuild and rerun Phase2: `colcon build --packages-select cuttofo_xcore && ros2 launch cuttofo_xcore cuttofu_phase2.launch.py start_phase:=PHASE_2_MOVE_TO_PREPARE enable_rviz:=true`
-2. Confirm arm moves to prepare pose
-3. If still fails, check terminal output for new exception
+1. Relaunch and confirm RViz A/B markers are on the tofu right edge.
+2. Confirm `waypoint sanity` log reports `first_dist≈0.0400m` and `first_rot_delta≈0deg`.
+3. Run Phase2→3 and confirm Phase3 starts cutting from prepare without a large reposition segment.

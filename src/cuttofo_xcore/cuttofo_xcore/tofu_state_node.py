@@ -141,6 +141,10 @@ class TofuStateNode(Node):
             corners_8 = reconstruct_corners(pos_geom, quat_geom, extents)
             top_corners = extract_top_corners(corners_8)  # 4×3
 
+        # Canonical business order after all source/mirror handling:
+        # A/B = max base-Z top edge (right edge), C/D = opposite edge.
+        top_corners = extract_top_corners(top_corners)
+
         # ── 5. 跳变检测 ─────────────────────────────────
         # 策略：与新帧 top_corners 中心 vs buffer 平均中心比较。
         # 使用 buffer 平均更稳定（vs 与上一帧比较，减少帧间噪声误判）。
@@ -309,7 +313,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

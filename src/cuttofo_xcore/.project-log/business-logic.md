@@ -1,7 +1,7 @@
 # 切豆腐项目 - 完整业务逻辑文档
 
 > 创建日期: 2026-05-09
-> 最后更新: 2026-05-13 (新增 Section 13: TCP Offset 标定与补偿)
+> 最后更新: 2026-05-16 (更新 Phase2 右侧 prepare 逻辑；更新 Phase3/5 三原子动作切割逻辑)
 
 ## 1. 系统总览
 
@@ -34,10 +34,10 @@ base → joint_1~7 → link7(法兰) → [tcp_offset 纯平移] → 刀具TCP(�
 | 约束 | 数学表达 | 说明 |
 |------|---------|------|
 | 刀脊方向(默认) | `tcp_Y · base_X = 1` | TCP Y轴与Base X同向（edge_align=false） |
-| 刀脊方向(边对齐) | `tcp_Y · v = 1` | TCP Y轴沿豆腐左边棱边方向（edge_align=true） |
+| 刀脊方向(边对齐) | `tcp_Y · v = 1` | TCP Y轴沿豆腐右边棱边方向（edge_align=true） |
 | 刀面倾斜 | `tcp_Z` 与 XZ平面夹角 = `plane_angle` | joint_6 ±40°安全限位 → max ≈ 40-45° |
 | v 方向约束 | v 在 XZ 平面内，v · base_X+ > 0 | v 与 base_X+ 保持锐角 |
-| l 方向约束 | l = cross(v, Y_up)，l · base_Z+ > 0 | l 自动满足（由 v.x > 0 保证） |
+| l 方向约束 | l ⊥ v，l ∥ base XZ 平面，l · base_Z- > 0 | l 是 AB 的水平垂线，选择朝左的方向 |
 | 关节安全余量 | ≥15°硬约束 | IK求解时关节实际限位 ±15° |
 
 ---
@@ -69,14 +69,14 @@ base → joint_1~7 → link7(法兰) → [tcp_offset 纯平移] → 刀具TCP(�
                     └──────────┬──────────┘                       │
                                │ 切削完成 (N刀切完)                 │
                     ┌──────────▼──────────┐                       │
-                    │  Phase 4: 等待旋转豆腐  │                       │
-                    │  (外部动作，本项目不负责)│                       │
+                    │  Phase 4: 回到Prepare位 │                       │
+                    │  沿base Z反向回退累计step │                       │
                     └──────────┬──────────┘                       │
-                               │ /tofu_rotated (Bool, True)        │
+                               │ Return action success             │
                     ┌──────────▼──────────┐                       │
-                    │  Phase 5: 重新就位     ├──────────────────────┘
-                    │  豆腐位姿已变化        │
-                    │  重新计算 → 移刀到新预备位│
+                    │  Phase 5: 第二次切割    ├──────────────────────┘
+                    │  复用Phase3切割参数     │
+                    │  切入→回刀→base Z平移   │
                     └──────────┬──────────┘
                                │ 切削轮次结束 / 用户终止
                     ┌──────────▼──────────┐
@@ -92,10 +92,9 @@ base → joint_1~7 → link7(法兰) → [tcp_offset 纯平移] → 刀具TCP(�
 | 0→1 | 系统初始化完成 | 所有节点 alive |
 | 1→2 | 收到 `/knife_grabbed` = True | 外部确认刀已拿好 |
 | 2→3 | Action `/move_to_prepare_pose` 返回 success | 刀已到达预备位 |
-| 3→4 | 切削循环完成 (N刀切完) | RT切削脚本返回 |
-| 4→5 | 收到 `/tofu_rotated` = True | 外部确认旋转完毕 |
-| 5→2 | 需要继续切 | 回到Phase 2重新就位 |
-| 5→6 | 无下一轮切削 | 流程结束 |
+| 3→4 | Phase3切削循环完成 (N刀切完) | `/execute_knife_cut` 返回 success |
+| 4→5 | Phase4回到Prepare成功 | `/execute_knife_cut` 返回 success |
+| 5→DONE | Phase5第二次切割完成 | `/execute_knife_cut` 返回 success |
 
 ### 2.2 异常与容错
 
@@ -143,8 +142,7 @@ RealSense D435i
        (状态机编排)                                    Action: /move_to_prepare_pose (Phase2)
        订阅: /knife_grabbed                              订阅: /tofu_state
        订阅: /tofu_state                                  订阅: /joint_states
-       订阅: /cutting_start                               发布: /joint_states_remapped
-       订阅: /tofu_rotated                               调用 Service: /arm_r/robot/move_joints
+        订阅: /cutting_start                               发布: /joint_states_remapped
        订阅: /phase_jump
        发布: /phase_state
        发布: /phase_status
@@ -156,7 +154,7 @@ RealSense D435i
 
            ── 外部信号 ──────────────────────────────────────
            /knife_grabbed (Bool)  ← 外部发布: 刀已拿好
-           /tofu_rotated (Bool)   ← 外部发布: 豆腐旋转完毕
+           /tofu_rotated (Bool)   ← legacy接口；当前Phase4测试逻辑不依赖
 ```
 RealSense D435i
   ├── /camera/color/image_raw ──▶ sam3_detector_node ──▶ /detected_objects
@@ -174,7 +172,7 @@ RealSense D435i
                  knife_prepare_action_server              tofu_cut_coordinator_node
                  Action: /move_to_prepare_pose             (状态机编排)
                  订阅: /tofu_state                         订阅: /knife_grabbed
-                 订阅: /joint_states                              /tofu_rotated
+                  订阅: /joint_states                              /tofu_rotated (legacy)
                  发布: /joint_states_remapped                    /tofu_state
                               │                            调用 Action: /move_to_prepare_pose
                               │                            调用 Service: /arm_r/robot/move_rt_*
@@ -183,7 +181,7 @@ RealSense D435i
 
                 ── 外部信号 ──────────────────────────────────────
                 /knife_grabbed (Bool)  ← 外部发布: 刀已拿好
-                /tofu_rotated (Bool)   ← 外部发布: 豆腐旋转完毕
+                /tofu_rotated (Bool)   ← legacy接口；当前Phase4测试逻辑不依赖
 ```
 
 ---
@@ -205,7 +203,7 @@ float32 confidence                  # 检测置信度
 
 # 预计算的顶面几何
 geometry_msgs/Point[] top_corners   # 顶面4顶点（base坐标系，Y最大的4个）
-geometry_msgs/Vector3 edge_dir     # 豆腐左边棱边方向向量（归一化，在XZ平面内，与base_X+锐角）
+geometry_msgs/Vector3 edge_dir     # 豆腐右边棱边方向向量（归一化，在XZ平面内，与base_X+锐角）
 geometry_msgs/Point tcp_target      # 预计算的 TCP 目标点（base坐标系）
 float32 top_y                       # 豆腐顶面 Y 坐标（4角点平均Y）
 
@@ -216,7 +214,7 @@ uint32 object_id                    # 物体 ID
 
 **设计说明**：
 - `top_corners`: 由 `pose + quaternion + extents → 重建8角点 → 取Y最大4个` 得到
-- `edge_dir`: 由 `top_corners → A,B(Z最小2个) → v(AB方向,XZ投影,锐角约束) → 归一化` 得到
+- `edge_dir`: 由 `top_corners → A,B(Z最大2个) → v(AB方向,XZ投影,锐角约束) → 归一化` 得到
 - `tcp_target`: 由 `top_corners + offset_a + vertical_offset → 7步几何算法` 得到
 - 消费端无需重复计算，直接使用 `tcp_target` 和 `edge_dir` 即可
 
@@ -281,7 +279,7 @@ int32 waypoint_count          # 总路点数
 | `/arm_r/robot/move_rt_cartesian_path` | Service | MoveRtCartesianPath | RT 笛卡尔路径（阻抗/位置） |
 | `/arm_r/robot/get_state` | Service | GetRobotState | 获取当前位姿 |
 | `/knife_grabbed` | Topic | Bool | 外部发布：刀已拿好 |
-| `/tofu_rotated` | Topic | Bool | 外部发布：豆腐旋转完毕 |
+| `/tofu_rotated` | Topic | Bool | legacy接口；当前Phase4测试逻辑不依赖 |
 | `/execute_knife_cut` | Action | ExecuteKnifeCut | Phase3/5 切削执行 |
 
 ---
@@ -388,26 +386,26 @@ def compute_tcp_target_from_corners(corners_4, offset_a, vertical_offset, edge_a
         edge_align: True=用实际AB方向, False=假设AB平行于base_X
     """
     # Step 1: top_y = mean(corners_4[:, 1])
-    # Step 2: A, B = Z最小的2个顶点（左边棱边）
+    # Step 2: A, B = Z最大的2个顶点（右边棱边）
     #          sorted_idx = argsort(corners_4[:, 2])
-    #          A = corners_4[sorted_idx[0]], B = corners_4[sorted_idx[1]]
+    #          A = corners_4[sorted_idx[-2]], B = corners_4[sorted_idx[-1]]
     # Step 3: v = AB方向，投影XZ平面，保证 v.x > 0
     #          edge_align=false 时 v = [1, 0, 0]
     #          edge_align=true 时 v = normalize([v_raw.x, 0, v_raw.z])
-    # Step 4: l = cross(v, [0,1,0]) = [-vz, 0, vx]（自动满足 l.z > 0，无需flip）
+    # Step 4: l 为 AB 在 XZ 平面内的垂线，选择 l.z < 0 的方向（朝 base_Z- / 左）
     # Step 5: D = (A + B) / 2
     # Step 6: D_prime = D + offset_a * l
     # Step 7: tcp_target = [D_prime[0], top_y + vertical_offset, D_prime[2]]
     return tcp_target
 
 def compute_edge_dir(corners_4, edge_align=True):
-    """顶面4顶点 → 左边棱边方向向量（归一化，XZ平面内，与base_X+锐角）
+    """顶面4顶点 → 右边棱边方向向量（归一化，XZ平面内，与base_X+锐角）
     
     Args:
         corners_4: 顶面4角点 (base坐标系)
         edge_align: True=用实际AB方向, False=返回[1,0,0]
     """
-    # A, B = Z最小的2个顶点
+    # A, B = Z最大的2个顶点
     # v_raw = B - A 或 A - B（取 X 分量 > 0 的）
     # edge_dir = normalize([v_raw.x, 0, v_raw.z])
     # edge_align=false 时直接返回 [1, 0, 0]
@@ -499,7 +497,7 @@ class KnifePrepareActionServer(Node):
 
 **订阅**:
 - `/knife_grabbed` (Bool) — 刀已拿好信号
-- `/tofu_rotated` (Bool) — 豆腐旋转完毕信号
+- `/tofu_rotated` (Bool) — legacy豆腐旋转完毕信号；当前Phase4回prepare测试逻辑不依赖
 - `/tofu_state` (TofuState) — 豆腐状态监控（仅监控，不用于计算）
 
 **Action Client**:
@@ -530,16 +528,15 @@ class KnifePrepareActionServer(Node):
 **状态机详细设计**:
 
 ```python
-class TofuCutCoordinator(Node):
+class PhaseManagerNode(Node):
     STATES = [
-        "IDLE",               # 等待开始信号
-        "WAITING_KNIFE",      # Phase 1: 等待拿刀信号
-        "MOVING_TO_PREPARE",  # Phase 2: 移刀到预备位
-        "CUTTING",            # Phase 3: 切豆腐 (RT循环)
-        "WAITING_ROTATION",   # Phase 4: 等待旋转完毕
-        "REPOSITIONING",      # Phase 5: 重新就位
-        "HOMING",             # Phase 6: 归位
-        "ERROR",              # 异常
+        "PHASE_1_GRAB_KNIFE",        # 等待拿刀信号
+        "PHASE_2_MOVE_TO_PREPARE",   # 移刀到预备位
+        "PHASE_3_FIRST_CUT",         # 第一次切割
+        "PHASE_4_ROTATE_TOFU",       # 当前测试逻辑：回到prepare位
+        "PHASE_5_SECOND_CUT",        # 第二次切割，复用Phase3配置
+        "DONE",
+        "ERROR",
     ]
 
     def run_state_machine(self):
@@ -548,17 +545,15 @@ class TofuCutCoordinator(Node):
                 self._wait_for_knife_grabbed()
             elif self.state == "MOVING_TO_PREPARE":
                 self._move_to_prepare()
-            elif self.state == "CUTTING":
+            elif self.state == "PHASE_3_FIRST_CUT":
                 self._execute_cutting()
-            elif self.state == "WAITING_ROTATION":
-                self._wait_for_tofu_rotated()
-            elif self.state == "REPOSITIONING":
-                self._move_to_prepare()  # 同 Phase 2 逻辑
-            elif self.state == "HOMING":
-                self._go_home()
+            elif self.state == "PHASE_4_ROTATE_TOFU":
+                self._send_execute_knife_cut("PHASE_4_ROTATE_TOFU")
+            elif self.state == "PHASE_5_SECOND_CUT":
+                self._send_execute_knife_cut("PHASE_5_SECOND_CUT")
 
     def _move_to_prepare(self):
-        """Phase 2 / Phase 5: 调用 Action 移刀到预备位"""
+        """Phase 2: 调用 Action 移刀到预备位"""
         goal = MoveToPreparePose.Goal()
         goal.use_vision = True
         goal.plane_angle_deg = self.plane_angle_deg
@@ -578,9 +573,9 @@ class TofuCutCoordinator(Node):
     def _next_state_after_prepare(self):
         """从预备位状态转换到下一状态"""
         if self._is_first_prepare:
-            return "CUTTING"           # Phase 2 → Phase 3
+            return "PHASE_3_FIRST_CUT" # Phase 2 → Phase 3
         else:
-            return "CUTTING"           # Phase 5 → Phase 3
+            return "ERROR"
 
     def _execute_cutting(self):
         """Phase 3: 循环调用 RT Service 执行切削"""
@@ -588,35 +583,23 @@ class TofuCutCoordinator(Node):
             # 1. 获取当前位姿
             current_pos, current_ori = self._get_robot_state()
 
-            # 2. 沿法兰Z轴下切 (flange_distance)
+            # 2. 沿法兰Z+切入 (cut_move)
             down_pos, down_ori = build_target_pose_along_flange_axis(
                 current_pos, current_ori, flange_axis, flange_distance)
             self._move_segment(down_pos, down_ori, speed_scale)
 
-            # 3. 沿法兰Z轴回刀 (-flange_distance)
+            # 3. 沿法兰Z-回刀 (cut_move，回到本cycle锚点)
             up_pos, up_ori = build_target_pose_along_flange_axis(
                 current_pos, current_ori, flange_axis, -flange_distance)
             self._move_segment(up_pos, up_ori, speed_scale)
 
-            # 4. 切间横移（非最后一刀）
+            # 4. 沿base坐标系配置step轴平移（非最后一刀）
             if cycle < cut_cycles - 1:
                 shift_pos, shift_ori = build_target_pose_in_base(
                     current_pos, current_ori, shift_axis, shift_distance)
                 self._move_segment(shift_pos, shift_ori, speed_scale)
 
-        # 切削完成
-        self.state = "WAITING_ROTATION"
-
-    def _wait_for_tofu_rotated(self):
-        """Phase 4: 等待 /tofu_rotated 信号"""
-        # 阻塞等待 Bool topic
-        # 收到 True → state = "REPOSITIONING"
-        # 超时 → state = "ERROR" 或 "HOMING"
-
-    def _go_home(self):
-        """Phase 6: 机械臂回到安全位"""
-        # 使用关节空间运动回到 home 位姿
-        # state = "IDLE"
+        # Phase3完成 → Phase4回prepare；Phase5完成 → DONE
 ```
 
 ---
@@ -636,10 +619,10 @@ RealSense → sam3 → /detected_objects
                    ┌─────────────────────────────────┐
                    │ 重建8角点                         │
                    │ 取Y最大4顶点 = top_corners        │
-                   │ A,B = Z最小2个（左边棱边）         │
+                   │ A,B = Z最大2个（右边棱边）         │
                    │ v = AB方向(XZ投影,锐角约束)        │
                    │ edge_dir = v                      │
-                   │ l = cross(v, Y_up) = [-vz,0,vx]  │
+                   │ l = AB水平垂线，选择朝base Z-方向 │
                    │ D = (A+B)/2, D' = D + offset*l   │
                    │ tcp_target = [D'.x, top_y+off, D'.z] │
                    │ 滑动窗口多帧平均                   │
@@ -691,40 +674,43 @@ RealSense → sam3 → /detected_objects
 
                     ┌────────────────────────────┐
                     │ for cycle in range(N):       │
-                    │   1. 法兰Z轴下切 (down)      │
-                    │      move_rt_cartesian_segment│
-                    │   2. 法兰Z轴回刀 (up)        │
-                    │      move_rt_cartesian_segment│
-                    │   3. (非最后一刀) base横移     │
-                    │      move_rt_cartesian_segment│
+                    │   1. 沿法兰Z+切入 cut_move    │
+                    │   2. 沿法兰Z-回刀 cut_move    │
+                    │   3. 沿base坐标系step轴平移   │
                     └────────────────────────────┘
                               │
                               ▼
-                    xCore RT Service 执行
+                    xCore RT Cartesian Path 执行
                               │
                               ▼
-                    机械臂完成N刀切削
+                    机械臂完成N刀切削；净位移只来自step_x/y/z累计
 ```
 
-### 6.3 Phase 5 数据流（旋转后重新就位）
+### 6.3 Phase 4/5 数据流（回到Prepare后第二次切割）
 
 ```
-/tofu_rotated = True
+Phase3完成，当前法兰位姿 = Phase2 prepare + (cycles-1) * [step_x, step_y, step_z]
          │
          ▼
-tofu_state_node 检测到豆腐位置/姿态变化 → 更新 /tofu_state
+Phase4发送 /execute_knife_cut goal: PHASE_4_ROTATE_TOFU
          │
          ▼
-coordinator 发现 /tofu_rotated=True, 切换到 REPOSITIONING
+knife_cut_action_server 读取 phase3_first_cut 的 cycles/step_x/step_y/step_z
          │
          ▼
-coordinator 发送 Action Goal: /move_to_prepare_pose (use_vision=True)
+计算 return_offset = -(cycles-1) * [step_x, step_y, step_z]
          │
          ▼
-knife_prepare_action_server 从 /tofu_state 获取新 tcp_target + edge_dir
+move_rt_cartesian_path 单路点平移回 Phase2 prepare anchor
          │
          ▼
-IK求解 → 机械臂移动到新的预备位 (姿态可能随豆腐旋转而变化)
+Phase5发送 /execute_knife_cut goal: PHASE_5_SECOND_CUT
+         │
+         ▼
+Phase5 通过 reuse_phase: phase3_first_cut 复用 Phase3 切割参数
+         │
+         ▼
+执行第二次切割：切入 → 回刀 → base step 平移
 ```
 
 ---
@@ -817,7 +803,7 @@ ros2 run cuttofo_xcore tofu_cut_coordinator_node --ros-args \
 # Step 8: 发送拿刀完成信号
 ros2 topic pub --once /knife_grabbed std_msgs/msg/Bool '{data: true}'
 
-# 切削完成后，发送旋转完成信号
+# legacy：真实豆腐旋转流程恢复后才需要发送旋转完成信号
 ros2 topic pub --once /tofu_rotated std_msgs/msg/Bool '{data: true}'
 ```
 
@@ -875,10 +861,10 @@ python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
 | 法兰坐标系 | 与base一致 | 与base一致 | 归零时完全相同 |
 | 刀脊约束 | `tcp_x·base_x=1` | **`tcp_Y·v=1`** | 刀脊=TCP Y轴=v方向 |
 | v 方向约束 | — | v·base_X+ > 0 | v 在 XZ 平面内，与 base_X+ 锐角 |
-| l 方向约束 | — | l=cross(v,Y_up), l.z>0 | 自动满足（v.x>0 保证） |
+| l 方向约束 | — | l⊥v, l∥XZ, l.z<0 | 选择与 base_Z- 夹角为锐角的水平垂线 |
 | plane_angle max | 90° | **40-45°** | joint_6 ±40°安全限位 |
 | 关节安全余量 | — | **15°** | IK求解硬约束 |
-| A,B 选取 | — | Z最小的2个顶点 | 左边棱边端点 |
+| A,B 选取 | — | Z最大的2个顶点 | 右边棱边端点 |
 | edge_align | — | false(默认)/true | false=v固定base_X, true=v跟随实际AB |
 
 ---
@@ -939,7 +925,7 @@ python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
 | 刀脊方向 | `tcp_Y · v = 1` | TCP Y轴单位向量 = v 方向单位向量（刀脊沿棱边） |
 | 刀面倾斜 | `tcp_Z` 与 XZ 平面夹角 = α | α = plane_angle_deg，受 joint_6 ±40° 限制 |
 | v 方向约束 | v 在 XZ 平面内，v · base_X+ > 0 | v 与 base_X+ 保持锐角 |
-| l 方向约束 | l ⊥ v，l 在 XZ 平面内，l · base_Z+ > 0 | l 与 base_Z+ 保持锐角（自动满足） |
+| l 方向约束 | l ⊥ v，l 在 XZ 平面内，l · base_Z- > 0 | l 与 base_Z- 保持锐角，作为从右边缘朝左偏移方向 |
 | 关节安全余量 | ≥15° 硬约束 | IK 求解时关节实际限位收缩 15° |
 
 ### 12.3 A, B 点定义
@@ -949,14 +935,14 @@ python3 src/cuttofo_xcore/cuttofo_xcore/prepare_pose_selector.py \
 
 sorted_by_Z = argsort(top_corners[:, 2])    ← 按 Z 从小到大排序
 
-A = top_corners[sorted_by_Z[0]]             ← Z 最小（最左侧）
-B = top_corners[sorted_by_Z[1]]             ← Z 第二小（次左侧）
+A = top_corners[sorted_by_Z[-2]]            ← Z 第二大（次右侧）
+B = top_corners[sorted_by_Z[-1]]            ← Z 最大（最右侧）
 
-A, B 构成豆腐顶面的【左边棱边】的两个端点
+A, B 构成豆腐顶面的【右边棱边】的两个端点
 ```
 
-几何含义：在 base 坐标系中，Z 越小越靠左。取 Z 最小的两个角点，
-它们是顶面矩形左侧那条边的两个端点。
+几何含义：在 base 坐标系中，Z 越大越靠右。取 Z 最大的两个角点，
+它们是顶面矩形右侧那条边的两个端点。Phase2 prepare 目标从豆腐右侧开始计算。
 
 ```
 俯视图 (Y 轴朝上，看不见):
@@ -964,18 +950,18 @@ A, B 构成豆腐顶面的【左边棱边】的两个端点
               Z(右, arm侧)
               ↑
               │
-    C ●───────────● D        ← Z 较大的两个点（右边棱边）
+    A ●───────────● B        ← Z 最大的两个点（右边棱边）
       │           │
       │   豆腐    │
       │   顶面    │
-    A ●───────────● B        ← Z 最小的两个点（左边棱边）
+    C ●───────────● D        ← Z 较小的两个点（左边棱边）
               │
               └──────────→ X(前)
 ```
 
 ### 12.4 v 向量（棱边方向）
 
-**定义**: v = 豆腐左边棱边 AB 的方向向量，投影到 XZ 平面，与 base_X+ 保持锐角。
+**定义**: v = 豆腐右边棱边 AB 的方向向量，投影到 XZ 平面，与 base_X+ 保持锐角。
 
 ```
 v_raw = B - A  或  A - B，取使 X 分量 > 0 的那个
@@ -1002,26 +988,30 @@ v = normalize([v_raw.x, 0, v_raw.z])
 
 ### 12.5 l 向量（接近方向 = AB 的垂线）
 
-**定义**: l = v 在 XZ 平面内的垂线方向，指向 arm 侧（+Z 方向）。
+**定义**: l = v 在 XZ 平面内的垂线方向，选择朝左（base Z-）的那个方向。
 
 ```
-l = cross(v, [0, 1, 0]) = [-vz, 0, vx]
+l_candidate = cross(v, [0, 1, 0]) = [-vz, 0, vx]
+if l_candidate.z > 0:
+    l = -l_candidate
+else:
+    l = l_candidate
 ```
 
 **性质验证**:
-- l ⊥ v ✓（叉积定义保证正交）
+- l ⊥ v ✓（候选垂线与 v 正交，取反后仍正交）
 - l 在 XZ 平面 ✓（Y 分量 = 0）
-- l · base_Z+ = l.z = vx > 0 ✓（因为 v.x > 0 的锐角约束，l.z 自动为正）
+- l · base_Z- > 0 ✓（等价于 l.z < 0）
 
-**结论：不需要任何 flip 逻辑。v.x > 0 的约束自动保证 l.z > 0。**
+**结论：需要选择垂线方向。v.x > 0 只确定 AB 朝前，不再自动决定 l 的朝向；Phase2 prepare 要从右侧向左偏移，所以必须选择 l.z < 0 的方向。**
 
 **示例**:
-| v | l = [-vz, 0, vx] | l.z |
-|---|---|---|
-| [1, 0, 0] | [0, 0, 1] | 1 > 0 ✓ |
-| [0.9, 0, 0.4] | [-0.4, 0, 0.9] | 0.9 > 0 ✓ |
-| [0.9, 0, -0.4] | [0.4, 0, 0.9] | 0.9 > 0 ✓ |
-| [0.7, 0, 0.7] | [-0.7, 0, 0.7] | 0.7 > 0 ✓ |
+| v | l_candidate = [-vz, 0, vx] | 最终 l | l.z |
+|---|---|---|---|
+| [1, 0, 0] | [0, 0, 1] | [0, 0, -1] | < 0 ✓ |
+| [0.9, 0, 0.4] | [-0.4, 0, 0.9] | [0.4, 0, -0.9] | < 0 ✓ |
+| [0.9, 0, -0.4] | [0.4, 0, 0.9] | [-0.4, 0, -0.9] | < 0 ✓ |
+| [0.7, 0, 0.7] | [-0.7, 0, 0.7] | [0.7, 0, -0.7] | < 0 ✓ |
 
 ### 12.6 TCP 目标点计算（7步）
 
@@ -1031,31 +1021,32 @@ l = cross(v, [0, 1, 0]) = [-vz, 0, vx]
 Step 1: top_y = mean(corners_4[:, 1])
         → 顶面平均高度
 
-Step 2: A, B = Z 最小的 2 个顶点（左边棱边的两个端点）
+Step 2: A, B = Z 最大的 2 个顶点（右边棱边的两个端点）
         → sorted_idx = argsort(corners_4[:, 2])
-        → A = corners_4[sorted_idx[0]], B = corners_4[sorted_idx[1]]
+        → A = corners_4[sorted_idx[-2]], B = corners_4[sorted_idx[-1]]
 
 Step 3: v = AB 方向，投影到 XZ 平面，保证 v.x > 0
         → v_raw = B - A 或 A - B（取 X 分量 > 0 的）
         → v = normalize([v_raw.x, 0, v_raw.z])
         → edge_align=false 时直接取 v = [1, 0, 0]
 
-Step 4: l = cross(v, [0, 1, 0]) = [-vz, 0, vx]
-        → 自动满足 l.z > 0（无需 flip）
+Step 4: l_candidate = cross(v, [0, 1, 0]) = [-vz, 0, vx]
+        → 若 l_candidate.z > 0，则 l = -l_candidate
+        → 最终满足 l.z < 0，即 l 与 base_Z- 夹角为锐角
         → l 已经是单位向量（因为 v 是单位向量且在 XZ 平面内）
 
 Step 5: D = (A + B) / 2
-        → 左边棱边中点
+        → 右边棱边中点
 
 Step 6: D' = D + offset_a * l
-        → 沿 l 方向（向 arm 侧/+Z）偏移 offset_a
+        → 沿 l 方向（朝左/base_Z-）偏移 offset_a
 
 Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
         → X, Z 在 D' 位置，Y 比顶面高 vertical_offset
 ```
 
-**几何含义**: TCP 在豆腐左边棱边中点，向 arm 侧（+Z）偏移 3cm，抬高 3cm。
-刀从 arm 侧接近豆腐左边棱边，悬停在顶面上方。
+**几何含义**: TCP 在豆腐右边棱边中点，沿 AB 的水平垂线朝左（base_Z-）偏移 `offset_a`，并抬高 `vertical_offset`。
+刀从豆腐右侧 prepare，后续 Phase3/5 通过负 `step_z` 可从右往左完成多刀切割。
 
 ```
 俯视图:
@@ -1063,13 +1054,12 @@ Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
               Z(右, arm侧)
               ↑
               │
-              │         ● TCP (D' 位置)
-              │         ↑ l (接近方向, 指向+Z)
-              │         │
-    A ●───────● D ──────┘        ← 左边棱边
-      │       (中点)    │
-      │                 │
-    B ●─────────────────┘
+              │
+              │     A ●───────● D ──────● B     ← 右边棱边
+              │       │       (中点)  ← l 朝左/base_Z-
+              │       │           ● TCP (D' 位置)
+              │       │
+              │     C ●───────────────● D2
               │
               └──────────→ X(前)
                     → v (棱边方向)
@@ -1082,8 +1072,8 @@ Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
 **推导**:
 ```
 tcp_Y = v = [ex, 0, ez]                              ← 刀脊 = 棱边方向
-n = cross(v, Y_up) = [-ez, 0, ex]                    ← XZ 平面内垂直于 v（= l 方向）
-tcp_Z = cos(α)·n - sin(α)·Y_up                       ← 刀面法线，从水平面倾斜 α 度
+n_pose = cross(v, Y_up) = [-ez, 0, ex]               ← 姿态构造用水平法向；不等同于右侧prepare偏移用的l
+tcp_Z = cos(α)·n_pose - sin(α)·Y_up                  ← 刀面法线，从水平面倾斜 α 度
       = [-ez·cos(α), -sin(α), ex·cos(α)]
 tcp_X = cross(tcp_Y, tcp_Z)                           ← 右手系叉积保证正交
       = [ez·sin(α), -cos(α), -ex·sin(α)]
@@ -1125,10 +1115,10 @@ R = | 0       1       0     |
 |---|---|---|
 | **假设** | 豆腐完美平放，AB ‖ base_X | 豆腐放置不完美，AB 有偏角 |
 | **v** | [1, 0, 0]（固定） | 实际 AB 方向（投影 XZ，锐角约束） |
-| **l** | [0, 0, 1]（固定 = base_Z+） | cross(v, Y_up)（跟随 v 变化） |
+| **l_offset** | [0, 0, -1]（固定 = base_Z-） | AB 的水平垂线，选择 l.z < 0 的方向 |
 | **edge_dir** | [1, 0, 0] | 实际 AB 方向 |
 | **刀脊 tcp_Y** | [1, 0, 0] = base_X | = v = 实际 AB 方向 |
-| **TCP 偏移方向** | 纯 +Z（右） | 沿 l（⊥AB，指向 arm 侧） |
+| **TCP 偏移方向** | 纯 -Z（左） | 沿 l_offset（⊥AB，指向 base_Z-） |
 | **旋转矩阵** | `build_target_rotation_from_constraints(α)` | `build_rotation_with_edge_dir(α, v)` |
 | **适用场景** | 快速测试、豆腐放置精确时 | 生产环境、豆腐放置有偏差时 |
 
@@ -1163,9 +1153,9 @@ extract_top_corners(corners_8)  →  Y 最大的 4 个 = 顶面角点
         ▼                                          ▼
 compute_edge_dir(corners_4)              compute_tcp_target_from_corners(corners_4)
   │                                        │
-  │ Step 2: A,B = Z最小2个                  │ Step 2: A,B = Z最小2个
+  │ Step 2: A,B = Z最大2个                  │ Step 2: A,B = Z最大2个
   │ Step 3: v = AB方向(XZ投影,锐角)         │ Step 3: v = AB方向(XZ投影,锐角)
-  │ → edge_dir = v                         │ Step 4: l = cross(v, Y_up)
+  │ → edge_dir = v                         │ Step 4: l=AB水平垂线, 选l.z<0
   │                                        │ Step 5: D = (A+B)/2
   │                                        │ Step 6: D' = D + offset_a * l
   │                                        │ Step 7: TCP = [D'.x, top_y+offset, D'.z]
@@ -1347,4 +1337,4 @@ adapter 层统一处理：
 | 4 | `prepare_pose_selector.py` | `tip_link` 改为 `link7`，preview 中加入 TCP offset 补偿 |
 | 5 | `knife_prepare_action_server.py` | 无需修改（语义不变：传入的是"刀刃中心目标"，adapter 内部补偿） |
 | 6 | `tofu_state_node.py` | 无需修改（输出的 tcp_target 语义不变） |
-| 7 | `tofu_geometry.py` | 无需修改 |
+| 7 | `tofu_geometry.py` | Phase2右侧prepare逻辑需要修改：A/B改为Z最大两点，l选择base_Z-方向 |

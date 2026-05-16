@@ -454,6 +454,10 @@ def generate_launch_description():
             executable="tofu_visualizer_node",
             name="tofu_visualizer_node",
             output="screen",
+            parameters=[{
+                "plane_angle_deg": ParameterValue(LaunchConfiguration("plane_angle_deg"), value_type=float),
+                "edge_align": ParameterValue(LaunchConfiguration("edge_align"), value_type=bool),
+            }],
         ),
 
         # ── 8. (可选) RViz2 ─────────────────────────────────────
