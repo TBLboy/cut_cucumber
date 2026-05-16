@@ -1,5 +1,124 @@
 # Progress Log
 
+## 2026-05-16 14:35 CST (Configurable Corner Detector Mode)
+
+- Objective: Keep stable legacy AABB as fallback while allowing experimental PCA-constrained rotated corner detection by config.
+- Work completed:
+  - Added `corner_mode` argument to `vision_utils.py:get_pose_from_mask()` with supported values: `aabb` and `pca_constrained` (aliases: `pca`, `rotated`).
+  - `aabb` mode uses the old stable percentile AABB corner construction.
+  - `pca_constrained` mode uses PCA direction as auxiliary constraint and falls back to AABB on degeneration/failure.
+  - Added `corner_mode` ROS parameter to `pose_estimator_node.py` and passes it into `get_pose_from_mask()`.
+  - Added `vision.corner_mode: aabb` to `cuttofo_config.yaml` as the default safe setting.
+  - Wired `vision.corner_mode` into both `cuttofu_phase2.launch.py` and `viz_display.launch.py` pose estimator parameters.
+- Verification:
+  - `python3 -m py_compile` passed for `vision_utils.py`, `pose_estimator_node.py`, and both launch files.
+  - Public `get_pose_from_mask()` smoke test passed for both `aabb` and `pca_constrained` modes.
+  - YAML config validation passed: default `vision.corner_mode` is `aabb`.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.74s).
+  - Install copy verified: `corner_mode` present in installed `vision_utils.py`, `pose_estimator_node.py`, and both launch files.
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+  - `src/dexbot_middle_layer/dexbot_middle_layer/pose_estimator_node.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`
+
+## 2026-05-16 14:18 CST (PCA-Constrained AABB Corner Completion)
+
+- Objective: Use PCA only as an auxiliary direction constraint to solve the missing coordinates of AABB-percentile corner estimates.
+- Work completed:
+  - Replaced the band-midpoint `center ± u ± v` construction in `vision_utils.py`.
+  - Kept old robust inputs: `top_y`, `x_min/x_max`, `z_min/z_max`, and band median observations.
+  - Added PCA over `top_points[:, [X,Z]]` only to estimate a direction vector, not scale.
+  - Solved half-side lengths from AABB projection equations using the PCA direction: `Ex = half_u*|dx| + half_v*|dz|`, `Ez = half_u*|dz| + half_v*|dx|`.
+  - Tried both PCA principal axis and perpendicular axis assignments, scored candidates against AABB and band median residuals, and selected the lowest score.
+  - Added fallback to old AABB when the PCA-constrained solve degenerates (e.g. near 45-degree singularity).
+- Verification:
+  - `python3 -m py_compile` passed for `vision_utils.py`.
+  - Synthetic rotated-rectangle analysis for 0, ±15, ±30 degrees produced corners close to true rotated rectangles; 45 degrees triggers fallback as expected.
+  - Public `get_pose_from_mask()` smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.72s).
+  - Install copy verified with `_extreme_obs`, `cov_xz`, `half_u`, and PCA-constrained fallback present.
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+
+## 2026-05-16 14:05 CST (Five-Parameter Rectangle Fit Without Known Aspect Ratio)
+
+- Objective: Test a rectangle model fit that does not require known tofu aspect ratio.
+- Work completed:
+  - Replaced percentile-band midpoint corner construction in `vision_utils.py` with a 5-parameter rectangle model fit: `[cx, cz, theta, A, B]`.
+  - Observations used: AABB percentile boundaries (`x_min/x_max/z_min/z_max`) and band medians (`z_at_x_min`, `z_at_x_max`, `x_at_z_min`, `x_at_z_max`).
+  - Uses `scipy.optimize.least_squares`, multiple initial angle guesses, and both long/short half-axis initial assignments.
+  - Generated rectangle is always geometrically valid, then existing A/B/C/D sorting is applied.
+- Verification:
+  - `python3 -m py_compile` passed for `vision_utils.py`.
+  - Public `get_pose_from_mask()` smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+  - Synthetic rotated-rectangle analysis ran for 0, ±15, ±30 degrees. It revealed that without known aspect ratio the fit may still choose ambiguous axis assignments, especially near axis-aligned cases.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.73s).
+  - Install copy verified with `least_squares`, `_rect_corners_xz`, and `angle_guesses` present.
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+
+## 2026-05-16 13:45 CST (Band-Median Rectangle Corners Confirmed Working)
+
+- Objective: Record that the percentile-band midpoint-to-corner construction is confirmed good by user on real tofu.
+- Work completed:
+  - Previous entry at 13:40 CST correctly fixed the diamond-output bug by treating band-median points as edge midpoints and constructing rectangle corners via `center ± u ± v` with orthogonalized `u`/`v`.
+  - User confirmed RViz shows correct rectangle marker placement with AB on right edge, CD on left edge, no diamond shape.
+- Status: **This version is now the active corner detector.**
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+
+## 2026-05-16 13:40 CST (Convert Band Medians From Edge Midpoints To Rectangle Corners)
+
+- Objective: Fix band-median completion producing a diamond from edge-midpoint points instead of rectangle corners.
+- Work completed:
+  - Reinterpreted the four band-median points as side midpoints: X-min/X-max bands are left/right midpoints, Z-min/Z-max bands are near/far midpoints.
+  - Constructed rectangle corners as `center ± u ± v` instead of using the four midpoint samples as corners directly.
+  - Orthogonalized `v` against `u` so the output marker remains a rectangle with opposite sides parallel and adjacent sides perpendicular.
+- Verification:
+  - `python3 -m py_compile` passed for `vision_utils.py`.
+  - Public `get_pose_from_mask()` smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.72s).
+  - Install copy verified with midpoint-to-corner construction code present.
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+
+## 2026-05-16 13:30 CST (Percentile Band Median Corner Completion)
+
+- Objective: Replace the underconstrained rectangle-equation solver with a direct percentile-band median completion method.
+- Work completed:
+  - Removed `scipy.optimize.least_squares` based extreme-rectangle solving from `vision_utils.py`.
+  - Kept old `top_y`, `x_min/x_max`, and `z_min/z_max` percentile inputs.
+  - Added edge-band medians: X-min/X-max bands provide missing Z coordinates; Z-min/Z-max bands provide missing X coordinates.
+  - Band widths: `max(0.005m, 8% of axis span)`.
+  - Existing A/B/C/D sorting remains unchanged after candidate construction.
+- Verification:
+  - `python3 -m py_compile` passed for `vision_utils.py`.
+  - Public `get_pose_from_mask()` smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.73s).
+  - Install copy verified with `_median_in_band` and no `least_squares` matches.
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+
+## 2026-05-16 13:18 CST (Extreme-Percentile Rectangle Constraint Solver)
+
+- Objective: Try the user's proposed rectangle-constraint method for tilted tofu while preserving old AABB percentile inputs.
+- Work completed:
+  - Kept old `top_y`, `x_min/x_max`, and `z_min/z_max` percentile logic in `vision_utils.py`.
+  - Added an extreme-rectangle solver with unknowns `z1,z2,x3,x4` for `P1=(x_min,z1)`, `P2=(x_max,z2)`, `P3=(x3,z_min)`, `P4=(x4,z_max)`.
+  - Solves both candidate corner orderings (`P1-P3-P2-P4` and `P1-P4-P2-P3`) using `scipy.optimize.least_squares`.
+  - Residual constraints include diagonal midpoint coincidence, adjacent-edge perpendicularity, and opposite-edge equal length.
+  - Chooses the lower-residual ordering, assigns unified `top_y`, and then applies existing A/B/C/D sorting.
+  - Minimal fallback only: if solve raises or returns non-finite corners, fall back to old AABB to avoid runtime failure.
+- Verification:
+  - `python3 -m py_compile` passed for `vision_utils.py`.
+  - Public `get_pose_from_mask()` smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.71s).
+  - Install copy verified with `least_squares` and `_solve_extreme_rectangle` present.
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+
 ## 2026-05-16 12:35 CST (Added Depth Bilateral Filter)
 
 - Objective: Reduce depth sensor noise in tofu point cloud before corner estimation.

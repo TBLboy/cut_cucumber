@@ -62,6 +62,7 @@ class PoseEstimatorNode(Node):
         self.declare_parameter("depth_topic", "/camera/depth/image_raw")
         self.declare_parameter("camera_info_topic", "/camera/color/camera_info")
         self.declare_parameter("pose_smoothing_alpha", 0.4)
+        self.declare_parameter("corner_mode", "aabb")
 
         # Get parameters
         calibration_file = self.get_parameter("calibration_file").value
@@ -79,6 +80,7 @@ class PoseEstimatorNode(Node):
         camera_info_topic = str(self.get_parameter("camera_info_topic").value)
         self.smoothing_alpha = max(0.01, min(1.0, 
             float(self.get_parameter("pose_smoothing_alpha").value)))
+        self.corner_mode = str(self.get_parameter("corner_mode").value)
 
         # Load calibration data
         self.T_base_cam = self._load_calibration(calibration_file)
@@ -126,7 +128,8 @@ class PoseEstimatorNode(Node):
         self.get_logger().info(
             f"Pose sync config: queue_size={self.sync_queue_size}, "
             f"slop={self.sync_slop_sec:.3f}s, "
-            f"depth={depth_topic}, camera_info={camera_info_topic}"
+            f"depth={depth_topic}, camera_info={camera_info_topic}, "
+            f"corner_mode={self.corner_mode}"
         )
         self.get_logger().info("Pose estimator node initialized successfully")
 
@@ -324,6 +327,7 @@ class PoseEstimatorNode(Node):
                     self.K,
                     self.T_base_cam,
                     depth_scale=self.depth_scale,
+                    corner_mode=self.corner_mode,
                 )
 
                 if pose_base is None:

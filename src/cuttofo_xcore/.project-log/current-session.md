@@ -2,11 +2,26 @@
 
 ## Last Updated
 
-- 2026-05-16 12:35 CST
+- 2026-05-16 14:35 CST
 
 ## Current Objective
 
-- Add depth image Bilateral filter to reduce point cloud noise and improve top-corner stability.
+- Make tofu corner detector mode configurable with stable AABB fallback.
+
+## Completed This Session
+
+- Replaced underconstrained rectangle-equation solver with percentile-band median completion.
+- Fixed diamond-output bug by treating band-median points as edge midpoints and constructing rectangle corners via `center ± u ± v` with orthogonalized `u`/`v`.
+- User confirmed RViz shows correct rectangle marker: AB on right edge, CD on left edge, proper rectangle shape.
+- Replaced edge-midpoint construction with 5-parameter rectangle model fit `[cx, cz, theta, A, B]` using AABB percentile and band median observations.
+- Replaced 5-parameter fit with PCA-constrained AABB completion: PCA provides direction only, AABB projection equations solve half-side lengths, band medians select the best axis assignment.
+- Added configurable `vision.corner_mode` with default `aabb`; `pca_constrained` can be enabled to test rotated-tofu detection while keeping AABB as the safe mode.
+
+## Current State
+
+- Active corner detector mode from config: `vision.corner_mode` (`aabb` default, `pca_constrained` experimental).
+- Bilateral depth filter retained in pipeline.
+- Build and install verified.
 
 ## Current Business Logic Position
 
@@ -31,6 +46,9 @@
 - Replaced visual top-corner estimation with top-plane RANSAC plus XZ `cv2.minAreaRect`, but found results worse than original; fully reverted.
 - Reverted `tofu_geometry.py` canonical ordering back to original two-largest-Z-points A/B selection.
 - Added `cv2.bilateralFilter` on depth image (`d=5, sigmaColor=20, sigmaSpace=20`) before 3D projection to reduce sensor noise while preserving tofu edges.
+- Added extreme-percentile rectangle constraint solver in `vision_utils.py` using old AABB percentile inputs plus least-squares rectangle constraints.
+- Replaced underconstrained rectangle-equation solver with percentile-band median completion: X edge bands complete missing Z, Z edge bands complete missing X.
+- Fixed band-median output by treating those four points as edge midpoints and constructing rectangle corners via `center ± u ± v`.
 
 ## Problems And Resolutions
 
@@ -39,6 +57,9 @@
 - Found RViz A/B still used old order because `tofu_state_node.py` trusted pose estimator `gf[8:20]` ordering. Fixed by reordering all top-corner sources after source/mirror handling.
 - Found Phase3 first segment could jump because `/robot/get_state` used FK pose while RT path internally anchors on SDK `posture(flangeInBase)`. Fixed `/get_state` to prefer SDK native pose.
 - Found rotated tofu breaks the old AABB corner estimator. Attempted RANSAC+minAreaRect but real depth clouds proved too noisy; reverted to original axis-aligned AABB.
+- User proposed solving missing corner coordinates from percentile extremes and rectangle geometry; implemented both possible corner orderings and select the lower residual.
+- Rectangle-equation solver was underconstrained and produced clustered A/B and C/D points; replaced with direct band-median completion.
+- Direct band-median completion produced a diamond because it used edge midpoints as corners. Fixed by converting edge midpoints into rectangle corners and orthogonalizing the two half-edge vectors.
 
 ## Verification
 
@@ -46,7 +67,10 @@
 - YAML load/assertion passed: `phase3_first_cut.step_z < 0`.
 - Lightweight geometry test passed: A/B selected from max-Z edge, edge direction points base X+, positive `offset_a` shifts TCP toward lower Z.
 - Lightweight Phase3 path test passed: generated 15 waypoints for 5 cycles, first segment equals `cut_move=0.04m`, first waypoint has no rotation delta, and `step_z=-0.015` is applied.
-- `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.73s, no errors).
+- Extreme-rectangle smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+- Percentile-band median smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+- Midpoint-to-corner smoke test passed: output `(4,3)`, finite points, shared `top_y`, A/B X-order valid.
+- `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.72s, no errors).
 
 ## Files Changed
 
@@ -67,12 +91,12 @@
 
 ## Current State
 
-- Source code is now fully reverted to original axis-aligned top-corner detection.
-- `vision_utils.py` and `tofu_geometry.py` restored to pre-12:20 state.
-- `colcon build` passed; install copies are aligned.
+- Source and install copies now use percentile-band side-midpoint to rectangle-corner construction in `vision_utils.py`.
+- `tofu_geometry.py` remains on the original two-largest-Z-points A/B ordering.
+- `colcon build` passed; install copy verified.
 
 ## Next Steps
 
-1. Relaunch and confirm RViz A/B markers are on the tofu right edge.
-2. Confirm `waypoint sanity` log reports `first_dist≈0.0400m` and `first_rot_delta≈0deg`.
-3. Run Phase2→3 and confirm Phase3 starts cutting from prepare without a large reposition segment.
+1. Relaunch and compare RViz A/B/C/D marker placement against old AABB and direct band-median diamond output.
+2. If midpoint-to-corner construction behaves poorly, revert to old AABB plus bilateral only.
+3. Confirm `waypoint sanity` log reports `first_dist≈0.0400m` and `first_rot_delta≈0deg`.

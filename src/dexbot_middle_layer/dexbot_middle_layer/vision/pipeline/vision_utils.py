@@ -23,7 +23,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
+def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner_mode="aabb"):
     """
     Estimate 6D pose of object from segmentation mask and depth image.
 
@@ -169,10 +169,7 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
         pose_base = pose_cam
         points_base = points_3d
 
-    # 业务用顶面角点：直接从 base 点云估计，而不是由 PCA OBB 二次反推。
-    # xCore/right-arm base: X 前, Y 上, Z 右。
-    # Y 用顶面高分位估计；X/Z 边界用完整目标点云估计，避免顶面筛选
-    # 把低一点的左侧边缘点排除后导致 AB 向 +Z 内缩。
+    # 业务用顶面角点：aabb 为稳定保底；pca_constrained 用 PCA 方向辅助旋转矩形。
     y_cut = np.percentile(points_base[:, 1], 80.0)
     top_points = points_base[points_base[:, 1] >= y_cut]
     if top_points.shape[0] < 10:
@@ -181,12 +178,128 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
     x_min, x_max = np.percentile(points_base[:, 0], [1.0, 99.0])
     z_min, z_max = np.percentile(points_base[:, 2], [1.0, 99.0])
     top_y = float(np.percentile(top_points[:, 1], 90.0))
-    top_corners_base = np.array([
-        [x_min, top_y, z_min],
-        [x_max, top_y, z_min],
-        [x_min, top_y, z_max],
-        [x_max, top_y, z_max],
-    ], dtype=float)
+
+    def _aabb_corners_xz():
+        return np.array([
+            [x_min, z_min],
+            [x_max, z_min],
+            [x_min, z_max],
+            [x_max, z_max],
+        ], dtype=float)
+
+    mode = str(corner_mode or "aabb").strip().lower()
+    if mode in ("aabb", "axis_aligned", "axis-aligned", "legacy"):
+        corners_xz = _aabb_corners_xz()
+    else:
+        if mode not in ("pca_constrained", "pca", "rotated"):
+            logger.warning(f"Unknown corner_mode={corner_mode!r}; falling back to AABB")
+        corners_xz = None
+
+    if corners_xz is None:
+        x_span = max(float(x_max - x_min), 1e-6)
+        z_span = max(float(z_max - z_min), 1e-6)
+        x_band = max(0.005, 0.08 * x_span)
+        z_band = max(0.005, 0.08 * z_span)
+
+        def _median_in_band(points, mask, value_col, fallback):
+            band = points[mask]
+            if band.shape[0] < 3:
+                return float(fallback)
+            return float(np.median(band[:, value_col]))
+
+        z_at_x_min = _median_in_band(
+            top_points,
+            top_points[:, 0] <= x_min + x_band,
+            2,
+            (z_min + z_max) * 0.5,
+        )
+        z_at_x_max = _median_in_band(
+            top_points,
+            top_points[:, 0] >= x_max - x_band,
+            2,
+            (z_min + z_max) * 0.5,
+        )
+        x_at_z_min = _median_in_band(
+            top_points,
+            top_points[:, 2] <= z_min + z_band,
+            0,
+            (x_min + x_max) * 0.5,
+        )
+        x_at_z_max = _median_in_band(
+            top_points,
+            top_points[:, 2] >= z_max - z_band,
+            0,
+            (x_min + x_max) * 0.5,
+        )
+
+        def _extreme_obs(corners):
+            xs = corners[:, 0]
+            zs = corners[:, 1]
+            ix_min = int(np.argmin(xs))
+            ix_max = int(np.argmax(xs))
+            iz_min = int(np.argmin(zs))
+            iz_max = int(np.argmax(zs))
+            return np.array([
+                xs[ix_min] - x_min,
+                xs[ix_max] - x_max,
+                zs[iz_min] - z_min,
+                zs[iz_max] - z_max,
+                0.5 * (zs[ix_min] - z_at_x_min),
+                0.5 * (zs[ix_max] - z_at_x_max),
+                0.5 * (xs[iz_min] - x_at_z_min),
+                0.5 * (xs[iz_max] - x_at_z_max),
+            ], dtype=float)
+
+        try:
+            xz = top_points[:, [0, 2]]
+            xz_centered = xz - np.mean(xz, axis=0)
+            cov_xz = np.cov(xz_centered.T)
+            eigvals_xz, eigvecs_xz = np.linalg.eigh(cov_xz)
+            d0 = eigvecs_xz[:, int(np.argmax(eigvals_xz))]
+            d0 = d0 / max(np.linalg.norm(d0), 1e-12)
+            center_xz = np.array([(x_min + x_max) * 0.5, (z_min + z_max) * 0.5], dtype=float)
+            ex = 0.5 * x_span
+            ez = 0.5 * z_span
+            candidates_xz = []
+
+            for d in (d0, np.array([-d0[1], d0[0]], dtype=float)):
+                d = d / max(np.linalg.norm(d), 1e-12)
+                p = np.array([-d[1], d[0]], dtype=float)
+                ax = abs(float(d[0]))
+                az = abs(float(d[1]))
+                denom = ax * ax - az * az
+                if abs(denom) < 1e-4:
+                    continue
+                half_u = (ex * ax - ez * az) / denom
+                half_v = (ez * ax - ex * az) / denom
+                if half_u <= 0.0 or half_v <= 0.0:
+                    continue
+                corners = np.array([
+                    center_xz + half_u * d + half_v * p,
+                    center_xz + half_u * d - half_v * p,
+                    center_xz - half_u * d + half_v * p,
+                    center_xz - half_u * d - half_v * p,
+                ], dtype=float)
+                score = float(np.sum((_extreme_obs(corners) / max(x_span, z_span, 1e-6)) ** 2))
+                candidates_xz.append((score, corners))
+
+            if not candidates_xz:
+                raise ValueError("no valid PCA-constrained rectangle candidate")
+            corners_xz = min(candidates_xz, key=lambda item: item[0])[1]
+        except Exception as exc:
+            logger.warning(f"PCA-constrained corner fit failed, falling back to AABB: {exc}")
+            corners_xz = _aabb_corners_xz()
+
+    candidates = np.column_stack([
+        corners_xz[:, 0],
+        np.full(4, top_y, dtype=float),
+        corners_xz[:, 1],
+    ])
+
+    by_z = candidates[np.argsort(candidates[:, 2])]
+    cd = by_z[:2][np.argsort(by_z[:2, 0])]
+    ab = by_z[2:][np.argsort(by_z[2:, 0])]
+    top_corners_base = np.vstack([ab[0], ab[1], cd[0], cd[1]])
 
     logger.debug(
         f"[PLACEHOLDER] Estimated pose: pos={pose_base[:3, 3]}, "

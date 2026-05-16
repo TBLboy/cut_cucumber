@@ -262,6 +262,7 @@ def _setup(context, *args, **kwargs):
                 "depth_topic": "/camera/camera/aligned_depth_to_color/image_raw",
                 "camera_info_topic": "/camera/camera/aligned_depth_to_color/camera_info",
                 "pose_smoothing_alpha": 0.5,
+                "corner_mode": vision_cfg.get("corner_mode", "aabb"),
             },
         ]
         if perception_config:

@@ -58,6 +58,8 @@ arms:
     coord_comment: X→(前) Y↓(下) Z←(左)
 vision:
   class_filter: tofu
+  # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
+  corner_mode: pca_constrained
   calibration_file_right: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml
   calibration_file_left: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml
   valid_timeout: 2.0
