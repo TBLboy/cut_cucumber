@@ -288,7 +288,7 @@ class TofuStateNode(Node):
                 self._last_source_status = "lost"
                 self._last_lost_reason = "timeout"
                 self.get_logger().warn(
-                    "Tofu detection timeout (%.1fs)", elapsed
+                    f"Tofu detection timeout ({elapsed:.1f}s)"
                 )
         else:
             msg.health_state = TofuState.HEALTH_LOST

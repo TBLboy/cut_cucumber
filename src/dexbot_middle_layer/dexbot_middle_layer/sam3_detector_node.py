@@ -209,7 +209,7 @@ class SAM3DetectorNode(Node):
             if not masks:
                 self.no_detection_count += 1
                 if self.no_detection_count <= 3 or self.no_detection_count % 20 == 0:
-                    self.get_logger().info(
+                    self.get_logger().debug(
                         f'No objects detected (count={self.no_detection_count}, '
                         f'prompt="{text_prompt}", threshold={self.threshold:.2f})'
                     )
