@@ -1,5 +1,59 @@
 # Progress Log
 
+## 2026-05-16 12:35 CST (Added Depth Bilateral Filter)
+
+- Objective: Reduce depth sensor noise in tofu point cloud before corner estimation.
+- Work completed:
+  - Added `cv2.bilateralFilter` on depth image in `vision_utils.py` `get_pose_from_mask()`, applied before pixel-to-3D projection.
+  - Parameters: `d=5` (5px neighborhood), `sigmaColor=20` (20mm depth difference threshold for edge preservation), `sigmaSpace=20`.
+  - Filter runs unconditionally after mask/depth size alignment, before `np.where(mask > 0)`.
+- Impact: Depth noise within tofu surface region is smoothed while tofu/background edges are preserved (bilateral avoids mixing across depth discontinuities). This should reduce per-frame jitter in top_corner positions.
+- Verification:
+  - `python3 -m py_compile` passed.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.73s).
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+- Next steps:
+  1. Relaunch and observe corner marker jitter reduction vs. previous.
+
+## 2026-05-16 12:30 CST (Reverted Top-Corner Detection to Axis-Aligned)
+
+- Objective: Restore the original axis-aligned top-corner estimation after rotated-tofu RANSAC+minAreaRect proved unstable with real depth point clouds.
+- Work completed:
+  - Reverted `vision_utils.py` fully: removed `_axis_aligned_top_corners`, `_fit_top_plane_ransac`, `_min_area_rect_top_corners`; restored original X/Z percentile AABB logic.
+  - Reverted `tofu_geometry.py` `extract_top_corners`, `compute_edge_dir`, `compute_tcp_target_from_corners` back to the original "two largest Z points = A/B" selection.
+- Reason: RANSAC plane fitting + `cv2.minAreaRect` on sparse/noisy depth top-cloud produced worse corner estimates than the simple axis-aligned AABB; midpoint-Z edge selection was unstable when axis-aligned (left/right edges have equal midpoint Z).
+- Verification:
+  - `python3 -m py_compile` passed for both files.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.73s).
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_geometry.py`
+
+## 2026-05-16 12:20 CST (Rotated Tofu Top-Corner Detection)
+
+- Objective: Support tofu rotated on the tabletop while the top face remains approximately horizontal.
+- Work completed:
+  - Replaced the old X/Z percentile AABB top-corner estimator in `vision_utils.py` with top-plane RANSAC plus XZ `cv2.minAreaRect`.
+  - Kept an axis-aligned fallback if OpenCV is unavailable or top-plane fitting fails.
+  - Updated `tofu_geometry.py` canonical corner ordering so A/B is the top polygon edge whose midpoint has maximum base Z, not just the two individual points with largest Z.
+  - Confirmed `edge_align=true` uses `build_rotation_with_edge_dir()`, whose rotation matrix column 1 (`target_R[:, 1]`) is exactly `edge_dir`, so the flange/TCP Y+ knife-spine axis is parallel to the detected AB edge.
+- Business logic impact:
+  - Phase2 can now prepare against a rotated tofu top rectangle in the XZ plane.
+  - A/B remains the right-side edge by business definition, but for rotated tofu this means the full edge with maximum midpoint Z.
+- Verification:
+  - `python3 -m py_compile` passed for `vision_utils.py` and `tofu_geometry.py`.
+  - Synthetic rotated-tofu point-cloud test passed at 28 degrees: recovered AB direction matched the true rotated edge, right-edge midpoint Z was greater than opposite-edge midpoint Z, and `target_R[:, 1] - edge_dir` norm was zero.
+- Files changed:
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_geometry.py`
+- Build:
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore` succeeded (0.74s, no errors).
+  - Warning about merged underlay is expected (dexbot_middle_layer already built in underlay workspace); no functional impact.
+- Next steps:
+  1. Relaunch perception/Phase2 and confirm RViz A/B labels stay on the physical right edge when tofu is rotated on the table.
+  2. With `edge_align: true`, confirm the cyan knife-spine marker is parallel to A/B.
+
 ## 2026-05-16 11:55 CST (Hardened Phase5 As Phase3 Reuse)
 
 - Objective: Check and enforce that Phase5 remains exactly the same dead-script relative cut as Phase3.

@@ -70,6 +70,12 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0):
         K_eff[1, 1] *= sy
         K_eff[1, 2] *= sy
 
+    # Bilateral filter 平滑深度噪声，保留豆腐边缘锐度
+    import cv2
+    depth_image = cv2.bilateralFilter(
+        depth_image.astype(np.float32), d=5, sigmaColor=20, sigmaSpace=20
+    )
+
     mask_pixels = np.where(mask > 0)
     if len(mask_pixels[0]) == 0:
         logger.warning("[PLACEHOLDER] Empty mask, cannot estimate pose")
