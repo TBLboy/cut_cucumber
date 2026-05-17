@@ -57,7 +57,7 @@ arms:
     - 0.0
     coord_comment: X→(前) Y↓(下) Z←(左)
 vision:
-  class_filter: tofu
+  class_filter: cutted_tofu
   # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
   corner_mode: aabb 
   calibration_file_right: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml
@@ -66,6 +66,14 @@ vision:
   buffer_size: 15
   jump_threshold: 0.05
   min_buffer_frames: 3
+  detection_threshold: 0.001
+  # AABB percentile parameters for top-corner pose estimation
+  y_filter_percentile: 80.0
+  x_percentile_low: 0.1
+  x_percentile_high: 99.9
+  z_percentile_low: 0.001
+  z_percentile_high: 98.0
+  top_y_percentile: 90.0
 cutting:
   # Phase2: move knife to the pre-cut prepare pose.
   phase2_prepare:
@@ -102,9 +110,9 @@ cutting:
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: 0
+    offset_a: -0.01
     # Height offset above tofu top surface for the prepare TCP, in meters.
-    vertical_offset: 0.02
+    vertical_offset: 0.005
     # NRT joint move speed scale for moving to the prepare pose.
     joint_speed: 0.3
     # IK retry count per candidate pose.
@@ -228,17 +236,17 @@ cutting:
     # Main cut direction: base_y or flange_z.
     cut_direction: base_y
     # Cut displacement per cycle, in meters.
-    cut_move: 0.05
+    cut_move: -0.05
     # Flange +Z press-normal engage distance before each cut, in meters.
     press_normal: 0.008
     # Per-cycle step along base Z after one cut, in meters.
     step_z: -0.005
     # Front-half push: push the cut-half tofu, in meters (base +Z).
-    push_half_z: 0.005
+    push_half_z: 0.01
     # Front-half back push: stabilize the remaining half, in meters (base -Z).
-    push_half_back_z: -0.005
+    push_half_back_z: -0.01
     # Tail push: final push at the end of all cycles, in meters (base -Z).
-    push_tail_z: -0.005
+    push_tail_z: -0.01
     # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
     duration_s: 0.0
     # MoveRtCartesianPath speed scale used when duration_s=0.

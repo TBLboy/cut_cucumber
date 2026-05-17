@@ -235,7 +235,7 @@ def generate_launch_description():
             "text_prompt": LaunchConfiguration("text_prompt"),
             "auto_detect": True,
             "detection_rate": 5.0,
-            "detection_threshold": ParameterValue(0.30, value_type=float),
+            "detection_threshold": ParameterValue(vision_cfg.get("detection_threshold", 0.30), value_type=float),
             "only_max_mask": ParameterValue(True, value_type=bool),
         },
     ]
@@ -246,6 +246,12 @@ def generate_launch_description():
             "camera_info_topic": "/camera/camera/aligned_depth_to_color/camera_info",
             "pose_smoothing_alpha": 0.5,
             "corner_mode": vision_cfg.get("corner_mode", "aabb"),
+            "y_filter_percentile": vision_cfg.get("y_filter_percentile", 80.0),
+            "x_percentile_low": vision_cfg.get("x_percentile_low", 1.0),
+            "x_percentile_high": vision_cfg.get("x_percentile_high", 99.0),
+            "z_percentile_low": vision_cfg.get("z_percentile_low", 1.0),
+            "z_percentile_high": vision_cfg.get("z_percentile_high", 99.0),
+            "top_y_percentile": vision_cfg.get("top_y_percentile", 90.0),
         },
     ]
     if perception_config:

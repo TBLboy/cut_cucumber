@@ -23,7 +23,11 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner_mode="aabb"):
+def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner_mode="aabb",
+                 y_filter_percentile=80.0,
+                 x_percentile_low=1.0, x_percentile_high=99.0,
+                 z_percentile_low=1.0, z_percentile_high=99.0,
+                 top_y_percentile=90.0):
     """
     Estimate 6D pose of object from segmentation mask and depth image.
 
@@ -33,6 +37,11 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner
         K (np.ndarray): Camera intrinsic matrix (3x3)
         T_base_cam (np.ndarray): Camera-to-base transform (4x4)
         depth_scale (float): Scale factor for depth values
+        corner_mode (str): "aabb" or "pca_constrained"
+        y_filter_percentile (float): Percentile threshold for filtering top-surface points (default 80.0)
+        x_percentile_low/x_percentile_high (float): X range percentile bounds (default 1.0/99.0)
+        z_percentile_low/z_percentile_high (float): Z range percentile bounds (default 1.0/99.0)
+        top_y_percentile (float): Percentile for top surface height (default 90.0)
 
     Returns:
         tuple: (pose_base, corners, extents_3d, angle_rad)
@@ -41,9 +50,6 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner
             - extents_3d (np.ndarray): Sorted extents [major, mid, minor] in meters
             - angle_rad (float): Rotation angle in radians
     """
-    logger.debug(
-        "PLACEHOLDER get_pose_from_mask (replace with actual pose estimation for production)"
-    )
 
     if mask is None or depth_image is None:
         logger.error("[PLACEHOLDER] Invalid input: mask or depth_image is None")
@@ -170,14 +176,14 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner
         points_base = points_3d
 
     # 业务用顶面角点：aabb 为稳定保底；pca_constrained 用 PCA 方向辅助旋转矩形。
-    y_cut = np.percentile(points_base[:, 1], 80.0)
+    y_cut = np.percentile(points_base[:, 1], y_filter_percentile)
     top_points = points_base[points_base[:, 1] >= y_cut]
     if top_points.shape[0] < 10:
         top_points = points_base
 
-    x_min, x_max = np.percentile(points_base[:, 0], [1.0, 99.0])
-    z_min, z_max = np.percentile(points_base[:, 2], [1.0, 99.0])
-    top_y = float(np.percentile(top_points[:, 1], 90.0))
+    x_min, x_max = np.percentile(points_base[:, 0], [x_percentile_low, x_percentile_high])
+    z_min, z_max = np.percentile(points_base[:, 2], [z_percentile_low, z_percentile_high])
+    top_y = float(np.percentile(top_points[:, 1], top_y_percentile))
 
     def _aabb_corners_xz():
         return np.array([

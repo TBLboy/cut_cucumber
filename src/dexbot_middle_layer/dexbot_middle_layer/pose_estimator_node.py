@@ -63,6 +63,12 @@ class PoseEstimatorNode(Node):
         self.declare_parameter("camera_info_topic", "/camera/color/camera_info")
         self.declare_parameter("pose_smoothing_alpha", 0.4)
         self.declare_parameter("corner_mode", "aabb")
+        self.declare_parameter("y_filter_percentile", 80.0)
+        self.declare_parameter("x_percentile_low", 1.0)
+        self.declare_parameter("x_percentile_high", 99.0)
+        self.declare_parameter("z_percentile_low", 1.0)
+        self.declare_parameter("z_percentile_high", 99.0)
+        self.declare_parameter("top_y_percentile", 90.0)
 
         # Get parameters
         calibration_file = self.get_parameter("calibration_file").value
@@ -81,6 +87,12 @@ class PoseEstimatorNode(Node):
         self.smoothing_alpha = max(0.01, min(1.0, 
             float(self.get_parameter("pose_smoothing_alpha").value)))
         self.corner_mode = str(self.get_parameter("corner_mode").value)
+        self.y_filter_percentile = float(self.get_parameter("y_filter_percentile").value)
+        self.x_percentile_low = float(self.get_parameter("x_percentile_low").value)
+        self.x_percentile_high = float(self.get_parameter("x_percentile_high").value)
+        self.z_percentile_low = float(self.get_parameter("z_percentile_low").value)
+        self.z_percentile_high = float(self.get_parameter("z_percentile_high").value)
+        self.top_y_percentile = float(self.get_parameter("top_y_percentile").value)
 
         # Load calibration data
         self.T_base_cam = self._load_calibration(calibration_file)
@@ -328,6 +340,12 @@ class PoseEstimatorNode(Node):
                     self.T_base_cam,
                     depth_scale=self.depth_scale,
                     corner_mode=self.corner_mode,
+                    y_filter_percentile=self.y_filter_percentile,
+                    x_percentile_low=self.x_percentile_low,
+                    x_percentile_high=self.x_percentile_high,
+                    z_percentile_low=self.z_percentile_low,
+                    z_percentile_high=self.z_percentile_high,
+                    top_y_percentile=self.top_y_percentile,
                 )
 
                 if pose_base is None:
