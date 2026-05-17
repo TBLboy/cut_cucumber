@@ -1,5 +1,52 @@
 # Progress Log
 
+## 2026-05-16 19:55 CST (Phase7 Vertical Cut Implementation)
+
+- Objective: Implement Phase7 vertical cutting with press-normal, half-split push-pair, and tail push, based on `xcore_cut_tofu_vertical.py` but simplified.
+- Work completed:
+  - Added `cutting.phase7_third_cut` config with full parameter set:
+    - `enabled: true`, `prefer_rt_impedance: true`, `stiffness: [3000,...300]`
+    - `cycles: 9`, `cut_direction: base_y`, `cut_move: 0.05`, `press_normal: 0.008`
+    - `step_z: -0.005`, `push_half_z: 0.005`, `push_half_back_z: -0.005`, `push_tail_z: -0.005`
+    - Full RT timing/velocity parameters
+  - Added `build_vertical_cut_waypoints()` to `cut_trajectory.py`:
+    - Per cycle: press(flange +Z) → cut(cut_direction) → retract(flange -Z) → return(anchor)
+    - Front-half last cycle appends: push_half_z → anchor → push_half_back_z → anchor
+    - Last cycle appends: push_tail_z (single push, no return)
+    - Step between cycles: anchor moves along base Z by step_z
+  - Updated `knife_cut_action_server.py`:
+    - Added `phase7_name` parameter (defaults `phase7_third_cut`)
+    - `PHASE_7_THIRD_CUT` accepted and directs to `build_vertical_cut_waypoints()`
+    - Imports `build_vertical_cut_waypoints` from `cut_trajectory`
+    - Phase7 waypoint sanity logging: cycles, count, first delta, press, cut_move
+  - Updated `phase_manager_node.py`:
+    - Replaced `_tick_phase7_placeholder()` with `_tick_phase7_cut()` that sends `ExecuteKnifeCut(phase_name=PHASE_7_THIRD_CUT)`
+    - Added `_phase7_feedback_callback`, `_phase7_goal_response_callback`, `_phase7_result_callback`
+    - Phase7 success → PHASE_DONE
+    - Removed `phase7_placeholder_logged` from `PhaseContext`
+  - Added `phase7_name: phase7_third_cut` to `cuttofu_phase2.launch.py` knife cut action server params
+- Business logic impact:
+  - Phase7 is no longer a placeholder; it now executes vertical cutting.
+  - Full chain: Phase1→2→3→4(rotate+re-prepare)→5→6(rotate+re-prepare)→7(vertical cut)→DONE
+- Verification:
+  - `python3 -m py_compile` passed for all modified files.
+  - YAML validation passed for `phase7_third_cut`.
+  - `colcon build --packages-select cuttofo_xcore --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded (0.64s).
+  - Waypoint position verification: 49 waypoints generated for 9 cycles with correct press/cut/retract/return/push positions (all within ±1e-4m).
+  - Installed code verified in `install/cuttofo_xcore/`.
+  - `importlib.metadata.distribution('cuttofo-xcore')` resolves after rebuild.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/cut_trajectory.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `install/cuttofo_xcore/` (rebuilt)
+- Next steps:
+  1. Relaunch and test full chain through Phase7.
+  2. Verify vertical cut waypoint structure in runtime logs.
+  3. Tune config values based on real tofu cutting results.
+
 ## 2026-05-16 19:05 CST (Phase6 Independent Re-Prepare Parameters)
 
 - Objective: Let Phase6 reuse Phase2 prepare logic after manual tofu rotation, but with an independent prepare parameter set from config.

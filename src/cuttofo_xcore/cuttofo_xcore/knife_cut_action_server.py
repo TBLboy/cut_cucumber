@@ -15,6 +15,7 @@ from cuttofo_xcore.config_loader import get_arm_config
 from cuttofo_xcore.cut_trajectory import (
     CutTrajectoryConfig,
     build_cut_waypoints,
+    build_vertical_cut_waypoints,
     matrix16_to_pose,
     pose6_to_matrix16,
 )
@@ -42,6 +43,7 @@ class KnifeCutActionServer(Node):
         self.declare_parameter("phase4_name", "phase4_return_to_prepare")
         self.declare_parameter("phase5_name", "phase5_second_cut")
         self.declare_parameter("phase6_name", "phase6_return_to_prepare")
+        self.declare_parameter("phase7_name", "phase7_third_cut")
         self.declare_parameter("service_timeout_s", 120.0)
         self.declare_parameter("phase4_wait_for_enter", True)
 
@@ -81,6 +83,8 @@ class KnifeCutActionServer(Node):
             return _phase_config(self._config, self.get_parameter("phase4_name").value)
         if phase_name == "PHASE_6_ROTATE_TOFU":
             return _phase_config(self._config, self.get_parameter("phase6_name").value)
+        if phase_name == "PHASE_7_THIRD_CUT":
+            return _phase_config(self._config, self.get_parameter("phase7_name").value)
         if phase_name == "PHASE_5_SECOND_CUT":
             phase_cfg = _phase_config(self._config, self.get_parameter("phase5_name").value)
             # Phase5 is intentionally the same dead-script cut as Phase3:
@@ -185,6 +189,22 @@ class KnifeCutActionServer(Node):
         if phase_name in ("PHASE_4_ROTATE_TOFU", "PHASE_6_ROTATE_TOFU"):
             phase_label = self._phase_label(phase_name)
             waypoints = self._return_to_prepare_waypoints(anchor_mat, phase_cfg, phase_label)
+            rt_params = self._rt_params(phase_cfg, use_impedance=use_impedance)
+        elif phase_name == "PHASE_7_THIRD_CUT":
+            waypoints16 = build_vertical_cut_waypoints(anchor_mat, phase_cfg)
+            if waypoints16:
+                first = waypoints16[0]
+                dx = float(first[3]) - float(anchor_mat[3])
+                dy = float(first[7]) - float(anchor_mat[7])
+                dz = float(first[11]) - float(anchor_mat[11])
+                first_dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+                self.get_logger().info(
+                    f"{phase_name} vertical cut: cycles={int(phase_cfg.get('cycles',1))} "
+                    f"waypoints={len(waypoints16)} first_delta=({dx:.4f},{dy:.4f},{dz:.4f})m "
+                    f"first_dist={first_dist:.4f}m press={float(phase_cfg.get('press_normal',0)):.4f}m "
+                    f"cut_move={float(phase_cfg.get('cut_move',0)):.4f}m"
+                )
+            waypoints = [matrix16_to_pose(m) for m in waypoints16]
             rt_params = self._rt_params(phase_cfg, use_impedance=use_impedance)
         else:
             cfg = self._build_cfg(phase_cfg, use_impedance=use_impedance)
@@ -327,6 +347,7 @@ class KnifeCutActionServer(Node):
             "PHASE_4_ROTATE_TOFU",
             "PHASE_5_SECOND_CUT",
             "PHASE_6_ROTATE_TOFU",
+            "PHASE_7_THIRD_CUT",
         ):
             result.success = False
             result.message = f"Unsupported phase: {phase_name}"

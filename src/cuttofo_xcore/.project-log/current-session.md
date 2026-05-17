@@ -2,47 +2,46 @@
 
 ## Last Updated
 
-- 2026-05-16 19:05 CST
+- 2026-05-16 19:55 CST
 
 ## Current Objective
 
-- Give Phase6 post-rotation re-prepare its own independent prepare parameters.
+- Implement Phase7 vertical cut with press-normal, push-pair, and tail push, replacing the placeholder.
 
 ## Completed This Session
 
-- Extended `MoveToPreparePose.action` goal with solver/execution override fields: `candidate_count`, `preview_steps`, `cut_depth`, `safety_margin_deg`, `joint_speed`, `arrival_tolerance_deg`, `arrival_timeout_s`.
-- Added `cutting.phase6_prepare` config with independent Phase6 re-prepare parameters (`candidate_count=40`, `vertical_offset=0.02`, etc.).
-- Updated `phase_manager_node.py` so normal prepare uses `phase2_prepare`, while Phase6 re-prepare uses `phase6_prepare` before entering Phase7.
-- Updated `knife_prepare_action_server.py` to apply per-goal prepare overrides and recompute TCP target from `tofu.top_corners` using goal `offset_a`/`vertical_offset`.
-- Rebuilt `cuttofo_lbot_interfaces`, `cuttofo_xcore`, and `cuttofo_lbot` because the action interface changed.
-- Added `PHASE_6_ROTATE_TOFU` and `PHASE_7_THIRD_CUT` to `phase_manager_node.py`.
+- Implemented `build_vertical_cut_waypoints()`: 4-step per cycle (press/cut/retract/return) + front_half push-pair + tail push + step.
+- Replaced Phase7 placeholder with full action handler: `_tick_phase7_cut()`, goal/result callbacks, Phase7 → DONE.
+- Added `phase7_third_cut` config with independent parameters.
+- Integrated Phase7 into `knife_cut_action_server` via new `phase7_name` parameter.
+- Verified 49 waypoints generated for 9 cycles, all positions correct (±1e-4m).
+- Phase6 re-prepare now transitions to Phase7 vertical cut (was placeholder).
+- Extended `MoveToPreparePose.action` goal with solver/execution override fields for Phase6 independent re-prepare params.
+- Added `cutting.phase6_prepare` config, fixed prepare server to recompute TCP from corners using goal offset.
 - Phase5 success now transitions to Phase6 instead of DONE.
-- Phase6 reuses Phase4-style flow: return-to-prepare → wait joint pose → human rotation trigger → re-run Phase2.
-- After Phase6, re-prepare success transitions to Phase7 placeholder.
-- Phase7 is intentionally blank for now and only logs placeholder reached.
-- Generalized `knife_cut_action_server.py` to handle both `PHASE_4_ROTATE_TOFU` and `PHASE_6_ROTATE_TOFU` with shared return/wait/trigger logic.
-- Added `cutting.phase6_return_to_prepare` config and `cutting.phase7_third_cut.enabled: false`.
-- Fixed Python package metadata install regression for `cuttofo-xcore` and `dexbot_middle_layer` by rebuilding without stale `egg-link` artifacts.
-- Verified `importlib.metadata` can resolve both package distributions again after `source install/setup.bash`.
-- Fixed `cuttofo_lbot_interfaces` symlink build failure (stale build dir, rebuilt without symlink).
-- Investigated Phase2 IK failure: `valid=0` caused by strict `POS_TOL_M=1e-4m / ROT_TOL_RAD=0.06deg` tolerances; likely `edge_align=true` + `offset_a=0` too constrained.
-- Implemented Phase4 full flow in `knife_cut_action_server.py`:
-  - After RT return-to-prepare, calls `arm.move_to_joints(wait_joints, speed=0.3)`.
-  - Blocks on `input()` prompt in launch terminal: "Rotate tofu, then press Enter in this terminal to continue".
-  - Sets `_phase4_enter_event`.
-- Extended `knife_cut_action_server` with `wait_joint_positions` (7 floats from user data), `wait_joint_speed: 0.3`, `wait_for_enter` config.
-- Redesigned `phase_manager_node.py` state machine:
-  - `prepare_next_phase` guides which phase Phase2 result transitions to.
-  - `publish_cutting_start=False` for second Phase2 (no cut signal after rotation/re-prepare).
-  - Phase4 result → transitions back to Phase2 (not directly to Phase5).
-  - Second Phase2 success → Phase5.
 
 ## Current Business Logic Position
 
-- Main path: Phase1 grab → Phase2 prepare → Phase3 cut → Phase4 return+wait+rotate+re-prepare → Phase5 second cut → Phase6 return+wait+rotate+re-prepare → Phase7 placeholder.
-- Active node: Phase6 independent re-prepare parameters implemented and built; awaiting hardware test.
-- Active edge: Phase6 = return-to-prepare → wait pose → trigger file → re-prepare with `phase6_prepare` → Phase7 placeholder.
+- Main path: Phase1 grab → Phase2 prepare → Phase3 cut → Phase4 return+wait+rotate+re-prepare → Phase5 cut → Phase6 return+wait+rotate+re-prepare → Phase7 vertical cut → DONE.
+- Active node: Phase7 vertical cut implemented and built; awaiting hardware test.
+- Active edge: Phase7 = press/flange_Z → cut → retract/flange_-Z → return → [front_half push-pair] → [tail push] → DONE.
 - Active branch: None.
+
+## Phase7 Vertical Cut Flow (Active)
+
+```
+Phase6 re-prepare success
+  → Phase7: read phase7_third_cut config
+  → Phase7: for each cycle (9 total):
+      press_normal along flange +Z (0.008m)
+    → cut along base_y (0.05m)
+    → retract along flange -Z (0.008m)
+    → return to anchor
+    → [cycle 4 only]: push_half_z → anchor → push_half_back_z → anchor
+    → [cycle 8 last]: push_tail_z
+    → step to next anchor (base Z -0.005m)
+  → Phase7 complete → DONE
+```
 
 ## Phase4 New Flow (Active)
 
@@ -76,25 +75,15 @@ Phase5 done
 
 ## Verification
 
-- `python3 -m py_compile` passed for all modified Python files.
-- YAML validation passed for Phase6/Phase7 config.
-- Generated `MoveToPreparePose.Goal` verified to include new override fields after sourcing `install/setup.bash`.
-- `colcon build --packages-select cuttofo_lbot_interfaces cuttofo_xcore cuttofo_lbot --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded after action change.
-- `importlib.metadata` resolution succeeded for `cuttofo-xcore` and `dexbot-middle-layer` after rebuilding install artifacts.
-
-## Files Changed
-
-- `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
-- `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
-- `src/cuttofo_xcore/config/cuttofo_config.yaml`
-- `.project-log/progress.md`
-- `.project-log/current-session.md`
+- `python3 -m py_compile` passed for all modified Python and launch files.
+- YAML validation passed for `phase7_third_cut`.
+- `colcon build --packages-select cuttofo_xcore --cmake-args -DCMAKE_BUILD_TYPE=Release` succeeded (0.64s).
+- Waypoint position verification: 49 waypoints for 9 cycles, all press/cut/retract/return/push positions correct (±1e-4m).
+- Installed code and config verified in `install/cuttofo_xcore/`.
+- `importlib.metadata` resolution succeeded for `cuttofo-xcore`.
 
 ## Next Steps
 
-1. Relaunch after `source install/setup.bash` so the new action bindings are active.
-2. Confirm normal Phase2 logs `cfg=phase2_prepare`.
-3. Test full Phase5 → Phase6 transition on hardware.
-4. At Phase6 wait pose, trigger continuation with `touch /tmp/cuttofo_phase6_continue`.
-5. Confirm Phase6 re-prepare logs `cfg=phase6_prepare candidate_count=40` and then enters `PHASE_7_THIRD_CUT` placeholder.
-6. Define Phase7 cutting logic when ready.
+1. Relaunch and test full chain through Phase7 vertical cut.
+2. Verify vertical cut waypoint structure in runtime logs.
+3. Tune config values (press_normal, push distances, cycles) based on real tofu cutting results.

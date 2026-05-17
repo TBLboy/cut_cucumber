@@ -411,6 +411,7 @@ def generate_launch_description():
                 "phase4_name": "phase4_return_to_prepare",
                 "phase5_name": "phase5_second_cut",
                 "phase6_name": "phase6_return_to_prepare",
+                "phase7_name": "phase7_third_cut",
                 "service_timeout_s": 120.0,
             }],
         ),
