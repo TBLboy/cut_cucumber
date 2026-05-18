@@ -191,21 +191,7 @@ class KnifeCutActionServer(Node):
             waypoints = self._return_to_prepare_waypoints(anchor_mat, phase_cfg, phase_label)
             rt_params = self._rt_params(phase_cfg, use_impedance=use_impedance)
         elif phase_name == "PHASE_7_THIRD_CUT":
-            waypoints16 = build_vertical_cut_waypoints(anchor_mat, phase_cfg)
-            if waypoints16:
-                first = waypoints16[0]
-                dx = float(first[3]) - float(anchor_mat[3])
-                dy = float(first[7]) - float(anchor_mat[7])
-                dz = float(first[11]) - float(anchor_mat[11])
-                first_dist = math.sqrt(dx * dx + dy * dy + dz * dz)
-                self.get_logger().info(
-                    f"{phase_name} vertical cut: cycles={int(phase_cfg.get('cycles',1))} "
-                    f"waypoints={len(waypoints16)} first_delta=({dx:.4f},{dy:.4f},{dz:.4f})m "
-                    f"first_dist={first_dist:.4f}m press={float(phase_cfg.get('press_normal',0)):.4f}m "
-                    f"cut_move={float(phase_cfg.get('cut_move',0)):.4f}m"
-                )
-            waypoints = [matrix16_to_pose(m) for m in waypoints16]
-            rt_params = self._rt_params(phase_cfg, use_impedance=use_impedance)
+            return self._execute_phase7_cut(arm, phase_cfg, use_impedance, goal_handle, feedback)
         else:
             cfg = self._build_cfg(phase_cfg, use_impedance=use_impedance)
             waypoints16 = build_cut_waypoints(anchor_mat, cfg)
@@ -328,6 +314,185 @@ class KnifeCutActionServer(Node):
             self.get_logger().info(f"{phase_label} user confirmed rotation; ready to re-run prepare")
 
         return True, resp.message or "Success", resp.executed_steps, elapsed
+
+    def _execute_phase7_cut(self, arm: XcoreArmAdapter, phase_cfg: dict,
+                            use_impedance: bool, goal_handle, feedback) -> tuple:
+        """Execute Phase 7 vertical cut: standard cycles + mid-cycle push + tail push.
+
+        Standard cycle: cut (base Y-) -> retract -> step (base Z).
+        Mid cycle (ci == cycles//2): after cut, push forward (Z+), push backward (Z-),
+            then retract+step. Record mid_anchor.
+        Last cycle: cut -> retract -> move to mid_anchor -> cut -> push tail (Z-) -> retract.
+        """
+        flange_pos, flange_eul = arm.get_flange_pose()
+        if flange_pos is None or flange_eul is None:
+            return False, "Failed to read current flange pose", 0, 0.0
+
+        anchor_mat = pose6_to_matrix16([
+            float(flange_pos[0]), float(flange_pos[1]), float(flange_pos[2]),
+            float(flange_eul[0]), float(flange_eul[1]), float(flange_eul[2]),
+        ])
+
+        cycles = max(1, int(phase_cfg.get("cycles", 1)))
+        mid_ci = cycles // 2
+        last_ci = cycles - 1
+
+        cut_move_m = float(phase_cfg.get("cut_move", 0.05))
+        step_z_m = float(phase_cfg.get("step_z", -0.005))
+
+        push_forward_z = float(phase_cfg.get("push_forward_z", 0.01))
+        push_forward_speed = float(phase_cfg.get("push_forward_speed", 0.01))
+        push_backward_z = float(phase_cfg.get("push_backward_z", -0.01))
+        push_backward_speed = float(phase_cfg.get("push_backward_speed", 0.01))
+        push_tail_z = float(phase_cfg.get("push_tail_z", -0.01))
+        push_tail_speed = float(phase_cfg.get("push_tail_speed", 0.01))
+
+        rt_params = self._rt_params(phase_cfg, use_impedance=use_impedance)
+        timeout_s = float(self.get_parameter("service_timeout_s").value)
+
+        waypoints16 = build_vertical_cut_waypoints(anchor_mat, phase_cfg)
+        waypoints = [matrix16_to_pose(m) for m in waypoints16]
+        self.get_logger().info(
+            f"PHASE_7_THIRD_CUT: cycles={cycles} mid_ci={mid_ci} last_ci={last_ci} "
+            f"waypoints={len(waypoints)} cut_move={cut_move_m:.4f} step_z={step_z_m:.4f}"
+        )
+
+        mid_anchor_mat = list(anchor_mat)
+        mid_anchor_mat[3] = float(anchor_mat[3])
+        mid_anchor_mat[7] = float(anchor_mat[7])
+        mid_anchor_mat[11] = float(anchor_mat[11]) + mid_ci * step_z_m
+
+        start_time = time.time()
+        executed_count = 0
+
+        def _move_segment(wps: list, override_velocity: float | None = None,
+                          label: str = "") -> tuple[bool, str, int]:
+            nonlocal executed_count, use_impedance
+            v = override_velocity if override_velocity is not None else rt_params["max_linear_velocity"]
+            if not wps:
+                return True, "", 0
+            if label:
+                self.get_logger().info(f"  Phase7 {label}: {len(wps)} waypoint(s) vel={v:.3f}")
+            resp = arm.move_rt_cartesian_path(
+                wps,
+                duration_s=rt_params["duration_s"],
+                speed_scale=rt_params["speed_scale"],
+                max_linear_velocity=v,
+                max_acceleration=rt_params["max_acceleration"],
+                max_angular_velocity=rt_params["max_angular_velocity"],
+                use_impedance=use_impedance,
+                stiffness=rt_params["stiffness"],
+                timeout_s=timeout_s,
+            )
+            if use_impedance and (resp is None or not resp.success):
+                self.get_logger().warn(
+                    f"Phase7 {label} failed in impedance mode, retrying with position mode"
+                )
+                use_impedance = False
+                resp = arm.move_rt_cartesian_path(
+                    wps,
+                    duration_s=rt_params["duration_s"],
+                    speed_scale=rt_params["speed_scale"],
+                    max_linear_velocity=v,
+                    max_acceleration=rt_params["max_acceleration"],
+                    max_angular_velocity=rt_params["max_angular_velocity"],
+                    use_impedance=use_impedance,
+                    stiffness=rt_params["stiffness"],
+                    timeout_s=timeout_s,
+                )
+            if resp is not None:
+                executed_count += resp.executed_steps
+            return (resp is not None and resp.success,
+                    resp.message if resp else "timeout",
+                    resp.executed_steps if resp else 0)
+
+        failed = lambda ok_msg: (False, ok_msg, executed_count, time.time() - start_time)
+
+        mid_cut_idx = mid_ci * 3
+        pre_mid = waypoints[:mid_cut_idx + 1]
+        ok, msg, _ = _move_segment(pre_mid, label="seg1 pre-mid+mid-cut")
+        if not ok:
+            return failed(msg or "Pre-mid segment failed")
+
+        if cycles > 1:
+            cur_pos, cur_eul = arm.get_flange_pose()
+            if cur_pos is None:
+                return failed("Failed to read pose before mid push")
+            cur_mat = pose6_to_matrix16([
+                float(cur_pos[0]), float(cur_pos[1]), float(cur_pos[2]),
+                float(cur_eul[0]), float(cur_eul[1]), float(cur_eul[2]),
+            ])
+
+            push_fwd_mat = list(cur_mat)
+            push_fwd_mat[11] += push_forward_z
+            ok, msg, _ = _move_segment([matrix16_to_pose(push_fwd_mat)],
+                                       override_velocity=push_forward_speed,
+                                       label="push-forward")
+            if not ok:
+                return failed(msg or "Push forward failed")
+
+            ok, msg, _ = _move_segment([matrix16_to_pose(cur_mat)],
+                                       override_velocity=push_forward_speed,
+                                       label="push-forward-return")
+            if not ok:
+                return failed(msg or "Push forward return failed")
+
+            push_back_mat = list(cur_mat)
+            push_back_mat[11] += push_backward_z
+            ok, msg, _ = _move_segment([matrix16_to_pose(push_back_mat)],
+                                       override_velocity=push_backward_speed,
+                                       label="push-backward")
+            if not ok:
+                return failed(msg or "Push backward failed")
+
+            ok, msg, _ = _move_segment([matrix16_to_pose(cur_mat)],
+                                       override_velocity=push_backward_speed,
+                                       label="push-backward-return")
+            if not ok:
+                return failed(msg or "Push backward return failed")
+
+        mid_retract_idx = mid_ci * 3 + 1
+        last_cut_idx = last_ci * 3
+        post_mid = waypoints[mid_retract_idx : last_cut_idx + 1]
+        ok, msg, _ = _move_segment(post_mid, label="seg2 post-mid-through-last-cut")
+        if not ok:
+            return failed(msg or "Post-mid segment failed")
+
+        last_retract_idx = last_ci * 3 + 1
+        last_retract = waypoints[last_retract_idx : last_retract_idx + 1]
+        ok, msg, _ = _move_segment(last_retract, label="seg3 last-retract")
+        if not ok:
+            return failed(msg or "Last retract failed")
+
+        if cycles > 1:
+            self.get_logger().info(
+                f"  Phase7 tail-push: mid_anchor_z={float(mid_anchor_mat[11]):.4f} "
+                f"push_tail_z={push_tail_z:.4f}"
+            )
+            ok, msg, _ = _move_segment([matrix16_to_pose(mid_anchor_mat)], label="tail-move-to-mid")
+            if not ok:
+                return failed(msg or "Move to mid-anchor failed")
+
+            mid_cut_mat = list(mid_anchor_mat)
+            mid_cut_mat[7] -= cut_move_m
+            ok, msg, _ = _move_segment([matrix16_to_pose(mid_cut_mat)], label="tail-cut")
+            if not ok:
+                return failed(msg or "Tail cut failed")
+
+            tail_push_mat = list(mid_cut_mat)
+            tail_push_mat[11] += push_tail_z
+            ok, msg, _ = _move_segment([matrix16_to_pose(tail_push_mat)],
+                                       override_velocity=push_tail_speed,
+                                       label="push-tail")
+            if not ok:
+                return failed(msg or "Push tail failed")
+
+            ok, msg, _ = _move_segment([matrix16_to_pose(mid_anchor_mat)], label="tail-retract")
+            if not ok:
+                return failed(msg or "Tail retract failed")
+
+        elapsed = time.time() - start_time
+        return True, "Phase 7 vertical cut completed", executed_count, elapsed
 
     def _execute_callback(self, goal_handle):
         goal = goal_handle.request

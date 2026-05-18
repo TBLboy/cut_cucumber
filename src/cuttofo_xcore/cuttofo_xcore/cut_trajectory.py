@@ -154,84 +154,41 @@ def build_cut_waypoints(anchor_pose16: list[float], cfg: CutTrajectoryConfig) ->
 def build_vertical_cut_waypoints(
     anchor_pose16: list[float], phase_cfg: dict
 ) -> list[list[float]]:
-    """Generate Phase7 vertical-cut waypoints with press-normal, half-split push, and tail push.
+    """Generate Phase7 vertical-cut waypoints: cut (base Y-) -> retract -> step (base Z).
 
-    Per cycle: press along flange +Z -> cut along cut_direction -> retract along flange -Z -> return to anchor.
-    Front-half last cycle appends: push_half_z -> anchor -> push_half_back_z -> anchor.
-    Last cycle appends: push_tail_z (single push, no return).
-    Step between cycles moves anchor along base Z by step_z_m.
+    Each cycle: anchor_i -> cut along base Y- -> retract back to anchor_i -> next_anchor.
+    Push actions (mid-cycle forward/backward, tail) are handled separately by the
+    action server with independent speeds.
     """
     cycles = max(1, int(phase_cfg.get("cycles", 1)))
-    cut_direction = str(phase_cfg.get("cut_direction", "base_y"))
-    cut_move_m = float(phase_cfg.get("cut_move", 0.02))
-    press_normal_m = float(phase_cfg.get("press_normal", 0.0))
-    step_z_m = float(phase_cfg.get("step_z", 0.0))
-    push_half_z_m = float(phase_cfg.get("push_half_z", 0.0))
-    push_half_back_z_m = float(phase_cfg.get("push_half_back_z", 0.0))
-    push_tail_z_m = float(phase_cfg.get("push_tail_z", 0.0))
+    cut_move_m = float(phase_cfg.get("cut_move", 0.05))
+    step_z_m = float(phase_cfg.get("step_z", -0.005))
 
-    base_rot = list(anchor_pose16)
-    base_rot[3] = 0.0
-    base_rot[7] = 0.0
-    base_rot[11] = 0.0
-
-    front_half_cycles = (cycles + 1) // 2
-    front_last_ci = front_half_cycles - 1
     last_ci = cycles - 1
 
     waypoints: list[list[float]] = []
 
     for ci in range(cycles):
-        anchor_i = list(base_rot)
-        anchor_i[3] = float(anchor_pose16[3]) + ci * step_z_m * 0.0  # X unchanged
-        anchor_i[7] = float(anchor_pose16[7]) + ci * 0.0             # Y unchanged
-        anchor_i[11] = float(anchor_pose16[11]) + ci * step_z_m      # Z step
+        anchor_i = list(anchor_pose16)
+        anchor_i[3] = float(anchor_pose16[3])
+        anchor_i[7] = float(anchor_pose16[7])
+        anchor_i[11] = float(anchor_pose16[11]) + ci * step_z_m
 
-        nx, ny, nz = flange_z_unit_in_base(anchor_i)
+        cut_i = list(anchor_i)
+        cut_i[7] -= cut_move_m
 
-        press = list(anchor_i)
-        press[3] += nx * press_normal_m
-        press[7] += ny * press_normal_m
-        press[11] += nz * press_normal_m
+        retract_i = list(anchor_i)
 
-        cut = list(press)
-        if cut_direction == "flange_z":
-            cut[3] += nx * cut_move_m
-            cut[7] += ny * cut_move_m
-            cut[11] += nz * cut_move_m
-        else:
-            cut[7] += cut_move_m
+        waypoints.extend([cut_i, retract_i])
 
-        retract = list(cut)
-        retract[3] -= nx * press_normal_m
-        retract[7] -= ny * press_normal_m
-        retract[11] -= nz * press_normal_m
-
-        anchor_return = list(anchor_i)
-
-        waypoints.extend([press, cut, retract, anchor_return])
-
-        is_front_last = (ci == front_last_ci)
-        is_last = (ci == last_ci)
-
-        if is_front_last:
-            push_half = list(anchor_i)
-            push_half[11] += push_half_z_m
-            push_half_back = list(anchor_i)
-            push_half_back[11] += push_half_back_z_m
-            waypoints.extend([push_half, list(anchor_i), push_half_back, list(anchor_i)])
-
-        if is_last:
-            if push_tail_z_m is not None and abs(push_tail_z_m) > 1e-12:
-                push_tail = list(anchor_i)
-                push_tail[11] += push_tail_z_m
-                waypoints.append(push_tail)
-
-        if ci + 1 < cycles:
-            next_anchor = list(base_rot)
+        if ci < last_ci:
+            next_anchor = list(anchor_pose16)
             next_anchor[3] = float(anchor_pose16[3])
             next_anchor[7] = float(anchor_pose16[7])
             next_anchor[11] = float(anchor_pose16[11]) + (ci + 1) * step_z_m
+            waypoints.append(next_anchor)
+        else:
+            next_anchor = list(anchor_i)
             waypoints.append(next_anchor)
 
     return waypoints

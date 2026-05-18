@@ -4,9 +4,9 @@ arms:
     namespace: /arm_r
     hand_eye_calib: config/arm_r_hand_eye_calib.yaml
     tcp_offset:
-    - 0.017
-    - 0.15
-    - 0.227
+    - 0.008
+    - 0.18
+    - 0.262
     urdf:
       path: ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
       base_link: AR5-5_07R-W4C1C1_base
@@ -82,9 +82,9 @@ cutting:
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: -0.046
+    offset_a: -0.005
     # Height offset above tofu top surface for the prepare TCP, in meters.
-    vertical_offset: 0.01
+    vertical_offset: 0.015
     # NRT joint move speed scale for moving to the prepare pose.
     joint_speed: 0.3
     # IK retry count per candidate pose.
@@ -110,9 +110,9 @@ cutting:
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: -0.01
+    offset_a: 0.02
     # Height offset above tofu top surface for the prepare TCP, in meters.
-    vertical_offset: 0.005
+    vertical_offset: 0.001
     # NRT joint move speed scale for moving to the prepare pose.
     joint_speed: 0.3
     # IK retry count per candidate pose.
@@ -143,13 +143,13 @@ cutting:
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.05
+    cut_move: 0.059
     # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
     step_y: 0.0
     # Per-cycle step along base Z after one cut, in meters. Right-side prepare uses base Z- for right-to-left cutting.
-    step_z: -0.0146
+    step_z: -0.0155
     # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
     duration_s: 0.0
     # MoveRtCartesianPath speed scale used when duration_s=0.
@@ -222,41 +222,30 @@ cutting:
     max_acceleration: 0.35
     max_angular_velocity: 0.5
 
-  # Phase7: third vertical cut with press-normal, half-split push, and tail push.
+  # Phase7: vertical cut with knife vertical to board.
+  # Knife cuts base Y- (down), steps base Z (left=negative), push at mid-cycle and tail.
   phase7_third_cut:
     enabled: true
-    # Prefer RT Cartesian impedance mode for cutting precision/compliance.
     prefer_rt_impedance: true
-    # If impedance start/execution fails, retry once with RT Cartesian position mode.
     fallback_to_rt_position: true
-    # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-    # Number of repeated cut cycles in this phase.
-    cycles: 9
-    # Main cut direction: base_y or flange_z.
+    cycles: 17
     cut_direction: base_y
-    # Cut displacement per cycle, in meters.
-    cut_move: -0.05
-    # Flange +Z press-normal engage distance before each cut, in meters.
-    press_normal: 0.008
-    # Per-cycle step along base Z after one cut, in meters.
-    step_z: -0.005
-    # Front-half push: push the cut-half tofu, in meters (base +Z).
-    push_half_z: 0.01
-    # Front-half back push: stabilize the remaining half, in meters (base -Z).
-    push_half_back_z: -0.01
-    # Tail push: final push at the end of all cycles, in meters (base -Z).
-    push_tail_z: -0.01
-    # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
+    cut_move: 0.05                         # cut depth per cycle along base Y- (m)
+    step_z: -0.005                         # per-cycle step along base Z (m): +Z=right, -Z=left
+    # Mid-cycle push: knife still at bottom, push forward then backward
+    push_forward_z: 0.02                   # push along base Z+ (m)
+    push_forward_speed: 0.055               # push speed (m/s)
+    push_backward_z: -0.005                 # push along base Z- (m)
+    push_backward_speed: 0.05              # push speed (m/s)
+    # Tail push: after last cycle, return to mid-anchor and push along base Z-
+    push_tail_z: -0.02                     # tail push distance (m)
+    push_tail_speed: 0.05                 # tail push speed (m/s)
     duration_s: 0.0
-    # MoveRtCartesianPath speed scale used when duration_s=0.
     speed_scale: 1.0
-    # Max linear velocity for RT Cartesian path auto timing, in m/s.
-    max_linear_velocity: 0.05
-    # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
-    max_acceleration: 0.35
-    # Max angular velocity for RT Cartesian path auto timing, in rad/s.
-    max_angular_velocity: 0.5
+    max_linear_velocity: 0.04
+    max_acceleration: 0.25
+    max_angular_velocity: 0.4
 phases:
   start_phase: PHASE_1_GRAB_KNIFE
   manual_phase_override: false
