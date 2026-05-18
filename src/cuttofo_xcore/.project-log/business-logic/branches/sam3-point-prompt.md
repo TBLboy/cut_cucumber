@@ -1,3 +1,53 @@
+# Branch: sam3-point-prompt (SAM3 User-Drawn Box for Manual Re-Segmentation)
+
+## Status: idea (structured but not confirmed for implementation)
+
+## Purpose
+When SAM3 text prompt ("tofu") fails after tofu rotation/cutting, the user can draw a box on the camera feed to manually guide SAM3 re-segmentation. Box exists = BOX mode (use RegionOfInterest), box deleted = TEXT mode (auto-detection resumes).
+
+## Start Node
+- PHASE_2 / PHASE_6 re-prepare (when /tofu_state invalid or detection fails)
+
+## Target Node
+- PHASE_2 / PHASE_6 re-prepare (with valid /tofu_state from manual re-segmentation)
+
+## Logic Path
+Auto-detect fail → user draws box → SAM3 uses RegionOfInterest → /detected_objects → /tofu_state valid → prepare proceeds
+
+## Execution Chain (planned)
+1. camera_viewer_node: cv2.setMouseCallback → detects drag-box → publishes /sam3/user_box (RegionOfInterest)
+2. sam3_detector_node: checks /sam3/user_box → if present, uses box for segment(image, [bbox]); if absent, uses text prompt
+3. User right-clicks to delete box → resumes auto text detection
+4. Visualization: user box = yellow, SAM3 result = green
+
+## Assumptions
+- RegionOfInterest message format is sufficient for SAM3 API
+- No inference lock needed (single callback handles BOX/TEXT switching)
+- camera_viewer_node has access to image coordinate ↔ pixel mapping
+
+## Risks
+- SAM3 may still fail even with box prompt
+- User workflow: drawing box adds manual step to autonomous pipeline
+- Potential race conditions between auto-detection timer and manual box callback
+
+## Open Questions
+- What to do if SAM3 fails with box prompt (retry? fallback?)
+- Should box persist across detection failures?
+- Thread safety of concurrent auto-detect + manual box in ROS2 node
+
+## Verification Plan
+1. Test with real tofu: start auto-detection, intentionally obscure tofu, draw box
+2. Verify /detected_objects publishes correct mask for box region
+3. Verify /tofu_state updates and Phase2/6 re-prepare proceeds
+4. Verify deletion of box resumes auto-detection
+
+## Merge Condition
+- Hardware verified: user draws box → SAM3 detects → prepare pipeline proceeds
+- No regression in existing auto-detection flow
+- User workflow is natural and does not break the cutting sequence
+
+## Research Notes (from original document)
+---
 # SAM3 点提示分割调研笔记
 
 **日期**: 2026-05-17

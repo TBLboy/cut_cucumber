@@ -3266,3 +3266,35 @@ py_compile 所有修改文件 ✅
   1. 实机测试手 Open/Close
   2. 评估 CAN 自动 up 是否修复
   3. 若仍失败则配置 systemd can0 预启动或 sudo 免密规则
+
+## 2026-05-18 Phase5 Parameter Independence
+
+- Objective: Give Phase5 its own independent config parameters instead of inheriting from Phase3 via reuse_phase mechanism.
+- Work completed:
+  - `cuttofo_config.yaml`: Replaced `reuse_phase: phase3_first_cut` with full independent params (cycles, cut_direction, cut_move, step_*, max_linear_velocity, etc.) — initial values identical to Phase3
+  - `knife_cut_action_server.py:_current_phase_cfg()`: Phase5 now directly reads its own config section; removed 7-line reuse_phase merging logic
+  - Story: Both Phase3 and Phase5 share `build_cut_waypoints()` cutting script, but now have independently tunable config
+- Business logic impact: edges.md (edge_5_to_6 updated), main.md (Phase5 description), constraints.md (config constraints)
+- Problems encountered: None
+- Resolution: Not applicable
+- Verification: Code review confirms `_current_phase_cfg("PHASE_5_SECOND_CUT")` returns `phase5_second_cut` config directly. Config contains all required fields.
+- Unverified items: Hardware test (initial values unchanged)
+- Files changed: `config/cuttofo_config.yaml`, `cuttofo_xcore/knife_cut_action_server.py`, `.project-log/business-logic/edges.md`, `.project-log/business-logic/main.md`, `.project-log/business-logic/constraints.md`
+- Next steps: User tunes Phase5 params independently on hardware
+
+## 2026-05-18 Architecture Folder Alignment
+
+- Objective: Align `.project-log/architecture/` with project-log skill standard structure.
+- Work completed:
+  - Created `software-architecture.md`: 6-layer ROS node architecture, module boundaries, data flow, key design patterns
+  - Created `hardware-architecture.md`: AR5-5 robot spec, D435I camera, TCP offset, hand-eye calibration, coordinate frames
+  - Created `communication.md`: All ROS2 topics/actions/services with message formats, TF tree, communication patterns
+  - Created `threading-model.md`: Single-threaded spin, callback blocking analysis, thread safety, real-time constraints
+  - Created `deployment.md`: Launch file mapping, parameter wiring, deployment checklist, logging
+  - Retained `tcp-offset-calibration.md` (existing architecture document)
+- Business logic impact: None (architecture documentation only)
+- Problems encountered: None
+- Verification: All 6 files cross-checked against source code (config.yaml, phase_manager_node.py, knife_cut_action_server.py, knife_prepare_action_server.py, xcore_arm_adapter.py, tofu_state_node.py, cuttofu_phase2.launch.py)
+- Unverified items: None
+- Files changed: `.project-log/architecture/` (5 new files)
+- Next steps: Keep architecture files updated with code changes

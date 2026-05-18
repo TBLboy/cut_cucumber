@@ -86,18 +86,7 @@ class KnifeCutActionServer(Node):
         if phase_name == "PHASE_7_THIRD_CUT":
             return _phase_config(self._config, self.get_parameter("phase7_name").value)
         if phase_name == "PHASE_5_SECOND_CUT":
-            phase_cfg = _phase_config(self._config, self.get_parameter("phase5_name").value)
-            # Phase5 is intentionally the same dead-script cut as Phase3:
-            # current flange pose -> flange Z+ cut -> retract -> base step.
-            # Only RT execution mode overrides are allowed here.
-            reuse_phase = str(phase_cfg.get("reuse_phase", "phase3_first_cut")).strip() or "phase3_first_cut"
-            reused = _phase_config(self._config, reuse_phase)
-            reused.update({k: v for k, v in phase_cfg.items() if k in (
-                "prefer_rt_impedance",
-                "fallback_to_rt_position",
-                "stiffness",
-            )})
-            return reused
+            return _phase_config(self._config, self.get_parameter("phase5_name").value)
         return _phase_config(self._config, self.get_parameter("phase3_name").value)
 
     def _return_to_prepare_waypoints(

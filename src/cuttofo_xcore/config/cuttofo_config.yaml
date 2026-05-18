@@ -112,7 +112,7 @@ cutting:
     # Horizontal offset from tofu reference corner toward arm side, in meters.
     offset_a: 0.02
     # Height offset above tofu top surface for the prepare TCP, in meters.
-    vertical_offset: 0.001
+    vertical_offset: 0.0035 # 这个可以给多一点
     # NRT joint move speed scale for moving to the prepare pose.
     joint_speed: 0.3
     # IK retry count per candidate pose.
@@ -143,7 +143,7 @@ cutting:
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.059
+    cut_move: 0.045   # 阶段3给0.45，阶段3给0.35
     # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
@@ -155,11 +155,11 @@ cutting:
     # MoveRtCartesianPath speed scale used when duration_s=0.
     speed_scale: 1.0
     # Max linear velocity for RT Cartesian path auto timing, in m/s.
-    max_linear_velocity: 0.05
+    max_linear_velocity: 0.04
     # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
-    max_acceleration: 0.35
+    max_acceleration: 0.25
     # Max angular velocity for RT Cartesian path auto timing, in rad/s.
-    max_angular_velocity: 0.5
+    max_angular_velocity: 0.4
 
   # Phase4: test logic before tofu rotation is finalized.
   phase4_return_to_prepare:
@@ -192,16 +192,37 @@ cutting:
     # Max angular velocity for RT Cartesian path auto timing, in rad/s.
     max_angular_velocity: 0.5
 
-  # Phase5: temporary test logic. Reuse Phase3 cut settings after Phase4 returns to prepare.
+  # Phase5: second tofu cut. Same cutting script as Phase3 but with independent parameters.
+  # Shares cut_trajectory.build_cut_waypoints() logic, but each parameter can be tuned separately.
   phase5_second_cut:
-    # Reuse all cut parameters from Phase3 for now.
-    reuse_phase: phase3_first_cut
     # Prefer RT Cartesian impedance mode for cutting precision/compliance.
     prefer_rt_impedance: true
     # If impedance start/execution fails, retry once with RT Cartesian position mode.
     fallback_to_rt_position: true
     # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    # Number of repeated cut cycles in this phase.
+    cycles: 9
+    # Main cut direction: base_y or flange_z.
+    cut_direction: flange_z
+    # Cut displacement per cycle, in meters.
+    cut_move: 0.035
+    # Per-cycle step along base X after one cut, in meters.
+    step_x: 0.0
+    # Per-cycle step along base Y after one cut, in meters.
+    step_y: 0.0
+    # Per-cycle step along base Z after one cut, in meters.
+    step_z: -0.0155
+    # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
+    duration_s: 0.0
+    # MoveRtCartesianPath speed scale used when duration_s=0.
+    speed_scale: 1.0
+    # Max linear velocity for RT Cartesian path auto timing, in m/s.
+    max_linear_velocity: 0.04
+    # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
+    max_acceleration: 0.25
+    # Max angular velocity for RT Cartesian path auto timing, in rad/s.
+    max_angular_velocity: 0.4
 
   # Phase6: same human tofu-rotation flow as Phase4 after Phase5.
   phase6_return_to_prepare:
@@ -229,10 +250,10 @@ cutting:
     prefer_rt_impedance: true
     fallback_to_rt_position: true
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-    cycles: 17
+    cycles: 9
     cut_direction: base_y
     cut_move: 0.05                         # cut depth per cycle along base Y- (m)
-    step_z: -0.005                         # per-cycle step along base Z (m): +Z=right, -Z=left
+    step_z: -0.01                         # per-cycle step along base Z (m): +Z=right, -Z=left
     # Mid-cycle push: knife still at bottom, push forward then backward
     push_forward_z: 0.02                   # push along base Z+ (m)
     push_forward_speed: 0.055               # push speed (m/s)

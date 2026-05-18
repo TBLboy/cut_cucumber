@@ -1,3 +1,9 @@
+---
+# OLD REFERENCE - Superseded by split files
+# Content has been restructured into business-logic/ (graph.md, nodes.md, edges.md, main.md, constraints.md, open-questions.md)
+# Keep this file as historical reference only
+---
+
 # 切豆腐项目 - 完整业务逻辑文档
 
 > 创建日期: 2026-05-09
