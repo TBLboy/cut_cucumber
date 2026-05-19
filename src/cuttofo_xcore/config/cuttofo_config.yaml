@@ -94,7 +94,7 @@ phase1_grab:
     post_grasp_tcp_plus_y_m: 0.35
     post_grasp_joint_home_rad_csv: 0.6771874035628581,1.457569969100333,-1.8302559944183567,1.502017901325063,1.335380130230057,0.3556589584147424,0.7204762615021582
     target_x_compensation_m: -0.03
-    target_y_compensation_m: -0.02
+    target_y_compensation_m: 0.005
     target_z_compensation_m: 0.01
     y_before_handle_m: 0.15
     z_before_handle_m: 0.05
@@ -122,9 +122,9 @@ cutting:
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: -0.003
+    offset_a: -0.012
     # Height offset above tofu top surface for the prepare TCP, in meters.
-    vertical_offset: 0.01
+    vertical_offset: 0.02
     # NRT joint move speed scale for moving to the prepare pose.
     joint_speed: 0.3
     # IK retry count per candidate pose.
@@ -179,11 +179,11 @@ cutting:
     # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
     # Number of repeated cut cycles in this phase.
-    cycles: 9
+    cycles: 8
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.045   # 阶段3给0.45，阶段3给0.35
+    cut_move: 0.06   # 阶段3给0.45，阶段3给0.35
     # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
@@ -242,11 +242,11 @@ cutting:
     # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
     # Number of repeated cut cycles in this phase.
-    cycles: 9
+    cycles: 8
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.042
+    cut_move: 0.06
     # Per-cycle step along base X after one cut, in meters.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters.
@@ -292,8 +292,8 @@ cutting:
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
     cycles: 10
     cut_direction: base_y
-    cut_move: 0.055                         # cut depth per cycle along base Y- (m)
-    step_z: -0.005                         # per-cycle step along base Z (m): +Z=right, -Z=left
+    cut_move: 0.065                         # cut depth per cycle along base Y- (m)
+    step_z: -0.006                         # per-cycle step along base Z (m): +Z=right, -Z=left
     # Lift before each push: moves knife up along base Y+ to reduce cutting resistance.
     push_lift_y: 0.02                     # lift distance before push (m)
     # Mid-cycle push: knife still at bottom, push forward then backward
