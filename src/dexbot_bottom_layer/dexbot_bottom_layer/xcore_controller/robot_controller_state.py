@@ -467,6 +467,25 @@ class RobotControllerStateMixin:
             return []
         return self.hand.list_actions()
 
+    def calibrate_force_sensor(self) -> bool:
+        """Calibrate xCore force/torque sensor zero via the active backend."""
+        if self.robot is None or not self.is_connected:
+            print("⚠ 机器人未连接，无法标定力矩传感器")
+            return False
+        if not hasattr(self.robot, "calibrate_force_sensor"):
+            print("⚠ 当前后端不支持力矩传感器标定")
+            return False
+        ok = bool(self.robot.calibrate_force_sensor(True, 0))
+        if not ok:
+            last_error = ""
+            if hasattr(self.robot, "get_last_error"):
+                try:
+                    last_error = str(self.robot.get_last_error() or "")
+                except Exception:
+                    last_error = ""
+            print(f"⚠ 力矩传感器标定失败: {last_error}".rstrip())
+        return ok
+
     # ----------------------------------------------------------
     # 5) 状态读取与 FK 接口
     # ----------------------------------------------------------

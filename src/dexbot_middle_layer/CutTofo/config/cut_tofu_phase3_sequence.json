@@ -1,0 +1,27 @@
+{
+  "schema": "cut_tofu_phase3_sequence_v1",
+  "upper_cuts": 5,
+  "lower_cuts": 4,
+  "inter_cut_dx_m": -0.005,
+  "cut5_retract_dy_m": -0.02,
+  "region_shift_dy_factor": 0.5,
+  "stroke_dy_formula": "half_tofu_y_minus_tcp_y",
+  "push_upper": {
+    "axis": "x",
+    "sign": 1,
+    "step_m": 0.005,
+    "max_steps": 80,
+    "step_sleep_sec": 0.35,
+    "monitor_mask_top": true
+  },
+  "push_lower": {
+    "pre_dy_m": 0.01,
+    "axis": "x",
+    "sign": -1,
+    "step_m": 0.005,
+    "max_steps": 40,
+    "step_sleep_sec": 0.35,
+    "monitor_mask_top": false
+  },
+  "finish_retreat_dy_m": -0.1
+}

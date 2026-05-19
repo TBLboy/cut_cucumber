@@ -12,8 +12,9 @@ id: PHASE_1_GRAB_KNIFE
 name: "等待拿刀"
 status: stable
 state:
-  - System initialized, all ROS nodes alive
-  - Camera streaming, SAM3 + pose_estimator running
+  - System initialized (two launch modes available)
+  - Mode A (standalone): All ROS nodes alive, PhaseManager waits for /knife_grabbed
+  - Mode B (collaboration): Only phase1_monitor_node alive, no camera/SAM3 resources used
   - Mechanical arm connected, not yet holding knife
 inputs:
   - /knife_grabbed (Bool): external signal that knife is grasped
@@ -24,11 +25,16 @@ data_format:
 related_interfaces:
   - /knife_grabbed (subscription)
 verification:
-  - PhaseManager logs "Entered PHASE_1_GRAB_KNIFE"
+  - PhaseManager logs "Entered PHASE_1_GRAB_KNIFE" (standalone mode)
+  - phase1_monitor_node logs "Phase1 Monitor ready" (collaboration mode)
   - Phase1 transitions to Phase2 when ctx.knife_grabbed==True
 notes:
   - External human/script action; system does not control knife grasp
   - Default start_phase in config
+  - Two launch modes:
+    - Standalone: ros2 launch cuttofu_phase2.launch.py (all nodes, waits for /knife_grabbed)
+    - Collaboration: ros2 launch cuttofu_phase1_monitor.launch.py (monitor only, leaves camera/SAM3 free for classmate's program)
+  - Collaboration mode: monitor detects /knife_grabbed → waits 2s for resource release → spawns Phase2 launch with start_phase:=PHASE_2_MOVE_TO_PREPARE
 ---
 
 id: PHASE_2_MOVE_TO_PREPARE
@@ -99,32 +105,37 @@ id: PHASE_4_ROTATE_TOFU
 name: "第一次旋转豆腐"
 status: stable
 state:
-  - Phase3 cutting completed; knife at final cut position
-  - Arm has returned to original prepare anchor (reversing step displacements)
-  - Arm has moved to user-rotation wait joint pose
-  - System is waiting for user to rotate tofu and confirm
+  - Two modes: normal (from Phase3) or manual jump (from any phase)
+  - Normal mode: Arm returned to prepare anchor, at wait joint pose, waiting for user
+  - Jump mode: skip_return_motion=True; only waiting for /tmp/cuttofo_phase4_continue
 inputs:
-  - None (waits for user signal via terminal input() or touch file)
+  - Normal: None (waits for user signal via terminal input() or touch file)
+  - Jump mode: /tmp/cuttofo_phase4_continue touch file
 outputs:
-  - Arm at wait joint pose, ready for tofu rotation
-  - Triggers Phase4→Phase2 re-entry on user confirmation
+  - Normal: Arm at wait joint pose; triggers Phase4→Phase2 re-entry on user confirmation
+  - Jump mode: Triggers Phase4→Phase2 re-entry immediately on continue file detection
 data_format:
   - phase4_return_to_prepare config (source_phase, wait_joint_positions, wait_joint_speed)
-  - Return-to-prepare is single-pose Cartesian move
-  - Wait pose: move_to_joints(7 joints, speed=0.3)
+  - Return-to-prepare is single-pose Cartesian move (normal mode only)
+  - Wait pose: move_to_joints(7 joints, speed=0.3) (normal mode only)
 related_interfaces:
   - /execute_knife_cut (Action Server, phase_name="PHASE_4_ROTATE_TOFU")
   - /tmp/cuttofo_phase4_continue (touch file for non-TTY mode)
   - Terminal input() for interactive mode
 related_hardware:
-  - AR5 7-DOF robot arm (moves to neutral wait pose)
+  - AR5 7-DOF robot arm (moves to neutral wait pose, normal mode only)
 verification:
-  - PhaseManager logs "Phase4 ready: rotate tofu manually"
+  - Normal: PhaseManager logs "Phase4 ready: rotate tofu manually"
+  - Jump: PhaseManager logs "Phase4 jump: waiting for continue file"
   - Phase4→Phase2 re-entry happens on Enter/touch
 notes:
   - Phase4 AND Phase6 share the same code branch in knife_cut_action_server
   - Uses source_phase (defaults to phase3_first_cut) to compute reverse displacement
   - User rotation is a MANUAL step; arm waits at neutral pose
+  - Manual jump via /phase_jump "PHASE_4_ROTATE_TOFU" sets skip_return_motion=True
+  - Jump mode skips return-to-prepare motion + wait pose move, only polls continue file
+  - Jump mode sets prepare_next_phase=PHASE_5_SECOND_CUT automatically
+  - start_phase:=PHASE_4_ROTATE_TOFU also enters jump mode (set in __init__)
 ---
 
 id: PHASE_5_SECOND_CUT
@@ -157,13 +168,15 @@ id: PHASE_6_ROTATE_TOFU
 name: "第二次旋转豆腐"
 status: stable
 state:
-  - Phase5 cutting completed; knife returned to prepare anchor
-  - Arm at user-rotation wait pose (may differ from Phase4 wait pose)
-  - Waiting for user to rotate tofu and confirm
+  - Two modes: normal (from Phase5) or manual jump (from any phase)
+  - Normal mode: Arm returned to prepare anchor, at wait joint pose, waiting for user
+  - Jump mode: skip_return_motion=True; only waiting for /tmp/cuttofo_phase6_continue
 inputs:
-  - None (user signal)
+  - Normal: None (user signal)
+  - Jump mode: /tmp/cuttofo_phase6_continue touch file
 outputs:
-  - Triggers Phase6→Phase2 re-entry, which transitions to Phase7
+  - Normal: Triggers Phase6→Phase2 re-entry, which transitions to Phase7
+  - Jump mode: Triggers Phase6→Phase2 re-entry immediately on continue file detection
 data_format:
   - phase6_return_to_prepare config (source_phase, wait_joint_positions, wait_joint_speed)
   - Uses /tmp/cuttofo_phase6_continue file (different from Phase4)
@@ -171,10 +184,15 @@ related_interfaces:
   - /execute_knife_cut (Action Server, phase_name="PHASE_6_ROTATE_TOFU")
   - /tmp/cuttofo_phase6_continue
 verification:
-  - PhaseManager logs "Phase6 ready: rotate tofu"
+  - Normal: PhaseManager logs "Phase6 ready: rotate tofu"
+  - Jump: PhaseManager logs "Phase6 jump: waiting for continue file"
 notes:
   - Identical structure to Phase4, different config section
   - Sets prepare_next_phase = PHASE_7_THIRD_CUT on success
+  - Manual jump via /phase_jump "PHASE_6_ROTATE_TOFU" sets skip_return_motion=True
+  - Jump mode skips return-to-prepare motion + wait pose move, only polls continue file
+  - Jump mode sets prepare_next_phase=PHASE_7_THIRD_CUT automatically
+  - start_phase:=PHASE_6_ROTATE_TOFU also enters jump mode (set in __init__)
 ---
 
 id: PHASE_7_THIRD_CUT
@@ -183,26 +201,29 @@ status: stable
 state:
   - Knife is vertical at tofu right edge (from Phase6 re-prepare)
   - Vertical cutting with mid-cycle push and tail push
-  - 14 cycles of cut(Y-)→retract(Y+)→step(Z-)
-  - Push forward/backward at cycle 7 (mid)
-  - Tail push at end: return to mid-anchor, cut down, push left
+  - Each cycle: cut(Y-)→retract(Y+)→step(Z-)
+  - Mid push: cut → lift(Y+) → push forward/backward → drop → retract
+  - Tail push: move to mid-anchor → cut → lift → push left → retract
 inputs:
   - Current flange pose (via xCore get_state)
 outputs:
   - Phase7 complete → DONE
 data_format:
-  - phase7_third_cut config (cycles, cut_move, step_z, push_*)
-  - Segmented execution: seg1→push→seg2→seg3→tail-push
+  - phase7_third_cut config (cycles, cut_move, step_z, push_lift_y, push_*)
+  - Segmented execution: seg1→mid-push→seg2→seg3→tail-push
+  - push_lift_y lifts knife along base Y+ before each push to reduce friction
 related_interfaces:
   - /execute_knife_cut (Action Server, phase_name="PHASE_7_THIRD_CUT")
   - /arm_r/robot/move_rt_cartesian_path (per-segment calls with speed overrides)
 verification:
-  - Phase7 logs "PHASE_7_THIRD_CUT: cycles=14 mid_ci=7 last_ci=13 waypoints=42"
+  - Phase7 logs "PHASE_7_THIRD_CUT: cycles=N mid_ci=M last_ci=L waypoints=W"
   - Each segment logs waypoint count and velocity
+  - Lift log: "Phase7 lift" at push_lift velocity
   - Per-segment impedance fallback (internal to _move_segment)
 notes:
   - Cut direction is HARDCODED base Y- (down); step is HARDCODED base Z
   - Push speeds are independent from cut speeds
+  - push_lift_y lifts knife along base Y+ before each push to reduce cutting resistance
   - Implements internal per-segment impedance→position fallback (no outer retry)
 ---
 

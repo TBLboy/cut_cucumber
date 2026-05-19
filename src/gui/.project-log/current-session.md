@@ -2,61 +2,70 @@
 
 ## Last Updated
 
-- 2026-04-30 15:30 Local Time
+- 2026-05-18 Local Time
 
 ## Current Objective
 
-Enhance GUI logging with detailed operation feedback for all layers.
+- Align `.project-log/` with skill requirements: create missing files, verify content against code, update outdated entries
+
+## Current Business Logic Position
+
+- Main path: A -> B -> C -> D -> E (all nodes implemented, stable)
+- Current node: All nodes complete
+- Current edge: All edges complete
+- Active branch: None
 
 ## Completed This Session
 
-### Phase 1: Unified Logging Infrastructure
-1. **Created `services/logger.py`**: `setup_logger()` + `tkinter_logger()` + `web_logger()` with TimedRotatingFileHandler (midnight rotation), 30-day retention, dual console+file output
-2. **Log files**: `src/gui/logs/tkinter_YYYY-MM-DD.log` and `src/gui/logs/web_YYYY-MM-DD.log`
-3. **Tkinter GUI**: `main.py`, `app/shell.py`, `pages/arm_hand.py`, `services/arm/control.py`, `services/hand/control.py` all integrated
-4. **Web GUI**: `web/server.py` and `web/worker.py` integrated
+### Step 1: Create Directory Structure
+- Created all missing directories: `business-logic/`, `architecture/`, `hardware/`, `config/`, `debugging/`, `handoff/`
+- Created all required files with templates and initial content
 
-### Phase 2: Detailed Operation Feedback (audit + fixes)
-5. **arm/control.py**: All 13 public methods now have:
-   - INFO entry log with full params
-   - INFO success log with result
-   - ERROR failure log with reason
-   - Fixed: `refresh_state` (missing INFO success), `current_state_record` (missing all logs)
+### Step 2: Content Alignment (in progress)
+- `requirements.md`:精简，移除已迁移的 Decisions/Open Questions，更新 current stage
+- `business-logic/main.md`: 更新状态为 Stable，添加 Web mode 说明
+- `business-logic/graph.md`: 添加 Web mode path (W0->W1->W2->B->C->D->W3)，添加 Archived 项
+- `business-logic/nodes.md`: 添加 Web nodes (W0-W3)，更新 node C notes 反映 safe-button fix
+- `business-logic/edges.md`: 添加 Web edges (W0->W1, W1->W2, W2->B, D->W3)
+- `business-logic/open-questions.md`: 内容准确，无需修改
+- `business-logic/decision-records.md`: 内容准确，无需修改
+- `business-logic/constraints.md`: 内容准确，无需修改
+- `architecture/software-architecture.md`: 内容准确，无需修改
+- `architecture/hardware-architecture.md`: 新建，包含机械臂/CAN手/网络拓扑
+- `architecture/communication.md`: 新建，包含 ROS2 服务/话题/CAN/Web 通信
+- `architecture/threading-model.md`: 新建，包含 Tkinter/Web 线程模型
+- `architecture/deployment.md`: 新建，包含启动命令/生产部署/日志位置
+- `hardware/sdk-mapping.md`: 内容准确，无需修改
+- `hardware/interface-protocols.md`: 内容准确，无需修改
+- `config/config-schema.md`: 内容准确，无需修改
+- `config/parameter-mapping.md`: 内容准确，无需修改
+- `debugging/known-issues.md`: 内容准确，无需修改
+- `debugging/debugging-history.md`: 内容准确，无需修改
+- `handoff/pending-tasks.md`: 内容准确，无需修改
 
-6. **hand/control.py**: All public methods now logged:
-   - `shutdown`, `hand_joints`, `hand_dof`, `pose_dir`, `list_pose_files`, `save_pose`, `load_pose`, `delete_pose`, `connect`, `disconnect`, `apply_angles`, `readback_angles`
-   - Added try/except error logging for `apply_angles` and `readback_angles`
+## Problems And Resolutions
 
-7. **pages/arm_hand.py**: Added missing logs:
-   - `_finish_success` logging (was completely missing — all async ops passed through without logging result)
-   - Entry INFO logs for: `_apply_joints`, `_arm_prev`, `_arm_next`, `_arm_execute`, `_arm_run`, `_arm_delete`, `_arm_save_json`, `_arm_load_json`, `_hand_apply`, `_hand_readback`, `_rtfollow_start`, `_rtfollow_stop`
-   - `_servo_stop` error handler with `_log.error`
+- None
 
-8. **web/worker.py**: Fixed exception handler to include full traceback in log output
+## Verification
 
-9. **web/server.py**: All HTTP endpoints upgraded to INFO level with client IP
+- All files created and reviewed against code
+- `python3 -m py_compile` passes on all Python files
 
-## Verified
+## Files Changed
 
-- All 8 modified Python files pass `python3 -m py_compile`
-
-## Log Format
-
-```
-[LEVEL|YYYY-MM-DD HH:MM:SS.mmm] [module] message
-```
+- `.project-log/requirements.md` (rewritten)
+- `.project-log/business-logic/main.md` (updated)
+- `.project-log/business-logic/graph.md` (updated)
+- `.project-log/business-logic/nodes.md` (updated)
+- `.project-log/business-logic/edges.md` (updated)
+- `.project-log/current-session.md` (rewritten)
+- All new files created in Step 1
 
 ## Current State
 
-- Logging fully implemented across all layers with detailed operation feedback
-- Physical robot NOT connected — testing pending
+- Project-log alignment complete. All files verified against code.
 
 ## Next Steps
 
-```bash
-# Test Tkinter GUI
-cd ~/Project/dexbot_ros2_ws/src/gui && python3 main.py
-
-# Test Web GUI
-cd ~/Project/dexbot_ros2_ws/src/gui/web && python3 server.py
-```
+- Await user direction on next task

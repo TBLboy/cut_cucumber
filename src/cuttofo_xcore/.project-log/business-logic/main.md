@@ -1,11 +1,12 @@
 # Main Business Logic
 
-> Aligned with actual code as of 2026-05-17
+> Aligned with actual code as of 2026-05-19
 
 ## Status
 
 - Current main path status: **Stable** (all 7 phases implemented, hardware-tested)
 - Phase7 vertical cut rewritten and verified; impedance fallback bug fixed
+- Phase1 grab-knife migration: **In design** (branch logic, not yet merged into main)
 
 ## Main Path
 
@@ -18,13 +19,16 @@ PHASE_1_GRAB_KNIFE → PHASE_2_MOVE_TO_PREPARE → PHASE_3_FIRST_CUT
 
 ## Path Summary
 
-- **Phase1**: System waits for external knife-grab signal
+- **Phase1**: Waits for external knife-grab signal. Three entry modes:
+  - **Standalone**: `cuttofu_phase2.launch.py` → all nodes alive, waits for `/knife_grabbed` → auto-advance to Phase2
+  - **Collaboration (legacy)**: `cuttofu_phase1_monitor.launch.py` → only monitor node alive → detects `/knife_grabbed` → spawns `cuttofu_phase2.launch.py start_phase:=PHASE_2_MOVE_TO_PREPARE`
+  - **Migration (new)**: `cuttofu_phase1_grab.launch.py` → lifecycle wrapper launches `cuttofu_phase1_grab_internal.launch.py` as single subprocess containing ALL grab resources (RealSense camera + SAM3 wood_cleaver + pose_est + recognition + monitor + follow, all via embedded xCore SDK) → auto-executes 5-waypoint approach + O6 grasp + retract + joint home → publishes `/task/phase1_complete` → lifecycle wrapper kills subprocess (all grab nodes die: camera, SAM3, pose_est, GPU, CAN) → broadcasts `/task/phase1_complete` for 5s → self-exits → Phase1 monitor receives signal → buffers 0.5s → spawns Phase2 with brand-new vision pipeline + xcore_controller_node. Two processes fully isolated, zero shared nodes, single-topic communication.
 - **Phase2**: Vision-guided prepare — knife moves to tofu right edge (entered 3 times)
 - **Phase3**: First oblique cut — relative flange-Z cutting with step
-- **Phase4**: Return to anchor, move to neutral pose, wait for user to rotate tofu, re-prepare
+- **Phase4**: Return to anchor, move to neutral pose, wait for user to rotate tofu, re-prepare. Manual jump mode skips return motion, only waits for continue file
 - **Phase5**: Second oblique cut — same cutting script as Phase3, independent config parameters
-- **Phase6**: Return to anchor, wait for second user rotation, re-prepare with vertical knife (phase6_prepare config)
-- **Phase7**: Vertical cut (base Y- down, base Z step), mid-cycle push + tail push
+- **Phase6**: Return to anchor, wait for second user rotation, re-prepare with vertical knife (phase6_prepare config). Manual jump mode skips return motion, only waits for continue file
+- **Phase7**: Vertical cut (base Y- down, base Z step), mid-cycle push + tail push; knife lifts (push_lift_y) before each push to reduce friction
 - **DONE**: All cuts complete
 
 ## Implementation Priority
@@ -69,12 +73,13 @@ Phase7 (build_vertical_cut_waypoints):
 - Camera is eye-on-base (fixed external D435I), calibrated via hand-eye
 - SAM3 text prompt "tofu" for auto-detection
 - Phase5 intentionally reuses Phase3 trajectory (reuse_phase mechanism)
+- **Phase1 migration**: Classmate's code runs in independent `ros2 launch` subprocess (internal launch file); resource cleanup guaranteed by subprocess death; Phase2 creates fresh instances; `/task/phase1_complete` is the sole communication channel; zero shared state between grab and Phase2
 
 ## Verification Status
 
 | Phase | Hardware Tested | Notes |
 |-------|-----------------|-------|
-| Phase1 | ✅ | knife_grabbed signal |
+| Phase1 | ✅ (legacy) | knife_grabbed signal; migration pending |
 | Phase2 | ✅ | IK valid, preview scoring |
 | Phase3 | ✅ | Oblique cut verified |
 | Phase4 | ✅ | Return + user wait |

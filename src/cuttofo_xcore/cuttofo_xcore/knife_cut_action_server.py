@@ -335,6 +335,7 @@ class KnifeCutActionServer(Node):
         push_backward_speed = float(phase_cfg.get("push_backward_speed", 0.01))
         push_tail_z = float(phase_cfg.get("push_tail_z", -0.01))
         push_tail_speed = float(phase_cfg.get("push_tail_speed", 0.01))
+        push_lift_y = float(phase_cfg.get("push_lift_y", 0.005))
 
         rt_params = self._rt_params(phase_cfg, use_impedance=use_impedance)
         timeout_s = float(self.get_parameter("service_timeout_s").value)
@@ -412,7 +413,15 @@ class KnifeCutActionServer(Node):
                 float(cur_eul[0]), float(cur_eul[1]), float(cur_eul[2]),
             ])
 
-            push_fwd_mat = list(cur_mat)
+            lift_mat = list(cur_mat)
+            lift_mat[7] += push_lift_y
+            ok, msg, _ = _move_segment([matrix16_to_pose(lift_mat)],
+                                       override_velocity=push_forward_speed,
+                                       label="lift")
+            if not ok:
+                return failed(msg or "Lift before mid push failed")
+
+            push_fwd_mat = list(lift_mat)
             push_fwd_mat[11] += push_forward_z
             ok, msg, _ = _move_segment([matrix16_to_pose(push_fwd_mat)],
                                        override_velocity=push_forward_speed,
@@ -420,13 +429,13 @@ class KnifeCutActionServer(Node):
             if not ok:
                 return failed(msg or "Push forward failed")
 
-            ok, msg, _ = _move_segment([matrix16_to_pose(cur_mat)],
+            ok, msg, _ = _move_segment([matrix16_to_pose(lift_mat)],
                                        override_velocity=push_forward_speed,
                                        label="push-forward-return")
             if not ok:
                 return failed(msg or "Push forward return failed")
 
-            push_back_mat = list(cur_mat)
+            push_back_mat = list(lift_mat)
             push_back_mat[11] += push_backward_z
             ok, msg, _ = _move_segment([matrix16_to_pose(push_back_mat)],
                                        override_velocity=push_backward_speed,
@@ -434,11 +443,17 @@ class KnifeCutActionServer(Node):
             if not ok:
                 return failed(msg or "Push backward failed")
 
-            ok, msg, _ = _move_segment([matrix16_to_pose(cur_mat)],
+            ok, msg, _ = _move_segment([matrix16_to_pose(lift_mat)],
                                        override_velocity=push_backward_speed,
                                        label="push-backward-return")
             if not ok:
                 return failed(msg or "Push backward return failed")
+
+            ok, msg, _ = _move_segment([matrix16_to_pose(cur_mat)],
+                                       override_velocity=push_forward_speed,
+                                       label="drop-back")
+            if not ok:
+                return failed(msg or "Drop back after mid push failed")
 
         mid_retract_idx = mid_ci * 3 + 1
         last_cut_idx = last_ci * 3
@@ -468,13 +483,27 @@ class KnifeCutActionServer(Node):
             if not ok:
                 return failed(msg or "Tail cut failed")
 
-            tail_push_mat = list(mid_cut_mat)
+            tail_lift_mat = list(mid_cut_mat)
+            tail_lift_mat[7] += push_lift_y
+            ok, msg, _ = _move_segment([matrix16_to_pose(tail_lift_mat)],
+                                       override_velocity=push_tail_speed,
+                                       label="tail-lift")
+            if not ok:
+                return failed(msg or "Tail lift failed")
+
+            tail_push_mat = list(tail_lift_mat)
             tail_push_mat[11] += push_tail_z
             ok, msg, _ = _move_segment([matrix16_to_pose(tail_push_mat)],
                                        override_velocity=push_tail_speed,
                                        label="push-tail")
             if not ok:
                 return failed(msg or "Push tail failed")
+
+            ok, msg, _ = _move_segment([matrix16_to_pose(tail_lift_mat)],
+                                       override_velocity=push_tail_speed,
+                                       label="tail-return-to-lift")
+            if not ok:
+                return failed(msg or "Tail return to lift failed")
 
             ok, msg, _ = _move_segment([matrix16_to_pose(mid_anchor_mat)], label="tail-retract")
             if not ok:

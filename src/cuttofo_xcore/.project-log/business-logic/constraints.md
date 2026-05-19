@@ -46,7 +46,7 @@ Safety margins enforced during IK solving. Candidates closer to limits than safe
 | Step axis | Single axis, mutually exclusive | Hardcoded base Z |
 | Step sign | step_z < 0 for right-to-left | step_z < 0 for right-to-left |
 | Cut mode | RT Cartesian (impedance preferred) | RT Cartesian (segmented) |
-| Push axes | None | Base Z+ (right push), Base Z- (left push) |
+| Push axes | None | Base Z+ (right push), Base Z- (left push), Base Y+ (lift before push) |
 
 ## Motion Control Constraints
 

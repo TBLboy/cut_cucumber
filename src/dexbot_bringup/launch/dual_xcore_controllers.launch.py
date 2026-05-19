@@ -77,6 +77,7 @@ def _xcore_params(robot_ip: LaunchConfiguration, arm_type: str, hand_can: Launch
         {'xcore_local_ip': LaunchConfiguration('xcore_local_ip')},
         {'xcore_use_stream': LaunchConfiguration('xcore_use_stream')},
         {'xcore_rt_follow': LaunchConfiguration('xcore_rt_follow')},
+        {'xcore_calibrate_force_before_rt_path': LaunchConfiguration('xcore_calibrate_force_before_rt_path')},
     ]
 
 
@@ -94,6 +95,7 @@ def _controller_remappings():
         ('/robot/emergency_stop', 'robot/emergency_stop'),
         ('/robot/stop_motion', 'robot/stop_motion'),
         ('/robot/clear_errors', 'robot/clear_errors'),
+        ('/robot/calibrate_force_sensor', 'robot/calibrate_force_sensor'),
         ('/robot/set_collision_detection', 'robot/set_collision_detection'),
         ('/robot/start_cartesian_jog', 'robot/start_cartesian_jog'),
         ('/robot/stop_cartesian_jog', 'robot/stop_cartesian_jog'),
@@ -203,6 +205,11 @@ def generate_launch_description():
         default_value='false',
         description='xCore 实时 FollowPosition',
     )
+    xcore_calibrate_force_before_rt_path = DeclareLaunchArgument(
+        'xcore_calibrate_force_before_rt_path',
+        default_value='true',
+        description='进入 xCore RT 笛卡尔路径前是否执行力矩传感器动态标定',
+    )
 
     node_l = Node(
         package='dexbot_bottom_layer',
@@ -252,6 +259,7 @@ def generate_launch_description():
             xcore_local_ip,
             xcore_use_stream,
             xcore_rt_follow,
+            xcore_calibrate_force_before_rt_path,
             group_l,
             group_r,
         ]

@@ -37,6 +37,7 @@ class ArmHandPage(ttk.Frame):
         self._log = tkinter_logger()
         self._busy = False
         self._buttons: list[ttk.Button] = []
+        self._safe_buttons: list[ttk.Button] = []
 
         self._side_var = tk.StringVar(value="right")
         self._hand_model_var = tk.StringVar(value="o6")
@@ -130,7 +131,7 @@ class ArmHandPage(ttk.Frame):
         ttk.Label(top, text="class").grid(row=0, column=9, sticky="w")
         ttk.Combobox(top, textvariable=self._robot_class_var, values=("xMateErProRobot", "xMateRobot", "xMateCr5Robot"), width=14, state="readonly").grid(row=0, column=10, sticky="w", padx=(4, 8))
         self._add_button(top, "Refresh", self._refresh_state).grid(row=0, column=11, sticky="w")
-        self._add_button(top, "Stop", self._stop_motion).grid(row=0, column=12, sticky="e")
+        self._add_button(top, "Stop", self._stop_motion, safe=True).grid(row=0, column=12, sticky="e")
 
         body = ttk.Frame(self)
         body.grid(row=1, column=0, sticky="nsew", pady=(6, 0))
@@ -161,9 +162,9 @@ class ArmHandPage(ttk.Frame):
         self._add_button(actions, "Enable", lambda: self._toggle_enable(True)).grid(row=0, column=0, sticky="ew")
         self._add_button(actions, "Disable", lambda: self._toggle_enable(False)).grid(row=0, column=1, sticky="ew", padx=(4, 0))
         self._add_button(actions, "Clear", self._clear_errors).grid(row=0, column=2, sticky="ew", padx=(4, 0))
-        self._add_button(actions, "E-Stop", lambda: self._toggle_estop(True)).grid(row=0, column=3, sticky="ew", padx=(4, 0))
+        self._add_button(actions, "E-Stop", lambda: self._toggle_estop(True), safe=True).grid(row=0, column=3, sticky="ew", padx=(4, 0))
         self._add_button(actions, "Recover", lambda: self._toggle_estop(False)).grid(row=1, column=0, sticky="ew", pady=(4, 0))
-        self._add_button(actions, "Stop Motion", self._stop_motion).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(4, 0))
+        self._add_button(actions, "Stop Motion", self._stop_motion, safe=True).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(4, 0))
         ttk.Checkbutton(actions, text="Collision", variable=self._collision_var, command=self._toggle_collision).grid(row=1, column=2, columnspan=2, sticky="w", padx=(8, 0), pady=(4, 0))
         ttk.Label(actions, textvariable=self._arm_status_var).grid(row=2, column=0, columnspan=4, sticky="w", pady=(6, 0))
 
@@ -358,9 +359,12 @@ class ArmHandPage(ttk.Frame):
         ttk.Entry(row2, textvariable=self._hand_seq_var, width=18).pack(side=tk.LEFT, padx=(4, 8), fill=tk.X, expand=True)
         self._add_button(row2, "Run", self._hand_seq_run).pack(side=tk.LEFT)
 
-    def _add_button(self, parent, text: str, command) -> ttk.Button:
+    def _add_button(self, parent, text: str, command, *, safe: bool = False) -> ttk.Button:
         button = ttk.Button(parent, text=text, command=command)
-        self._buttons.append(button)
+        if safe:
+            self._safe_buttons.append(button)
+        else:
+            self._buttons.append(button)
         return button
 
     def _run_async(self, start_status: str, worker, on_success, *, status_target: str = "service") -> None:

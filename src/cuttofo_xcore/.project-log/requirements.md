@@ -15,8 +15,9 @@
   - ROS2 pipeline: camera → SAM3 → pose_estimator → /objects_with_pose ✅ (verified)
   - 6D pose visualization overlay in camera_viewer_node ✅ (implemented)
   - EMA exponential smoothing for pose jitter reduction ✅ (implemented)
-  - **Cutting motion planning** (in design phase)
-  - Integration with existing cuttofo_xcore motion control demos (pending)
+  - **Cutting motion planning** (implemented, Phase7 verified)
+  - Integration with existing cuttofo_xcore motion control demos ✅ (implemented)
+  - **Phase1 grab-knife migration**: Migrate classmate's grab-knife code into cuttofo_xcore (in design)
 - Out of scope:
   - Hand-eye calibration: Existing calibration_result.yaml in use; re-calibration deferred
   - Deep learning 6D pose estimation (FoundationPose/Uni6D)
@@ -33,9 +34,12 @@
 - Camera topics: RealSense publishes under `/camera/camera/...` prefix
 - Workspace path: `~/Project/dexbot_ros2_ws`
 - Desktop workspace at `/home/tbl/桌面/dexbot_ros2_ws` contains full hand-eye calibration toolchain (separate copy)
+- **Classmate's grab-knife workspace**: `/home/tbl/桌面/dexbot_ros2_ws` (latest version)
+- **Demo deployment**: 3 terminals — (1) controller node, (2) Phase1 monitor, (3) classmate's grab-knife one-lifecycle
 
 ## Key Decisions
 
+### Perception & Cutting
 - 6D pose method: SAM3 mask + depth → PCA-based OBB (vision_utils.py)
 - Text prompt for SAM3: supports Chinese natively — "豆腐", "tomato", "orange", "cup", or any text (configurable at runtime)
 - Calibration file: `/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result.yaml` (T_base_cam: translation=[0.125, -0.006, -0.076]m, RPY=[-16.87°, 88.71°, 39.53°])
@@ -44,6 +48,22 @@
 - Mask/depth resolution mismatch: Fixed via cv2.resize in vision_utils.py (RGB 1280x720 vs Depth 848x480)
 - camera_viewer_node overlay: Yellow OBB box + red principal axis arrow (PCA longest axis) + white size text; T_cam_base loaded from calibration_file param
 - Pose smoothing: EMA exponential smoothing with slerp for quaternions; alpha=0.4 default; per-object cache by obj_id
+
+### Phase1 Grab-Knife Migration (2026-05-19)
+- **Migration source**: Classmate's workspace `/home/tbl/桌面/dexbot_ros2_ws` (latest version with full 3-phase logic)
+- **Migration target**: `src/dexbot_middle_layer/CutTofo/` under `/home/tbl/Project/dexbot_ros2_ws`
+- **Principle**: Code migration only, zero logic changes; classmate's code already verified working; independent runtime environment
+- **Completion signal**: `/task/phase1_complete` (classmate's native topic), replaces `/knife_grabbed`
+- **Lifecycle**: One-lifecycle wrapper node launches recognition + monitor + follow nodes → auto-executes grab → cleans up resources → broadcasts `/task/phase1_complete` → self-exits
+- **Resource cleanup**: xCore SDK disconnect → O6 CAN close → ROS destroy_node + shutdown → process exit confirmation
+- **Phase1 monitor**: Buffers 0.5s after receiving `/task/phase1_complete` before launching Phase2
+- **Demo deployment**: 3 terminals — (1) controller node, (2) Phase1 monitor, (3) one-lifecycle grab-knife
+- **SAM3 prompt handling — NO switching needed**:
+  - Classmate's code may switch SAM3 prompts internally during grab (Phase1: "wooden cleaver handle", Phase2: "wooden knife box; ridged tofu"), but this only matters if classmate's lifecycle includes its own SAM3 node
+  - After grab-knife lifecycle exits, `cuttofu_phase2.launch.py` launches a **brand-new** `sam3_detector_node` with `text_prompt="豆腐"` (hardcoded in launch file from config `class_filter`)
+  - Process isolation guarantees clean state: classmate's subprocess death = all its nodes die = no residual prompt state
+  - **Do NOT add prompt switching logic**: would require modifying classmate's verified code; our SAM3 node doesn't support multi-prompt syntax; adds unnecessary settle time and failure modes
+  - **Terminal 1 (vision stack)**: If classmate's lifecycle includes launching vision_stack (RealSense + SAM3), it exits cleanly with the lifecycle. If Terminal 1 runs vision_stack independently, the SAM3 node persists but receives new prompt from Phase2's fresh launch — no conflict either way
 
 ## Cutting Task Design
 
@@ -213,6 +233,12 @@ def _cut_target_mat(anchor_i: list[float]) -> list[float]:
 
 ## Open Questions
 
+### Phase1 Migration
+- Q-MIG-001: SAM3 multi-prompt compatibility — classmate's Phase2 uses `"wooden knife box; ridged tofu"` (multi-class); our SAM3 node only supports single prompt. Phase1 only uses single prompt `"wooden cleaver handle"`, so no conflict during grab. After grab-knife exits and Phase2 starts, our SAM3 restarts with "豆腐" — no conflict. **Status: Resolved (no conflict)**.
+- Q-MIG-002: `_BUNDLED_XCORE_SDK_ROOT` path bug — classmate's code has `../../../../` which resolves to a path missing `src/`. However, the code has fallback logic (`DEFAULT_XCORE_SDK_ROOT`, `LEGACY_XCORE_SDK_ROOT`, env var `DEXBOT_XCORE_SDK_ROOT`). **Status: To verify at runtime**.
+- Q-MIG-003: Missing message types — `ObstacleBox.msg` and `TableWorkspace.msg` exist in classmate's `dexbot_interfaces_mid` but not in ours. **Status: Must add and rebuild before migration**.
+- Q-MIG-004: O6 CAN interface — classmate's code uses `can0` for O6 gripper. Must confirm `can0` is up and configured on demo machine. **Status: To confirm**.
+
 ### Knife Pose Calculation
 
 1. **刀的倾斜角度**: `knife_tilt_angle` — 可调参数，用户设定，范围 0° ~ 90°
@@ -245,6 +271,8 @@ def _cut_target_mat(anchor_i: list[float]) -> list[float]:
 - ✅ EMA smoothing for pose jitter reduction (pose_smoothing_alpha param)
 - ✅ Knife orientation constraint confirmed: 法兰 X轴 ‖ base Z轴 (dot product = 1)
 - ✅ Reference implementation found: demo_adjust_knife_pose_xcore.py with build_target_rotation()
+- ✅ Phase1 grab-knife migration designed: lifecycle wrapper, resource cleanup, /task/phase1_complete signal
+- ⬜ Phase1 grab-knife migration implemented and hardware-tested
 - ⬜ Knife position calculation from tofu 6D pose
 - ⬜ Arm can move to cutting pose (integration with cuttofo_xcore demos)
 - ⬜ demo_cut_tofu.py executes correctly with calculated knife pose

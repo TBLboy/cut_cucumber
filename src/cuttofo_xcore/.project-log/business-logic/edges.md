@@ -5,7 +5,7 @@
 
 ---
 
-## Edge: Phase1 → Phase2 (Declarative Auto-Advance)
+## Edge: Phase1 → Phase2 (Declarative Auto-Advance — Standalone Mode)
 
 ```yaml
 edge_id: edge_1_to_2
@@ -24,7 +24,38 @@ parameters:
 interfaces: /knife_grabbed (subscription)
 error_handling: If auto_advance=False, system stays in Phase1 indefinitely
 verification: PhaseManager logs "Phase transition: PHASE_1_GRAB_KNIFE -> PHASE_2"
-notes: Only declarative transition in the system. knife_grabbed is EXTERNAL signal.
+notes: Only declarative transition in the system. knife_grabbed is EXTERNAL signal. Used in standalone mode (cuttofu_phase2.launch.py).
+```
+
+---
+
+## Edge: Phase1 → Phase2 (Monitor Launch — Collaboration Mode)
+
+```yaml
+edge_id: edge_1_monitor_to_2
+from: PHASE_1_GRAB_KNIFE
+to: PHASE_2_MOVE_TO_PREPARE
+path: main
+status: stable
+method: phase1_monitor_node subscribes to /knife_grabbed, spawns Phase2 launch on signal
+execution_chain:
+  - 1. User runs: ros2 launch cuttofo_xcore cuttofu_phase1_monitor.launch.py
+  - 2. phase1_monitor_node starts (only node alive; no camera/SAM3 resources used)
+  - 3. Classmate's knife-grab program runs in separate terminal (uses camera, SAM3, pose_estimator)
+  - 4. Classmate's program finishes: publishes /knife_grabbed=true (5-10 frames), then exits all nodes
+  - 5. phase1_monitor_node receives /knife_grabbed=true
+  - 6. Waits wait_before_launch_s (default 2.0s) for classmate's nodes to fully release resources
+  - 7. Monitor calls rclpy.shutdown(), then subprocess.run(ros2 launch cuttofu_phase2.launch.py start_phase:=PHASE_2_MOVE_TO_PREPARE)
+  - 8. Phase2 full system launches (RealSense, SAM3, pose_estimator, action servers, PhaseManager)
+  - 9. PhaseManager starts at PHASE_2_MOVE_TO_PREPARE (Phase1 skipped)
+inputs: /knife_grabbed (Bool) = True from classmate's program
+outputs: Full Phase2+ system running in same terminal
+parameters:
+  - name: wait_before_launch_s / type: float / default: 2.0 / source: param
+interfaces: /knife_grabbed (subscription), subprocess ros2 launch
+error_handling: If classmate's nodes don't exit cleanly, resource conflicts may occur. Increase wait_before_launch_s.
+verification: Monitor logs "Knife grabbed! Waiting 2.0s for resource release..." then "Launching Phase2 full system..."
+notes: Collaboration mode. Keeps camera/SAM3/GPU free for classmate's independent framework. Phase2 launch blocks in same terminal until DONE or Ctrl+C.
 ```
 
 ---
@@ -118,6 +149,8 @@ notes: Same pattern reused by Phase5. step_z negative for right-to-left cutting.
 
 ## Edge: Phase4/6 → Phase2 (Return Anchor + User Wait)
 
+### Normal Mode (from Phase3/Phase5)
+
 ```yaml
 edge_id: edge_4_or_6_reprepare
 from: PHASE_4_ROTATE_TOFU or PHASE_6_ROTATE_TOFU
@@ -144,6 +177,36 @@ interfaces: /execute_knife_cut, stdin/touch file
 error_handling: Missing wait joints → ValueError; arm motion fail → ERROR
 verification: Log "Phase4/6 user confirmed rotation; ready to re-run prepare"
 notes: Phase4 and Phase6 share identical code; differ only by config + continue file. Stale file cleared on entry.
+```
+
+### Jump Mode (manual /phase_jump or start_phase=PHASE_4/6)
+
+```yaml
+edge_id: edge_4_or_6_jump_reprepare
+from: PHASE_4_ROTATE_TOFU or PHASE_6_ROTATE_TOFU (via /phase_jump or start_phase)
+to: PHASE_2_MOVE_TO_PREPARE (re-entry)
+path: main
+status: stable
+method: PhaseManager polls continue file directly; skips action server entirely
+execution_chain:
+  - 1. User sends /phase_jump "PHASE_4_ROTATE_TOFU" or "PHASE_6_ROTATE_TOFU"
+       OR: launch with start_phase:=PHASE_4_ROTATE_TOFU / PHASE_6_ROTATE_TOFU
+  - 2. PhaseManager._set_phase() or __init__() sets ctx.skip_return_motion=True
+  - 3. PhaseManager._tick_phase4_return() / _tick_phase6_return() detects skip_return_motion:
+       a. Does NOT send ExecuteKnifeCut goal (no return-to-prepare motion)
+       b. Does NOT move to wait joint pose
+       c. Polls /tmp/cuttofo_phase4_continue or /tmp/cuttofo_phase6_continue
+       d. On file detected: sets prepare_next_phase, ctx.tofu_rotated=True
+       e. Transitions to PHASE_2_MOVE_TO_PREPARE
+  - 4. Phase4 jump: prepare_next_phase=PHASE_5_SECOND_CUT
+  - 5. Phase6 jump: prepare_next_phase=PHASE_7_THIRD_CUT
+inputs: /tmp/cuttofo_phase4_continue or /tmp/cuttofo_phase6_continue touch file
+outputs: Triggers Phase2 re-entry with correct prepare_next_phase
+parameters: skip_return_motion (bool, set by /phase_jump handler or __init__ for start_phase)
+interfaces: None (no action server call)
+error_handling: Continue file missing → stays in Phase4/6 indefinitely
+verification: Log "Phase4/6 jump: waiting for continue file" → "Phase4/6 jump continue detected"
+notes: Bypasses knife_cut_action_server entirely. No arm motion. User must manually rotate tofu before touching continue file. start_phase=PHASE_4/6 also enters jump mode.
 ```
 
 ---
@@ -199,26 +262,27 @@ execution_chain:
           seg2: waypoints[mid_ci*3+1 : last_ci*3+1] — mid retract through last cut
           seg3: waypoints[last_ci*3+1 : last_ci*3+2] — last retract
        d. Executes seg1 (cut speed)
-       e. Mid-push (cycles>1, at cut depth, before retract):
-          push_forward: Z+ @ push_forward_speed → return → push_backward: Z- @ push_backward_speed → return
-          Record mid_anchor position
-       f. Executes seg2 (cut speed)
-       g. Executes seg3 (cut speed)
-       h. Tail-push (cycles>1):
-          move to mid_anchor → cut down (Y-) → push_tail (Z- @ push_tail_speed) → retract (Y+)
-       i. Per-segment impedance fallback: if impedance fails → retry same segment in position mode
-          Sets use_impedance=False for all subsequent segments
+        e. Mid-push (cycles>1, at cut depth, before retract):
+           lift_up: Y+ push_lift_y → push_forward: Z+ @ push_forward_speed → return to lift → push_backward: Z- @ push_backward_speed → return to lift → drop back to cut depth
+           Record mid_anchor position
+        f. Executes seg2 (cut speed)
+        g. Executes seg3 (cut speed)
+        h. Tail-push (cycles>1):
+           move to mid_anchor → cut down (Y-) → lift_up (Y+ push_lift_y) → push_tail (Z- @ push_tail_speed) → return to lift → retract to mid_anchor
+        i. Per-segment impedance fallback: if impedance fails → retry same segment in position mode
+           Sets use_impedance=False for all subsequent segments
 inputs: Current flange pose (anchor_0), phase7_third_cut config
 outputs: Arm at mid_anchor after tail retract → DONE
 parameters:
   cycles: 14 / cut_move: 0.04 / step_z: -0.005 / config
+  push_lift_y: 0.005 / config (lift before each push)
   push_forward_z: 0.01 / push_forward_speed: 0.01 / config
   push_backward_z: -0.005 / push_backward_speed: 0.01 / config
   push_tail_z: -0.01 / push_tail_speed: 0.01 / config
 interfaces: /execute_knife_cut (Action), move_rt_cartesian_path (per segment)
 error_handling: Per-segment fallback prevents retry-from-wrong-anchor bug. cycles==1 skips push+tail.
 verification: Log "PHASE_7_THIRD_CUT: cycles=14 mid_ci=7 waypoints=42" + per-segment vel logs
-notes: Cut direction HARDCODED base Y-. Step HARDCODED base Z. Push speeds independent.
+notes: Cut direction HARDCODED base Y-. Step HARDCODED base Z. Push speeds independent. push_lift_y lifts knife before each push to reduce friction.
 ```
 
 ---

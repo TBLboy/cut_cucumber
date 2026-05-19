@@ -2,76 +2,94 @@
 
 ## Last Updated
 
-- 2026-05-18 (Phase5 parameter independence + architecture folder alignment)
+- 2026-05-19 21:05 CST
 
 ## Current Objective
 
-- Phase5 config independence: Done
-- Architecture folder aligned with skill requirements: Done
-- Next: Hardware tuning; SAM3 point prompt implementation
-
----
-
-## Completed This Session
-
-### Phase5 Parameter Independence (2026-05-18)
-
-Phase5 previously reused Phase3's config via `reuse_phase` mechanism — only `prefer_rt_impedance`, `fallback_to_rt_position`, `stiffness` could differ. Now Phase5 has its own complete independent parameter set.
-
-**Changes**:
-| File | Change |
-|------|--------|
-| `cuttofo_config.yaml` | Removed `reuse_phase`, added full independent params (cycles, cut_direction, cut_move, step_*, max_linear_velocity, etc.) |
-| `knife_cut_action_server.py:_current_phase_cfg()` | Phase5 now directly reads its own config section (same as Phase3/4/6/7) |
-| `business-logic/edges.md` | Updated edge_5_to_6 to reflect independent config |
-| `business-logic/main.md` | Updated Phase5 description |
-| `business-logic/constraints.md` | Updated config constraints |
-
-**Behavior change**: None — initial values identical to Phase3. User can now tune Phase5 independently.
-**Business logic impact**: edges.md, main.md, constraints.md updated.
-
-### Architecture Folder Alignment (2026-05-18)
-
-`architecture/` folder aligned with project-log skill requirements:
-| File | Status |
-|------|--------|
-| `software-architecture.md` | Created: 6-layer ROS node architecture, module boundaries, data flow |
-| `hardware-architecture.md` | Created: AR5-5 robot, D435I camera, TCP offset, hand-eye calibration |
-| `communication.md` | Created: ROS2 topics/actions/services, message formats, communication patterns |
-| `threading-model.md` | Created: Single-threaded spin, timer/callback blocking analysis, thread safety |
-| `deployment.md` | Created: Launch file, parameter wiring, deployment checklist, logging |
-| `tcp-offset-calibration.md` | Retained (existing architecture document) |
-
----
+- Phase1 grab-knife migration: SDK path, vision_utils, robot IP, parameter centralization, and subprocess-tree cleanup are complete. Ready for rerun with corrected right-arm IP `192.168.2.161`, YAML-sourced parameters, and full resource teardown.
+- Previous: Architecture refactored for two-process isolation
 
 ## Current Business Logic Position
 
-- Main path: Phase1→2→3→4→2→5→6→2→7→DONE (all verified, hardware tested)
-- Phase5: Now has independent config (same script as Phase3 via `build_cut_waypoints()`)
-- Architecture: All 6 standard files created and aligned with code
-- Active branch: `business-logic/branches/sam3-point-prompt.md` (planned, not implemented)
+- Main path: Phase1→2→3→4→2→5→6→2→7→DONE
+- Phase1 migration branch: `testing` — code written, compiled, full Phase1 run succeeded once, cleanup bug fixed, install artifacts rebuilt
+- Two-process architecture confirmed working (vision pipeline, recognition, monitor all OK)
+- Active branch: `business-logic/branches/tofu-fall-detection.md` (draft)
+
+## Completed This Session
+
+### Phase1 Grab Cleanup Fixed (2026-05-19 21:05)
+
+- Root cause found: lifecycle wrapper only killed the `ros2 launch` parent PID, not the whole child process tree
+- `phase1_grab_lifecycle_node.py` now launches grab subprocess with `start_new_session=True`
+- Cleanup now kills the entire process group with `SIGINT` → `SIGTERM` → `SIGKILL`
+- Rebuilt `cuttofo_xcore` and `dexbot_middle_layer`
+- Confirmed earlier `80` O6 close value came from stale `install/` artifacts, not current `src/`
+
+### Phase1 Grab Parameters Centralized to YAML (2026-05-19 20:30)
+
+- Added `phase1_grab` section to `cuttofo_config.yaml` with 34 parameters in 4 sub-groups (robot, lifecycle, perception, monitor, follow)
+- Updated `cuttofu_phase1_grab.launch.py`, `phase1_grab_lifecycle_node.py`, `cuttofu_phase1_grab_internal.launch.py` to read defaults from YAML
+- All parameters still support CLI `:=` overrides
+- Python syntax verified for all 3 modified files
+
+### O6 Gripper Parameter Tuned (2026-05-19 20:15)
+
+- Changed `hand_o6_close_degrees_csv` from `0,0,80,0,0,0` to `0,0,70,0,0,0` across 4 files
+
+### SDK Path + vision_utils + Robot IP Fixes (2026-05-19)
+
+- Fixed Q-MIG-002: SDK path missing `src/` in lifecycle wrapper and external launch file
+- Fixed ImportError: added `_mask_to_bool` and `_align_mask_to_depth` to vision_utils.py
+- Added DEXBOT_XCORE_SDK_ROOT env var in lifecycle wrapper subprocess
+- Fixed Phase1 grab default `robot_ip`: `192.168.10.21` → `192.168.2.161`
+- Runtime test confirmed: RealSense, SAM3, pose_est, recognition, monitor all work
+- Follow node crash causes identified: first SDK path, then wrong robot IP; both fixed
+
+## Problems And Resolutions
+
+- **SDK path wrong**: lifecycle wrapper's `_pkg_root()` returned workspace root but path concatenation missed `src/`. Fixed.
+- **External launch file SDK default**: computed from install dir, not workspace. Replaced with `_find_ws_root()` search.
+- **vision_utils missing functions**: classmate's code needs `_mask_to_bool` and `_align_mask_to_depth`. Copied from classmate's version.
+- **Follow node crash → monitor "no TCP pose"**: follow node crash caused monitor to fail, not a separate bug.
+- **Wrong robot IP**: grab follow node defaulted to `192.168.10.21`; user confirmed right arm is `192.168.2.161`. Updated all active Phase1 grab-chain defaults.
+- **Cleanup bug**: lifecycle wrapper exited, but child nodes remained alive. Fixed by isolating subprocess in its own process group and killing the full process tree.
+- **Stale install artifacts**: source tree had `hand_o6_close_degrees_csv=70`, but `install/` still had `80`; rebuild required for runtime to pick up new value.
 
 ## Verification
 
-- Phase5 code change verified: `_current_phase_cfg("PHASE_5_SECOND_CUT")` now directly returns `phase5_second_cut` config
-- Phase5 config verified: All params present with same initial values as Phase3
-- Business-logic files cross-checked against updated code
+- Build: ✅ `cuttofo_xcore` + `dexbot_middle_layer` rebuilt successfully after cleanup fix
+- SDK path: ✅ Resolves correctly to `.../src/dexbot_bottom_layer/.../xcoresdk_python-v0.5.1.ar_12`
+- Robot IP default: ✅ `ros2 launch ... --show-args` now shows `192.168.2.161`
+- Runtime test (no hardware): ✅ All nodes except follow node work
+- Follow node: ⏳ Needs hardware (robot at `192.168.2.161`) to verify
+- Parameter YAML: ✅ Python syntax passed; parameter chain verified via grep
+- Cleanup fix: ✅ Python syntax passed; stale residual processes manually cleared
+- Full cleanup rerun: ⏳ Still needs one more hardware rerun to confirm zero residual nodes after normal completion
 
 ## Files Changed
 
-- `src/cuttofo_xcore/config/cuttofo_config.yaml`: Phase5 independent params
-- `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`: Removed reuse_phase logic
-- `.project-log/business-logic/edges.md`: Updated edge_5_to_6
-- `.project-log/business-logic/main.md`: Updated Phase5 description
-- `.project-log/business-logic/constraints.md`: Updated config constraints
-- `.project-log/architecture/software-architecture.md`: Created
-- `.project-log/architecture/hardware-architecture.md`: Created
-- `.project-log/architecture/communication.md`: Created
-- `.project-log/architecture/threading-model.md`: Created
-- `.project-log/architecture/deployment.md`: Created
+- `config/cuttofo_config.yaml`
+- `launch/cuttofu_phase1_grab.launch.py`
+- `launch/cuttofu_phase1_grab_internal.launch.py`
+- `cuttofo_xcore/phase1_grab_lifecycle_node.py`
+- `src/dexbot_middle_layer/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py`
+- `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py`
+- `.project-log/progress.md`
+- `.project-log/current-session.md`
+- `.project-log/config/parameter-mapping.md`
+
+## Current State
+
+- All code fixes applied and verified. SDK path, right-arm IP, parameter centralization, and cleanup logic are complete. Need one rerun to confirm O6=70 and zero residual nodes.
 
 ## Next Steps
 
-1. Hardware: Tune Phase5 and Phase7 speed parameters based on real tofu cutting results
-2. SAM3: Implement user-drawn box feature (planned, not started)
-3. Calibration: Regular hand-eye calibration quality check
+1. `source /home/tbl/Project/dexbot_ros2_ws/install/setup.bash`
+2. Hardware test: 2-terminal demo flow
+   - Terminal G: `ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py`
+   - Terminal M: `ros2 launch cuttofo_xcore cuttofu_phase1_monitor.launch.py`
+3. Verify follow node connects to robot `192.168.2.161` and publishes `/follow/current_tcp_pose`
+4. Verify full 5-waypoint approach + O6 grasp sequence with `hand_o6_close_degrees_csv=0,0,70,0,0,0`
+5. After lifecycle exits, run `ros2 node list` and verify no Phase1 nodes remain (`/camera/camera`, `/sam3_detector_grab`, `/pose_estimator_grab`, `/cut_tofu_object_recognition_node`, `/xcore_monitor_handle_sequence_node`, `/xcore_follow_tcp_chain_node_movej`)
+6. If successful, merge migration branch into main logic

@@ -1,5 +1,384 @@
 # Progress Log
 
+## 2026-05-19 22:05 CST (Phase3 Twitch Mitigation: Force Sensor Calibration Before RT Path)
+
+- Objective: Diagnose and mitigate repeatable xCore arm twitch at Phase3 cut start after running Phase1 visual knife-grab.
+- Runtime evidence:
+  - Phase1 visual knife-grab completes successfully: 5 approach waypoints, O6 close, TCP retract, joint home, `/task/phase1_complete` broadcast.
+  - Phase2 prepare succeeds and moves to prepare pose.
+  - Twitch occurs at Phase3 first cut start, immediately around RT path initialization (`setMotionControlMode(RtCommandMode)` / `startMove`).
+  - User reports official xCore GUI force-sensor dynamic calibration fixes the twitch; skipping Phase1 avoids twitch.
+- Root-cause hypothesis:
+  - Phase1 grab/retract changes persistent xCore force/torque sensor bias or related controller state.
+  - Phase3 RT Cartesian impedance/position path enters `RtCommandMode`; stale force sensor bias causes a transient jerk before normal cutting begins.
+- Work completed:
+  - Found SDK official example API: `robot.calibrateForceSensor(True, 0, ec)` in `xcoresdk_python-v0.5.1.ar_12/example/force_control_example.py` under `calibrate_force_sensor()`.
+  - Added optional pre-RT-path calibration in `lbot_robot_xcore.py`:
+    - New env flag: `DEXBOT_XCORE_CALIBRATE_FORCE_BEFORE_RT_PATH` (default `1`).
+    - In `move_rt_cartesian_path()`, after `stop + wait idle`, `setOperateMode`, `setPowerState`, and `setRtNetworkTolerance`, but before `setMotionControlMode(RtCommandMode)`, call `calibrateForceSensor(True, 0, ec)`.
+    - Runtime log marker: `[RT_PATH] step 4.5: calibrateForceSensor(all axes)`.
+  - Exposed ROS parameter in `xcore_controller_node.py`: `xcore_calibrate_force_before_rt_path` (default `True`).
+  - Exposed launch argument in `dual_xcore_controllers.launch.py`: `xcore_calibrate_force_before_rt_path:=true|false`.
+- Business logic impact:
+  - Phase3/5/7 RT cut entry now defaults to force-sensor dynamic calibration immediately before RT path execution.
+  - Phase1 grab motion logic unchanged.
+  - Behavior is configurable and can be disabled if validation shows side effects.
+- Problems encountered: None during implementation.
+- Verification:
+  - Python syntax check passed for `lbot_robot_xcore.py`, `xcore_controller_node.py`, and `dual_xcore_controllers.launch.py`.
+  - Build succeeded: `colcon build --packages-select dexbot_bottom_layer dexbot_bringup --allow-overriding dexbot_bottom_layer`.
+  - Installed artifacts confirmed contain new env flag, ROS parameter, launch argument, and RT path log marker.
+- Unverified items:
+  - Hardware validation pending: verify Phase3 no longer twitches after Phase1 grab.
+  - Need observe whether `calibrateForceSensor(True, 0)` has any delay or requires robot stillness beyond the existing `stop + wait idle`.
+- Files changed:
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py`
+  - `src/dexbot_bringup/launch/dual_xcore_controllers.launch.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. `source /home/tbl/Project/dexbot_ros2_ws/install/setup.bash`.
+  2. Run normal two-terminal flow.
+  3. Confirm Phase3 logs contain `[RT_PATH] step 4.5: calibrateForceSensor(all axes)` before `setMotionControlMode(RtCommandMode)`.
+  4. Observe whether Phase3 twitch disappears.
+  5. If needed, disable via `ros2 launch ... xcore_calibrate_force_before_rt_path:=false` for A/B testing.
+
+## 2026-05-19 21:20 CST (Ctrl+C Cleanup Re-interrupt Hardening)
+
+- Objective: Prevent repeated Ctrl+C from interrupting Phase1 grab cleanup and leaving residual ROS nodes.
+- Work completed:
+  - Added `_force_kill_process_group()` helper in `phase1_grab_lifecycle_node.py`.
+  - Wrapped `_kill_subprocess_tree()` cleanup sequence in `try/except KeyboardInterrupt`.
+  - If a second Ctrl+C occurs while waiting for SIGINT/SIGTERM cleanup, lifecycle now immediately sends `SIGKILL` to the entire grab process group and waits up to 3s.
+  - Normal completion behavior unchanged: kill process tree, wait 0.5s, then broadcast `/task/phase1_complete`.
+  - Manual interrupt behavior unchanged except hardened: kill process tree, skip broadcast, exit.
+- Business logic impact: None. Only shutdown robustness changed.
+- Problems encountered:
+  - User runtime log showed second Ctrl+C interrupted `_wait_process_group_exit()` and caused lifecycle traceback before cleanup fully completed.
+- Resolution:
+  - Second Ctrl+C during cleanup now escalates cleanup instead of aborting it.
+- Verification:
+  - `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py` passed.
+  - `colcon build --packages-select cuttofo_xcore` succeeded.
+- Unverified items:
+  - Runtime double-Ctrl+C validation not yet run on hardware.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. `source /home/tbl/Project/dexbot_ros2_ws/install/setup.bash`
+  2. Run Phase1 grab and press Ctrl+C once; verify no residual nodes.
+  3. Optional stress test: press Ctrl+C twice during cleanup and verify no residual nodes.
+
+## 2026-05-19 21:05 CST (Phase1 Grab Cleanup Fix + Install Artifact Diagnosis)
+
+- Objective: Fix incomplete resource cleanup after successful Phase1 run and diagnose why O6 still closed to `80` instead of `70`.
+- Work completed:
+  - Reproduced cleanup bug from user log: lifecycle wrapper exited cleanly, but `realsense2_camera`, `sam3_detector_grab`, `pose_estimator_grab`, `cut_tofu_object_recognition_node`, `xcore_monitor_handle_sequence_node`, and `xcore_follow_tcp_chain_node_movej` remained alive.
+  - Root cause identified: `phase1_grab_lifecycle_node.py` only called `proc.terminate()` / `proc.kill()` on the `ros2 launch` parent process. Child ROS nodes survived after parent exit.
+  - Fixed lifecycle wrapper cleanup:
+    - Launch subprocess now uses `start_new_session=True` so the entire grab pipeline runs in its own process group.
+    - Added process-group shutdown helpers: `_signal_process_group()`, `_wait_process_group_exit()`, `_kill_subprocess_tree()`.
+    - Cleanup sequence now sends `SIGINT` → wait 8s → `SIGTERM` → wait 5s → `SIGKILL` → wait 3s to the whole process group.
+    - Completion log updated to report both `pid` and `pgid` and explicitly say "subprocess tree killed".
+  - Diagnosed O6 `80` discrepancy: source tree was already updated to `0,0,70,0,0,0`, but active `install/` artifacts still contained `0,0,80,0,0,0` in both `cuttofo_xcore` and `dexbot_middle_layer` install paths.
+  - Rebuilt packages: `colcon build --packages-select cuttofo_xcore dexbot_middle_layer --allow-overriding dexbot_middle_layer` succeeded.
+  - Cleared stale residual processes left by previous run.
+- Business logic impact: None. Grab execution path unchanged; only process teardown semantics fixed.
+- Problems encountered:
+  - One stale `xcore_follow_tcp_chain_node_movej` process remained after initial `SIGINT` to residual PIDs, but exited before forced kill retry.
+- Resolution:
+  - Manual cleanup performed for current stale processes.
+  - Future runs should self-clean because the subprocess is now isolated as a process group.
+- Verification:
+  - `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py` passed.
+  - `pgrep -a -f "realsense2_camera|sam3_detector_node|pose_estimator_node|cut_tofu_object_recognition_node|xcore_monitor_handle_sequence_node|xcore_follow_tcp_chain_node_movej"` confirmed residual grab processes before manual cleanup.
+  - `colcon build --packages-select cuttofo_xcore dexbot_middle_layer --allow-overriding dexbot_middle_layer` succeeded.
+- Unverified items:
+  - Full end-to-end rerun with the new process-group cleanup has not yet been executed.
+  - Need explicit post-run `ros2 node list` check after rerun.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. `source /home/tbl/Project/dexbot_ros2_ws/install/setup.bash`
+  2. Re-run `ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py`
+  3. Confirm O6 log shows `set_angles(...)= [0.0, 0.0, 70.0, 0.0, 0.0, 0.0]`
+  4. After lifecycle exits, run `ros2 node list` and verify no Phase1 grab nodes remain.
+
+## 2026-05-19 20:30 CST (Phase1 Grab Parameters Centralized to cuttofo_config.yaml)
+
+- Objective: Centralize all Phase1 grab-knife adjustable parameters into `cuttofo_config.yaml` for easy tuning, replacing scattered hardcoded defaults across launch files and lifecycle wrapper.
+- Work completed:
+  - Added `phase1_grab` configuration section to `cuttofo_config.yaml` with 4 sub-groups:
+    - `robot`: right_ip, left_ip
+    - `lifecycle`: wait_before_broadcast_s, broadcast_duration_s
+    - `perception`: sam3_text_prompt, sam3_detection_rate, sam3_detection_threshold, pose_smoothing_alpha, recognition_auto_start_delay_sec, handle_keywords, lock_min_samples
+    - `monitor`: hand_o6_close_degrees_csv, post_grasp_tcp_plus_y_m, post_grasp_joint_home_rad_csv, target_x/y/z_compensation_m, y_before_handle_m, z_before_handle_m, y_step_after_z_m, follow_min_interval_sec, post_reach_sleep_before_next_target_sec, follow_batch_inter_sleep_sec, sequence_start_tcp_wait_sec, wait_follow_segment_done_timeout_sec, wait_follow_segment_done_max_retries, post_sequence_o6_grasp_enable
+    - `follow`: vel_scale, accel_scale, min_move_interval_sec, hand_o6_settle_sec, sequence_inter_waypoint_sleep_sec, cartesian_interp_steps, sdk_ik_pos_tol_m
+  - Updated `cuttofu_phase1_grab.launch.py`: added `_cfg_get()` and `_launch_value()` helpers; reads all defaults from YAML; still supports CLI `:=` overrides.
+  - Updated `phase1_grab_lifecycle_node.py`: added 22 new `declare_parameter()` calls; reads and forwards all parameters to internal launch subprocess.
+  - Updated `cuttofu_phase1_grab_internal.launch.py`: added 22 new `DeclareLaunchArgument()` declarations; wired all parameters to SAM3, pose_estimator, recognition, monitor, and follow nodes via `LaunchConfiguration` / `ParameterValue`.
+  - Robot IP now defaults from YAML based on `active_arm` (right=192.168.2.161, left=192.168.2.160).
+  - `hand_o6_close_degrees_csv` remains at `0,0,70,0,0,0` (changed from 80 in earlier session).
+- Business logic impact: None (behavioral equivalence preserved; all defaults match previous hardcoded values). Configuration source changed from code to YAML.
+- Problems encountered: None.
+- Resolution: Not applicable.
+- Verification:
+  - `python3 -m py_compile` passed for all 3 modified Python files.
+  - Grep confirms all 28 new parameters are declared, read, forwarded, and wired across the full chain.
+- Unverified items:
+  - Runtime parameter injection not yet tested on hardware.
+  - `colcon build` not yet re-run after these changes.
+- Files changed:
+  - `config/cuttofo_config.yaml` (added phase1_grab section, 34 lines)
+  - `launch/cuttofu_phase1_grab.launch.py` (added _cfg_get, _launch_value, 28 new launch args + parameter forwarding)
+  - `launch/cuttofu_phase1_grab_internal.launch.py` (added 22 new launch args, wired to nodes)
+  - `cuttofo_xcore/phase1_grab_lifecycle_node.py` (added 22 declare_parameter + get_parameter + subprocess forwarding)
+- Next steps:
+  1. Run `colcon build --packages-select cuttofo_xcore` to verify build.
+  2. Hardware test: confirm parameters load from YAML correctly.
+  3. Update `config/parameter-mapping.md` with new YAML-sourced parameters.
+
+## 2026-05-19 20:00 CST (Phase1 Robot IP Correction)
+
+- Objective: Fix hardcoded grab-chain robot IP after user confirmed right arm is `192.168.2.161` and left arm is `192.168.2.160`.
+- Work completed:
+  - Updated Phase1 grab default `robot_ip` from `192.168.10.21` to `192.168.2.161`.
+  - Updated classmate follow node default `robot_ip` from `192.168.10.21` to `192.168.2.161`.
+  - Kept monitor-side dual arm controller launch parameters: `arm_r_robot_ip:=192.168.2.161`, `arm_l_robot_ip:=192.168.2.160`, `enable_internal_hand:=false`.
+- Business logic impact:
+  - Phase1 grab direct xCore connection now targets the actual right-arm controller IP.
+  - Phase2 arm controller startup already matches the user's stated right/left arm IPs.
+- Problems encountered:
+  - Runtime log showed follow node trying to connect to `192.168.10.21`, causing network connection failure.
+- Resolution:
+  - Replaced all active Phase1 grab-chain defaults for `192.168.10.21` with `192.168.2.161`.
+- Verification:
+  - Python syntax check passed for modified files.
+  - `colcon build --packages-select dexbot_middle_layer cuttofo_xcore --allow-overriding dexbot_middle_layer` succeeded.
+  - `ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py --show-args` now shows `robot_ip` default `192.168.2.161`.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab_internal.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Re-run Terminal G: `ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py`.
+  2. Confirm follow node connects to `192.168.2.161` and publishes `/follow/current_tcp_pose`.
+  3. If connection succeeds, continue to full grab sequence and Phase2 handoff.
+
+## 2026-05-19 19:45 CST (Phase1 SDK Path + vision_utils Fixes)
+
+- Objective: Fix runtime errors discovered during grab-knife hardware test.
+- Work completed:
+  - **Fixed Q-MIG-002 (xCore SDK path)**: Two root causes found:
+    1. `phase1_grab_lifecycle_node.py:87` — `sdk_default` path missing `src/` (was `workspace/dexbot_bottom_layer/...`, should be `workspace/src/dexbot_bottom_layer/...`)
+    2. `cuttofu_phase1_grab.launch.py:61-64` — SDK default computed from `get_package_share_directory` install path, not workspace root. Replaced with `_find_ws_root()` search pattern.
+    3. Added `DEXBOT_XCORE_SDK_ROOT` env var in lifecycle wrapper's `subprocess.Popen(cmd, env=env)` as belt-and-suspenders.
+  - **Fixed ImportError**: Added `_mask_to_bool()` and `_align_mask_to_depth()` to `dexbot_middle_layer/vision/pipeline/vision_utils.py` (copied from classmate's version). These are needed by `cut_tofu_phase3_lib.py`.
+  - **Already fixed (previous session)**: `SetEnvironmentVariable("DEXBOT_XCORE_SDK_ROOT", ...)` in `cuttofu_phase1_grab_internal.launch.py`.
+- Runtime test results (without hardware):
+  - ✅ RealSense D435I detected, publishing color + depth
+  - ✅ SAM3 initialized, warm-up 442ms, prompt set to "wooden cleaver handle"
+  - ✅ pose_estimator loaded calibration, initialized
+  - ✅ recognition node locked knife handle at (0.5454, -0.3213, 0.3898) m
+  - ✅ monitor received handle lock, started approach sequence
+  - ❌ follow node crashed (SDK path error — now fixed)
+  - ❌ monitor reported "no TCP pose" — follow node crash caused this, not a separate bug
+- Verification:
+  - Build: ✅ `colcon build --packages-select cuttofo_xcore dexbot_middle_layer` succeeds
+  - SDK path: ✅ `_pkg_root()` returns workspace root, SDK path resolves to `.../src/dexbot_bottom_layer/.../xcoresdk_python-v0.5.1.ar_12`, exists with `Release/linux/`
+  - Launch parsing: ✅ `xcore_sdk_root` default now shows correct path in `--show-args`
+  - Runtime verification: ⏳ Pending hardware test with SDK path fix
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py` (sdk_default + calib_default + env var)
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py` (_find_ws_root for SDK default)
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/vision_utils.py` (added _mask_to_bool + _align_mask_to_depth)
+- Next steps:
+  1. Hardware test with SDK path fix
+  2. Verify follow node connects to robot at 192.168.10.21
+  3. Verify full 5-waypoint approach sequence
+
+## 2026-05-19 19:30 CST (Phase1 Architecture Refactor — Ready for Hardware Test)
+
+- Objective: Confirm 2-terminal demo flow is correct and all code is ready for hardware test.
+- Work completed:
+  - All code changes from 19:00 CST session verified and compiled
+  - Demo flow confirmed: 2 terminals only, no pre-requisite nodes
+  - Business logic fully reflects two-process isolation architecture
+- Verification:
+  - Build: ✅ `colcon build --packages-select cuttofo_xcore` succeeds
+  - Launch parsing: ✅ All 3 launch files parse correctly
+  - Entry points: ✅ All 11 registered
+  - Runtime verification: ⏳ Pending hardware test
+- Next steps:
+  1. Hardware test: 2-terminal demo flow
+  2. Verify grab subprocess cleanup
+  3. Verify Phase2 auto-launch with fresh vision + arm controller
+  4. If successful, merge migration branch into main logic
+
+## 2026-05-19 19:00 CST (Phase1 Architecture Refactor — Two-Process Isolation)
+
+- Objective: Refactor Phase1 grab-knife migration to achieve full two-process isolation per user requirements. Grab process (A) and Phase2 process (B) are completely independent — zero shared ROS nodes, single-topic communication via `/task/phase1_complete`.
+- Work completed:
+  - **Business logic updated**:
+    - `business-logic/branches/phase1-grab-migration.md`: Rewrote Logic Path with full architecture diagram showing two isolated processes. Updated Execution Chain (Steps 3-9) to reflect internal launch file approach. Added vision pipeline to subprocess scope. Documented two-process isolation design decision. Added risks for vision cleanup and xcore_controller_node conflict.
+    - `business-logic/main.md`: Updated Phase1 migration description to include camera+SAM3+pose_est in subprocess, two-process isolation language.
+    - `business-logic/graph.md`: Updated migration entry mode description.
+  - **New file: `cuttofu_phase1_grab_internal.launch.py`**: Internal launch file containing ALL grab nodes:
+    - RealSense camera (D435I, rs_launch.py)
+    - SAM3 detector (`wooden cleaver handle` prompt, node name `sam3_detector_grab`)
+    - Pose estimator (node name `pose_estimator_grab`)
+    - cut_tofu_object_recognition_node (with handle_keywords, auto_start, etc.)
+    - xcore_monitor_handle_sequence_node (with full monitor params)
+    - xcore_follow_tcp_chain_node_movej (embedded xCore SDK, direct TCP to 192.168.10.21)
+    - Uses unique node names (`_grab` suffix) to avoid name conflicts with Phase2 nodes
+    - Declares all 14 parameters as LaunchArguments with workspace-relative defaults
+  - **Modified: `phase1_grab_lifecycle_node.py`**: Replaced 3 individual `ros2 run` subprocesses with single `ros2 launch cuttofu_phase1_grab_internal.launch.py` subprocess. Simplified cleanup — kill one subprocess, all grab nodes die atomically. Removed `_common_params()`, `_launch_subprocesses()`, `_wait_subprocesses()` methods. Added `broadcast_completion()` as public method. Restructured main() to kill subprocess before broadcasting.
+  - **Modified: `phase1_monitor_node.py`**: Added `dual_xcore_controllers.launch.py` startup before Phase2. Flow: receive signal → buffer 0.5s → Popen arm controller (3s init wait) → subprocess.run Phase2 → on exit, terminate arm controller. Arm controller params: `arm_r_robot_ip:=192.168.2.161`, `arm_l_robot_ip:=192.168.2.160`, `enable_internal_hand:=false`.
+  - **Docstrings updated**: `cuttofu_phase1_grab.launch.py`, `cuttofu_phase1_monitor.launch.py` — reflect 2-terminal architecture.
+- Business logic impact:
+  - Grab process is now fully self-contained (camera + SAM3 + pose_est + recognition + monitor + follow all live and die together)
+  - Phase2 is fully self-contained (arm controller + camera + SAM3(豆腐) + pose_est + action servers)
+  - Zero shared resources between processes; only `/task/phase1_complete` for communication
+  - Unique node names prevent ROS 2 name conflicts during transition window
+- Problems encountered:
+  - **Vision stack missing from lifecycle wrapper**: Classmate's recognition node needs SAM3 + pose_est output; previous wrapper only launched 3 nodes. Fixed: created internal launch file with complete pipeline.
+  - **xcore_controller_node missing from Phase2**: Previous Phase2 launch didn't start arm services needed by XcoreArmAdapter. Fixed: monitor now spawns `dual_xcore_controllers.launch.py` before Phase2.
+  - **Node name conflicts**: If SAM3 and pose_est use common names (`sam3_detector_node`, `pose_estimator_node`), Phase2's new nodes would conflict. Fixed: grab pipeline uses unique names (`sam3_detector_grab`, `pose_estimator_grab`).
+- Verification:
+  - Build: ✅ `colcon build --packages-select cuttofo_xcore` succeeds (0.44s)
+  - Python syntax: ✅ All 3 modified files pass `py_compile`
+  - Launch parsing: ✅ All 3 launch files parse correctly with `--show-args`
+  - Entry points: ✅ All 11 registered
+  - Runtime verification: Not run yet — pending hardware test
+- Files changed:
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab_internal.launch.py` (new, 191 lines)
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py` (rewritten)
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_monitor_node.py` (updated)
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py` (docstring updated)
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_monitor.launch.py` (docstring updated)
+  - `.project-log/business-logic/branches/phase1-grab-migration.md`
+  - `.project-log/business-logic/main.md`
+  - `.project-log/business-logic/graph.md`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Hardware test: 2-terminal demo flow
+     - Terminal G: `ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py`
+     - Terminal M: `ros2 launch cuttofo_xcore cuttofu_phase1_monitor.launch.py`
+  2. Verify: grab completes → all nodes die (check `ps aux | grep ros`) → Phase2 starts fresh
+  3. If hardware test passes, merge migration branch into main logic
+
+## 2026-05-19 17:30 CST (Phase1 Grab-Knife Migration Implementation Complete)
+
+- Objective: Implement Phase1 grab-knife migration lifecycle wrapper, launch files, monitor updates, and verify build.
+- Work completed:
+  - **Dependency fixes**: Copied `ObstacleBox.msg` + `TableWorkspace.msg` to `dexbot_interfaces_mid/msg/`, rebuilt `dexbot_interfaces_mid`
+  - **SDK & setup migration**: Copied `xcoresdk_python-v0.5.1.ar_12/` to user's workspace; merged 20 CutTofo entry points into `dexbot_middle_layer/setup.py`
+  - **Path & format fixes**: Replaced all hardcoded absolute paths with `__file__`-relative paths; added dual-format calibration YAML parser (supports both `{matrix: [[...]]}` and direct `[[...]]` formats)
+  - **Lifecycle wrapper**: Created `phase1_grab_lifecycle_node.py` (299 lines):
+    - Launches 3 classmate nodes (recognition + monitor + follow) as independent subprocesses
+    - Subscribes `/task/phase1_complete` Bool topic
+    - On completion: waits for subprocess exit (30s timeout, SIGTERM fallback) → broadcasts `/task/phase1_complete` at 1Hz for 5s → self-exits
+    - `_pkg_root()` traverses up from `__file__` to find workspace root for both `src/` and `install/` layouts
+  - **Launch files**: Created `cuttofu_phase1_grab.launch.py` with 14 DeclareLaunchArgument parameters; fixed `LaunchConfiguration` type casting (pass objects directly to `parameters=[{...}]`)
+  - **Monitor updates**: Updated `phase1_monitor_node.py` and `cuttofu_phase1_monitor.launch.py` to subscribe `/task/phase1_complete` with 0.5s buffer before launching Phase2
+  - **Entry point**: Added `phase1_grab_lifecycle_node` to `cuttofo_xcore/setup.py`
+  - **Verification**:
+    - `colcon build --packages-select cuttofo_xcore` succeeds (0.44s)
+    - `ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py --show-args` parses correctly with all defaults resolved
+    - `ros2 launch cuttofo_xcore cuttofu_phase1_monitor.launch.py --show-args` parses correctly
+    - `ros2 pkg executables cuttofo_xcore` shows all 11 entry points including `phase1_grab_lifecycle_node`
+- Business logic impact:
+  - Phase1 migration branch moved from `draft` to `testing` status
+  - All implementation matches branch file `phase1-grab-migration.md` execution chain
+  - No changes to existing main logic; migration remains additive pending hardware verification
+- Problems encountered:
+  - **`_pkg_root()` path resolution**: Initial version assumed fixed depth; fixed with traversal loop that searches up to 10 levels for `src/cuttofo_xcore` or `install/cuttofo_xcore`
+  - **Launch parameter TypeError**: `float(LaunchConfiguration(...))` raises `TypeError` at launch parse time; fixed by passing `LaunchConfiguration` objects directly to `parameters=[{...}]` and letting ROS 2 node runtime handle type conversion
+- Verification:
+  - Build: ✅ `colcon build` succeeds
+  - Launch parsing: ✅ All arguments resolve correctly
+  - Entry points: ✅ All 11 registered
+  - Runtime verification: Not run yet — pending hardware test
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py` (new)
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py` (new)
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_monitor_node.py` (updated)
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_monitor.launch.py` (updated)
+  - `src/cuttofo_xcore/setup.py` (updated)
+  - `.project-log/progress.md`
+  - `.project-log/current-session.md`
+- Next steps:
+  1. Hardware test: 3-terminal demo flow
+     - Terminal 1: Vision stack (SAM3 detector)
+     - Terminal 2: `ros2 launch cuttofo_xcore cuttofu_phase1_monitor.launch.py`
+     - Terminal 3: `ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py`
+  2. Verify `/task/phase1_complete` signal propagation → Phase2 auto-launch
+  3. If hardware test passes, merge migration branch into main logic
+
+## 2026-05-19 14:00 CST (Phase1 Grab-Knife Migration Analysis & Design)
+
+- Objective: Analyze classmate's latest grab-knife code, design migration plan, and record all details in project-log.
+- Work completed:
+  - **Code analysis**: Read and analyzed all 4 classmate nodes:
+    - `xcore_monitor_handle_sequence_node.py` (1881 lines): Monitor/coordination node with 3-phase logic (handle approach, tofu perception, cutting)
+    - `xcore_follow_tcp_chain_node_movej.py` (5887 lines): Execution node with embedded xCore NRT SDK, MoveJ Cartesian path, O6 gripper control
+    - `cut_tofu_object_recognition_node.py` (940 lines): Recognition node with SAM3 prompt switching, Phase1/2/3 perception
+    - `cut_tofu_phase3_lib.py` (430 lines): Phase3 cutting library (8 cuts + 2 pushes + fall monitoring)
+  - **Dependency analysis**:
+    - `dexbot_interfaces_mid`: Missing `ObstacleBox.msg` and `TableWorkspace.msg` — must copy and rebuild
+    - xCore SDK: Binary identical between workspaces; `_BUNDLED_XCORE_SDK_ROOT` path bug has fallback logic
+    - Linkerbot O6 SDK: Path correct; user's version has better CAN error handling
+    - SAM3: User's node supports single prompt; classmate's supports multi-prompt — **no conflict** (Phase1 uses single, Phase2 restarts fresh with "豆腐")
+  - **SAM3 prompt handling analysis**:
+    - `cuttofu_phase2.launch.py:355-361` launches a **brand-new** `sam3_detector_node` with `text_prompt="豆腐"` (from config `class_filter`)
+    - Classmate's lifecycle subprocess exits → all its nodes die → no residual prompt state
+    - **Conclusion: NO prompt switching logic needed** — process isolation guarantees clean state
+    - Adding prompt switching would: (a) modify classmate's verified code, (b) fail on our single-prompt SAM3, (c) add unnecessary settle time
+  - **Lifecycle design**: Created `phase1_grab_lifecycle_node.py` design:
+    - Launches 3 classmate nodes via subprocess
+    - Waits for `/task/phase1_complete`
+    - Cleans up: SDK disconnect → O6 CAN close → destroy_node → shutdown → process exit
+    - Broadcasts `/task/phase1_complete` at 1Hz for 5s, then self-exits
+  - **Project-log updated**:
+    - `requirements.md`: Added migration goal, constraints, decisions, SAM3 prompt handling strategy
+    - `business-logic/main.md`: Added migration Phase1 entry mode
+    - `business-logic/graph.md`: Added migration branch path
+    - `business-logic/branches/phase1-grab-migration.md`: Full branch file with execution chain, inputs/outputs, assumptions, risks (SAM3 risk resolved), verification plan
+    - `business-logic/open-questions.md`: Added Q-MIG-002 (SDK path), Q-MIG-004 (CAN interface); resolved Q-MIG-001 (SAM3 prompt handling — no switching needed)
+    - `hardware/sdk-mapping.md`: Created with all SDK/API/interface details
+    - `config/parameter-mapping.md`: Created with all migration parameters
+- Business logic impact:
+  - Phase1 now has 3 entry modes: standalone, collaboration (legacy), migration (new)
+  - Migration branch created but not merged — pending hardware verification
+  - SAM3 prompt handling: zero switching logic; process isolation guarantees clean state
+  - No changes to existing main logic; migration is additive
+- Verification:
+  - Code analysis complete; all files read and understood
+  - Dependency compatibility verified (SDK paths, message types, SAM3 prompts)
+  - No runtime verification yet — pending implementation
+- Files changed:
+  - `.project-log/requirements.md`
+  - `.project-log/business-logic/main.md`
+  - `.project-log/business-logic/graph.md`
+  - `.project-log/business-logic/branches/phase1-grab-migration.md` (new)
+  - `.project-log/business-logic/open-questions.md`
+  - `.project-log/hardware/sdk-mapping.md` (new)
+  - `.project-log/config/parameter-mapping.md` (new)
+  - `.project-log/progress.md`
+- Next steps:
+  1. Copy `ObstacleBox.msg` and `TableWorkspace.msg` to `dexbot_interfaces_mid/msg/`
+  2. Update `dexbot_interfaces_mid/CMakeLists.txt` and `colcon build`
+  3. Copy `CutTofo/` directory from classmate's workspace
+  4. Create `phase1_grab_lifecycle_node.py`
+  5. Create `cuttofu_phase1_grab.launch.py`
+  6. Update `phase1_monitor_node.py` to subscribe `/task/phase1_complete`
+  7. Update `setup.py` with new entry_points
+  8. Hardware test: full demo flow
+
 ## 2026-05-16 19:55 CST (Phase7 Vertical Cut Implementation)
 
 - Objective: Implement Phase7 vertical cutting with press-normal, half-split push-pair, and tail push, based on `xcore_cut_tofu_vertical.py` but simplified.
@@ -3298,3 +3677,118 @@ py_compile 所有修改文件 ✅
 - Unverified items: None
 - Files changed: `.project-log/architecture/` (5 new files)
 - Next steps: Keep architecture files updated with code changes
+
+## 2026-05-18 Phase1 Monitor Architecture Planning
+
+- Objective: Design Phase1 collaboration mode to allow classmate's knife-grab program to use camera+SAM3+GPU resources without conflict.
+- Work completed:
+  - Architecture analyzed and confirmed feasible
+  - Two launch modes defined: standalone (existing) and collaboration (new)
+  - Collaboration flow: monitor node → detects /knife_grabbed → waits 2s → spawns Phase2 launch via subprocess
+  - Business logic updated: nodes.md (PHASE_1_GRAB_KNIFE dual-mode), edges.md (new edge_1_monitor_to_2), main.md, graph.md
+- Business logic impact: nodes.md, edges.md, main.md, graph.md updated
+- Problems encountered: None
+- Resolution: Not applicable
+- Verification: Architecture reviewed against code; no conflicts identified. Code not yet written.
+- Unverified items: Monitor node implementation; subprocess resource release timing; SIGINT signal propagation
+- Files changed: `.project-log/business-logic/nodes.md`, `.project-log/business-logic/edges.md`, `.project-log/business-logic/main.md`, `.project-log/business-logic/graph.md`, `.project-log/current-session.md`
+- Next steps: Implement phase1_monitor_node.py, cuttofu_phase1_monitor.launch.py, setup.py entry point
+
+## 2026-05-18 Phase1 Monitor Implementation
+
+- Objective: Implement collaboration-mode Phase1 monitor node that leaves camera/SAM3/GPU free for classmate's knife-grab program.
+- Work completed:
+  - `cuttofo_xcore/phase1_monitor_node.py`: Subscribe /knife_grabbed → wait 2s → subprocess.run(ros2 launch cuttofu_phase2.launch.py start_phase:=PHASE_2_MOVE_TO_PREPARE)
+  - `launch/cuttofu_phase1_monitor.launch.py`: Minimal launch (phase1_monitor_node only)
+  - `setup.py`: Added phase1_monitor_node entry point
+  - `README.md`: Added collaboration mode commands, restructured launch modes section
+  - Business-logic edges.md: edge_1_monitor_to_2 status changed from planned to stable
+  - All business-logic records updated (nodes, graph, main, edges, current-session)
+- Business logic impact: edge_1_monitor_to_2 status updated; no main path changes
+- Problems encountered: None
+- Resolution: Not applicable
+- Verification: Code reviewed; not yet hardware tested with classmate's program
+- Unverified items: Hardware integration with classmate's program; resource release timing; SIGINT propagation through subprocess.run
+- Files changed: `cuttofo_xcore/phase1_monitor_node.py` (new), `launch/cuttofu_phase1_monitor.launch.py` (new), `setup.py`, `README.md`
+- Next steps: Hardware test with classmate's knife-grab program; tune wait_before_launch_s if needed
+
+## 2026-05-18 Phase4/6 Jump Mode Planning
+
+- Objective: Design manual jump mode for Phase4/6 that skips return-to-prepare motion and only waits for continue file.
+- Work completed:
+  - Architecture analyzed: `/phase_jump` to Phase4/6 currently executes full return-to-prepare (wrong position if jumped from arbitrary phase)
+  - Solution: Add `skip_return_motion` flag to PhaseContext; when set, `_tick_phase4_return`/`_tick_phase6_return` bypass action server and poll continue file directly
+  - Business logic updated: nodes.md (PHASE_4/6 dual-mode), edges.md (new edge_4_or_6_jump_reprepare), main.md, graph.md (transition table with jump mode entries)
+- Business logic impact: nodes.md, edges.md, main.md, graph.md updated
+- Problems encountered: None
+- Resolution: Not applicable
+- Verification: Architecture reviewed against code; no conflicts identified. Code not yet written.
+- Unverified items: skip_return_motion flag behavior; continue file polling logic; prepare_next_phase auto-setting
+- Files changed: `.project-log/business-logic/nodes.md`, `.project-log/business-logic/edges.md`, `.project-log/business-logic/main.md`, `.project-log/business-logic/graph.md`, `.project-log/current-session.md`
+- Next steps: Implement skip_return_motion in phase_manager_node.py
+
+## 2026-05-18 Phase4/6 Jump Mode Implementation
+
+- Objective: Implement manual jump mode for Phase4/6 that skips return-to-prepare motion and only waits for continue file.
+- Work completed:
+  - `phase_manager_node.py`: Added `skip_return_motion` flag to PhaseContext
+  - `_set_phase()`: When `/phase_jump` targets Phase4/6, sets skip_return_motion=True, auto-sets prepare_next_phase (Phase4→Phase5, Phase6→Phase7), clears stale continue file
+  - `_set_phase()`: Non-Phase4/6 targets reset skip_return_motion to False
+  - `_tick_phase4_return()`: New branch — polls /tmp/cuttofo_phase4_continue, skips action server entirely
+  - `_tick_phase6_return()`: New branch — polls /tmp/cuttofo_phase6_continue, skips action server entirely
+  - Compiled successfully (colcon build)
+  - Business logic updated: nodes.md, edges.md, main.md, graph.md
+- Business logic impact: edges.md (new edge_4_or_6_jump_reprepare), nodes.md (PHASE_4/6 dual-mode), main.md, graph.md
+- Problems encountered: None
+- Resolution: Not applicable
+- Verification: Code compiled successfully. Not yet hardware tested.
+- Unverified items: Hardware test with /phase_jump; continue file detection timing; prepare_next_phase correctness
+- Files changed: `cuttofo_xcore/phase_manager_node.py`, `.project-log/business-logic/nodes.md`, `.project-log/business-logic/edges.md`, `.project-log/business-logic/main.md`, `.project-log/business-logic/graph.md`
+- Next steps: Hardware test via `ros2 topic pub /phase_jump std_msgs/String "data: 'PHASE_6_ROTATE_TOFU'"`
+
+## 2026-05-18 Phase4/6 Jump Mode start_phase Support
+
+- Objective: Allow `start_phase:=PHASE_4_ROTATE_TOFU` or `start_phase:=PHASE_6_ROTATE_TOFU` to enter jump mode directly (skip return-to-prepare motion).
+- Work completed:
+  - `phase_manager_node.py __init__()`: When start_phase is PHASE_4 or PHASE_6, auto-sets skip_return_motion=True, prepare_next_phase, publish_cutting_start=False
+  - Business logic updated: edges.md (jump mode now supports start_phase), nodes.md (PHASE_4/6 notes), graph.md (transition table)
+- Business logic impact: edges.md, nodes.md, graph.md
+- Problems encountered: None
+- Resolution: Not applicable
+- Verification: Code compiled successfully. Not yet hardware tested.
+- Unverified items: Hardware test with start_phase:=PHASE_4_ROTATE_TOFU and start_phase:=PHASE_6_ROTATE_TOFU
+- Files changed: `cuttofo_xcore/phase_manager_node.py`, `.project-log/business-logic/edges.md`, `.project-log/business-logic/nodes.md`, `.project-log/business-logic/graph.md`, `.project-log/current-session.md`
+- Next steps: Hardware test
+
+## 2026-05-18 Phase7 push_lift_y Implementation
+
+- Objective: Add lift-before-push to Phase7 cutting — knife lifts along base Y+ before each lateral push to reduce friction.
+- Work completed:
+  - `cuttofo_config.yaml`: Added `push_lift_y: 0.005` to phase7_third_cut
+  - `knife_cut_action_server.py._execute_phase7_cut()`:
+    - Reads push_lift_y from config
+    - Mid push: after seg1 cut depth → lift (Y+) → push_fwd (Z+) → return lift → push_back (Z-) → return lift → drop (Y-)
+    - Tail push: after tail cut → lift (Y+) → push_tail (Z-) → return lift → retract to mid_anchor
+  - Business logic updated: edges.md (edge_7_to_done), nodes.md (PHASE_7_THIRD_CUT), main.md, constraints.md
+  - Compiled successfully
+- Business logic impact: edges.md, nodes.md, main.md, constraints.md
+- Problems encountered: None
+- Verification: Code traced and confirmed correct; compile passed
+- Unverified items: Hardware test on real tofu
+- Files changed: `config/cuttofo_config.yaml`, `knife_cut_action_server.py`, `.project-log/business-logic/edges.md`, `.project-log/business-logic/nodes.md`, `.project-log/business-logic/main.md`, `.project-log/business-logic/constraints.md`
+- Next steps: Hardware test Phase7 with push_lift_y
+
+## 2026-05-18 Phase7 Fall Detection Branch Drafted
+
+- Objective: Record the visual tofu fall detection algorithm for Phase7 mid-cycle rightward push.
+- Work completed:
+  - `branches/tofu-fall-detection.md`: Full branch file with algorithm design, 5 features, continuous frame confirmation, baseline initialization, risks, open questions
+  - `open-questions.md`: Added 6 new open questions (Q-20260518-001 through Q-20260518-006) covering SAM3 reliability, desk/knife removal, communication architecture, thresholds, frame window, base frame transform
+  - `current-session.md`: Updated with fall detection branch status
+- Business logic impact: New branch `tofu-fall-detection` (draft); 6 new open questions
+- Problems encountered: None
+- Resolution: Not applicable
+- Verification: Branch logic reviewed; thresholds are initial values pending hardware tuning
+- Unverified items: All features; baseline initialization; SAM3 reliability during push
+- Files changed: `.project-log/business-logic/branches/tofu-fall-detection.md` (new), `.project-log/business-logic/open-questions.md`, `.project-log/current-session.md`
+- Next steps: Discuss open questions Q-20260518-001 through Q-20260518-006 before implementation

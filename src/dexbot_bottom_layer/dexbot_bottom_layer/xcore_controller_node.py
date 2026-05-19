@@ -36,6 +36,7 @@ from rclpy.node import Node
 from scipy.spatial.transform import Rotation as R
 from geometry_msgs.msg import PoseStamped, Pose
 from sensor_msgs.msg import JointState
+from std_srvs.srv import Trigger
 
 # 配置 lbot_planner 的 Python logging 输出到文件
 _log_dir = os.path.expanduser('~/dexbot/logs')
@@ -117,6 +118,7 @@ class RobotControllerNode(Node):
         self.declare_parameter("xcore_local_ip", "192.168.2.100")
         self.declare_parameter("xcore_use_stream", False)
         self.declare_parameter("xcore_rt_follow", False)
+        self.declare_parameter("xcore_calibrate_force_before_rt_path", True)
         self.declare_parameter("joint_bank_file", "")
         self.declare_parameter("joint_state_pub_hz", 50.0)
         self.declare_parameter("cartesian_pose_pub_hz", 50.0)
@@ -139,6 +141,9 @@ class RobotControllerNode(Node):
         xcore_local_ip = str(self.get_parameter("xcore_local_ip").value)
         xcore_use_stream = bool(self.get_parameter("xcore_use_stream").value)
         xcore_rt_follow = bool(self.get_parameter("xcore_rt_follow").value)
+        xcore_calibrate_force_before_rt_path = bool(
+            self.get_parameter("xcore_calibrate_force_before_rt_path").value
+        )
         joint_state_pub_hz = float(self.get_parameter("joint_state_pub_hz").value)
         cartesian_pose_pub_hz = float(self.get_parameter("cartesian_pose_pub_hz").value)
         self.arm_type = str(arm_type).strip().lower()
@@ -187,6 +192,9 @@ class RobotControllerNode(Node):
             os.environ["DEXBOT_XCORE_LOCAL_IP"] = xcore_local_ip.strip()
         os.environ["DEXBOT_XCORE_USE_STREAM"] = "1" if xcore_use_stream else "0"
         os.environ["DEXBOT_XCORE_RT_FOLLOW"] = "1" if xcore_rt_follow else "0"
+        os.environ["DEXBOT_XCORE_CALIBRATE_FORCE_BEFORE_RT_PATH"] = (
+            "1" if xcore_calibrate_force_before_rt_path else "0"
+        )
 
         # Initialize RobotController
         self.controller = RobotController(ip=robot_ip, arm=self.arm_type)
@@ -304,6 +312,12 @@ class RobotControllerNode(Node):
             ClearErrors,
             "/robot/clear_errors",
             self.clear_errors_callback,
+            callback_group=self._cb_group,
+        )
+        self.calibrate_force_sensor_srv = self.create_service(
+            Trigger,
+            "/robot/calibrate_force_sensor",
+            self.calibrate_force_sensor_callback,
             callback_group=self._cb_group,
         )
         self.collision_srv = self.create_service(
@@ -1789,6 +1803,25 @@ class RobotControllerNode(Node):
             response.success = False
             response.message = f"Error: {str(e)}"
 
+        return response
+
+    def calibrate_force_sensor_callback(self, request, response):
+        """Calibrate xCore force/torque sensor zero while the arm is stationary."""
+        _ = request
+        try:
+            self._refresh_runtime_modes_from_params()
+            self.get_logger().info("Calibrating force/torque sensor zero...")
+            ok = self.controller.calibrate_force_sensor()
+            response.success = bool(ok)
+            response.message = "force sensor calibrated" if ok else "force sensor calibration failed"
+            if ok:
+                self.get_logger().info("Force/torque sensor calibration complete")
+            else:
+                self.get_logger().error(response.message)
+        except Exception as e:
+            response.success = False
+            response.message = f"Error: {e}"
+            self.get_logger().error(f"Force sensor calibration failed: {e}")
         return response
 
     def destroy_node(self):

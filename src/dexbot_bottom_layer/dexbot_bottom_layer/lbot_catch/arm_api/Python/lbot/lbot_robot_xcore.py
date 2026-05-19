@@ -185,6 +185,10 @@ class XCoreLbotRobot:
         self._sdk_root = os.environ.get("DEXBOT_XCORE_SDK_ROOT", DEFAULT_XCORE_SDK_ROOT)
         self._local_ip = os.environ.get("DEXBOT_XCORE_LOCAL_IP", "").strip()
         self._robot_class_pref = os.environ.get("DEXBOT_XCORE_ROBOT_CLASS", "").strip()
+        self._calibrate_force_before_rt_path = self._parse_bool(
+            os.environ.get("DEXBOT_XCORE_CALIBRATE_FORCE_BEFORE_RT_PATH", "1"),
+            default=True,
+        )
 
     # ------------------------------------------------------------------
     # Public API
@@ -263,6 +267,20 @@ class XCoreLbotRobot:
 
     def supports_lbot_api_state(self) -> bool:
         return False
+
+    def calibrate_force_sensor(self, all_axes: bool = True, sensor_id: int = 0) -> bool:
+        """Run xCore force/torque zero calibration while the robot is stationary."""
+        if self._robot is None or not self._connected:
+            self._set_last_error("机器人未连接")
+            return False
+        try:
+            ec = {}
+            self._robot.calibrateForceSensor(bool(all_axes), int(sensor_id), ec)
+            self._raise_if_ec(ec, "calibrateForceSensor")
+            return True
+        except Exception as e:
+            self._set_last_error(str(e))
+            return False
 
     def get_controller_info(self) -> Optional[Dict[str, str]]:
         if self._robot is None:
@@ -2166,6 +2184,20 @@ class XCoreLbotRobot:
                 self._robot.setPowerState(True, ec)
                 self._raise_if_ec(ec, "setPowerState(on)")
 
+                print("[RT_PATH] step 3.5: setToolset(tool0, wobj0)", flush=True)
+                try:
+                    toolset = self._try_set_toolset_by_names("tool0", "wobj0", quiet=True)
+                    if toolset is not None:
+                        self._current_tool_name = "tool0"
+                        self._current_work_name = "wobj0"
+                        self._toolset = toolset
+                        self._tool_frames["tool0"] = self._frame_to_pose(toolset.end)
+                        self._work_frames["wobj0"] = self._frame_to_pose(toolset.ref)
+                    else:
+                        print("[RT_PATH] setToolset(tool0,wobj0) ignored: unavailable", flush=True)
+                except Exception as _e:
+                    print(f"[RT_PATH] setToolset(tool0,wobj0) ignored: {_e}", flush=True)
+
                 print("[RT_PATH] step 4: setRtNetworkTolerance", flush=True)
                 ec = {}
                 try:
@@ -2173,6 +2205,15 @@ class XCoreLbotRobot:
                     self._raise_if_ec(ec, "setRtNetworkTolerance")
                 except Exception as _e:
                     print(f"[RT_PATH] tolerance ignored: {_e}", flush=True)
+
+                if self._calibrate_force_before_rt_path:
+                    print("[RT_PATH] step 4.5: calibrateForceSensor(all axes)", flush=True)
+                    ec = {}
+                    try:
+                        self._robot.calibrateForceSensor(True, 0, ec)
+                        self._raise_if_ec(ec, "calibrateForceSensor(all axes)")
+                    except Exception as _e:
+                        print(f"[RT_PATH] calibrateForceSensor ignored: {_e}", flush=True)
 
                 print("[RT_PATH] step 5: setMotionControlMode(RtCommandMode)", flush=True)
                 ec = {}

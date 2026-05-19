@@ -22,6 +22,45 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+_PLACEHOLDER_WARN_EMITTED = False
+
+
+def _mask_to_bool(m):
+    if m.dtype == bool or m.dtype == np.bool_:
+        return np.asarray(m, dtype=bool)
+    if np.issubdtype(m.dtype, np.floating):
+        return m > 0.5
+    mx = float(np.max(m)) if m.size else 0.0
+    if mx <= 1.0:
+        return m > 0
+    return m > 127
+
+
+def _align_mask_to_depth(mask, depth_image):
+    dh, dw = int(depth_image.shape[0]), int(depth_image.shape[1])
+    m = np.squeeze(np.asarray(mask))
+    if m.ndim != 2:
+        raise ValueError(f"mask must be 2D after squeeze, got shape {m.shape}")
+    mh, mw = m.shape[0], m.shape[1]
+    mb = _mask_to_bool(m)
+    if mh == dh and mw == dw:
+        return mb
+    try:
+        import cv2
+        m8 = mb.astype(np.uint8) * 255
+        resized = cv2.resize(m8, (dw, dh), interpolation=cv2.INTER_NEAREST)
+        return resized > 127
+    except ImportError:
+        sr = np.minimum(
+            (np.arange(dh, dtype=np.float64) * mh / max(dh, 1)).astype(np.intp),
+            max(mh - 1, 0),
+        )
+        sc = np.minimum(
+            (np.arange(dw, dtype=np.float64) * mw / max(dw, 1)).astype(np.intp),
+            max(mw - 1, 0),
+        )
+        return mb[np.ix_(sr, sc)]
+
 
 def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner_mode="aabb",
                  y_filter_percentile=80.0,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Callable
 
@@ -38,6 +39,7 @@ class PhaseContext:
     phase2_goal_active: bool = False
     cut_goal_active: bool = False
     publish_cutting_start: bool = True
+    skip_return_motion: bool = False
     error_reason: str = ""
 
 
@@ -70,6 +72,10 @@ class PhaseManagerNode(Node):
         self.declare_parameter("phase2_timeout_s", 5.0)
 
         self._ctx = PhaseContext(current_phase=self.get_parameter("start_phase").value)
+        if self._ctx.current_phase in (PHASE_4_ROTATE_TOFU, PHASE_6_ROTATE_TOFU):
+            self._ctx.skip_return_motion = True
+            self._ctx.prepare_next_phase = PHASE_5_SECOND_CUT if self._ctx.current_phase == PHASE_4_ROTATE_TOFU else PHASE_7_THIRD_CUT
+            self._ctx.publish_cutting_start = False
         self._config = load_config()
         self._manual_override = bool(self.get_parameter("manual_phase_override").value)
         self._manual_jump_phase = str(self.get_parameter("manual_jump_phase").value)
@@ -164,6 +170,9 @@ class PhaseManagerNode(Node):
         self._ctx.previous_phase = self._ctx.current_phase
         self._ctx.current_phase = target
 
+        if target not in (PHASE_4_ROTATE_TOFU, PHASE_6_ROTATE_TOFU):
+            self._ctx.skip_return_motion = False
+
         if target == PHASE_2_MOVE_TO_PREPARE:
             self._ctx.prepare_done = False
             self._ctx.phase2_goal_active = False
@@ -175,11 +184,29 @@ class PhaseManagerNode(Node):
         elif target == PHASE_4_ROTATE_TOFU:
             self._ctx.tofu_rotated = False
             self._ctx.cut_goal_active = False
+            if reason == "manual_topic_jump":
+                self._ctx.skip_return_motion = True
+                self._ctx.prepare_next_phase = PHASE_5_SECOND_CUT
+                self._ctx.publish_cutting_start = False
+                try:
+                    if os.path.exists("/tmp/cuttofo_phase4_continue"):
+                        os.unlink("/tmp/cuttofo_phase4_continue")
+                except OSError:
+                    pass
         elif target == PHASE_5_SECOND_CUT:
             self._ctx.cut_goal_active = False
         elif target == PHASE_6_ROTATE_TOFU:
             self._ctx.tofu_rotated = False
             self._ctx.cut_goal_active = False
+            if reason == "manual_topic_jump":
+                self._ctx.skip_return_motion = True
+                self._ctx.prepare_next_phase = PHASE_7_THIRD_CUT
+                self._ctx.publish_cutting_start = False
+                try:
+                    if os.path.exists("/tmp/cuttofo_phase6_continue"):
+                        os.unlink("/tmp/cuttofo_phase6_continue")
+                except OSError:
+                    pass
         elif target == PHASE_7_THIRD_CUT:
             self._ctx.cut_goal_active = False
         elif target == PHASE_DONE:
@@ -297,6 +324,13 @@ class PhaseManagerNode(Node):
         future.add_done_callback(self._phase5_goal_response_callback)
 
     def _tick_phase6_return(self):
+        if self._ctx.skip_return_motion:
+            if os.path.exists("/tmp/cuttofo_phase6_continue"):
+                self.get_logger().info("Phase6 jump: continue file detected")
+                self._ctx.skip_return_motion = False
+                self._ctx.tofu_rotated = True
+                self._set_phase(PHASE_2_MOVE_TO_PREPARE, reason="phase6_jump_continue")
+            return
         if self._ctx.cut_goal_active:
             return
         if not self._cut_client.wait_for_server(timeout_sec=0.0):
@@ -325,6 +359,13 @@ class PhaseManagerNode(Node):
         future.add_done_callback(self._phase7_goal_response_callback)
 
     def _tick_phase4_return(self):
+        if self._ctx.skip_return_motion:
+            if os.path.exists("/tmp/cuttofo_phase4_continue"):
+                self.get_logger().info("Phase4 jump: continue file detected")
+                self._ctx.skip_return_motion = False
+                self._ctx.tofu_rotated = True
+                self._set_phase(PHASE_2_MOVE_TO_PREPARE, reason="phase4_jump_continue")
+            return
         if self._ctx.cut_goal_active:
             return
         if not self._cut_client.wait_for_server(timeout_sec=0.0):

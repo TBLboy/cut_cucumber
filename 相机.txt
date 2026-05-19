@@ -150,3 +150,15 @@ ros2 run cuttofo_xcore execute_prepare_pose \
 
 touch /tmp/cuttofo_phase4_continue
 touch /tmp/cuttofo_phase6_continue
+
+
+# 终端 G：抓刀（一行启动全部抓刀资源）
+source install/setup.bash
+ros2 launch cuttofo_xcore cuttofu_phase1_grab.launch.py
+
+# 终端 M：监听 → 自动启控制节点 + Phase2
+source install/setup.bash
+ros2 launch cuttofo_xcore cuttofu_phase1_monitor.launch.py
+
+ros2 topic pub /task/phase1_complete std_msgs/msg/Bool "{data: true}" --once
+pkill -f "ros2|ros" -9
