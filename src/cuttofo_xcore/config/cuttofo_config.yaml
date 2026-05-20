@@ -57,7 +57,7 @@ arms:
     - 0.0
     coord_comment: X→(前) Y↓(下) Z←(左)
 vision:
-  class_filter: cutted_tofu
+  class_filter: ridged_tofu
   # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
   corner_mode: aabb 
   calibration_file_right: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml
@@ -66,7 +66,7 @@ vision:
   buffer_size: 15
   jump_threshold: 0.05
   min_buffer_frames: 3
-  detection_threshold: 0.003
+  detection_threshold: 0.005
   # AABB percentile parameters for top-corner pose estimation
   y_filter_percentile: 80.0
   x_percentile_low: 0.1
@@ -150,7 +150,7 @@ cutting:
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: 0.0
+    offset_a: 0.001
     # Height offset above tofu top surface for the prepare TCP, in meters.
     vertical_offset: 0.0015 # 这个可以给多一点
     # NRT joint move speed scale for moving to the prepare pose.
@@ -183,7 +183,7 @@ cutting:
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.06   # 阶段3给0.45，阶段3给0.35
+    cut_move: 0.065   # 阶段3给0.45，阶段3给0.35
     # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
@@ -246,7 +246,7 @@ cutting:
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.06
+    cut_move: 0.065
     # Per-cycle step along base X after one cut, in meters.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters.
