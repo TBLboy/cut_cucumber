@@ -794,6 +794,57 @@ class RobotControllerMotionMixin:
         logger.info(f"[阶段] move_to_cartesian 完成, 总耗时 {time.time() - t_move_start:.2f}s")
         return True
 
+    def move_joint_sequence(
+        self,
+        target_joint_sequence_deg,
+        label=None,
+        vel_scale=0.4,
+        accel_scale=0.4,
+        zone_mm=0,
+    ) -> bool:
+        arm = self.arm_enum
+        seq = [np.radians(np.array(q_deg, dtype=float)) for q_deg in target_joint_sequence_deg]
+        if not seq:
+            print("空关节序列")
+            return False
+
+        from ..lbot_catch.config import JOINT_LIMITS_RAD as JL
+        clipped = []
+        for target in seq:
+            q = target.copy()
+            for j in range(len(q)):
+                lo, hi = JL[j]
+                q[j] = np.clip(q[j], lo + 0.02, hi - 0.02)
+            clipped.append(q)
+
+        if label is None:
+            label = f"关节序列运动({len(clipped)}点)"
+        print(f"\n--- {label} ---")
+
+        if self._is_xcore_backend() and not self._xcore_use_stream():
+            direct_speed = max(0.05, min(float(vel_scale), 1.0))
+            direct_accel = max(0.05, min(float(accel_scale), 1.0))
+            print(
+                "[xCore稳定模式] 使用 SDK move_joint_sequence_target 连续执行 "
+                f"(speed={direct_speed:.3f}, accel={direct_accel:.3f}, zone_mm={int(zone_mm)})"
+            )
+            success = self.robot.move_joint_sequence_target(
+                arm,
+                [list(q) for q in clipped],
+                speed=direct_speed,
+                accel=direct_accel,
+                zone_mm=int(zone_mm),
+                block=True,
+            )
+            if not success:
+                print("SDK move_joint_sequence_target 执行失败")
+                return False
+            self._sync_last_target_joints_after_sdk_joint_move(arm, clipped[-1])
+            return True
+
+        print("当前后端不支持关节序列直达执行")
+        return False
+
     # ----------------------------------------------------------
     # 6.1) 运动执行主接口（关节空间）
     # ----------------------------------------------------------

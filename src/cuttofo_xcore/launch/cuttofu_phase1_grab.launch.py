@@ -76,7 +76,7 @@ def generate_launch_description():
         default_robot_ip = _cfg_get(phase1_cfg, ("robot", "right_ip"), "192.168.2.161")
         default_calib = vision_cfg.get(
             "calibration_file_right",
-            os.path.expanduser("~/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml"),
+            os.path.expanduser("~/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml"),
         )
 
     pkg_root = os.path.normpath(
@@ -126,10 +126,13 @@ def generate_launch_description():
         phase1_cfg, ("perception", "lock_min_samples"), 6
     ))
     hand_o6_close_degrees_csv = _launch_value(_cfg_get(
-        phase1_cfg, ("monitor", "hand_o6_close_degrees_csv"), "0,0,70,0,0,0"
+        phase1_cfg, ("monitor", "hand_o6_close_degrees_csv"), "0,0,80,0,0,0"
     ))
     post_grasp_tcp_plus_y_m = _launch_value(_cfg_get(
         phase1_cfg, ("monitor", "post_grasp_tcp_plus_y_m"), 0.35
+    ))
+    post_grasp_follow_sleep_sec = _launch_value(_cfg_get(
+        phase1_cfg, ("monitor", "post_grasp_follow_sleep_sec"), 0.0
     ))
     post_grasp_joint_home_rad_csv = _launch_value(_cfg_get(
         phase1_cfg,
@@ -147,13 +150,13 @@ def generate_launch_description():
         phase1_cfg, ("monitor", "target_z_compensation_m"), 0.01
     ))
     y_before_handle_m = _launch_value(_cfg_get(
-        phase1_cfg, ("monitor", "y_before_handle_m"), 0.15
+        phase1_cfg, ("monitor", "y_before_handle_m"), 0.13
     ))
     z_before_handle_m = _launch_value(_cfg_get(
         phase1_cfg, ("monitor", "z_before_handle_m"), 0.05
     ))
     y_step_after_z_m = _launch_value(_cfg_get(
-        phase1_cfg, ("monitor", "y_step_after_z_m"), 0.13
+        phase1_cfg, ("monitor", "y_step_after_z_m"), 0.11
     ))
     follow_min_interval_sec = _launch_value(_cfg_get(
         phase1_cfg, ("monitor", "follow_min_interval_sec"), 1.6
@@ -230,6 +233,8 @@ def generate_launch_description():
                               description="O6 gripper close angles (6 values, 0-100)"),
         DeclareLaunchArgument("post_grasp_tcp_plus_y_m", default_value=post_grasp_tcp_plus_y_m,
                               description="TCP retract distance after O6 grasp"),
+        DeclareLaunchArgument("post_grasp_follow_sleep_sec", default_value=post_grasp_follow_sleep_sec,
+                              description="Extra wait after post-grasp follow segment"),
         DeclareLaunchArgument("post_grasp_joint_home_rad_csv",
             default_value=post_grasp_joint_home_rad_csv,
             description="7 joint radians for MoveAbsJ after grasp retract"),
@@ -301,6 +306,7 @@ def generate_launch_description():
                 "lock_min_samples": LaunchConfiguration("lock_min_samples"),
                 "hand_o6_close_degrees_csv": LaunchConfiguration("hand_o6_close_degrees_csv"),
                 "post_grasp_tcp_plus_y_m": LaunchConfiguration("post_grasp_tcp_plus_y_m"),
+                "post_grasp_follow_sleep_sec": LaunchConfiguration("post_grasp_follow_sleep_sec"),
                 "post_grasp_joint_home_rad_csv": LaunchConfiguration("post_grasp_joint_home_rad_csv"),
                 "target_x_compensation_m": LaunchConfiguration("target_x_compensation_m"),
                 "target_y_compensation_m": LaunchConfiguration("target_y_compensation_m"),

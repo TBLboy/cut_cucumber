@@ -68,3 +68,23 @@
 - Parameters are passed via `--ros-args -p name:=value` in launch files
 - No restart required for parameter changes (nodes read at startup only)
 - User's workspace calibration file path differs from classmate's: `/home/tbl/Project/dexbot_ros2_ws/src/config/calibration_result.yaml` vs `/home/a/Desktop/dexbot_ros2_ws/src/config1/calibration_result.yaml`
+
+## Phase4/Phase6 Return-to-Prepare Parameters
+
+| Parameter | Type | Default | Valid Range | Runtime Mapping | Used By | Requires Restart | Notes |
+|---|---|---|---|---|---|---|---|
+| `cutting.phase4_return_to_prepare.return_extra_offset_m` | float | 0.04 | ≥0.0 | `knife_cut_action_server._return_to_prepare_waypoints()` | knife_cut_action_server | No | Extra Z+ offset on return-to-prepare to avoid blade scraping tofu |
+| `cutting.phase6_return_to_prepare.return_extra_offset_m` | float | 0.04 | ≥0.0 | `knife_cut_action_server._return_to_prepare_waypoints()` | knife_cut_action_server | No | Same as Phase4, for Phase6 return |
+
+## Phase2/Phase6 Staged Prepare Parameters
+
+| Parameter | Type | Default | Valid Range | Runtime Mapping | Used By | Requires Restart | Notes |
+|---|---|---|---|---|---|---|---|
+| `cutting.phase2_prepare.staged_motion_enable` | bool | true | true/false | `knife_prepare_action_server` staged execute path | knife_prepare_action_server | No | Enable two-stage queued joint motion for Phase2 prepare |
+| `cutting.phase2_prepare.staged_via_progress` | float | 0.70 | 0.5-0.95 | `knife_prepare_action_server` via-point interpolation ratio | knife_prepare_action_server | No | Via-point position ratio from current pose toward final pose |
+| `cutting.phase2_prepare.staged_orientation_slerp` | float | 0.70 | 0.5-0.95 | `knife_prepare_action_server` via-point orientation ratio | knife_prepare_action_server | No | Orientation interpolation ratio for via pose |
+| `cutting.phase2_prepare.staged_zone_mm` | int | 10 | 0-100 | `lbot_robot_xcore.set_default_zone()` or MoveAbsJ queue zone | knife_prepare_action_server | No | Blend/transition zone for queued joint sequence |
+| `cutting.phase6_prepare.staged_motion_enable` | bool | true | true/false | `knife_prepare_action_server` staged execute path | knife_prepare_action_server | No | Same staged prepare behavior on Phase6 re-entry |
+| `cutting.phase6_prepare.staged_via_progress` | float | 0.70 | 0.5-0.95 | `knife_prepare_action_server` via-point interpolation ratio | knife_prepare_action_server | No | Same as Phase2 |
+| `cutting.phase6_prepare.staged_orientation_slerp` | float | 0.70 | 0.5-0.95 | `knife_prepare_action_server` via-point orientation ratio | knife_prepare_action_server | No | Same as Phase2 |
+| `cutting.phase6_prepare.staged_zone_mm` | int | 10 | 0-100 | `lbot_robot_xcore.set_default_zone()` or MoveAbsJ queue zone | knife_prepare_action_server | No | Same as Phase2 |

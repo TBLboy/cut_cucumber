@@ -1,5 +1,13 @@
 # Debugging History
 
+## 2026-05-20 — Phase3 Cut Start Twitch (TCP Coordinate Conflict)
+
+- **Issue**: Arm twitches/jerks at Phase3 first cut start after Phase1 grab
+- **Root cause**: Phase1 sets SDK tool frame to `cut_tofo_tcp` (offset 0.025, 0.0, 0.08); this persists into Phase3 RT Cartesian path, which interprets targets in the wrong tool frame
+- **Fix**: Two-layer defense — (1) restore `tool0/wobj0` on Phase1 `move_abs_joints` success, (2) force-restore at Phase3 RT path entry step 3.5
+- **Files**: `xcore_follow_tcp_chain_node_movej.py`, `lbot_robot_xcore.py`
+- **Verification**: Hardware test passed, twitch eliminated
+
 ## 2026-05-17 — Phase7 Impedance Fallback Bug
 
 - **Issue**: Push-forward motion failed in impedance mode; retry re-read flange pose from wrong position

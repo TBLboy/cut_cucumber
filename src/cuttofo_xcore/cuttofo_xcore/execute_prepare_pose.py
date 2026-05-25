@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 
 import numpy as np
@@ -33,8 +34,7 @@ import rclpy
 from rclpy.node import Node
 
 from cuttofo_xcore.xcore_arm_adapter import XcoreArmAdapter
-from cuttofo_xcore.offline_urdf_kinematics import OfflineURDFKinematics
-from cuttofo_xcore.config_loader import get_arm_config, get_urdf_path
+from cuttofo_xcore.config_loader import get_arm_config
 from cuttofo_xcore.prepare_pose_selector import (
     build_target_rotation_from_constraints,
     make_safe_bounds,
@@ -47,6 +47,7 @@ from cuttofo_xcore.prepare_pose_selector import (
     print_final_report,
     Q_HOME,
 )
+from cuttofo_xcore.xcore_sdk_kinematics import XcoreSdkKinematics
 
 logger = logging.getLogger(__name__)
 
@@ -95,20 +96,26 @@ def main():
 
     arm_cfg = get_arm_config(args.arm_side)
     tcp_offset = np.array(arm_cfg.get("tcp_offset", [0.0, 0.0, 0.0]), dtype=float)
-    tip_link = arm_cfg["urdf"]["tip_link"]
+    cfg = arm_cfg.get("config", {})
+    phase1_robot_cfg = cfg.get("phase1_grab", {}).get("robot", {})
+    robot_ip = str(
+        phase1_robot_cfg.get(f"{args.arm_side}_ip", phase1_robot_cfg.get("right_ip", "192.168.2.161"))
+    )
+    xcore_local_ip = os.environ.get("DEXBOT_XCORE_LOCAL_IP", "")
+    xcore_robot_class = os.environ.get("DEXBOT_XCORE_ROBOT_CLASS", "xMateErProRobot")
 
     print_separator(f"机械臂配置: {args.arm_side} 臂")
     print(f"  namespace:       {arm_cfg['namespace']}")
-    print(f"  URDF:            {arm_cfg['urdf']['path']}")
-    print(f"  tip_link(IK):    {tip_link}")
+    print(f"  robot_ip:        {robot_ip}")
+    print(f"  xcore_local_ip:  {xcore_local_ip or '(auto)'}")
+    print(f"  robot_class:     {xcore_robot_class}")
     print(f"  q_home_deg:      {arm_cfg['q_home_deg']}")
     print(f"  tcp_offset:      ({tcp_offset[0]*1000:.1f}, {tcp_offset[1]*1000:.1f}, {tcp_offset[2]*1000:.1f}) mm")
 
-    kin = OfflineURDFKinematics(
-        urdf_path=get_urdf_path(arm_cfg),
-        active_joint_names=arm_cfg["urdf"]["joint_names"],
-        base_link=arm_cfg["urdf"]["base_link"],
-        tip_link=tip_link,
+    kin = XcoreSdkKinematics(
+        robot_ip=robot_ip,
+        local_ip=xcore_local_ip,
+        robot_class=xcore_robot_class,
     )
 
     lower_raw, upper_raw = kin.joint_bounds()

@@ -14,6 +14,8 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'),
          glob('launch/*.launch.py')),
+        (os.path.join('share', package_name, 'config'),
+         glob('config/*.yaml')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -24,6 +26,9 @@ setup(
     entry_points={
         'console_scripts': [
             'calibration_gui = cuttofo_calibration.view.calibration_gui:main',
+            'camera_intrinsics_calibrator = cuttofo_calibration.scripts.camera_intrinsics_calibrator:main',
+            'charuco_handeye_capture = cuttofo_calibration.scripts.charuco_capture_node:main',
+            'charuco_handeye_solver = cuttofo_calibration.scripts.charuco_handeye_solver:main',
         ],
     },
 )

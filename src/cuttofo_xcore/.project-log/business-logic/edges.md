@@ -68,7 +68,7 @@ from: PHASE_2_MOVE_TO_PREPARE
 to: ctx.prepare_next_phase (PHASE_3 / PHASE_5 / PHASE_7)
 path: main
 status: stable
-method: Send MoveToPreparePose action goal to knife_prepare_action_server
+method: Send MoveToPreparePose action goal to knife_prepare_action_server; execute single-step NRT MoveJ prepare motion
 execution_chain:
   - 1. PhaseManager selects config: phase2_prepare (for Phase3) or phase6_prepare (for Phase7)
   - 2. Sends MoveToPreparePose.Goal with plane_angle_deg, offset_a, vertical_offset, edge_align
@@ -86,13 +86,20 @@ execution_chain:
             tcp_Y = edge_dir (knife spine follows tofu edge)
           - edge_align=false: build_target_rotation_from_constraints(plane_angle_deg)
             tcp_Y = [1,0,0] = base_X
-       d. TCP→flange: flange_target = TCP_target - target_R @ tcp_offset
-       e. IK solve: candidate_count seeds + random perturbations → scipy least_squares
+        d. TCP→flange: flange_target = TCP_target - target_R @ tcp_offset
+           - tcp_offset is pure translation only; TCP orientation == flange orientation
+           - Therefore tcp_Z == flange_Z, and preview along tcp_Z matches the real oblique cut direction
+       e. IK/FK backend: real xCore SDK kinematics (`XcoreSdkKinematics`), not URDF
+          - FK uses SDK `model.calcFk()` through `XCoreLbotRobot.compute_forward_kinematics()`
+          - Joint bounds use controller soft limits when available, otherwise xMate Er Pro fallback limits
+       f. IK solve: candidate_count seeds + random perturbations → scipy least_squares over SDK FK
           Accepted: pos_err < 1e-4m, rot_err < 0.06deg, within safe_bounds (limit ± safety_margin_deg)
-       f. Preview scoring: generate cut_preview_poses along tcp_Z, rollout IK chain
-          Multi-component score: path_cost, jump_cost, joint1_cost, limit_cost, wrist_cost, current_cost
-          Reject if min_margin_deg < safety_margin_deg
-       g. Select best candidate → arm.move_to_joints(best_q) → verify_arrival
+        g. Preview scoring: generate cut_preview_poses along tcp_Z/flange_Z, rollout IK chain with the same SDK FK backend
+           Multi-component score: path_cost, jump_cost, joint1_cost, limit_cost, wrist_cost, current_cost
+           Reject if min_margin_deg < safety_margin_deg
+        h. Select best final candidate by lowest total score
+        i. Execute single-step NRT `move_to_joints(q_prepare)`
+        j. verify_arrival(q_prepare)
   - 4. PhaseManager receives result: success → transition to prepare_next_phase
   - 5. First entry only: publish Bool(True) on /cutting_start
 inputs: /tofu_state (top_corners, edge_dir), /joint_states
@@ -106,10 +113,10 @@ parameters:
   preview_steps: 15 / config
   cut_depth: 0.017 / config
   safety_margin_deg: 15.0 / config
-interfaces: /move_to_prepare_pose (Action), /tofu_state, /joint_states
+interfaces: /move_to_prepare_pose (Action), /tofu_state, /joint_states, xCore SDK model FK/soft-limit APIs, /arm_r/robot/move_joints
 error_handling: Tofu timeout/IK failure → action aborted → Phase ERROR
 verification: Log "Phase2 prepare pose reached: Success"
-notes: Phase2 is entered 3 times. tcp_offset handled by adapter layer internally.
+notes: Phase2 is entered 3 times. tcp_offset is pure translation with no TCP/flange orientation delta. Both first entry and re-entry use single-step NRT prepare through the same action server. The prepare search no longer depends on URDF FK/limits.
 ```
 
 ---
@@ -157,26 +164,27 @@ from: PHASE_4_ROTATE_TOFU or PHASE_6_ROTATE_TOFU
 to: PHASE_2_MOVE_TO_PREPARE (re-entry)
 path: main
 status: stable
-method: Reverse accumulated step displacements + move to wait pose + wait for user
+method: Reverse accumulated step displacements + safety extra offset + move to wait pose + wait for user
 execution_chain:
   - 1. PhaseManager sends ExecuteKnifeCut.Goal(phase_name="PHASE_4/6_ROTATE_TOFU")
   - 2. knife_cut_action_server:
        a. Reads source_phase config (phase3_first_cut) → cycles, step_x/y/z
        b. Computes return_offset = -(cycles-1) * [step_x, step_y, step_z]
-       c. Single-pose return-to-prepare waypoint → move_rt_cartesian_path
-       d. move_to_joints(wait_joint_positions, speed=wait_joint_speed)
-       e. Wait for user confirmation:
+       c. Adds return_extra_offset_m along base Z+ (safety margin to avoid scraping tofu)
+       d. Single-pose return-to-prepare waypoint → move_rt_cartesian_path
+       e. move_to_joints(wait_joint_positions, speed=wait_joint_speed)
+       f. Wait for user confirmation:
           - TTY: input("Rotate tofu, then press Enter...")
           - Non-TTY: poll touch file (/tmp/cuttofo_phase4/6_continue)
-       f. On confirmation: set prepare_next_phase, transition to Phase2
+       g. On confirmation: set prepare_next_phase, transition to Phase2
   - 3. Phase4→Phase2 sets prepare_next_phase=PHASE_5; Phase6→Phase2 sets prepare_next_phase=PHASE_7
 inputs: Phase3 config (for reverse), wait_joint_positions, user signal
 outputs: Arm at wait pose; triggers Phase2 re-entry
-parameters: source_phase, wait_joint_positions(7 floats), wait_joint_speed(0.3), wait_continue_file / config
+parameters: source_phase, wait_joint_positions(7 floats), wait_joint_speed(0.3), return_extra_offset_m(0.04), wait_continue_file / config
 interfaces: /execute_knife_cut, stdin/touch file
 error_handling: Missing wait joints → ValueError; arm motion fail → ERROR
 verification: Log "Phase4/6 user confirmed rotation; ready to re-run prepare"
-notes: Phase4 and Phase6 share identical code; differ only by config + continue file. Stale file cleared on entry.
+notes: Phase4 and Phase6 share identical code; differ only by config + continue file. Stale file cleared on entry. return_extra_offset_m ensures knife clears tofu when returning from left to right.
 ```
 
 ### Jump Mode (manual /phase_jump or start_phase=PHASE_4/6)

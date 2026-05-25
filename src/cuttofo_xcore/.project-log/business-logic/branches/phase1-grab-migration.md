@@ -113,7 +113,17 @@ PHASE_IDLE
 
 1. Copy entire `CutTofo/` directory from classmate's `src/dexbot_middle_layer/CutTofo/` to ours
 2. Verify file integrity: `diff -r` between source and destination
-3. No code modifications — preserve classmate's logic exactly
+3. Preserve optimized follow execution logic; apply project-specific compatibility only where required (calibration YAML compatibility, workspace-relative paths, Phase1 parameter chain)
+
+### 2026-05-21 Optimized Follow Replacement
+
+- Previous hash comparison against backup copy was misleading — it was also an old version.
+- Full replacement of `xcore_follow_tcp_chain_node_movej.py` with student's actual (1) version.
+- Core additions: `sequence_skip_joint_converge_wait`, `target_pose_skip_joint_converge_wait`, `move_abs_joints_skip_joint_converge_wait` → eliminates 5-9s idle delays per waypoint.
+- Phase1 cleanup (toolset restore + stop + NrtCommandMode) in disconnect() manually preserved.
+- Parameters aligned: `y_before=0.13`, `y_step=0.11`, `O6=0,0,80`, `target_y=-0.02`.
+- Verification: Python compile and `colcon build` passed.
+- Remaining status: hardware validation pending.
 
 ### Step 3: Internal Launch File (Grab Pipeline)
 

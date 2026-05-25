@@ -180,11 +180,17 @@ class PoseEstimatorNode(Node):
 
             T_base_cam = None
 
-            # Format 1: Direct 4x4 matrix at top level (e.g. calibration_result_right.yaml)
-            if "T_base_cam" in calib_data and isinstance(calib_data["T_base_cam"], list):
-                mat = np.array(calib_data["T_base_cam"])
-                if mat.shape == (4, 4):
-                    T_base_cam = mat
+            # Format 1: Direct 4x4 matrix at top level.
+            if "T_base_cam" in calib_data:
+                tbc = calib_data["T_base_cam"]
+                if isinstance(tbc, dict) and "matrix" in tbc:
+                    mat = np.array(tbc["matrix"])
+                    if mat.shape == (4, 4):
+                        T_base_cam = mat
+                elif isinstance(tbc, list):
+                    mat = np.array(tbc)
+                    if mat.shape == (4, 4):
+                        T_base_cam = mat
 
             # Format 2: Legacy nested format (calibration_result.rotation_matrix + translation_vector)
             if T_base_cam is None and "calibration_result" in calib_data:

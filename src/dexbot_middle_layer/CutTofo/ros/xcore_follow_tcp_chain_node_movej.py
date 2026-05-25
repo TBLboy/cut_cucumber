@@ -17,7 +17,9 @@
   ``target_pose`` 发 ``{seq}:OK|FAIL|SKIP_*``，供 ``xcore_monitor_handle_sequence_node`` 等等待段结束。
 - 可选订阅 ``execute_sequence_topic``（默认 ``/follow/execute_sequence``，``std_msgs/String`` JSON）：
   在跟随进程内连续执行多航点，段间仅 ``sequence_inter_waypoint_sleep_sec``，不触发 ``min_move_interval_sec``；
-  整段结束发一次 ``segment_done``。
+  整段结束发一次 ``segment_done``。批量序列默认跳过 idle 后关节收敛等待（``sequence_skip_joint_converge_wait``）。
+  ``target_pose``（含抓握后 TCP±Y）与 ``move_abs_joints_rad`` 默认同样跳过（``target_pose_skip_joint_converge_wait``、
+  ``move_abs_joints_skip_joint_converge_wait``）。
 - **豆腐任务阶段二**：关节 5 脱困角（``escape_joint5_rad_topic``）、七关节绝对位姿（``move_abs_joints_rad_topic``，
   ``std_msgs/String`` 逗号分隔 7 个弧度）、避障盒（``obstacle_box_topic``）及
   豆腐 TCP 目标与安全门指令，由 **``xcore_monitor_handle_sequence_node``** 在收到
@@ -63,23 +65,67 @@ from dexbot_bottom_layer.lbot_catch.arm_api.Python.lbot.lbot_api import (
     LbotPosition,
 )
 
-# --- 以下为从 xcore_sdk_python_robot 内联的 NRT 客户端（路径常量按本文件 __file__ 解析）---
+# --- 以下为从 xcore_sdk_python_robot 内联的 NRT 客户端（路径按本文件解析；symlink-install 时 __file__ 在 build/）---
 _FOLLOW_NODE_DIR = os.path.dirname(os.path.abspath(__file__))
-_BUNDLED_XCORE_SDK_ROOT = os.path.abspath(
-    os.path.join(
-        _FOLLOW_NODE_DIR,
-        "../../../dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12",
+
+
+def _follow_dir_as_source(node_dir: str) -> str:
+    """colcon symlink-install 时把 ``.../build/dexbot_middle_layer/...`` 映射到 ``.../src/...``。"""
+    norm = os.path.normpath(node_dir)
+    sep = os.sep
+    needle = f"{sep}build{sep}dexbot_middle_layer{sep}"
+    repl = f"{sep}src{sep}dexbot_middle_layer{sep}"
+    if needle in norm:
+        return norm.replace(needle, repl, 1)
+    return norm
+
+
+def _bottom_layer_root_from_follow_node() -> str:
+    src_ros = _follow_dir_as_source(_FOLLOW_NODE_DIR)
+    return os.path.abspath(
+        os.path.join(src_ros, "../../../dexbot_bottom_layer/dexbot_bottom_layer")
     )
-)
+
+
+def _resolve_bundled_xcore_sdk_root() -> str:
+    return os.path.join(
+        _bottom_layer_root_from_follow_node(), "xcoresdk_python-v0.5.1.ar_12"
+    )
+
+
+def resolve_linkerbot_sdk_src(
+    xcore_sdk_root: str = "", linkerbot_sdk_src_param: str = ""
+) -> str:
+    """解析 linkerbot ``src`` 目录；优先参数/环境变量，再与 ``xcore_sdk_root`` 同级的 bottom_layer。"""
+    candidates: List[str] = []
+    for raw in (
+        linkerbot_sdk_src_param.strip(),
+        os.environ.get("DEXBOT_LINKERBOT_SDK_SRC", "").strip(),
+    ):
+        if raw:
+            candidates.append(os.path.abspath(raw))
+    xc = xcore_sdk_root.strip()
+    if xc:
+        bl = os.path.dirname(os.path.normpath(xc))
+        candidates.append(
+            os.path.join(bl, "linkerbot-python-sdk", "src")
+        )
+    candidates.append(
+        os.path.join(
+            _bottom_layer_root_from_follow_node(), "linkerbot-python-sdk", "src"
+        )
+    )
+    for path in candidates:
+        if os.path.isdir(path):
+            return os.path.abspath(path)
+    return os.path.abspath(candidates[-1])
+
+
+_BUNDLED_XCORE_SDK_ROOT = os.path.abspath(_resolve_bundled_xcore_sdk_root())
 DEFAULT_XCORE_SDK_ROOT = _BUNDLED_XCORE_SDK_ROOT
 LEGACY_XCORE_SDK_ROOT = _BUNDLED_XCORE_SDK_ROOT
 
-_LINKERBOT_SDK_SRC = os.path.abspath(
-    os.path.join(
-        _FOLLOW_NODE_DIR,
-        "../../../dexbot_bottom_layer/dexbot_bottom_layer/linkerbot-python-sdk/src",
-    )
-)
+_LINKERBOT_SDK_SRC = resolve_linkerbot_sdk_src()
 
 _FOLLOW_TCP_POSE_QOS = QoSProfile(
     reliability=ReliabilityPolicy.RELIABLE,
@@ -96,11 +142,13 @@ _CARTESIAN_PRIMARY_MODES = frozenset(
 )
 
 
-def _ensure_linkerbot_sdk_on_path() -> None:
-    if not os.path.isdir(_LINKERBOT_SDK_SRC):
-        return
-    if _LINKERBOT_SDK_SRC not in sys.path:
-        sys.path.insert(0, _LINKERBOT_SDK_SRC)
+def _ensure_linkerbot_sdk_on_path(sdk_src: Optional[str] = None) -> str:
+    path = os.path.abspath((sdk_src or _LINKERBOT_SDK_SRC).strip())
+    if not os.path.isdir(path):
+        return path
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    return path
 
 
 class _CompatArmState:
@@ -176,6 +224,13 @@ class _XCoreNrtDirect:
         self._follow_last_ts = 0.0
         self._motion_wait_timeout_sec = 60.0
         self._joint_converge_timeout_sec = 25.0
+        self._default_joint_converge_tol_deg = 2.5
+        self._joint_converge_tol_override: Optional[float] = None
+        self._joint_converge_skip_override = False
+        self._last_motion_wait_mode = ""
+        self._last_joint_converge_err_deg: Optional[float] = None
+        self._last_joint_converge_tol_deg: Optional[float] = None
+        self._last_move_timing_line: Optional[str] = None
 
         self._follow_available = True
         self._rt_follow_enabled = self._parse_bool(
@@ -405,6 +460,7 @@ class _XCoreNrtDirect:
             return False
 
         try:
+            t_block0 = time.time()
             self._stop_follow()
             self._prepare_nrt_mode()
             joints = self._normalize_joints(target_joints)
@@ -428,26 +484,69 @@ class _XCoreNrtDirect:
 
             self._robot.moveStart(ec)
             self._raise_if_ec(ec, "moveStart")
+            t_after_sdk = time.time()
 
-            if block and not self._wait_motion_done(
-                timeout=float(self._motion_wait_timeout_sec)
-            ):
+            motion_ok = True
+            converge_ok: Optional[bool] = None
+            if block:
+                motion_ok = bool(
+                    self._wait_motion_done(
+                        timeout=float(self._motion_wait_timeout_sec)
+                    )
+                )
+            t_after_motion = time.time()
+            if block and not motion_ok:
                 self._set_last_error("等待关节运动完成超时")
+                self._log_move_block_timing(
+                    "MoveAbsJ",
+                    t_block0=t_block0,
+                    t_after_sdk=t_after_sdk,
+                    t_after_motion=t_after_motion,
+                    t_end=t_after_motion,
+                    motion_ok=False,
+                    converge_ok=None,
+                    speed_ratio=speed_ratio,
+                )
                 return False
 
             # operationState=idle 时 UDP 关节往往尚未收敛；再等反馈与指令一致
-            if block and not self._wait_joint_feedback_match(
-                joints,
-                timeout_sec=float(
-                    os.environ.get(
-                        "DEXBOT_XCORE_JOINT_CONVERGE_TIMEOUT",
-                        str(self._joint_converge_timeout_sec),
+            converge_ok = True
+            if block and not self._joint_converge_skip_override:
+                conv_tol_deg = self._resolve_joint_converge_tol_deg()
+                converge_ok = bool(
+                    self._wait_joint_feedback_match(
+                        joints,
+                        timeout_sec=float(
+                            os.environ.get(
+                                "DEXBOT_XCORE_JOINT_CONVERGE_TIMEOUT",
+                                str(self._joint_converge_timeout_sec),
+                            )
+                        ),
+                        tol_deg=conv_tol_deg,
                     )
-                ),
-                tol_deg=float(
-                    os.environ.get("DEXBOT_XCORE_JOINT_CONVERGE_TOL_DEG", "2.5")
-                ),
-            ):
+                )
+            elif block and self._joint_converge_skip_override:
+                self._last_joint_converge_tol_deg = None
+                self._last_joint_converge_err_deg = None
+            t_end = time.time()
+            if block:
+                self._log_move_block_timing(
+                    "MoveAbsJ",
+                    t_block0=t_block0,
+                    t_after_sdk=t_after_sdk,
+                    t_after_motion=t_after_motion,
+                    t_end=t_end,
+                    motion_ok=motion_ok,
+                    converge_ok=converge_ok,
+                    speed_ratio=speed_ratio,
+                )
+            else:
+                self._last_move_timing_line = (
+                    f"MoveAbsJ timing: block=False spd_ratio={speed_ratio:.3f} "
+                    f"sdk_cmd={max(0.0, t_after_sdk - t_block0):.3f}s "
+                    f"total={max(0.0, t_end - t_block0):.3f}s"
+                )
+            if block and converge_ok is False:
                 self._set_last_error(
                     "控制器已 idle 但关节反馈与目标偏差仍大："
                     "可能被安全策略/奇异限制拦截，或目标不可达；"
@@ -482,6 +581,7 @@ class _XCoreNrtDirect:
             return False
 
         try:
+            t_block0 = time.time()
             self._stop_follow()
             self._prepare_nrt_mode()
 
@@ -508,10 +608,28 @@ class _XCoreNrtDirect:
 
             self._robot.moveStart(ec)
             self._raise_if_ec(ec, "moveStart")
+            t_after_sdk = time.time()
 
-            if block and not self._wait_motion_done(
-                timeout=float(self._motion_wait_timeout_sec)
-            ):
+            motion_ok = True
+            if block:
+                motion_ok = bool(
+                    self._wait_motion_done(
+                        timeout=float(self._motion_wait_timeout_sec)
+                    )
+                )
+            t_after_motion = time.time()
+            if block:
+                self._log_move_block_timing(
+                    "MoveJ",
+                    t_block0=t_block0,
+                    t_after_sdk=t_after_sdk,
+                    t_after_motion=t_after_motion,
+                    t_end=t_after_motion,
+                    motion_ok=motion_ok,
+                    converge_ok=None,
+                    speed_ratio=self._clamp(self._speed_to_ratio(speed), 0.02, 1.0),
+                )
+            if block and not motion_ok:
                 inner = (self._last_error or "").strip()
                 self._set_last_error(
                     "等待 MoveJ 完成超时"
@@ -594,10 +712,81 @@ class _XCoreNrtDirect:
             return False
 
     def configure_motion_timeouts(
-        self, *, motion_wait_sec: float, joint_converge_sec: float
+        self,
+        *,
+        motion_wait_sec: float,
+        joint_converge_sec: float,
+        joint_converge_tol_deg: float = 2.5,
     ) -> None:
         self._motion_wait_timeout_sec = max(0.5, float(motion_wait_sec))
         self._joint_converge_timeout_sec = max(0.5, float(joint_converge_sec))
+        self._default_joint_converge_tol_deg = max(
+            0.5, float(joint_converge_tol_deg)
+        )
+
+    def set_joint_converge_tol_override(self, tol_deg: Optional[float]) -> None:
+        """临时覆盖关节收敛容差（度）；``None`` 恢复默认/环境变量。"""
+        if tol_deg is None:
+            self._joint_converge_tol_override = None
+        else:
+            self._joint_converge_tol_override = max(0.5, float(tol_deg))
+
+    def set_joint_converge_skip_override(self, skip: bool) -> None:
+        """为 true 时跳过 idle 后的 ``_wait_joint_feedback_match``（仅信 motion_wait）。"""
+        self._joint_converge_skip_override = bool(skip)
+
+    def _resolve_joint_converge_tol_deg(self) -> float:
+        if self._joint_converge_tol_override is not None:
+            return float(self._joint_converge_tol_override)
+        env = os.environ.get("DEXBOT_XCORE_JOINT_CONVERGE_TOL_DEG", "").strip()
+        if env:
+            return max(0.5, float(env))
+        return float(self._default_joint_converge_tol_deg)
+
+    def pop_move_timing_line(self) -> Optional[str]:
+        """``move_to_joint_target`` / ``move_to_pose_target`` 结束后由节点 ``_trace`` 读出。"""
+        line = self._last_move_timing_line
+        self._last_move_timing_line = None
+        return line
+
+    def _log_move_block_timing(
+        self,
+        kind: str,
+        *,
+        t_block0: float,
+        t_after_sdk: float,
+        t_after_motion: float,
+        t_end: float,
+        motion_ok: bool,
+        converge_ok: Optional[bool] = None,
+        speed_ratio: Optional[float] = None,
+    ) -> None:
+        sdk_s = max(0.0, t_after_sdk - t_block0)
+        motion_s = max(0.0, t_after_motion - t_after_sdk)
+        conv_s = max(0.0, t_end - t_after_motion)
+        total_s = max(0.0, t_end - t_block0)
+        mode = self._last_motion_wait_mode or "?"
+        err_d = self._last_joint_converge_err_deg
+        err_s = f"{err_d:.2f}deg" if err_d is not None else "n/a"
+        tol_d = self._last_joint_converge_tol_deg
+        tol_s = f" conv_tol={tol_d:.1f}deg" if tol_d is not None else ""
+        spd_s = (
+            f" spd_ratio={float(speed_ratio):.3f}"
+            if speed_ratio is not None
+            else ""
+        )
+        if self._joint_converge_skip_override and conv_s < 0.001:
+            conv_tag = "skipped"
+        elif converge_ok is None:
+            conv_tag = "n/a"
+        else:
+            conv_tag = f"ok={converge_ok}"
+        self._last_move_timing_line = (
+            f"{kind} timing:{spd_s}{tol_s} sdk_cmd={sdk_s:.3f}s "
+            f"motion_wait={motion_s:.3f}s mode={mode} "
+            f"joint_converge={conv_s:.3f}s {conv_tag} err={err_s} "
+            f"total={total_s:.3f}s motion_ok={motion_ok}"
+        )
 
     def joint_follow(self, arm: LbotArm, joints: List[float], follow: bool = True) -> bool:
         del arm
@@ -2069,7 +2258,9 @@ class _XCoreNrtDirect:
         moveStart 后首轮 ``operationState`` 常为 idle，若立刻把 idle 当「已完成」会误判。
         先尽量观测到非 idle，再回到 idle；若固件始终 idle，则用关节位移+稳定判断。
         """
+        self._last_motion_wait_mode = ""
         if self._robot is None:
+            self._last_motion_wait_mode = "no_robot"
             return False
         idle_states = (
             self._xcore.OperationState.idle,
@@ -2094,12 +2285,14 @@ class _XCoreNrtDirect:
                 st, err = _read_state()
                 if err is not None:
                     self._set_last_error(err)
+                    self._last_motion_wait_mode = "op_state_error"
                     return False
                 if st is not None and st not in idle_states:
                     saw_non_idle = True
                     break
             except Exception as e:
                 self._set_last_error(str(e))
+                self._last_motion_wait_mode = "op_state_error"
                 return False
             time.sleep(0.02)
 
@@ -2109,13 +2302,17 @@ class _XCoreNrtDirect:
                     st, err = _read_state()
                     if err is not None:
                         self._set_last_error(err)
+                        self._last_motion_wait_mode = "op_state_error"
                         return False
                     if st is not None and st in idle_states:
+                        self._last_motion_wait_mode = "op_idle"
                         return True
                 except Exception as e:
                     self._set_last_error(str(e))
+                    self._last_motion_wait_mode = "op_state_error"
                     return False
                 time.sleep(0.05)
+            self._last_motion_wait_mode = "op_idle_timeout"
             return False
 
         n = int(self._joint_count) if self._joint_count > 0 else 0
@@ -2124,6 +2321,7 @@ class _XCoreNrtDirect:
             self._set_last_error(
                 "等待运动结束失败：operationState 始终为 idle/unknown，且无法读取足够关节反馈。"
             )
+            self._last_motion_wait_mode = "joint_fb_missing"
             return False
         if n <= 0:
             n = min(len(j0), 7)
@@ -2137,9 +2335,11 @@ class _XCoreNrtDirect:
                 _, err = _read_state()
                 if err is not None:
                     self._set_last_error(err)
+                    self._last_motion_wait_mode = "joint_poll_error"
                     return False
             except Exception as e:
                 self._set_last_error(str(e))
+                self._last_motion_wait_mode = "joint_poll_error"
                 return False
             j = self._query_joint_positions()
             if j is not None and len(j) >= n:
@@ -2155,12 +2355,14 @@ class _XCoreNrtDirect:
                         stable_cnt = 0
                 prev_j = jn
             if ever_moved and stable_cnt >= 6:
+                self._last_motion_wait_mode = "joint_stable"
                 return True
             time.sleep(0.05)
         self._set_last_error(
             "等待运动结束超时：operationState 未离开 idle，"
             f"且关节相对初始未超过 {dev_thresh:.3f} rad 或未稳定。"
         )
+        self._last_motion_wait_mode = "joint_stable_timeout"
         return False
 
     def _wait_joint_feedback_match(
@@ -2170,20 +2372,28 @@ class _XCoreNrtDirect:
         tol_deg: float = 2.5,
     ) -> bool:
         """控制器 idle 后等待关节反馈接近指令（idle ≠ 已到位）。"""
+        self._last_joint_converge_err_deg = None
+        self._last_joint_converge_tol_deg = float(tol_deg)
         if self._robot is None:
             return False
         tol = math.radians(float(tol_deg))
         n = len(commanded)
         t0 = time.time()
+        max_err_rad = 0.0
         while time.time() - t0 < float(timeout_sec):
             act = self._query_joint_positions()
             if act is not None and len(act) >= n:
                 err = max(
                     abs(float(act[i]) - float(commanded[i])) for i in range(n)
                 )
+                max_err_rad = max(max_err_rad, float(err))
                 if err <= tol:
+                    self._last_joint_converge_err_deg = float(
+                        math.degrees(float(err))
+                    )
                     return True
             time.sleep(0.05)
+        self._last_joint_converge_err_deg = float(math.degrees(max_err_rad))
         return False
 
     def _start_state_stream(self, interval_ms: int):
@@ -2498,12 +2708,13 @@ class ObjectFollowTcpNode(Node):
     def __init__(self):
         super().__init__("xcore_follow_tcp_chain_node_movej")
 
-        self.declare_parameter("robot_ip", "192.168.2.161")
+        self.declare_parameter("robot_ip", "192.168.10.21")
         self.declare_parameter("arm_type", "right")
         self.declare_parameter("robot_type", "xcore")
         self.declare_parameter(
             "xcore_sdk_root",
-            _BUNDLED_XCORE_SDK_ROOT,
+            "/home/a/Desktop/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer"
+            "/xcoresdk_python-v0.5.1.ar_12",
         )
         self.declare_parameter("xcore_local_ip", "")
         self.declare_parameter("xcore_robot_class", "")
@@ -2539,6 +2750,32 @@ class ObjectFollowTcpNode(Node):
             "sdk_joint_converge_timeout_sec",
             25.0,
         )
+        self.declare_parameter("sdk_joint_converge_tol_deg", 2.5)
+        self.declare_parameter(
+            "sequence_joint_converge_tol_deg",
+            4.0,
+        )
+        self.declare_parameter(
+            "sequence_joint_converge_tol_deg_left",
+            0.0,
+        )
+        self.declare_parameter(
+            "sequence_joint_converge_tol_deg_right",
+            0.0,
+        )
+        self.declare_parameter(
+            "sequence_skip_joint_converge_wait",
+            True,
+        )
+        self.declare_parameter(
+            "target_pose_skip_joint_converge_wait",
+            True,
+        )
+        self.declare_parameter(
+            "move_abs_joints_skip_joint_converge_wait",
+            True,
+        )
+        self.declare_parameter("linkerbot_sdk_src", "")
         self.declare_parameter(
             "execute_sequence_topic",
             "/follow/execute_sequence",
@@ -2650,11 +2887,10 @@ class ObjectFollowTcpNode(Node):
             "move_abs_joints_rad_topic", "/follow/move_abs_joints_rad"
         )
         self.declare_parameter("zero_escape_preset_enabled", True)
-        self.declare_parameter("restore_default_toolset_after_move_abs_joints", False)
         self.declare_parameter("zero_joint_tol_rad", 0.08)
         self.declare_parameter("escape_joint2_rad", 0.5)
         self.declare_parameter("escape_joint4_rad", -0.7)
-        self.declare_parameter("escape_preset_vel_scale", 0.21)
+        self.declare_parameter("escape_preset_vel_scale", 0.5)
 
         self._robot_ip = str(self.get_parameter("robot_ip").value).strip()
         self._arm_type = str(self.get_parameter("arm_type").value).strip().lower()
@@ -2714,6 +2950,31 @@ class ObjectFollowTcpNode(Node):
         self._sdk_joint_converge_timeout = max(
             0.5, float(self.get_parameter("sdk_joint_converge_timeout_sec").value)
         )
+        self._sdk_joint_converge_tol_deg = max(
+            0.5, float(self.get_parameter("sdk_joint_converge_tol_deg").value)
+        )
+        self._sequence_joint_converge_tol_deg = max(
+            0.5,
+            float(self.get_parameter("sequence_joint_converge_tol_deg").value),
+        )
+        self._sequence_joint_converge_tol_deg_left = float(
+            self.get_parameter("sequence_joint_converge_tol_deg_left").value
+        )
+        self._sequence_joint_converge_tol_deg_right = float(
+            self.get_parameter("sequence_joint_converge_tol_deg_right").value
+        )
+        self._sequence_skip_joint_converge = _as_bool(
+            self.get_parameter("sequence_skip_joint_converge_wait").value
+        )
+        self._target_pose_skip_joint_converge = _as_bool(
+            self.get_parameter("target_pose_skip_joint_converge_wait").value
+        )
+        self._move_abs_joints_skip_joint_converge = _as_bool(
+            self.get_parameter("move_abs_joints_skip_joint_converge_wait").value
+        )
+        self._linkerbot_sdk_src_param = str(
+            self.get_parameter("linkerbot_sdk_src").value
+        ).strip()
         self._execute_sequence_topic = str(
             self.get_parameter("execute_sequence_topic").value
         ).strip()
@@ -2869,9 +3130,6 @@ class ObjectFollowTcpNode(Node):
         self._move_abs_joints_topic = str(
             self.get_parameter("move_abs_joints_rad_topic").value
         ).strip()
-        self._restore_default_toolset_after_move_abs_joints = _as_bool(
-            self.get_parameter("restore_default_toolset_after_move_abs_joints").value
-        )
         self._zero_escape_preset_enabled = _as_bool(
             self.get_parameter("zero_escape_preset_enabled").value
         )
@@ -2947,7 +3205,28 @@ class ObjectFollowTcpNode(Node):
         self._robot.configure_motion_timeouts(
             motion_wait_sec=self._sdk_motion_wait_timeout,
             joint_converge_sec=self._sdk_joint_converge_timeout,
+            joint_converge_tol_deg=self._sdk_joint_converge_tol_deg,
         )
+        global _LINKERBOT_SDK_SRC
+        _xc_root = self._xcore_sdk_root or DEFAULT_XCORE_SDK_ROOT
+        _LINKERBOT_SDK_SRC = resolve_linkerbot_sdk_src(
+            _xc_root, self._linkerbot_sdk_src_param
+        )
+        if self._hand_o6_enable:
+            self.get_logger().info(
+                f"linkerbot SDK 路径={_LINKERBOT_SDK_SRC} "
+                f"exists={os.path.isdir(_LINKERBOT_SDK_SRC)}"
+            )
+        _xcore_default = DEFAULT_XCORE_SDK_ROOT
+        self.get_logger().info(
+            f"xcore 默认 SDK 路径={_xcore_default} exists={os.path.isdir(_xcore_default)}；"
+            f"参数 xcore_sdk_root={self._xcore_sdk_root or '(空→用默认)'}"
+        )
+        if self._exec_trace:
+            self.get_logger().info(
+                "MoveAbsJ/MoveJ 分段耗时 trace 已启用：每条 joint 步完成后输出 "
+                "sdk_cmd / motion_wait / joint_converge"
+            )
         self.get_logger().info(
             f"机器人已连接 backend={getattr(self._robot, 'backend_name', 'xcore')}"
         )
@@ -3031,8 +3310,33 @@ class ObjectFollowTcpNode(Node):
             f"(>{self._post_orient_trim_trigger_m:.4f}m)；"
             f"movej_post_tcp_verify={self._movej_tcp_verify}; "
             f"sdk_motion_wait_timeout={self._sdk_motion_wait_timeout:.1f}s, "
-            f"sdk_joint_converge_timeout={self._sdk_joint_converge_timeout:.1f}s"
+            f"sdk_joint_converge_timeout={self._sdk_joint_converge_timeout:.1f}s, "
+            f"sdk_joint_converge_tol={self._sdk_joint_converge_tol_deg:.1f}deg, "
+            f"sequence_joint_converge_tol={self._sequence_joint_converge_tol_deg:.1f}deg "
+            f"(L={self._sequence_joint_converge_tol_deg_left:.1f} R={self._sequence_joint_converge_tol_deg_right:.1f}, ≤0 用默认), "
+            f"sequence_skip_joint_converge={self._sequence_skip_joint_converge}, "
+            f"target_pose_skip_joint_converge={self._target_pose_skip_joint_converge}, "
+            f"move_abs_joints_skip_joint_converge={self._move_abs_joints_skip_joint_converge}"
         )
+
+    def _joint_converge_skip_enter(self, skip: bool) -> None:
+        if skip and self._robot is not None:
+            self._robot.set_joint_converge_skip_override(True)
+
+    def _joint_converge_skip_exit(self) -> None:
+        if self._robot is not None:
+            self._robot.set_joint_converge_tol_override(None)
+            self._robot.set_joint_converge_skip_override(False)
+
+    def _sequence_joint_converge_tol_for_arm(self) -> float:
+        """``execute_sequence`` 专用关节收敛容差（度）；左右可分别设，≤0 用 ``sequence_joint_converge_tol_deg``。"""
+        if self._arm_type in ("left", "l", "0"):
+            arm_tol = float(self._sequence_joint_converge_tol_deg_left)
+        else:
+            arm_tol = float(self._sequence_joint_converge_tol_deg_right)
+        if arm_tol > 0.0:
+            return max(0.5, arm_tol)
+        return float(self._sequence_joint_converge_tol_deg)
 
     def _cartesian_primary_prefer_joint_ik(self) -> bool:
         """是否对笛卡尔路点默认先 IK+MoveAbsJ（不先 MoveJ、失败也不回退 MoveJ）。"""
@@ -3055,6 +3359,14 @@ class ObjectFollowTcpNode(Node):
     def _trace(self, msg: str) -> None:
         if self._exec_trace:
             self.get_logger().info(f"[exec_trace] {msg}")
+
+    def _trace_robot_move_timing(self) -> None:
+        """读出内嵌 SDK 层最近一次 move 阻塞的分段耗时（需 ``exec_trace_log``）。"""
+        if not self._exec_trace or self._robot is None:
+            return
+        line = self._robot.pop_move_timing_line()
+        if line:
+            self._trace(line)
 
     def _euler_xyz_for_linear_move(
         self, qx: float, qy: float, qz: float, qw: float
@@ -4786,6 +5098,7 @@ class ObjectFollowTcpNode(Node):
                 accel=acc,
                 block=self._sdk_block,
             )
+            self._trace_robot_move_timing()
             if not ok:
                 self.get_logger().warn(
                     f"move_to_joint_target 失败：步 {i + 1}/{nwp} "
@@ -5351,11 +5664,13 @@ class ObjectFollowTcpNode(Node):
         if self._o6_hand is not None:
             return True
         try:
-            _ensure_linkerbot_sdk_on_path()
+            lb_src = _ensure_linkerbot_sdk_on_path(_LINKERBOT_SDK_SRC)
             from linkerbot import O6  # type: ignore
         except Exception as e:
             self.get_logger().error(
-                f"无法导入 linkerbot O6: {e}（SDK 路径应为 {_LINKERBOT_SDK_SRC}，存在={os.path.isdir(_LINKERBOT_SDK_SRC)}）"
+                f"无法导入 linkerbot O6: {e}（SDK 路径={_LINKERBOT_SDK_SRC}，"
+                f"exists={os.path.isdir(_LINKERBOT_SDK_SRC)}；可设 -p linkerbot_sdk_src:=... 或 "
+                f"-p xcore_sdk_root:=.../xcoresdk_python-v0.5.1.ar_12）"
             )
             return False
         if self._hand_o6_side not in ("left", "right"):
@@ -5402,6 +5717,30 @@ class ObjectFollowTcpNode(Node):
     def _run_execute_sequence_spec(self, spec: Dict[str, Any]) -> bool:
         """在已持有 ``_busy`` 时调用：连续单段 IK，段间不套用 min_move_interval。"""
         self._ensure_zero_escape_preset()
+        seq_tol = self._sequence_joint_converge_tol_for_arm()
+        if self._robot is not None:
+            if self._sequence_skip_joint_converge:
+                self._robot.set_joint_converge_skip_override(True)
+            else:
+                self._robot.set_joint_converge_tol_override(seq_tol)
+        if self._sequence_skip_joint_converge:
+            self.get_logger().info(
+                f"execute_sequence：跳过 idle 后关节收敛等待（仅 motion_wait）；"
+                f"arm={self._arm_type}"
+            )
+        else:
+            self.get_logger().info(
+                f"execute_sequence 关节收敛容差={seq_tol:.1f}deg "
+                f"(arm={self._arm_type}，默认其它路径={self._sdk_joint_converge_tol_deg:.1f}deg)"
+            )
+        try:
+            return self._run_execute_sequence_spec_inner(spec)
+        finally:
+            if self._robot is not None:
+                self._robot.set_joint_converge_tol_override(None)
+                self._robot.set_joint_converge_skip_override(False)
+
+    def _run_execute_sequence_spec_inner(self, spec: Dict[str, Any]) -> bool:
         qx, qy, qz, qw = [float(v) for v in spec["quat"]]
         inter = float(spec.get("inter_sleep_sec", self._sequence_inter_sleep))
         inter = max(0.0, inter)
@@ -5664,6 +6003,7 @@ class ObjectFollowTcpNode(Node):
                 return
             self._busy = True
         ok = False
+        self._joint_converge_skip_enter(self._move_abs_joints_skip_joint_converge)
         try:
             q = [float(x) for x in target_joints[:7]]
             spd, acc = self._joint_speed_accel()
@@ -5677,16 +6017,8 @@ class ObjectFollowTcpNode(Node):
                     block=self._sdk_block,
                 )
             )
+            self._trace_robot_move_timing()
             if ok:
-                if self._restore_default_toolset_after_move_abs_joints:
-                    if self._robot.set_toolset_by_name("tool0", "wobj0"):
-                        self.get_logger().info(
-                            "move_abs_joints: restored default toolset tool0/wobj0"
-                        )
-                    else:
-                        self.get_logger().warn(
-                            f"move_abs_joints: failed to restore tool0/wobj0: {self._robot.get_last_error()}"
-                        )
                 self._last_move_t = time.monotonic()
                 self.get_logger().info(
                     "move_abs_joints: MoveAbsJ → "
@@ -5698,6 +6030,7 @@ class ObjectFollowTcpNode(Node):
                     f"{self._robot.get_last_error()}"
                 )
         finally:
+            self._joint_converge_skip_exit()
             with self._lock:
                 self._busy = False
             self._emit_segment_done("OK" if ok else "FAIL")
@@ -5808,6 +6141,7 @@ class ObjectFollowTcpNode(Node):
             self._busy = True
 
         ok_path = False
+        self._joint_converge_skip_enter(self._target_pose_skip_joint_converge)
         try:
             px = float(msg.pose.position.x)
             py = float(msg.pose.position.y)
@@ -5847,6 +6181,7 @@ class ObjectFollowTcpNode(Node):
             self.get_logger().error(f"处理目标失败: {e}")
             ok_path = False
         finally:
+            self._joint_converge_skip_exit()
             with self._lock:
                 self._busy = False
             try:
@@ -5899,17 +6234,22 @@ class ObjectFollowTcpNode(Node):
             self.get_logger().warn(f"发布当前 TCP 位姿失败: {e}")
 
     def destroy_node(self):
+        self._close_o6_if_any()
         if self._robot is not None:
             try:
                 self._robot.disconnect()
             except Exception:
                 pass
             self._robot = None
-        self._close_o6_if_any()
         super().destroy_node()
 
 
+# 本工位全链默认域（与 realsense_vision_pose_stack.launch.py ros_domain_id 默认一致）
+_DEFAULT_ROS_DOMAIN_ID = "42"
+
+
 def main(args=None):
+    os.environ.setdefault("ROS_DOMAIN_ID", _DEFAULT_ROS_DOMAIN_ID)
     rclpy.init(args=args)
     node = None
     try:

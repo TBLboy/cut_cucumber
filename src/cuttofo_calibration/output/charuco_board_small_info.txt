@@ -1,0 +1,29 @@
+ChArUco Calibration Board
+=========================
+Generated: 2026-05-21T17:33:13.685021
+
+Board:
+  grid          = 5 x 7
+  square_len    = 35.0 mm
+  marker_len    = 28.0 mm
+  dictionary    = DICT_4X4_50
+  board_size    = 191.0 x 261.0 mm
+  paper         = A4
+  dpi           = 300
+
+Pixels:
+  image_size    = 2256 x 3083 px
+  square_px     = 413 px
+  marker_px     = 331 px
+
+PRINT INSTRUCTIONS (CRITICAL):
+  1. Open the PNG in an image viewer, NOT a browser.
+  2. Print at 100% scale (NO fit-to-page, NO auto-scaling).
+  3. Printer settings: disable 'scale to fit', set scale = 100%.
+  4. Use matte paper, preferably on rigid backing.
+
+VERIFICATION (after printing):
+  1. Use calipers to measure 5 consecutive square edges.
+  2. Expected total: 175.0 mm.
+  3. If off by >0.5%, reprint or measure and fill 'measured_square_length_m' in board.yaml.
+  4. Check board flatness — no curling or warping.

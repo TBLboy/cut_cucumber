@@ -1,6 +1,22 @@
 # Business Logic Constraints
 
-> Aligned with code as of 2026-05-17
+> Aligned with code as of 2026-05-20
+
+## Tool Frame Constraints
+
+- Phase1 grab uses `cut_tofo_tcp` tool frame (offset `0.025, 0.0, 0.08`) for grasp-follow motions
+- Phase1 must restore default `tool0/wobj0` before subprocess exits (via `set_toolset_by_name` after `move_abs_joints` success)
+- Phase3/Phase5 RT Cartesian path forces `setToolset(tool0, wobj0)` at step 3.5 before entering `RtCommandMode`
+- RT Cartesian path interprets target poses in the **active** SDK tool frame; stale tool frame causes instantaneous pose correction jerk
+- Phase2 joint-space MoveJ is unaffected by tool frame state
+
+## Return-to-Prepare Safety Constraint
+
+- Phase4/Phase6 return-to-prepare moves knife from left side (final cut position) back to right side (prepare position)
+- Pure reverse offset `-(cycles-1) * step` returns knife to exact original prepare pose → risk of blade scraping tofu
+- `return_extra_offset_m` (default 0.04m) is added along base Z+ direction to push knife further right, ensuring clearance from tofu
+- Effective return: `dz = -(cycles-1) * step_z + return_extra_offset_m`
+- Applies to both `phase4_return_to_prepare` and `phase6_return_to_prepare` config sections
 
 ## Coordinate Frames
 
@@ -52,6 +68,9 @@ Safety margins enforced during IK solving. Candidates closer to limits than safe
 
 - **Impedance mode**: Preferred for cutting (compliance). Falls back to position mode on failure.
 - **Position mode**: Used for free-space travel (Phase4/6 return-to-prepare).
+- **Prepare mode**: Phase2/Phase6 re-prepare uses staged NRT joint-space motion, not RT Cartesian.
+- **Staged prepare invariant**: First queued segment should complete most posture change before the last approach segment reaches tofu.
+- **Staged prepare continuity**: The via segment and final segment must be queued into one SDK `moveAppend([...])` / `moveStart()` sequence to avoid dwell at the via point.
 - **Velocity limits**: max_linear_velocity (cut/retract/step), independent push speeds
 - **Duration**: duration_s=0 → RT service auto-computes from path length + velocity/acceleration limits
 

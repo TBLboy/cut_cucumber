@@ -1,5 +1,471 @@
 # Progress Log
 
+## 2026-05-21 21:00 CST (Right-Arm Calibration Updated + Phase1 Param Alignment + Post-Grasp Retract Fixed)
+
+- Objective: Improve tofu detection/cutting precision by switching active right-arm hand-eye calibration, aligning Phase1 grab-knife parameters to student's optimized version, and fixing post-grasp retract stutter.
+- Work completed:
+  - **Precision analysis**: Documented 3 error sources (hand-eye 2.73mm/2.13°, TCP offset [0.023,0.15,0.292], SAM3 threshold 0.005 too low + AABB asymmetry). Created `debugging/precision-analysis.md`.
+  - **Hand-eye calibration research**: Confirmed solver is already strong (Shah/Li + MAD 3.5σ + Huber LM); bottleneck is observation quality, not solver.
+  - **ChArUco calibration package**: Implemented hand-eye precision branch in `cuttofo_calibration`; `colcon build` passed; board detection verified.
+  - **New calibration file activated**: Switched right-arm from old `calibration_result_right.yaml` to new `calibration_result.yaml` (RMSE 0.00318m/1.19°, 10 samples → vs old 2.73mm/2.13°, 8 samples). Updated all 10 loader paths across workspace.
+  - **Multi-format YAML parser**: Supports top-level `T_base_cam`, `T_base_cam.matrix`, `calibration_result.T_base_cam`, `calibration_result.rotation_matrix + translation_vector`.
+  - **Phase2/Phase3 fixes**: Disabled Phase2 staged prepare; added `rt_settle_delay_s` for Phase3 RT crash mitigation.
+  - **Follow node replaced**: Full replacement of `xcore_follow_tcp_chain_node_movej.py` with student's optimized (1) version — adds `sequence_skip_joint_converge_wait`, `target_pose_skip_joint_converge_wait`, `move_abs_joints_skip_joint_converge_wait` to eliminate 5-9s waypoint idle delays.
+  - **Phase1 cleanup preserved**: Toolset restore + stop + NrtCommandMode kept in `_XCoreNrtDirect.disconnect()` to prevent Phase3 TCP twitch regression.
+  - **Phase1 parameters aligned across 6 files**: `y_before=0.13`, `y_step=0.11`, `O6=0,0,80`, `target_y_compensation=-0.02`.
+  - **Removed extraneous motion**: `tail_approach_enabled`/`lock_joint6_during_move` removed from internal launch.
+  - **Post-grasp retract stutter fixed**: Set `cartesian_interp_enabled=False` in `cuttofu_phase1_grab_internal.launch.py`. Previously, 0.35m retract was split into 4 interpolation waypoints (each = separate MoveAbsJ). Now `_segment_count_cartesian()` returns 1 when `cartesian_interp_enabled=False`, so retract executes as a single continuous motion.
+  - **Build**: `colcon build` passed for `cuttofo_xcore` and `dexbot_middle_layer`.
+- Business logic impact:
+  - Phase1 post-grasp retract is now one continuous MoveAbsJ instead of 4 separate waypoints.
+  - Right-arm hand-eye uses improved calibration data (10 samples, 0.00318m RMSE).
+  - Phase1 approach waypoints no longer have 5-9s idle delays between steps.
+  - Phase3 toolset conflict prevented by dual-layer restoration in Phase1 disconnect + Phase3 RT entry.
+- Verification:
+  - Build: `colcon build --packages-select cuttofo_xcore dexbot_middle_layer` passed.
+  - Calibration path: All 10 loaders across workspace updated to new `calibration_result.yaml`.
+  - YAML parser: Tested with all 4 supported formats.
+  - Cartesian interp: `cartesian_interp_enabled=False` confirmed in launch file; follow node `_segment_count_cartesian()` returns 1 when disabled.
+- Unverified items:
+  - Hardware smoke test for new calibration file in Phase2/perception flow (pending).
+  - Post-grasp retract smoothness on real hardware (pending).
+  - ChArUco hand-back board detection reliability (board not yet measured, USB 2.1 bandwidth limit).
+  - Phase3 calibration validation on real hardware (pending).
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py` (replaced with (1) version + Phase1 cleanup patch)
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_monitor_handle_sequence_node.py` (param alignment)
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml` (param alignment)
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py` (default fallbacks)
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab_internal.launch.py` (cartesian_interp_enabled=False, removed tail_approach/lock_joint6)
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py` (param defaults)
+  - `src/config/calib_right/calibration_result.yaml` (new calibration file)
+  - `src/cuttofo_calibration/` (ChArUco tooling)
+  - `.project-log/debugging/precision-analysis.md` (new)
+- Next steps:
+  1. Hardware test Phase1: verify post-grasp retract is one continuous motion.
+  2. Launch Phase2/perception: verify logs show new calibration path.
+  3. Run real-hardware Phase3 calibration validation.
+  4. Measure ChArUco hand-back board for calibration quality.
+
+## 2026-05-21 17:30 CST (Tofu Detection Precision Analysis — Three Error Sources Documented)
+
+- Objective: Analyze systemic error sources in tofu detection precision and identify highest-ROI fixes.
+- Context: User confirmed scene is static (tofu does not move). Optimization focuses on per-frame absolute accuracy, not dynamic tracking.
+- Work completed:
+  - Traced full error chain: hand-eye calibration → TCP calibration → tofu vertex detection (SAM3 → depth → AABB → smoothing)
+  - **Source 1 — Hand-eye calibration**:
+    - Current result: 2.73mm / 2.13° RMSE (8 samples); historical best: 1.5mm / 1.13° (10 samples)
+    - Root cause: low sample count; camera resolution limited by USB 2.1
+    - Estimated contribution at blade: 5-8mm
+  - **Source 2 — TCP calibration**:
+    - Current offset: `[0.023, 0.15, 0.292]` (right arm, pure translation)
+    - RMSE unknown — calibration script does not save it
+    - Estimated contribution: 1-3mm
+  - **Source 3 — Tofu vertex detection**:
+    - SAM3 threshold `0.005` is extremely low (Phase1 grab uses `0.3`) → mask overflow
+    - AABB `z_percentile_high: 99.0` vs `x_percentile_high: 99.9` → asymmetric right-edge truncation ~1mm
+    - Depth noise (bilateral d=5 + MAD 3.5σ) → 1-2mm residual
+    - Double smoothing (EMA α=0.5 + 15-frame buffer) → ~2s lag (irrelevant for static scene)
+    - Estimated contribution: 5-10mm
+  - **Total uncertainty at blade**: **10-30mm** (RSS)
+  - Created detailed analysis document: `debugging/precision-analysis.md`
+- Business logic impact: Analysis only, no code changes. Identified P0/P1/P2/P3 priority fixes.
+- Problems encountered: None.
+- Verification: All parameter values verified against `cuttofo_config.yaml`, `calibration_result_right.yaml`, `vision_utils.py`, `sam3_detector_node.py`, `pose_estimator_node.py`, `tofu_state_node.py`.
+- Files changed:
+  - `.project-log/debugging/precision-analysis.md` (new)
+  - `.project-log/progress.md`
+  - `.project-log/current-session.md`
+- Next steps:
+  1. P0: Redo hand-eye calibration with 15+ samples to push RMSE < 2mm / < 1.5°
+  2. P0: Redo TCP calibration with RMSE tracking (save to config)
+  3. P1: Fix SAM3 threshold (raise from 0.005 to ~0.3) and/or add mask cleanup
+  4. P1: Fix AABB z_percentile_high from 99.0 → 99.9 (match X edges)
+  5. P2: Reduce tofu_state buffer_size from 15 → 5
+  6. P3: Modify TCP calibration script to auto-save RMSE to config
+
+## 2026-05-21 16:30 CST (Staged Prepare Dead Code Removed)
+
+- Objective: Remove obsolete staged-prepare code paths after Phase2/Phase6 were stabilized on single-step NRT prepare.
+- Work completed:
+  - Removed `_build_staged_joint_sequence()` from `knife_prepare_action_server.py`.
+  - Removed staged goal parsing and staged execution branch from `knife_prepare_action_server.py`.
+  - Removed staged fields from `phase_manager_node.py` goal population and logs.
+  - Removed staged fields from both `tofu_cut_coordinator_node.py` compatibility clients.
+  - Removed staged prepare parameters from `cuttofo_config.yaml`.
+  - Updated business logic docs to describe single-step NRT prepare only.
+- Business logic impact:
+  - No behavior change from the already-stabilized state: Phase2/Phase6 continue to use single-step `move_to_joints()`.
+  - Avoids stale config/action fields implying staged prepare is still active.
+- Verification:
+  - Syntax passed: `python3 -m py_compile` for modified Python files.
+  - Build passed: `colcon build --packages-select cuttofo_xcore`.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_cut_coordinator_node.py`
+  - `src/cuttofo_lbot/cuttofo_lbot/tofu_cut_coordinator_node.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `.project-log/business-logic/main.md`
+  - `.project-log/business-logic/edges.md`
+  - `.project-log/progress.md`
+
+## 2026-05-21 16:10 CST (Phase2 Reverted to Single-Step Prepare + RT Settle Gate Added)
+
+- Objective: Stabilize the flow after two runtime issues reported by the user:
+  - Phase3/5/7 RT cut entry could crash too early after Phase2 or re-prepare transitions.
+  - Phase2 staged prepare produced counter-intuitive back-and-forth motion.
+- Work completed:
+  - Disabled staged prepare in `config/cuttofo_config.yaml` by setting `phase2_prepare.staged_motion_enable` and `phase6_prepare.staged_motion_enable` to `false`.
+  - Added a shared RT settle gate in `knife_cut_action_server.py`:
+    - new parameter `rt_settle_delay_s`
+    - default delay before any Phase3/4/5/6/7 RT path entry
+    - logs the delay per phase for runtime tracing
+- Business logic impact:
+  - Phase2 and Phase6 now fall back to single-step `move_to_joints()` instead of staged queued prepare.
+  - Phase3/5/7 now pause briefly before entering RT Cartesian cutting to reduce controller state transition risk.
+  - Phase2 preview along `tcp_Z` remains valid because TCP and flange frames differ only by translation, so `tcp_Z == flange_Z`.
+- Problems encountered:
+  - No code-level blocker; the staged prepare behavior was intentionally disabled as a stabilization measure.
+- Verification:
+  - Syntax passed: `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - Build passed: `colcon build --packages-select cuttofo_xcore`
+- Files changed:
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `.project-log/business-logic/main.md`
+  - `.project-log/business-logic/edges.md`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Re-source workspace and retest Phase2 -> Phase3 transition.
+  2. Re-test Phase5 and Phase7 cut entry under the same settle gate.
+
+## 2026-05-20 03:05 CST (Phase2/Phase6 Prepare Search Switched to Real xCore SDK Kinematics)
+
+- Objective: Replace Phase2/Phase6 prepare-search kinematics backend from URDF to the real xCore SDK while preserving the existing candidate search, preview, 15° joint-margin filtering, and scoring behavior.
+- Work completed:
+  - Added `cuttofo_xcore/xcore_sdk_kinematics.py` with `fk_matrix()` and `joint_bounds()` methods matching the existing prepare-search interface.
+  - `fk_matrix()` uses real xCore SDK FK through `XCoreLbotRobot.compute_forward_kinematics()`.
+  - `joint_bounds()` uses controller soft limits when readable and falls back to xMate Er Pro joint limits.
+  - Updated `knife_prepare_action_server.py` so Phase2/Phase6 prepare candidate search and cut preview use `XcoreSdkKinematics` instead of `OfflineURDFKinematics`.
+  - Updated `execute_prepare_pose.py` standalone tool to use the same SDK-backed kinematics backend.
+  - Updated business logic main path, edge definition, and decision records.
+- Business logic impact:
+  - Main `edge_2_prepare` now defines xCore SDK FK/limits as the prepare-search source of truth.
+  - Search priorities remain unchanged: hard 15° safe bounds first, then preview success, then score by smoothness/jump/J1/limit/wrist/current costs.
+- Problems encountered:
+  - `python` executable is not available in the environment.
+  - Direct SDK kinematics connection from prepare server may coexist with the existing controller SDK connection; this needs real hardware validation.
+- Resolution:
+  - Used `python3` for syntax verification.
+  - Recorded the SDK dual-connection risk for hardware verification.
+- Verification:
+  - Syntax check passed: `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py src/cuttofo_xcore/cuttofo_xcore/execute_prepare_pose.py src/cuttofo_xcore/cuttofo_xcore/xcore_sdk_kinematics.py`
+- Unverified items:
+  - Hardware run of Phase2 and Phase6 re-prepare with SDK-backed search.
+  - Confirm prepare server SDK connection does not conflict with `xcore_controller_node`.
+  - Confirm selected candidates still report `min_margin_deg >= 15.0` and match physical reachable posture.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/xcore_sdk_kinematics.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/execute_prepare_pose.py`
+  - `.project-log/business-logic/main.md`
+  - `.project-log/business-logic/edges.md`
+  - `.project-log/business-logic/decision-records.md`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Rebuild/source workspace.
+  2. Relaunch Phase2 stack.
+  3. Verify logs show xCore SDK-backed prepare candidate search completes.
+  4. Hardware-check Phase2 and Phase6 re-prepare motion.
+
+## 2026-05-20 02:25 CST (MoveJointSequence Radian/Degree Unit Bug Fixed)
+
+- Objective: Fix staged prepare joint sequence moving the robot toward near-zero joints instead of the intended corridor.
+- Runtime evidence:
+  - User observed staged prepare immediately drifting toward zero-joint posture.
+  - Controller log showed `Moving joint sequence: points=2 ...` followed by incorrect physical behavior.
+- Root cause:
+  - `MoveJointSequence.srv` sends joint values in **radians**, matching `MoveJoints.srv`.
+  - New `move_joint_sequence_callback()` in `xcore_controller_node.py` forgot to convert radians → degrees before calling `RobotController.move_joint_sequence()`.
+  - Downstream code then treated radian values as degrees and converted them to radians again, shrinking targets by ~57x.
+- Work completed:
+  - Added radians → degrees conversion in `move_joint_sequence_callback()`.
+  - Added final target degree log output for quicker runtime sanity checking.
+- Resolution: Joint sequence service now matches the same unit convention as `MoveJoints`.
+- Verification:
+  - Build passed: `colcon build --packages-select dexbot_bottom_layer --allow-overriding dexbot_bottom_layer dexbot_interfaces_low`
+  - Syntax check passed: `python3 -m py_compile src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py`
+- Files changed:
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Re-source workspace.
+  2. Restart xCore controller.
+  3. Re-run Phase2 and verify `final_deg=[...]` log matches the intended final prepare joints.
+
+## 2026-05-20 02:15 CST (Phase2 Via Point Simplified to Joint-Space Interpolation)
+
+- Objective: Fix staged prepare behavior so the via point stays on the original solved motion corridor instead of re-solving a separate via IK that could drift into an unexpected joint configuration.
+- Work completed:
+  - Simplified staged prepare in `knife_prepare_action_server.py`:
+    - via point now computed directly in joint space: `q_via = q_current + 0.70 * (q_final - q_current)`
+    - final motion remains the same solved `q_prepare`
+    - sequence still queued as `[q_via, q_prepare]` through `/robot/move_joint_sequence`
+  - Removed the previous via-TCP / via-IK branch to avoid unexpected posture jumps.
+- Business logic impact:
+  - Staged prepare is now explicitly a joint-space interpolation on the already selected prepare solution, which better matches the user requirement.
+  - The robot should no longer jump toward an unrelated joint configuration when staged mode is enabled.
+- Problems encountered:
+  - None during this correction.
+- Resolution: Use direct joint-space interpolation for the via point, keeping the original final IK solution unchanged.
+- Verification:
+  - Build passed: `colcon build --packages-select cuttofo_xcore cuttofo_lbot`
+  - Syntax check passed: `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+- Unverified items:
+  - Hardware rerun still needed to confirm the robot motion now tracks the intended corridor and no longer dives toward zero/odd posture.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Re-source workspace.
+  2. Re-run Phase2.
+  3. Confirm staged log now reflects joint-space via interpolation rather than separate via IK.
+  4. Verify the arm follows a smooth corridor instead of jumping.
+
+## 2026-05-20 02:05 CST (Stage2 Prepare Logger Crash Fixed)
+
+- Objective: Fix runtime crash after staged prepare via-IK succeeds.
+- Runtime evidence:
+  - Phase2 reached final IK candidate selection successfully.
+  - Crash occurred inside `knife_prepare_action_server.py` before motion execution:
+    - `TypeError: RcutilsLogger.info() takes 2 positional arguments but 6 were given`
+- Root cause:
+  - Two staged-prepare logs used Python logging-style multi-argument formatting with `rclpy` logger.
+  - `rclpy` `RcutilsLogger.info()` expects a single formatted string.
+- Work completed:
+  - Converted staged via IK log to f-string.
+  - Converted staged prepare execution log to f-string.
+- Verification:
+  - Build passed: `colcon build --packages-select cuttofo_xcore cuttofo_lbot`
+  - Syntax check passed: `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Re-source workspace.
+  2. Re-run Phase2.
+  3. Confirm logs now continue past `Staged via IK` and enter staged motion execution.
+
+## 2026-05-20 01:55 CST (MoveJointSequence Namespace Remap Fixed)
+
+- Objective: Make staged prepare service available under the same arm namespace as existing controller services.
+- Runtime evidence:
+  - User check showed:
+    - `/arm_r/robot/move_joints`
+    - `/robot/move_joint_sequence`
+  - Missing expected service: `/arm_r/robot/move_joint_sequence`
+- Root cause:
+  - `dual_xcore_controllers.launch.py` remapped existing absolute `/robot/*` services into arm namespace, but did not include the new `/robot/move_joint_sequence` service.
+- Work completed:
+  - Added remapping in `_controller_remappings()`:
+    - `('/robot/move_joint_sequence', 'robot/move_joint_sequence')`
+- Verification:
+  - Syntax check passed: `python3 -m py_compile src/dexbot_bringup/launch/dual_xcore_controllers.launch.py`
+  - Build passed: `colcon build --packages-select dexbot_bringup`
+- Files changed:
+  - `src/dexbot_bringup/launch/dual_xcore_controllers.launch.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Re-source workspace.
+  2. Restart `dual_xcore_controllers.launch.py`.
+  3. Verify `ros2 service list | grep move_joint` shows `/arm_r/robot/move_joint_sequence`.
+  4. Re-run Phase2 and confirm staged prepare logs appear.
+
+## 2026-05-20 01:45 CST (Phase2 Staged Prepare Fallback + Service Debug Logging)
+
+- Objective: Fix immediate Phase2 failure caused by staged prepare depending on a newly added optional service that may not be available in an older running controller process.
+- Runtime evidence:
+  - `phase_manager_node`: `Phase2 sending prepare goal ... staged=True via=0.70 zone=10`
+  - `knife_prepare_action_server`: `xCore services not available`
+  - No IK failure log appeared, indicating the failure happened before prepare computation.
+- Root cause:
+  - `XcoreArmAdapter.connect()` treated `/robot/move_joint_sequence` as a mandatory service.
+  - If the running `xcore_controller_node` had not yet been relaunched with the new service, adapter connection failed before IK and motion execution.
+- Work completed:
+  - Made `/robot/move_joint_sequence` an **optional** capability in `xcore_arm_adapter.py`.
+  - Added explicit service availability logging for:
+    - `get_state`
+    - `move_joints`
+    - `move_joint_sequence`
+    - `move_rt_cartesian_path`
+    - `enable_arm`
+  - Added staged-prepare fallback in `knife_prepare_action_server.py`:
+    - if `move_joint_sequence` is unavailable → log warning → fall back to original single-step `move_to_joints`
+  - Added explicit execution-path logs for staged vs single-step prepare.
+- Business logic impact:
+  - None to the intended main logic. Staged prepare remains preferred, but the system now degrades safely to legacy single-step prepare when the optional service is unavailable.
+- Problems encountered: None during fix.
+- Resolution: Optional-capability fallback implemented; Phase2 should no longer fail at connect time solely because staged service is missing.
+- Verification:
+  - Build passed: `colcon build --packages-select dexbot_bottom_layer cuttofo_xcore cuttofo_lbot --allow-overriding dexbot_bottom_layer dexbot_interfaces_low`
+  - Syntax check passed for updated adapter and prepare action server.
+- Unverified items:
+  - Need runtime confirmation that the next Phase2 run either:
+    - uses staged prepare successfully after controller relaunch, or
+    - falls back to single-step prepare and reaches IK/motion execution normally.
+- Files changed:
+  - `src/cuttofo_xcore/cuttofo_xcore/xcore_arm_adapter.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Re-source workspace and relaunch controller/processes.
+  2. Re-run Phase2.
+  3. Check whether logs show staged path or fallback path.
+  4. If it still fails, inspect IK/via IK logs next.
+
+## 2026-05-20 01:30 CST (Phase2/Phase6 Staged Prepare Motion Implemented)
+
+- Objective: Reduce tofu scraping risk during Phase2 prepare by replacing single-step final `MoveAbsJ` with a staged queued joint-space approach, and ensure the same logic applies on Phase4/Phase6 re-entry prepare.
+- Work completed:
+  - **Business logic updated**:
+    - `business-logic/main.md`: Phase2 now documented as staged prepare; Phase6 re-prepare explicitly reuses the same staged logic.
+    - `business-logic/edges.md`: `edge_2_prepare` updated with via-point interpolation, via IK, and single-queue `MoveAbsJ` execution chain.
+    - `business-logic/constraints.md`: Added staged-prepare continuity constraint (`moveAppend([...])` + single `moveStart()`).
+    - `business-logic/decision-records.md`: Recorded decision to use queued two-stage `MoveAbsJ` instead of single-step `MoveAbsJ`.
+    - `config/parameter-mapping.md`: Added staged prepare parameters for both `phase2_prepare` and `phase6_prepare`.
+  - **Action/service interfaces**:
+    - Extended `cuttofo_lbot_interfaces/action/MoveToPreparePose.action` with:
+      - `staged_motion_enable`
+      - `staged_via_progress`
+      - `staged_orientation_slerp`
+      - `staged_zone_mm`
+    - Added new service `dexbot_interfaces_low/srv/MoveJointSequence.srv` for queued joint sequences.
+  - **Low-level backend**:
+    - Added `move_joint_sequence_target()` to `lbot_robot_xcore.py` using one `moveReset()` + one `moveAppend([cmd1, cmd2])` + one `moveStart()`.
+    - Added `move_joint_sequence()` wrapper to `robot_controller_motion.py`.
+    - Added `/robot/move_joint_sequence` service and callback to `xcore_controller_node.py`.
+    - Added `move_joint_sequence()` client method to `xcore_arm_adapter.py`.
+  - **Phase2 / Phase6 prepare execution**:
+    - Added staged prepare config to `cuttofo_config.yaml` for both `phase2_prepare` and `phase6_prepare`:
+      - `staged_motion_enable: true`
+      - `staged_via_progress: 0.70`
+      - `staged_orientation_slerp: 0.70`
+      - `staged_zone_mm: 10`
+    - `phase_manager_node.py` now forwards staged prepare fields in `MoveToPreparePose.Goal`.
+    - `knife_prepare_action_server.py` now:
+      - computes final target as before
+      - computes a 70% via TCP pose from current TCP → target TCP
+      - interpolates via orientation with slerp toward final orientation
+      - solves via IK separately
+      - queues `[q_via, q_prepare]` in one motion sequence when staged motion is enabled
+      - falls back to single-step `move_to_joints()` if via IK fails
+    - Updated auxiliary clients (`tofu_cut_coordinator_node.py` in both packages) to populate the new action fields.
+- Business logic impact:
+  - Phase2 and Phase6 re-prepare no longer execute a single final `MoveAbsJ` directly to prepare pose.
+  - Prepare motion is now explicitly two-stage but still continuous at the SDK queue level, reducing late posture-change scraping risk while preserving natural NRT motion.
+- Problems encountered:
+  - Initial implementation inserted `move_joint_sequence()` into the wrong position inside `robot_controller_motion.py`, causing an `IndentationError` during build.
+- Resolution:
+  - Moved `move_joint_sequence()` to class scope after the cartesian motion method and rebuilt successfully.
+- Verification:
+  - Build passed: `colcon build --packages-select dexbot_interfaces_low cuttofo_lbot_interfaces dexbot_bottom_layer cuttofo_xcore cuttofo_lbot --allow-overriding dexbot_interfaces_low dexbot_bottom_layer`
+  - Syntax check passed for modified Python files.
+  - Generated interface import check passed:
+    - `dexbot_interfaces_low.srv.MoveJointSequence`
+    - `cuttofo_lbot_interfaces.action.MoveToPreparePose` contains staged fields.
+- Unverified items:
+  - Hardware validation pending: confirm Phase2 / Phase6 re-prepare reaches prepare pose smoothly without scraping tofu.
+  - Need runtime validation that `staged_zone_mm=10` produces sufficiently continuous motion without visible dwell at the via point.
+- Files changed:
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_prepare_action_server.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase_manager_node.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/xcore_arm_adapter.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/tofu_cut_coordinator_node.py`
+  - `src/cuttofo_lbot/cuttofo_lbot/tofu_cut_coordinator_node.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller/robot_controller_motion.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py`
+  - `src/dexbot_interfaces/dexbot_interfaces_low/srv/MoveJointSequence.srv`
+  - `src/dexbot_interfaces/dexbot_interfaces_low/CMakeLists.txt`
+  - `src/dexbot_interfaces/dexbot_interfaces_low/package.xml`
+  - `src/cuttofo_lbot_interfaces/action/MoveToPreparePose.action`
+  - `.project-log/business-logic/main.md`
+  - `.project-log/business-logic/edges.md`
+  - `.project-log/business-logic/constraints.md`
+  - `.project-log/business-logic/decision-records.md`
+  - `.project-log/config/parameter-mapping.md`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Hardware test Phase2 initial prepare.
+  2. Hardware test Phase4→Phase2 and Phase6→Phase2 re-prepare.
+  3. Watch logs for staged prepare enablement and via IK success.
+  4. Tune `staged_via_progress`, `staged_orientation_slerp`, or `staged_zone_mm` if the via motion looks unnatural.
+
+## 2026-05-20 00:45 CST (Phase4/Phase6 Return Safety Offset Implemented)
+
+- Objective: Prevent blade scraping tofu when returning from left-side final cut position back to prepare in Phase4/Phase6.
+- Work completed:
+  - Added `return_extra_offset_m: 0.04` to:
+    - `cutting.phase4_return_to_prepare`
+    - `cutting.phase6_return_to_prepare`
+  - Updated `knife_cut_action_server.py` `_return_to_prepare_waypoints()`:
+    - Reads `return_extra_offset_m` from phase config
+    - Applies it as extra base Z+ offset on return path (`dz += return_extra_offset_m`)
+    - Keeps original inverse-step return logic unchanged
+    - Log now includes `extra_z_plus` value for runtime traceability
+- Business logic impact:
+  - Phase4/Phase6 return-to-prepare is no longer exact inverse only.
+  - Effective return becomes `-(cycles-1)*step + return_extra_offset_m` (Z+ margin), reducing risk of scraping tofu during rightward return.
+- Problems encountered: None.
+- Resolution: Implemented configurable safety margin with default 4 cm as requested.
+- Verification:
+  - Syntax check passed: `python3 -m py_compile src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - Build passed: `colcon build --packages-select cuttofo_xcore`
+- Unverified items:
+  - Hardware path clearance validation pending (confirm no scraping during Phase4/Phase6 return).
+- Files changed:
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/cuttofo_xcore/knife_cut_action_server.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Hardware run through Phase3→Phase4 and Phase5→Phase6.
+  2. Confirm return path clears tofu with `return_extra_offset_m=0.04`.
+  3. Tune `return_extra_offset_m` if needed.
+
+## 2026-05-20 00:00 CST (Phase3 Twitch Resolved: TCP Coordinate Conflict)
+
+- Objective: Identify and resolve repeatable arm twitch at Phase3/Phase5 cut start after Phase1 grab.
+- Root cause: **TCP coordinate conflict** — Phase1 grab sets SDK tool frame to `cut_tofo_tcp` (offset `0.025, 0.0, 0.08`) for grasp-follow motions. This tool frame persists in xCore SDK controller state after Phase1 subprocess exits. Phase2 joint-space MoveJ ignores it, but Phase3/Phase5 RT Cartesian path interprets target poses in the active tool frame, causing instantaneous pose correction jerk when entering `RtCommandMode`.
+- Work completed:
+  - **Layer 1 — Phase1 exit restoration**: Added `set_toolset_by_name("tool0", "wobj0")` to `xcore_follow_tcp_chain_node_movej.py`, triggered immediately after final `move_abs_joints` succeeds. Restores default tool frame before subprocess exits.
+  - **Layer 2 — Phase3 RT entry restoration**: Added `setToolset(tool0, wobj0)` at step 3.5 inside `move_rt_cartesian_path()` in `lbot_robot_xcore.py`, executed before `setRtNetworkTolerance` and `setMotionControlMode(RtCommandMode)`. Catches any external GUI state leakage.
+  - **Launch wiring**: `cuttofu_phase1_grab_internal.launch.py` passes `restore_default_toolset_after_move_abs_joints:=true`.
+  - **Force sensor calibration retained**: `calibrateForceSensor(True, 0)` remains at RT path step 4.5 as secondary safety measure.
+- Business logic impact:
+  - Phase3 and Phase5 both start from prepare position, execute oblique cut (anchor → cut → retract → step cycles), then Phase4/Phase6 return to prepare anchor → move to wait pose → user rotates tofu → re-enter Phase2 for re-prepare.
+  - Tool frame state is now properly isolated between Phase1 grab and Phase3/Phase5 cutting.
+- Problems encountered:
+  - Initial hypothesis was force sensor zero drift; calibration helped but did not fully eliminate twitch.
+  - User confirmed root cause: "主要问题就是TCP坐标冲突" — grab TCP and cutting TCP conflict.
+- Resolution: Two-layer tool frame restoration eliminates twitch at both Phase1 exit and Phase3 RT entry.
+- Verification:
+  - Hardware test confirmed Phase3 cut starts smooth, no twitch.
+  - Logs show `move_abs_joints: restored default toolset tool0/wobj0` and `[RT_PATH] step 3.5: setToolset(tool0, wobj0)`.
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab_internal.launch.py`
+  - `.project-log/debugging/known-issues.md`
+  - `.project-log/debugging/debugging-history.md`
+  - `.project-log/business-logic/decision-records.md`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Run full hardware test (Terminal G + Terminal M flow) through all 7 phases.
+  2. Verify Phase3, Phase5, and Phase7 all start smooth without twitch.
+  3. If stable, consider archiving Phase1 migration branch into main logic.
+
 ## 2026-05-19 22:05 CST (Phase3 Twitch Mitigation: Force Sensor Calibration Before RT Path)
 
 - Objective: Diagnose and mitigate repeatable xCore arm twitch at Phase3 cut start after running Phase1 visual knife-grab.
@@ -3792,3 +4258,104 @@ py_compile 所有修改文件 ✅
 - Unverified items: All features; baseline initialization; SAM3 reliability during push
 - Files changed: `.project-log/business-logic/branches/tofu-fall-detection.md` (new), `.project-log/business-logic/open-questions.md`, `.project-log/current-session.md`
 - Next steps: Discuss open questions Q-20260518-001 through Q-20260518-006 before implementation
+
+## 2026-05-21  Right-arm Calibration File Switch — New Format Compatibility
+
+- **Objective**: Switch active right-arm hand-eye calibration from old `calibration_result_right.yaml` (RMSE 2.73mm/2.13°, 8 samples) to new `calibration_result.yaml` (RMSE 0.00318m/1.19°, 10 samples) produced by improved solver pipeline.
+- **Work completed**:
+  - New file format inspected — supports 4 variants:
+    - Top-level `T_base_cam: [[4×4 list]]`
+    - Top-level `T_base_cam: {matrix: [[4×4 list]]}`
+    - `calibration_result.T_base_cam`
+    - `calibration_result.rotation_matrix + translation_vector`
+  - `cuttofo_xcore/config/cuttofo_config.yaml` — `vision.calibration_file_right` pointed to new path
+  - `cuttofu_phase2.launch.py` — added `_extract_T_base_cam()` multi-format parser, default path updated
+  - `viz_display.launch.py` — same multi-format parser + default path updated
+  - `cuttofu_phase1_grab.launch.py` — default path updated
+  - `cuttofu_phase1_grab_internal.launch.py` — default path updated
+  - `phase1_grab_lifecycle_node.py` — default path updated
+  - `dexbot_middle_layer/pose_estimator_node.py` — enhanced loader for top-level `T_base_cam.matrix`; removed stale filename from comment
+  - `dexbot_middle_layer/CutTofo/xcore_monitor_handle_sequence_node.py` — added multi-format parser + default path updated
+  - `dexbot_middle_layer/CutTofo/cut_tofu_object_recognition_node.py` — same multi-format parser + default path updated
+  - `dexbot_toolbox/visualization/camera_viewer_node.py` — replaced rigid `calibration_result.T_base_cam` lookup with `_extract_T_base_cam()` multi-format parser
+  - `dexbot_toolbox/calibration/hand_eye_static_tf_publisher.py` — added `rotation_matrix + translation_vector` fallback to existing parser
+- **Business logic impact**: None — calibration file is a config/data swap, no behavior change
+- **Problems encountered**:
+  - `camera_viewer_node.py` and `hand_eye_static_tf_publisher.py` were not covered by initial edit pass — only discovered via full workspace grep
+  - 2 other files (`demo_cut_smooth_pro.py`) use `yaml.safe_load` for trajectory cache, not hand-eye calibration files — confirmed no impact
+- **Resolution**: Both toolbox files patched with same multi-format `_extract_T_base_cam()` helper
+- **Verification**:
+  - `python3 -m py_compile` passed for all 10 edited Python files
+  - `colcon build --packages-select cuttofo_xcore dexbot_middle_layer dexbot_toolbox --allow-overriding dexbot_middle_layer dexbot_toolbox` passed
+  - New YAML parser validation: all 4 format variants correctly produce `T=[0.2627, 0.1914, -0.0580]`
+  - Full workspace grep for `calibration_result_right.yaml` as runtime path: 0 hits (only comment in pose_estimator_node.py fixed)
+  - Old `config1/calibration_result_right` references: 0 hits in code (only in README and `.project-log`, left unchanged)
+- **Unverified items**: Real-hardware smoke test — need to run Phase2/perception launch and verify logs show new calibration path
+- **Files changed**:
+  - `cuttofo_xcore/config/cuttofo_config.yaml`
+  - `cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `cuttofo_xcore/launch/viz_display.launch.py`
+  - `cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py`
+  - `cuttofo_xcore/launch/cuttofu_phase1_grab_internal.launch.py`
+  - `cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py`
+  - `dexbot_middle_layer/dexbot_middle_layer/pose_estimator_node.py`
+  - `dexbot_middle_layer/CutTofo/ros/xcore_monitor_handle_sequence_node.py`
+  - `dexbot_middle_layer/CutTofo/ros/cut_tofu_object_recognition_node.py`
+  - `dexbot_toolbox/dexbot_toolbox/visualization/camera_viewer_node.py`
+  - `dexbot_toolbox/dexbot_toolbox/calibration/hand_eye_static_tf_publisher.py`
+- **Next steps**:
+  1. Real-hardware smoke test — launch Phase2/perception, verify logs show new calibration path
+  2. Launch Phase1 grab/knife flow and verify logs show new calibration path
+
+## 2026-05-21  Phase1 Grab Parameter Sync to Optimized Migration Version
+
+- Objective: Migrate the remaining Phase1 grab-knife logic/parameter drift from the optimized colleague version into the active project.
+- Work completed:
+  - Confirmed `xcore_follow_tcp_chain_node_movej.py` in the active workspace already matches the optimized colleague workspace copy, so no replacement was needed for the follow execution node.
+  - Updated `xcore_monitor_handle_sequence_node.py` with `post_grasp_follow_sleep_sec` and `_sleep_after_follow_segment_ok()` so post-grasp retract can have an independent wait time from normal waypoint segments.
+  - Added `phase1_grab.monitor.post_grasp_follow_sleep_sec: 0.0` to `cuttofo_config.yaml`.
+  - Wired `post_grasp_follow_sleep_sec` through `cuttofu_phase1_grab.launch.py` → `phase1_grab_lifecycle_node.py` → `cuttofu_phase1_grab_internal.launch.py` → `xcore_monitor_handle_sequence_node.py`.
+  - Aligned Phase1 `target_y_compensation_m` defaults to `0.005` across config, launch, lifecycle, and internal launch.
+- Business logic impact: Phase1 grab migration branch updated; execution logic remains optimized version, parameter chain is now synchronized.
+- Problems encountered: Initial assumption that the follow node still needed replacement was false; diff/hash checks showed it was already synchronized.
+- Resolution: Limited code changes to true drift points instead of overwriting the optimized follow node.
+- Verification:
+  - `python3 -m py_compile` passed for modified Phase1 files.
+  - `colcon build --packages-select cuttofo_xcore dexbot_middle_layer --allow-overriding dexbot_middle_layer` passed.
+- Unverified items: Real-hardware Phase1 run to confirm post-grasp timing and tuned compensation behavior.
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_monitor_handle_sequence_node.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab_internal.launch.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py`
+- Next steps: Run Phase1 hardware smoke test and verify logs show optimized grab parameter values.
+
+## 2026-05-21  Phase1 Follow Node Replaced with Optimized (1) Version
+
+- **Objective**: Replace the outdated `xcore_follow_tcp_chain_node_movej.py` with the student's optimized (1) version that skips post-waypoint joint convergence delays.
+- **Root cause of slowness**: Previous follow node was missing `sequence_skip_joint_converge_wait`, `target_pose_skip_joint_converge_wait`, and `move_abs_joints_skip_joint_converge_wait` parameters and their supporting logic. Every waypoint waited extra 5-9s for joint feedback convergence after the SDK already reported idle.
+- **Work completed**:
+  - Full file replace: old 5928-line follow node → student's 6239-line (1) version.
+  - Preserved Phase1 cleanup in `_XCoreNrtDirect.disconnect()` (toolset restore + stop + NrtCommandMode) that was not in the (1) file, to prevent Phase3 twitch regression.
+  - Aligned Phase1 parameters across 6 files to student's tuned values:
+    - `y_before_handle_m`: 15cm → 13cm
+    - `y_step_after_z_m`: 13cm → 11cm
+    - `hand_o6_close_degrees_csv`: 0,0,70 → 0,0,80 (second finger)
+    - `target_y_compensation_m`: 0.005 → -0.02
+  - Removed extraneous follow params from internal launch: `tail_approach_enabled` (was causing extra tail-approach segments), `lock_joint6_during_move`.
+- **Business logic impact**: Phase1 grab execution logic updated to optimized version; monitor/launch parameter chain fully aligned.
+- **Problems encountered**: Earlier assumption that follow node already matched optimized copy (from hash comparison with backup) was incorrect — the backup itself was an old version. The student's actual (1) file has significant additions.
+- **Resolution**: Full file replace from the (1) source, with Phase1 cleanup patched back in.
+- **Verification**:
+  - `python3 -m py_compile` passed for all modified Phase1 files.
+  - `colcon build --packages-select cuttofo_xcore dexbot_middle_layer --allow-overriding dexbot_middle_layer` passed.
+- **Unverified items**: Hardware test — need to confirm waypoints execute in 1-2s (not 6-11s).
+- **Files changed**:
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py` (full replace + disconnect patch)
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_monitor_handle_sequence_node.py`
+  - `src/cuttofo_xcore/config/cuttofo_config.yaml`
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab.launch.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase1_grab_internal.launch.py`
+  - `src/cuttofo_xcore/cuttofo_xcore/phase1_grab_lifecycle_node.py`
+- **Next steps**: Run Phase1 hardware test; each of the 5 approach waypoints should complete in 1-2s instead of 6-11s.

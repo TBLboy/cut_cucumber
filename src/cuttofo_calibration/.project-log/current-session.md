@@ -2,30 +2,50 @@
 
 ## Last Updated
 
-- 2026-05-12
+- 2026-05-21 19:10 CST
 
 ## Current Objective
 
-- GUI 性能优化 + 日志持久化
+- ChArUco 标定流水线已实现并验证通过，下一步等待用户把板子装到手背后，执行内参标定和手眼采样。
 
 ## Completed This Session
 
-- **关节角度后台线程化**: SDK `get_joints()` 从主线程移到后台线程（10Hz），主线程只读缓存，GUI 不再冻结
-- **工作线程事件驱动**: 移除固定 `time.sleep(0.03)`，有帧立即处理
-- **日志持久化**: 启动时在 `log/` 目录创建带时间戳的文件，终端输出同步写入文件
-- **Bug 修复**: `_joints_worker` 缺少 `import time` 导致线程崩溃
+- 完成并验证 ChArUco 标定流水线代码：
+  - `charuco_detector.py`
+  - `camera_intrinsics_calibrator.py`
+  - `charuco_capture_node.py`
+  - `charuco_handeye_solver.py`
+- 更新 `setup.py` 使新工具可通过 ROS2 console entry points 启动。
+- 验证 OpenCV 4.5.4 兼容性和 ChArUco board 检测成功。
+- 生成并验证了 4×4 @ 14mm 的手背板，作为当前可执行方案。
 
 ## Problems And Resolutions
 
-- `_joints_worker` 缺少 `import time` → 添加即可
-- 关节角度一旦断开应清缓存 → `else: self._cached_joints = None`
+- 需要用户把打印好的板子固定到手背后才能开始实机采集。
+- 4×4 小板对距离比较敏感，手背到相机建议保持在 20-30cm。
 
 ## Files Changed
 
-- `view/control_panel.py` — 关节后台线程；`import time`
-- `view/camera_panel.py` — 移除固定 sleep
-- `view/calibration_gui.py` — FileHandler 日志持久化
+- `cuttofo_calibration/business/charuco_detector.py`
+- `cuttofo_calibration/scripts/camera_intrinsics_calibrator.py`
+- `cuttofo_calibration/scripts/charuco_capture_node.py`
+- `cuttofo_calibration/scripts/charuco_handeye_solver.py`
+- `cuttofo_calibration/scripts/__init__.py`
+- `config/board.yaml`
+- `setup.py`
+- `.project-log/current-session.md`
 - `.project-log/progress.md`
+
+## Current State
+
+- 代码已就绪，可进入实机采集阶段。
+
+## Next Steps
+
+1. 用户把板子固定到手背并尽量保证平整。
+2. 运行 `camera_intrinsics_calibrator` 做 RGB 内参标定。
+3. 运行 `charuco_handeye_capture` 采集 20-30 个样本。
+4. 运行 `charuco_handeye_solver` 输出 `validation_report.yaml` 和最终外参。
 
 ## Current State
 

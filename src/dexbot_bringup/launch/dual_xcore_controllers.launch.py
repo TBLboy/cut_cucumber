@@ -90,6 +90,7 @@ def _controller_remappings():
         ('/robot/rt_cartesian_stream/target_pose', 'robot/rt_cartesian_stream/target_pose'),
         ('/robot/get_state', 'robot/get_state'),
         ('/robot/move_joints', 'robot/move_joints'),
+        ('/robot/move_joint_sequence', 'robot/move_joint_sequence'),
         ('/robot/move_cartesian', 'robot/move_cartesian'),
         ('/robot/enable_arm', 'robot/enable_arm'),
         ('/robot/emergency_stop', 'robot/emergency_stop'),

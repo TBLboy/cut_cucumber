@@ -10,7 +10,7 @@ from rclpy.node import Node
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as R
 
-from dexbot_interfaces_low.srv import EnableArm, GetRobotState, MoveJoints, MoveRtCartesianPath
+from dexbot_interfaces_low.srv import EnableArm, GetRobotState, MoveJointSequence, MoveJoints, MoveRtCartesianPath
 from cuttofo_xcore.offline_urdf_kinematics import OfflineURDFKinematics
 from cuttofo_xcore.config_loader import get_arm_config, get_urdf_path
 
@@ -39,6 +39,9 @@ class XcoreArmAdapter:
         self._move_joints_cli = node.create_client(
             MoveJoints, f"{base_ns}/robot/move_joints"
         )
+        self._move_joint_sequence_cli = node.create_client(
+            MoveJointSequence, f"{base_ns}/robot/move_joint_sequence"
+        )
         self._move_rt_cartesian_path_cli = node.create_client(
             MoveRtCartesianPath, f"{base_ns}/robot/move_rt_cartesian_path"
         )
@@ -48,17 +51,31 @@ class XcoreArmAdapter:
 
         self._kin: Optional[OfflineURDFKinematics] = None
         self._connected = False
+        self._move_joint_sequence_available = False
 
     def connect(self, timeout: float = 10.0) -> bool:
         if self._connected:
             return True
         state_ok = self._get_state_cli.wait_for_service(timeout_sec=timeout)
         joints_ok = self._move_joints_cli.wait_for_service(timeout_sec=timeout)
+        seq_ok = self._move_joint_sequence_cli.wait_for_service(timeout_sec=timeout)
         rt_ok = self._move_rt_cartesian_path_cli.wait_for_service(timeout_sec=timeout)
         enable_ok = self._enable_arm_cli.wait_for_service(timeout_sec=timeout)
+        self._move_joint_sequence_available = bool(seq_ok)
         if not state_ok or not joints_ok or not rt_ok or not enable_ok:
-            logger.error("xCore services not available")
+            self._node.get_logger().error(
+                "xCore core services not available: get_state=%s move_joints=%s move_joint_sequence=%s move_rt_cartesian_path=%s enable_arm=%s",
+                state_ok,
+                joints_ok,
+                seq_ok,
+                rt_ok,
+                enable_ok,
+            )
             return False
+        if not seq_ok:
+            self._node.get_logger().warning(
+                "Optional xCore service /robot/move_joint_sequence not available; staged prepare will fall back to single-step move_to_joints"
+            )
         self._kin = OfflineURDFKinematics(
             urdf_path=self._urdf_path,
             active_joint_names=self._joint_names,
@@ -66,42 +83,53 @@ class XcoreArmAdapter:
             tip_link=self._tip_link,
         )
         self._connected = True
-        logger.info("Connected to xCore services at %s", self._node.get_name())
+        self._node.get_logger().info("Connected to xCore services at %s" % self._node.get_name())
         return True
 
     def disconnect(self):
         self._connected = False
+        self._move_joint_sequence_available = False
         logger.info("Disconnected from xCore services")
 
     @property
     def connected(self) -> bool:
         return self._connected
 
+    @property
+    def move_joint_sequence_available(self) -> bool:
+        return self._move_joint_sequence_available
+
     def enable_arm(self, enable: bool = True) -> bool:
         if not self._connected:
-            logger.error("Not connected to xCore services")
+            self._node.get_logger().error("Not connected to xCore services")
             return False
         try:
             req = EnableArm.Request()
             req.enable = enable
             future = self._enable_arm_cli.call_async(req)
             rclpy.spin_until_future_complete(self._node, future, timeout_sec=5.0)
+            if not future.done():
+                self._node.get_logger().error("EnableArm timed out after 5.0s")
+                return False
             resp = future.result()
             if resp is None or not resp.success:
-                logger.error("EnableArm failed: %s", resp.message if resp else "no response")
+                self._node.get_logger().error(f"EnableArm failed: {resp.message if resp else 'no response'}")
                 return False
             return True
         except Exception:
-            logger.exception("Exception during enable_arm")
+            self._node.get_logger().exception("Exception during enable_arm")
             return False
 
     def _call_get_state(self) -> Optional[GetRobotState.Response]:
         req = GetRobotState.Request()
         future = self._get_state_cli.call_async(req)
         rclpy.spin_until_future_complete(self._node, future, timeout_sec=2.0)
+        if not future.done():
+            self._node.get_logger().error("GetRobotState timed out after 2.0s")
+            return None
         resp = future.result()
         if resp is None or not resp.success:
-            logger.error("GetRobotState failed")
+            self._node.get_logger().error("GetRobotState failed")
             return None
         return resp
 
@@ -143,7 +171,9 @@ class XcoreArmAdapter:
             return None
         joints = list(resp.joint_positions)
         if len(joints) != 7:
-            logger.error("GetRobotState returned %d joints, expected 7", len(joints))
+            self._node.get_logger().error(
+                f"GetRobotState returned {len(joints)} joints, expected 7"
+            )
             return None
         return np.array(joints)
 
@@ -278,9 +308,46 @@ class XcoreArmAdapter:
             # Non-blocking: return True immediately (fire-and-forget)
             return True
         rclpy.spin_until_future_complete(self._node, future, timeout_sec=60.0)
+        if not future.done():
+            self._node.get_logger().error("MoveJoints timed out after 60.0s")
+            return False
         resp = future.result()
         if resp is None or not resp.success:
-            logger.error("MoveJoints failed: %s", resp.message if resp else "no response")
+            self._node.get_logger().error(
+                f"MoveJoints failed: {resp.message if resp else 'no response'}"
+            )
+            return False
+        return True
+
+    def move_joint_sequence(
+        self,
+        target_joints_sequence: list,
+        speed: float = 0.3,
+        zone_mm: int = 0,
+        label: str = "prepare_pose",
+    ) -> bool:
+        if not self._move_joint_sequence_available:
+            logger.warning("MoveJointSequence service unavailable")
+            return False
+        req = MoveJointSequence.Request()
+        flat = []
+        for joints in target_joints_sequence:
+            flat.extend(list(map(float, joints)))
+        req.target_joints_flat = flat
+        req.speed = float(speed)
+        req.zone_mm = int(zone_mm)
+        req.label = label
+
+        future = self._move_joint_sequence_cli.call_async(req)
+        rclpy.spin_until_future_complete(self._node, future, timeout_sec=60.0)
+        if not future.done():
+            self._node.get_logger().error("MoveJointSequence timed out after 60.0s")
+            return False
+        resp = future.result()
+        if resp is None or not resp.success:
+            self._node.get_logger().error(
+                f"MoveJointSequence failed: {resp.message if resp else 'no response'}"
+            )
             return False
         return True
 
@@ -312,12 +379,17 @@ class XcoreArmAdapter:
 
         future = self._move_rt_cartesian_path_cli.call_async(req)
         rclpy.spin_until_future_complete(self._node, future, timeout_sec=timeout_s)
+        if not future.done():
+            self._node.get_logger().error(
+                f"MoveRtCartesianPath timed out after {timeout_s:.1f}s"
+            )
+            return None
         resp = future.result()
         if resp is None:
-            logger.error("MoveRtCartesianPath timed out")
+            self._node.get_logger().error("MoveRtCartesianPath returned no response")
             return None
         if not resp.success:
-            logger.error("MoveRtCartesianPath failed: %s", resp.message)
+            self._node.get_logger().error(f"MoveRtCartesianPath failed: {resp.message}")
         return resp
 
     def verify_arrival(

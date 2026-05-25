@@ -46,6 +46,7 @@ class KnifeCutActionServer(Node):
         self.declare_parameter("phase7_name", "phase7_third_cut")
         self.declare_parameter("service_timeout_s", 120.0)
         self.declare_parameter("phase4_wait_for_enter", True)
+        self.declare_parameter("rt_settle_delay_s", 1.0)
 
         self._arm: XcoreArmAdapter | None = None
         self._phase4_enter_event = Event()
@@ -98,13 +99,16 @@ class KnifeCutActionServer(Node):
         dx = -float(cycles - 1) * float(source_cfg.get("step_x", 0.0))
         dy = -float(cycles - 1) * float(source_cfg.get("step_y", 0.0))
         dz = -float(cycles - 1) * float(source_cfg.get("step_z", 0.0))
+        return_extra_offset_m = float(phase_cfg.get("return_extra_offset_m", 0.0))
+        dz += return_extra_offset_m
 
         target = list(anchor_mat)
         target[3] += dx
         target[7] += dy
         target[11] += dz
         self.get_logger().info(
-            f"{phase_label} return-to-prepare: source={source_phase} cycles={cycles} offset=({dx:.4f}, {dy:.4f}, {dz:.4f})m"
+            f"{phase_label} return-to-prepare: source={source_phase} cycles={cycles} "
+            f"offset=({dx:.4f}, {dy:.4f}, {dz:.4f})m extra_z_plus={return_extra_offset_m:.4f}m"
         )
         return [matrix16_to_pose(target)]
 
@@ -121,6 +125,23 @@ class KnifeCutActionServer(Node):
         if "wait_for_enter" in phase_cfg:
             return bool(phase_cfg.get("wait_for_enter"))
         return bool(self.get_parameter("phase4_wait_for_enter").value)
+
+    def _settle_before_rt(self, phase_name: str):
+        settle_delay_s = float(self.get_parameter("rt_settle_delay_s").value)
+        if settle_delay_s <= 0.0:
+            return
+        if phase_name == "PHASE_3_FIRST_CUT":
+            phase_label = "Phase3"
+        elif phase_name == "PHASE_5_SECOND_CUT":
+            phase_label = "Phase5"
+        elif phase_name == "PHASE_7_THIRD_CUT":
+            phase_label = "Phase7"
+        else:
+            phase_label = self._phase_label(phase_name)
+        self.get_logger().info(
+            f"{phase_label} settling before RT path: delay={settle_delay_s:.2f}s"
+        )
+        time.sleep(settle_delay_s)
 
     @staticmethod
     def _phase_label(phase_name: str) -> str:
@@ -536,6 +557,8 @@ class KnifeCutActionServer(Node):
             result.message = f"Unsupported phase: {phase_name}"
             goal_handle.abort()
             return result
+
+        self._settle_before_rt(phase_name)
 
         if not arm.enable_arm(True):
             result.success = False

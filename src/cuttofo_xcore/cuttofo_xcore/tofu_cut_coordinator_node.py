@@ -92,7 +92,7 @@ class TofuCutCoordinatorNode(Node):
         try:
             goal_handle = future.result()
         except Exception as e:
-            self.get_logger().error("Goal send failed: %s", e)
+            self.get_logger().error(f"Goal send failed: {e}")
             self._state = ERROR
             return
         if goal_handle is None or not goal_handle.accepted:
@@ -114,7 +114,7 @@ class TofuCutCoordinatorNode(Node):
         try:
             result = future.result().result
         except Exception as e:
-            self.get_logger().error("Action result failed: %s", e)
+            self.get_logger().error(f"Action result failed: {e}")
             self._state = ERROR
             return
         if result.success:
@@ -125,7 +125,7 @@ class TofuCutCoordinatorNode(Node):
             self._pub_cutting_start.publish(Bool(data=True))
             self._state = CUTTING
         else:
-            self.get_logger().error("Prepare failed: %s", result.message)
+            self.get_logger().error(f"Prepare failed: {result.message}")
             self._state = ERROR
 
     def run_phase2(self):

@@ -42,6 +42,27 @@ from scipy.spatial.transform import Rotation as R
 from dexbot_interfaces_mid.msg import ObjectStateArray
 
 
+def _extract_T_base_cam(calib_data):
+    """Extract T_base_cam from supported hand-eye YAML formats."""
+    tbc = calib_data.get('T_base_cam')
+    if isinstance(tbc, dict) and 'matrix' in tbc:
+        return np.asarray(tbc['matrix'], dtype=float).reshape(4, 4)
+    if isinstance(tbc, list):
+        return np.asarray(tbc, dtype=float).reshape(4, 4)
+
+    cr = calib_data.get('calibration_result')
+    if isinstance(cr, dict):
+        if isinstance(cr.get('T_base_cam'), list):
+            return np.asarray(cr['T_base_cam'], dtype=float).reshape(4, 4)
+        if 'rotation_matrix' in cr and 'translation_vector' in cr:
+            T = np.eye(4, dtype=float)
+            T[:3, :3] = np.asarray(cr['rotation_matrix'], dtype=float)
+            T[:3, 3] = np.asarray(cr['translation_vector'], dtype=float).reshape(3)
+            return T
+
+    raise KeyError('YAML 中未找到可识别的 T_base_cam 标定数据')
+
+
 class CameraViewerNode(Node):
     """实时相机画面显示节点"""
 
@@ -141,8 +162,8 @@ class CameraViewerNode(Node):
         try:
             with open(filepath, 'r') as f:
                 calib_data = yaml.safe_load(f)
-            
-            T_base_cam = np.array(calib_data['calibration_result']['T_base_cam'])
+
+            T_base_cam = _extract_T_base_cam(calib_data or {})
             T_cam_base = np.linalg.inv(T_base_cam)
             return T_cam_base
         except Exception as e:

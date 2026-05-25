@@ -55,6 +55,7 @@ from .lbot_catch.config import ToolOffsetConfig
 from dexbot_interfaces_low.srv import (
     MoveCartesian,
     MoveJoints,
+    MoveJointSequence,
     GripperAction,
     GetRobotState,
     EnableArm,
@@ -273,6 +274,13 @@ class RobotControllerNode(Node):
             MoveJoints,
             "/robot/move_joints",
             self.move_joints_callback,
+            callback_group=self._cb_group,
+        )
+
+        self.move_joint_sequence_srv = self.create_service(
+            MoveJointSequence,
+            "/robot/move_joint_sequence",
+            self.move_joint_sequence_callback,
             callback_group=self._cb_group,
         )
 
@@ -1606,6 +1614,75 @@ class RobotControllerNode(Node):
         finally:
             if motion_entered:
                 self._leave_motion_service("move_joints")
+
+        return response
+
+    def move_joint_sequence_callback(self, request, response):
+        """Execute a queued joint-space sequence."""
+        motion_entered = False
+        try:
+            if self._is_rt_cartesian_stream_active():
+                response.success = False
+                response.message = "RT cartesian stream active; stop it before move_joint_sequence"
+                return response
+            motion_entered, active_motion = self._enter_motion_service("move_joint_sequence")
+            if not motion_entered:
+                response.success = False
+                response.message = f"motion service already active: {active_motion}"
+                return response
+
+            flat = list(request.target_joints_flat)
+            if len(flat) == 0 or len(flat) % 7 != 0:
+                response.success = False
+                response.message = "target_joints_flat must contain 7*N values"
+                return response
+            # Request uses radians, matching MoveJoints.srv. RobotController expects degrees.
+            target_joint_sequence_deg = [
+                np.degrees(flat[i:i + 7]) for i in range(0, len(flat), 7)
+            ]
+
+            spd_raw = request.speed if request.speed > 0 else 0.4
+            spd = max(0.05, min(float(spd_raw), 1.0))
+            accel = max(0.05, min(spd, 0.4))
+            zone_mm = max(0, int(request.zone_mm))
+
+            self.get_logger().info(
+                f"Moving joint sequence: points={len(target_joint_sequence_deg)} speed={spd:.3f} zone_mm={zone_mm} "
+                f"final_deg={np.round(target_joint_sequence_deg[-1], 1).tolist()}"
+            )
+
+            success = self.controller.move_joint_sequence(
+                target_joint_sequence_deg=target_joint_sequence_deg,
+                label=request.label if request.label else None,
+                vel_scale=spd,
+                accel_scale=accel,
+                zone_mm=zone_mm,
+            )
+
+            response.success = success
+            if success:
+                response.message = "Motion completed"
+            else:
+                backend_err = ""
+                try:
+                    if (
+                        self.controller is not None
+                        and self.controller.robot is not None
+                        and hasattr(self.controller.robot, "get_last_error")
+                    ):
+                        backend_err = str(self.controller.robot.get_last_error() or "").strip()
+                except Exception:
+                    backend_err = ""
+                response.message = (
+                    f"Motion failed: {backend_err}" if backend_err else "Motion failed"
+                )
+        except Exception as e:
+            self.get_logger().error(f"Joint sequence motion failed: {e}")
+            response.success = False
+            response.message = f"Error: {str(e)}"
+        finally:
+            if motion_entered:
+                self._leave_motion_service("move_joint_sequence")
 
         return response
 

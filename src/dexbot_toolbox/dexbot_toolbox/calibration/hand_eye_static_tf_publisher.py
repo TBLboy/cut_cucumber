@@ -22,13 +22,23 @@ from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster
 
 
 def _T_from_yaml(data: dict) -> np.ndarray:
-    if "calibration_result" in data and "T_base_cam" in data["calibration_result"]:
-        m = data["calibration_result"]["T_base_cam"]
-    elif "T_base_cam" in data:
-        m = data["T_base_cam"]["matrix"] if isinstance(data["T_base_cam"], dict) else data["T_base_cam"]
-    else:
-        raise KeyError("YAML 中未找到 calibration_result.T_base_cam 或 T_base_cam")
-    return np.asarray(m, dtype=float).reshape(4, 4)
+    tbc = data.get("T_base_cam")
+    if isinstance(tbc, dict) and "matrix" in tbc:
+        return np.asarray(tbc["matrix"], dtype=float).reshape(4, 4)
+    if isinstance(tbc, list):
+        return np.asarray(tbc, dtype=float).reshape(4, 4)
+
+    cr = data.get("calibration_result")
+    if isinstance(cr, dict):
+        if isinstance(cr.get("T_base_cam"), list):
+            return np.asarray(cr["T_base_cam"], dtype=float).reshape(4, 4)
+        if "rotation_matrix" in cr and "translation_vector" in cr:
+            T = np.eye(4, dtype=float)
+            T[:3, :3] = np.asarray(cr["rotation_matrix"], dtype=float)
+            T[:3, 3] = np.asarray(cr["translation_vector"], dtype=float).reshape(3)
+            return T
+
+    raise KeyError("YAML 中未找到可识别的 T_base_cam 标定数据")
 
 
 def _transform_msg_to_mat(msg) -> np.ndarray:

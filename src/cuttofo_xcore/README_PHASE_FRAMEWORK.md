@@ -9,9 +9,10 @@
 ### 第一步，启动底层控制器
 
 ```bash
-source install/setup.bash
+source /home/tbl/Project/dexbot_ros2_ws/install/setup.bash
 ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
-  arm_r_robot_ip:=192.168.2.161 arm_l_robot_ip:=192.168.2.160 \
+  arm_r_robot_ip:=192.168.2.161 \
+  arm_l_robot_ip:=192.168.2.160 \
   enable_internal_hand:=false
 ```
 

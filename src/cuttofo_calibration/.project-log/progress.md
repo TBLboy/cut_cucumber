@@ -1,5 +1,94 @@
 # Progress Log
 
+## 2026-05-21 19:10 CST (ChArUco calibration pipeline implemented and verified)
+
+- Objective: Complete the code path for the ChArUco-based hand-eye calibration upgrade and verify it builds.
+- Work completed:
+  - Added `business/charuco_detector.py` for OpenCV 4.5.4-compatible ChArUco detection and pose estimation.
+  - Added `scripts/camera_intrinsics_calibrator.py` for interactive RGB intrinsic calibration using ChArUco.
+  - Added `scripts/charuco_capture_node.py` for interactive sample capture with robot TCP pose + multi-frame ChArUco observations.
+  - Added `scripts/charuco_handeye_solver.py` for offline SE(3) baseline and pixel-level bundle adjustment.
+  - Updated `setup.py` to install the new config file and expose three new ROS2 console entry points.
+  - Added `cuttofo_calibration/scripts/__init__.py` so the new tools are importable.
+  - Updated `config/board.yaml` to the compact hand-back ChArUco board configuration.
+  - Verified detection on generated board image: 9 corners detected and pose estimation succeeded.
+  - Verified package build and installed entry points.
+- Business logic impact:
+  - New parallel calibration pipeline added without removing the existing single-ArUco GUI baseline.
+  - Existing GUI remains intact; new flow is available via dedicated console tools.
+- Verification:
+  - `python3 -m py_compile` passed for all new and modified Python files.
+  - `colcon build --packages-select cuttofo_calibration` passed.
+  - `ros2 pkg executables cuttofo_calibration` shows:
+    - `calibration_gui`
+    - `camera_intrinsics_calibrator`
+    - `charuco_handeye_capture`
+    - `charuco_handeye_solver`
+  - Smoke test of `cuttofo_calibration.business.charuco_detector` passed on generated board image.
+- Files changed:
+  - `cuttofo_calibration/business/charuco_detector.py` (new)
+  - `cuttofo_calibration/scripts/camera_intrinsics_calibrator.py` (new)
+  - `cuttofo_calibration/scripts/charuco_capture_node.py` (new)
+  - `cuttofo_calibration/scripts/charuco_handeye_solver.py` (new)
+  - `cuttofo_calibration/scripts/__init__.py` (new)
+  - `config/board.yaml`
+  - `setup.py`
+  - `.project-log/progress.md`
+- Next steps:
+  1. User mounts the printed board on the hand back and runs the intrinsics calibrator.
+  2. Capture 20-30 hand-eye samples with the capture node.
+  3. Run the offline solver on the generated run directory.
+
+## 2026-05-21 18:40 CST (ChArUco precision branch & code skeleton created)
+
+- Objective: Create the foundation modules for the ChArUco-based hand-eye calibration upgrade.
+- Work completed:
+  - Created branch document `.project-log/business-logic/branches/charuco-handeye-precision.md` with full execution chain.
+  - Created `config/board.yaml` — ChArUco board template with nominal + measured fields.
+  - Created `business/board_config.py` — BoardConfig dataclass with YAML load/save, effective/measured length logic, OpenCV CharucoBoard builder.
+  - Created `business/run_manager.py` — RunManager with timestamped run directories, per-frame detection save, robot pose save, solution snapshots, board/intrinsics snapshots.
+  - Created `business/observation_models.py` — FrameObservation, SampleEnvelope, AggregatedObservation data classes + observations.json load/save.
+- Business logic impact: New data path parallel to existing single-ArUco pipeline; old pipeline preserved as baseline.
+- Verification:
+  - Syntax: `python3 -m py_compile` passed for all 3 new modules.
+- Files changed:
+  - `.project-log/business-logic/branches/charuco-handeye-precision.md` (new)
+  - `config/board.yaml` (new)
+  - `cuttofo_calibration/business/board_config.py` (new)
+  - `cuttofo_calibration/business/run_manager.py` (new)
+  - `cuttofo_calibration/business/observation_models.py` (new)
+  - `.project-log/progress.md`
+- Next steps:
+  1. User prints ChArUco board and measures it.
+  2. Implement `camera_intrinsics_calibrator` entry point (Phase 2).
+  3. Implement ChArUco observer / frame capture (Phase 3).
+
+## 2026-05-21 18:10 CST (Hand-Eye Precision Optimization Plan Established)
+
+- Objective: Move hand-eye calibration from single ArUco baseline toward ChArUco-based high-precision calibration.
+- Work completed:
+  - Reviewed current calibration engine and sample manager.
+  - Confirmed the current solver already uses Shah/Li initialization + MAD 3.5σ outlier rejection + Huber LM refinement.
+  - Confirmed current data model still stores one averaged ArUco pose per sample, which is insufficient for pixel-level bundle adjustment.
+  - Established the next-stage plan: run directory, board configuration, raw observation retention, SE(3) baseline, pixel-level BA, and leave-one-out validation.
+- Business logic impact:
+  - No code behavior changed yet.
+  - The calibration workflow will be extended from single-pose samples to frame-level observation records.
+- Problems encountered:
+  - Current package has no run-scoped artifact structure for calibration experiments.
+- Resolution:
+  - Plan to add a timestamped `calibration_runs/` structure and preserve all raw observations for later optimization.
+- Verification:
+  - Code review only; no runtime verification run yet.
+- Files changed:
+  - `.project-log/current-session.md`
+  - `.project-log/progress.md`
+- Next steps:
+  1. Add a run-scoped calibration output directory.
+  2. Add board configuration and observation data structures.
+  3. Prepare ChArUco capture/recording path.
+  4. Then implement the SE(3) baseline and BA pipeline.
+
 ## 2026-05-09 — 包创建 + 完整代码实现
 
 - Objective: 创建 cuttofo_calibration 包，实现手眼标定 GUI 工具

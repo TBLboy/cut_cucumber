@@ -115,7 +115,7 @@ _CUTTOFO_PKG_ROOT = os.path.normpath(
 def _default_calibration_file() -> str:
     """Resolve calibration file path relative to package root."""
     return os.path.join(
-        _CUTTOFO_PKG_ROOT, "config", "calib_right", "calibration_result_right.yaml"
+        _CUTTOFO_PKG_ROOT, "config", "calib_right", "calibration_result.yaml"
     )
 
 
@@ -154,9 +154,9 @@ class XcoreMonitorHandleSequenceNode(Node):
                 "与 xcore_follow_tcp_chain_node_movej 的 arm_type 一致"
             ),
         )
-        self.declare_parameter("y_before_handle_m", 0.15)
+        self.declare_parameter("y_before_handle_m", 0.13)  #原来是15
         self.declare_parameter("z_before_handle_m", 0.05)
-        self.declare_parameter("y_step_after_z_m", 0.13)
+        self.declare_parameter("y_step_after_z_m", 0.11)   #原来是13
         self.declare_parameter("lock_min_samples", 6)
         self.declare_parameter(
             "multi_frame_lock_enabled",
@@ -167,6 +167,7 @@ class XcoreMonitorHandleSequenceNode(Node):
         # 与 follow_min 取 max 作为相邻航点之间的 sleep；需 ≥ xcore_follow_tcp_chain_node* 的
         # min_move_interval_sec（默认 1.5），否则下一步会在跟随里被静默丢弃。
         self.declare_parameter("post_reach_sleep_before_next_target_sec", 1.55)
+        self.declare_parameter("post_grasp_follow_sleep_sec", 0.0)
         self.declare_parameter("follow_segment_done_topic", "/follow/segment_done")
         self.declare_parameter("wait_follow_segment_done_enable", True)
         self.declare_parameter("wait_follow_segment_done_timeout_sec", 180.0)
@@ -176,7 +177,7 @@ class XcoreMonitorHandleSequenceNode(Node):
         self.declare_parameter("capture_status_log_period_sec", 5.0)
         self.declare_parameter("post_sequence_o6_grasp_enable", True)
         self.declare_parameter("hand_o6_degrees_topic", "/follow/hand_o6_deg")
-        self.declare_parameter("hand_o6_close_degrees_csv", "0,0,70,0,0,0")
+        self.declare_parameter("hand_o6_close_degrees_csv", "0,0,80,0,0,0")
         self.declare_parameter(
             "post_grasp_tcp_plus_y_m",
             0.35,
@@ -299,6 +300,9 @@ class XcoreMonitorHandleSequenceNode(Node):
             float(self.get_parameter("post_reach_sleep_before_next_target_sec").value),
         )
         self._sequential_target_gap = max(self._follow_min_int, self._post_reach_next_gap)
+        self._post_grasp_follow_sleep = max(
+            0.0, float(self.get_parameter("post_grasp_follow_sleep_sec").value)
+        )
         self._segment_done_topic = str(
             self.get_parameter("follow_segment_done_topic").value
         ).strip()
@@ -639,7 +643,8 @@ class XcoreMonitorHandleSequenceNode(Node):
             f"(hand_topic={self._hand_o6_degrees_topic}, "
             f"post_grasp={self._post_grasp_tcp_plus_y_m}m "
             f"沿{self._post_grasp_tcp_y_axis_label()})；"
-            f"follow_min_int={self._follow_min_int}s, post_reach_gap={self._post_reach_next_gap}s；"
+            f"follow_min_int={self._follow_min_int}s, post_reach_gap={self._post_reach_next_gap}s, "
+            f"post_grasp_follow_sleep={self._post_grasp_follow_sleep:.3f}s；"
             f"multi_frame_lock={self._multi_frame_lock} "
             f"(lock_min_n={self._lock_min_n}"
             + (f", lock_cfg={lock_cfg})" if self._multi_frame_lock else ")")
@@ -681,15 +686,28 @@ class XcoreMonitorHandleSequenceNode(Node):
         if not isinstance(data, dict):
             raise RuntimeError("标定 YAML 格式错误")
         tbc = data.get("T_base_cam")
-        if tbc is None:
-            raise RuntimeError("标定 YAML 缺少 T_base_cam 字段")
-        # Support both formats:
-        #   Format A (classmate): T_base_cam: {matrix: [[...], ...]}
-        #   Format B (user):      T_base_cam: [[...], ...]
+        t = None
+        # Support multiple formats:
+        #   Format A: T_base_cam: {matrix: [[...], ...]}
+        #   Format B: T_base_cam: [[...], ...]
+        #   Format C: calibration_result.rotation_matrix + translation_vector
         if isinstance(tbc, dict) and "matrix" in tbc:
             t = np.array(tbc["matrix"], dtype=float)
-        else:
+        elif tbc is not None:
             t = np.array(tbc, dtype=float)
+        elif isinstance(data.get("calibration_result"), dict):
+            cr = data["calibration_result"]
+            if isinstance(cr.get("T_base_cam"), list):
+                t = np.array(cr["T_base_cam"], dtype=float)
+            elif "rotation_matrix" in cr and "translation_vector" in cr:
+                R = np.array(cr["rotation_matrix"], dtype=float)
+                tv = np.array(cr["translation_vector"], dtype=float).reshape(3)
+                if R.shape == (3, 3):
+                    t = np.eye(4, dtype=float)
+                    t[:3, :3] = R
+                    t[:3, 3] = tv
+        if t is None:
+            raise RuntimeError("标定 YAML 缺少可识别的 T_base_cam 字段")
         if t.shape != (4, 4):
             raise RuntimeError(f"T_base_cam 维度错误: {t.shape}")
         self.get_logger().info(f"已加载标定: {filepath}")
@@ -1383,6 +1401,16 @@ class XcoreMonitorHandleSequenceNode(Node):
         sign = -1.0 if self._arm_type == "right" else 1.0
         return sign * self._post_grasp_tcp_plus_y_m
 
+    def _sleep_after_follow_segment_ok(self, label: str) -> None:
+        """``post_grasp`` 段用 ``post_grasp_follow_sleep_sec``（默认 0），其它用航点间间隔。"""
+        gap = (
+            self._post_grasp_follow_sleep
+            if "post_grasp" in str(label).lower()
+            else self._sequential_target_gap
+        )
+        if gap > 0.0:
+            time.sleep(gap)
+
     @staticmethod
     def _tcp_y_delta_world(q_xyzw: np.ndarray, signed_y_distance_m: float) -> np.ndarray:
         """TCP 坐标系 Y 轴方向（含符号）在 ``Body_Base_link`` 中的位移（米）。"""
@@ -1411,8 +1439,7 @@ class XcoreMonitorHandleSequenceNode(Node):
             self._hand_o6_pub.publish(m)
             ok, tag = self._wait_follow_segment_done(prev_seq)
             if ok:
-                if self._sequential_target_gap > 0.0:
-                    time.sleep(self._sequential_target_gap)
+                self._sleep_after_follow_segment_ok(label)
                 return True
             if tag == "SKIP_interval":
                 self.get_logger().warn(f"{label}: SKIP_interval，{self._follow_min_int:.2f}s 后重试")
@@ -1491,8 +1518,7 @@ class XcoreMonitorHandleSequenceNode(Node):
             self._follow_move_abs_joints_pub.publish(m)
             ok, tag = self._wait_follow_segment_done(prev_seq)
             if ok:
-                if self._sequential_target_gap > 0.0:
-                    time.sleep(self._sequential_target_gap)
+                self._sleep_after_follow_segment_ok(label)
                 return True
             if tag == "SKIP_interval":
                 self.get_logger().warn(
@@ -1532,8 +1558,7 @@ class XcoreMonitorHandleSequenceNode(Node):
             )
             ok, tag = self._wait_follow_segment_done(prev_seq)
             if ok:
-                if self._sequential_target_gap > 0.0:
-                    time.sleep(self._sequential_target_gap)
+                self._sleep_after_follow_segment_ok(label)
                 return True
             if tag == "SKIP_interval":
                 self.get_logger().warn(f"{label}: SKIP_interval，{self._follow_min_int:.2f}s 后重试")

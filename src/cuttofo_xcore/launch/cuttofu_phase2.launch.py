@@ -40,6 +40,36 @@ def _load_cuttofo_config():
     return {}
 
 
+def _extract_T_base_cam(data):
+    """Extract T_base_cam from supported calibration YAML formats."""
+    if not isinstance(data, dict):
+        return None
+
+    tbc = data.get("T_base_cam")
+    if isinstance(tbc, dict) and "matrix" in tbc:
+        T = np.array(tbc["matrix"], dtype=float)
+        return T if T.shape == (4, 4) else None
+    if isinstance(tbc, list):
+        T = np.array(tbc, dtype=float)
+        return T if T.shape == (4, 4) else None
+
+    cr = data.get("calibration_result")
+    if isinstance(cr, dict):
+        if isinstance(cr.get("T_base_cam"), list):
+            T = np.array(cr["T_base_cam"], dtype=float)
+            return T if T.shape == (4, 4) else None
+        if "rotation_matrix" in cr and "translation_vector" in cr:
+            R = np.array(cr["rotation_matrix"], dtype=float)
+            t = np.array(cr["translation_vector"], dtype=float).reshape(3)
+            if R.shape == (3, 3):
+                T = np.eye(4, dtype=float)
+                T[:3, :3] = R
+                T[:3, 3] = t
+                return T
+
+    return None
+
+
 def _set_fixed_joint_origin(root, joint_name, xyz, rpy):
     for joint in root.findall('joint'):
         if joint.get('name') != joint_name:
@@ -61,10 +91,8 @@ def _compute_camera_link_tf(calib_file):
     try:
         with open(calib_file, "r") as f:
             data = yaml.safe_load(f)
-        if "T_base_cam" not in data:
-            return None
-        T_base_cam = np.array(data["T_base_cam"], dtype=float)
-        if T_base_cam.shape != (4, 4):
+        T_base_cam = _extract_T_base_cam(data)
+        if T_base_cam is None:
             return None
         T_optical_to_link = np.array([
             [0, -1, 0, 0],
@@ -175,7 +203,7 @@ def _viz_setup(context, *args, **kwargs):
         else:
             calib_file = vision_cfg.get(
                 "calibration_file_right",
-                "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml",
+                "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml",
             )
     cam_tf = _compute_camera_link_tf(calib_file)
     if cam_tf is None:
@@ -225,7 +253,7 @@ def generate_launch_description():
     else:
         default_calib = vision_cfg.get(
             "calibration_file_right",
-            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml",
+            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml",
         )
 
     perception_config = _find_perception_config()
@@ -344,8 +372,8 @@ def generate_launch_description():
             launch_arguments=[
                 ("enable_color", "true"),
                 ("enable_depth", "true"),
-                ("rgb_camera.color_profile", "1280x720x30"),
-                ("depth_module.depth_profile", "848x480x30"),
+                ("rgb_camera.color_profile", "1920x1080x30"),
+                ("depth_module.depth_profile", "1280x720x30"),
                 ("pointcloud.enable", "true"),
                 ("align_depth.enable", "true"),
             ],

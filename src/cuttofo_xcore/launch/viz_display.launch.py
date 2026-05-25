@@ -59,6 +59,36 @@ def _find_perception_config():
     return ""
 
 
+def _extract_T_base_cam(data):
+    """Extract T_base_cam from supported calibration YAML formats."""
+    if not isinstance(data, dict):
+        return None
+
+    tbc = data.get("T_base_cam")
+    if isinstance(tbc, dict) and "matrix" in tbc:
+        T = np.array(tbc["matrix"], dtype=float)
+        return T if T.shape == (4, 4) else None
+    if isinstance(tbc, list):
+        T = np.array(tbc, dtype=float)
+        return T if T.shape == (4, 4) else None
+
+    cr = data.get("calibration_result")
+    if isinstance(cr, dict):
+        if isinstance(cr.get("T_base_cam"), list):
+            T = np.array(cr["T_base_cam"], dtype=float)
+            return T if T.shape == (4, 4) else None
+        if "rotation_matrix" in cr and "translation_vector" in cr:
+            R = np.array(cr["rotation_matrix"], dtype=float)
+            t = np.array(cr["translation_vector"], dtype=float).reshape(3)
+            if R.shape == (3, 3):
+                T = np.eye(4, dtype=float)
+                T[:3, :3] = R
+                T[:3, 3] = t
+                return T
+
+    return None
+
+
 def _compute_camera_link_tf(calib_file):
     """Load T_base_cam from calibration file, compute world→camera_link TF.
 
@@ -69,10 +99,8 @@ def _compute_camera_link_tf(calib_file):
     try:
         with open(calib_file, "r") as f:
             data = yaml.safe_load(f)
-        if "T_base_cam" not in data:
-            return None
-        T_base_cam = np.array(data["T_base_cam"], dtype=float)
-        if T_base_cam.shape != (4, 4):
+        T_base_cam = _extract_T_base_cam(data)
+        if T_base_cam is None:
             return None
 
         T_optical_to_link = np.array([
@@ -171,7 +199,7 @@ def _setup(context, *args, **kwargs):
     else:
         calib_file = vision_cfg.get(
             "calibration_file_right",
-            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml",
+            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml",
         )
 
     # Compute world→camera_link TF from calibration T_base_cam

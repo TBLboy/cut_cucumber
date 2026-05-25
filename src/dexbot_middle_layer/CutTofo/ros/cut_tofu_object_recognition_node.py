@@ -69,7 +69,7 @@ _CUTTOFO_PKG_ROOT = os.path.normpath(
 def _default_calibration_file() -> str:
     """Resolve calibration file path relative to package root."""
     return os.path.join(
-        _CUTTOFO_PKG_ROOT, "config", "calib_right", "calibration_result_right.yaml"
+        _CUTTOFO_PKG_ROOT, "config", "calib_right", "calibration_result.yaml"
     )
 
 
@@ -471,16 +471,29 @@ class CutTofuObjectRecognitionNode(Node):
         with open(filepath, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
         tbc = data.get("T_base_cam")
-        if tbc is None:
-            self.get_logger().warn(f"标定 YAML 缺少 T_base_cam（{filepath!r}），mask 顶面将无法换算到基座")
-            return np.eye(4, dtype=np.float64)
-        # Support both formats:
-        #   Format A (classmate): T_base_cam: {matrix: [[...], ...]}
-        #   Format B (user):      T_base_cam: [[...], ...]
+        t = None
+        # Support multiple formats:
+        #   Format A: T_base_cam: {matrix: [[...], ...]}
+        #   Format B: T_base_cam: [[...], ...]
+        #   Format C: calibration_result.rotation_matrix + translation_vector
         if isinstance(tbc, dict) and "matrix" in tbc:
             t = np.array(tbc["matrix"], dtype=float)
-        else:
+        elif tbc is not None:
             t = np.array(tbc, dtype=float)
+        elif isinstance(data.get("calibration_result"), dict):
+            cr = data["calibration_result"]
+            if isinstance(cr.get("T_base_cam"), list):
+                t = np.array(cr["T_base_cam"], dtype=float)
+            elif "rotation_matrix" in cr and "translation_vector" in cr:
+                R = np.array(cr["rotation_matrix"], dtype=float)
+                tv = np.array(cr["translation_vector"], dtype=float).reshape(3)
+                if R.shape == (3, 3):
+                    t = np.eye(4, dtype=float)
+                    t[:3, :3] = R
+                    t[:3, 3] = tv
+        if t is None:
+            self.get_logger().warn(f"标定 YAML 缺少可识别的 T_base_cam（{filepath!r}），mask 顶面将无法换算到基座")
+            return np.eye(4, dtype=np.float64)
         if t.shape != (4, 4):
             raise RuntimeError(f"T_base_cam 维度错误: {t.shape}")
         self.get_logger().info(f"mask 顶面：已加载标定 {filepath}")

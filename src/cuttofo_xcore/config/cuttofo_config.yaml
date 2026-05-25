@@ -4,9 +4,9 @@ arms:
     namespace: /arm_r
     hand_eye_calib: config/arm_r_hand_eye_calib.yaml
     tcp_offset:
-    - 0.023
-    - 0.15
-    - 0.292
+    - 0.01089
+    - 0.12506
+    - 0.25620
     urdf:
       path: ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
       base_link: AR5-5_07R-W4C1C1_base
@@ -59,8 +59,8 @@ arms:
 vision:
   class_filter: ridged_tofu
   # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
-  corner_mode: aabb 
-  calibration_file_right: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml
+  corner_mode: aabb
+  calibration_file_right: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml
   calibration_file_left: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml
   valid_timeout: 2.0
   buffer_size: 15
@@ -69,11 +69,11 @@ vision:
   detection_threshold: 0.005
   # AABB percentile parameters for top-corner pose estimation
   y_filter_percentile: 80.0
-  x_percentile_low: 0.1
+  x_percentile_low: 0.01
   x_percentile_high: 99.9
-  z_percentile_low: 0.001
-  z_percentile_high: 99.0
-  top_y_percentile: 90.0
+  z_percentile_low: 0.01
+  z_percentile_high: 99.9
+  top_y_percentile: 99.9
 phase1_grab:
   robot:
     right_ip: 192.168.2.161
@@ -90,15 +90,16 @@ phase1_grab:
     handle_keywords: wooden cleaver handle,handle,cleaver handle
     lock_min_samples: 6
   monitor:
-    hand_o6_close_degrees_csv: 0,70,0,0,0,0
+    hand_o6_close_degrees_csv: 0,0,80,0,0,0
     post_grasp_tcp_plus_y_m: 0.35
+    post_grasp_follow_sleep_sec: 0.0
     post_grasp_joint_home_rad_csv: 0.6771874035628581,1.457569969100333,-1.8302559944183567,1.502017901325063,1.335380130230057,0.3556589584147424,0.7204762615021582
     target_x_compensation_m: -0.03
-    target_y_compensation_m: 0.005
+    target_y_compensation_m: -0.02
     target_z_compensation_m: 0.01
-    y_before_handle_m: 0.15
+    y_before_handle_m: 0.13
     z_before_handle_m: 0.05
-    y_step_after_z_m: 0.13
+    y_step_after_z_m: 0.11
     follow_min_interval_sec: 1.6
     post_reach_sleep_before_next_target_sec: 1.55
     follow_batch_inter_sleep_sec: 0.05
@@ -122,9 +123,9 @@ cutting:
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: -0.012
+    offset_a: -0.02
     # Height offset above tofu top surface for the prepare TCP, in meters.
-    vertical_offset: 0.02
+    vertical_offset: 0.023
     # NRT joint move speed scale for moving to the prepare pose.
     joint_speed: 0.3
     # IK retry count per candidate pose.
@@ -150,9 +151,9 @@ cutting:
     # false: use default knife orientation; true: align knife spine with tofu edge direction.
     edge_align: true
     # Horizontal offset from tofu reference corner toward arm side, in meters.
-    offset_a: 0.001
+    offset_a: 0.0015
     # Height offset above tofu top surface for the prepare TCP, in meters.
-    vertical_offset: 0.0015 # 这个可以给多一点
+    vertical_offset: 0.0035 # 这个可以给多一点
     # NRT joint move speed scale for moving to the prepare pose.
     joint_speed: 0.3
     # IK retry count per candidate pose.
@@ -183,7 +184,7 @@ cutting:
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.065   # 阶段3给0.45，阶段3给0.35
+    cut_move: 0.045   # 阶段3给0.45，阶段3给0.35
     # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
@@ -209,6 +210,8 @@ cutting:
     source_phase: phase3_first_cut
     # Return offset is -(source.cycles - 1) * [source.step_x, source.step_y, source.step_z] in base frame.
     return_offset_mode: inverse_source_step
+    # Extra safety margin added on base Z+ when returning to prepare to avoid blade scraping tofu.
+    return_extra_offset_m: 0.04
     # Return is free-space motion, so RT position is preferred by default.
     prefer_rt_impedance: false
     # If impedance is explicitly enabled and fails, retry with RT position mode.
@@ -246,7 +249,7 @@ cutting:
     # Main cut direction: base_y or flange_z.
     cut_direction: flange_z
     # Cut displacement per cycle, in meters.
-    cut_move: 0.065
+    cut_move: 0.045
     # Per-cycle step along base X after one cut, in meters.
     step_x: 0.0
     # Per-cycle step along base Y after one cut, in meters.
@@ -270,6 +273,8 @@ cutting:
     # Reuse Phase3 step geometry for returning from Phase5 final anchor back to its prepare anchor.
     source_phase: phase3_first_cut
     return_offset_mode: inverse_source_step
+    # Extra safety margin added on base Z+ when returning to prepare to avoid blade scraping tofu.
+    return_extra_offset_m: 0.04
     prefer_rt_impedance: false
     fallback_to_rt_position: true
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
@@ -290,7 +295,7 @@ cutting:
     prefer_rt_impedance: true
     fallback_to_rt_position: true
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-    cycles: 10
+    cycles: 11
     cut_direction: base_y
     cut_move: 0.065                         # cut depth per cycle along base Y- (m)
     step_z: -0.006                         # per-cycle step along base Z (m): +Z=right, -Z=left

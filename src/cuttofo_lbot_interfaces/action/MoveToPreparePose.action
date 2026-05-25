@@ -12,6 +12,10 @@ float64 safety_margin_deg
 float64 joint_speed
 float64 arrival_tolerance_deg
 float64 arrival_timeout_s
+bool staged_motion_enable
+float64 staged_via_progress
+float64 staged_orientation_slerp
+int32 staged_zone_mm
 ---
 bool success
 geometry_msgs/Pose reached_tcp_pose

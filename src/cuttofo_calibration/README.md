@@ -107,3 +107,24 @@ ros2 launch cuttofo_calibration calibration_gui.launch.py arm_side:=left
 ros2 launch cuttofo_xcore cuttofu_phase2.launch.py \
   calibration_file:=$HOME/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result_right.yaml
 ```
+
+
+source /home/tbl/Project/dexbot_ros2_ws/install/setup.bash
+ros2 run cuttofo_calibration camera_intrinsics_calibrator
+然后在界面里：
+
+SPACE 采集可用帧
+c 计算内参
+s 保存
+q 退出
+采完内参后，再跑：
+
+ros2 run cuttofo_calibration charuco_handeye_capture
+然后每到一个姿态：
+
+SPACE 采集该姿态的多帧观测
+s 保存
+q 退出
+最后对某个 run 目录跑：
+
+ros2 run cuttofo_calibration charuco_handeye_solver /path/to/runs/run_xxx

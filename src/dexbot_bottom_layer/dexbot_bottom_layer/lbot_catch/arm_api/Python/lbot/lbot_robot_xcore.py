@@ -443,6 +443,63 @@ class XCoreLbotRobot:
             self._notify_error(-1, str(e))
             return False
 
+    def move_joint_sequence_target(
+        self,
+        arm: LbotArm,
+        target_joint_sequence: List[List[float]],
+        speed: float = 0.5,
+        accel: float = 0.1,
+        zone_mm: int = 0,
+        block: bool = True,
+    ) -> bool:
+        del arm, accel
+        if not self._connected:
+            self._set_last_error("机器人未连接")
+            return False
+
+        try:
+            if not target_joint_sequence:
+                self._set_last_error("关节序列为空")
+                return False
+
+            self._stop_follow()
+            self._prepare_nrt_mode()
+
+            speed_ratio = self._clamp(self._speed_to_ratio(speed), 0.02, 1.0)
+            sdk_speed = self._ratio_to_absj_speed(speed_ratio)
+            sdk_zone = int(max(0, zone_mm))
+
+            cmds = []
+            for joints_i in target_joint_sequence:
+                joints = self._normalize_joints(joints_i)
+                cmd = self._xcore.MoveAbsJCommand(joints, sdk_speed, sdk_zone)
+                try:
+                    cmd.jointSpeed = speed_ratio
+                except Exception:
+                    pass
+                cmds.append(cmd)
+
+            ec = {}
+            self._robot.moveReset(ec)
+            self._raise_if_ec(ec, "moveReset")
+
+            cmd_id = self._xcore.PyString()
+            self._robot.moveAppend(cmds, cmd_id, ec)
+            self._raise_if_ec(ec, "moveAppend(MoveAbsJSequence)")
+
+            self._robot.moveStart(ec)
+            self._raise_if_ec(ec, "moveStart")
+
+            if block and not self._wait_motion_done(timeout=60.0):
+                self._set_last_error("等待关节序列完成超时")
+                return False
+
+            return True
+        except Exception as e:
+            self._set_last_error(str(e))
+            self._notify_error(-1, str(e))
+            return False
+
     def move_to_pose_target(
         self,
         arm: LbotArm,

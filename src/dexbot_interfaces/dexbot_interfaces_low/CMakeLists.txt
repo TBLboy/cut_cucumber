@@ -14,6 +14,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/GripperAction.srv"
   "srv/MoveCartesian.srv"
   "srv/MoveJoints.srv"
+  "srv/MoveJointSequence.srv"
   "srv/EnableArm.srv"
     "srv/EmergencyStop.srv"
     "srv/StopMotion.srv"

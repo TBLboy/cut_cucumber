@@ -1,0 +1,29 @@
+# ChArUco hand-eye calibration board configuration.
+# Hand-back board: compact 4x4, fits ~60x60mm area on dexterous hand.
+
+board_type: charuco
+dictionary: DICT_4X4_50
+
+# Nominal grid (hand-back compact board).
+squares_x: 4
+squares_y: 4
+square_length_m: 0.014
+marker_length_m: 0.011
+
+# Calipers measured values (FILL AFTER MEASURING).
+# Measure 5 consecutive square edges total length, divide by 5.
+# If no calipers available, first test with nominal values (0.0 = use nominal).
+measured_square_length_m: 0.0
+measured_marker_length_m: 0.0
+
+# Print quality notes.
+print_scale_error_percent: 0.0
+board_flatness_comment: ""
+backing_material: ""
+
+# Detection parameters (tuned for 640x480, 4x4 board at 0.2-0.35m).
+corner_refinement: SUBPIX
+min_charuco_corners_per_frame: 6
+preferred_charuco_corners_per_frame: 9
+max_pnp_reprojection_error_px: 1.00
+preferred_pnp_reprojection_error_px: 0.50

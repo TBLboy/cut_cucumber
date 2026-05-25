@@ -158,7 +158,6 @@ class KnifePrepareActionServer(Node):
             arrival_tol = float(goal.arrival_tolerance_deg)
         if float(getattr(goal, "arrival_timeout_s", 0.0)) > 0.0:
             arrival_timeout = float(goal.arrival_timeout_s)
-
         feedback.current_phase = "connecting"
         feedback.progress = 0.0
         goal_handle.publish_feedback(feedback)
@@ -346,12 +345,10 @@ class KnifePrepareActionServer(Node):
         feedback.current_joints = joints.tolist()
         goal_handle.publish_feedback(feedback)
 
-        success = arm.move_to_joints(
-            joints, speed=joint_speed, block=True
-        )
+        success = arm.move_to_joints(joints, speed=joint_speed, block=True)
         if not success:
             result.success = False
-            result.message = "Move command failed"
+            result.message = "Move command failed (single-step prepare)"
             goal_handle.abort()
             return result
 

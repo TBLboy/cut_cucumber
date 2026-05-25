@@ -57,8 +57,9 @@ class Phase1GrabLifecycleNode(Node):
         self.declare_parameter("recognition_auto_start_delay_sec", 1.0)
         self.declare_parameter("handle_keywords", "wooden cleaver handle,handle,cleaver handle")
         self.declare_parameter("lock_min_samples", 6)
-        self.declare_parameter("hand_o6_close_degrees_csv", "0,0,70,0,0,0")
+        self.declare_parameter("hand_o6_close_degrees_csv", "0,0,80,0,0,0")
         self.declare_parameter("post_grasp_tcp_plus_y_m", 0.35)
+        self.declare_parameter("post_grasp_follow_sleep_sec", 0.0)
         self.declare_parameter("post_grasp_joint_home_rad_csv",
             "0.6771874035628581,1.457569969100333,-1.8302559944183567,"
             "1.502017901325063,1.335380130230057,0.3556589584147424,0.7204762615021582"
@@ -66,9 +67,9 @@ class Phase1GrabLifecycleNode(Node):
         self.declare_parameter("target_x_compensation_m", -0.03)
         self.declare_parameter("target_y_compensation_m", -0.02)
         self.declare_parameter("target_z_compensation_m", 0.01)
-        self.declare_parameter("y_before_handle_m", 0.15)
+        self.declare_parameter("y_before_handle_m", 0.13)
         self.declare_parameter("z_before_handle_m", 0.05)
-        self.declare_parameter("y_step_after_z_m", 0.13)
+        self.declare_parameter("y_step_after_z_m", 0.11)
         self.declare_parameter("follow_min_interval_sec", 1.6)
         self.declare_parameter("post_reach_sleep_before_next_target_sec", 1.55)
         self.declare_parameter("follow_batch_inter_sleep_sec", 0.05)
@@ -92,7 +93,7 @@ class Phase1GrabLifecycleNode(Node):
         robot_ip = str(self.get_parameter("robot_ip").value).strip()
 
         pkg = _pkg_root()
-        calib_default = os.path.join(pkg, "src", "config", "calib_right", "calibration_result_right.yaml")
+        calib_default = os.path.join(pkg, "src", "config", "calib_right", "calibration_result.yaml")
         calib = str(self.get_parameter("calibration_file").value).strip() or calib_default
 
         sdk_default = os.path.join(pkg, "src", "dexbot_bottom_layer", "dexbot_bottom_layer",
@@ -110,6 +111,7 @@ class Phase1GrabLifecycleNode(Node):
         lock_min_samples = int(self.get_parameter("lock_min_samples").value)
         hand_o6 = str(self.get_parameter("hand_o6_close_degrees_csv").value).strip()
         post_y = float(self.get_parameter("post_grasp_tcp_plus_y_m").value)
+        post_grasp_follow_sleep_sec = float(self.get_parameter("post_grasp_follow_sleep_sec").value)
         post_joints = str(self.get_parameter("post_grasp_joint_home_rad_csv").value).strip()
         comp_x = float(self.get_parameter("target_x_compensation_m").value)
         comp_y = float(self.get_parameter("target_y_compensation_m").value)
@@ -162,6 +164,7 @@ class Phase1GrabLifecycleNode(Node):
             f"lock_min_samples:={lock_min_samples}",
             f"hand_o6_close_degrees_csv:={hand_o6}",
             f"post_grasp_tcp_plus_y_m:={post_y}",
+            f"post_grasp_follow_sleep_sec:={post_grasp_follow_sleep_sec}",
             f"post_grasp_joint_home_rad_csv:={post_joints}",
             f"target_x_compensation_m:={comp_x}",
             f"target_y_compensation_m:={comp_y}",
