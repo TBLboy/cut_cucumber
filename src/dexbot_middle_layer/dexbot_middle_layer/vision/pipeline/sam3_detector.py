@@ -9,6 +9,7 @@ Author: Dexrob Team
 Date: 2026-02
 """
 
+import os
 import numpy as np
 import logging
 import time
@@ -41,6 +42,9 @@ class SAM3Detector:
             logger.error('未提供 model_path，SAM3Detector 初始化失败')
             return
 
+        model_path = self._resolve_model_dir(model_path)
+        self.model_path = model_path
+
         try:
             import torch
             from transformers import Sam3Model, Sam3Processor
@@ -65,9 +69,34 @@ class SAM3Detector:
             self.is_initialized = True
 
         except ImportError as e:
-            logger.error(f'缺少依赖库，请安装 transformers 和 torch: {e}')
+            msg = str(e)
+            logger.error(f'缺少依赖或版本不兼容，无法加载 SAM3（与 model_path 无关）: {e}')
+            if 'Resampling' in msg or 'PIL' in msg:
+                logger.error(
+                    '当前 Pillow 过旧，transformers 无法加载视觉模块；请执行: '
+                    'pip install -U "Pillow>=9.1.0"'
+                )
+            elif 'Sam3Model' in msg or 'Could not import module' in msg:
+                logger.error(
+                    '若已安装 transformers/torch，仍报 Sam3Model：请升级 Pillow，'
+                    '并确认 transformers 版本支持 SAM3（见官方说明）。'
+                )
         except Exception as e:
             logger.error(f'SAM3 模型加载失败: {e}')
+
+    @staticmethod
+    def _resolve_model_dir(model_path: str) -> str:
+        """from_pretrained 需要 HF 目录；若误传 .pt 文件则改用其所在目录。"""
+        path = os.path.expanduser(model_path)
+        if os.path.isfile(path) and path.endswith('.pt'):
+            parent = os.path.dirname(path)
+            logger.warning(
+                'model_path 指向权重文件 %s，已改为模型目录 %s',
+                path,
+                parent,
+            )
+            return parent
+        return path
 
     def segment_with_text(self, image, text_prompt='object', threshold=0.5, only_max_mask=False):
         """

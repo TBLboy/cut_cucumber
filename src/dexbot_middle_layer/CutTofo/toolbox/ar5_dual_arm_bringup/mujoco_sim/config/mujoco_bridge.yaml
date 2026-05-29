@@ -1,0 +1,18 @@
+# MuJoCo Bridge Configuration
+mujoco_bridge:
+  ros__parameters:
+    # Simulation
+    timestep: 0.002       # 500 Hz physics
+    gravity: 9.81         # m/s^2, Z-down
+
+    # Position servo gain
+    kp: 200.0
+
+    # Mock tofu state (cucumber position in world/right_base frame)
+    mock:
+      cucumber_position: [0.35, 0.275, 0.15]
+      cucumber_extents: [0.04, 0.04, 0.15]
+
+    # Publishers
+    joint_state_rate: 50   # Hz
+    tofu_state_rate: 10    # Hz

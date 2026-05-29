@@ -1,0 +1,96 @@
+# 豆腐预备（prepare）各阶段参数；以下为中文说明，键名与取值保持英文不改。
+default_profile: first_cut
+vision_timeout_s: 5.0
+fk_verify: false
+
+perception:
+  text_prompt: "cucumber"
+  publish_text_prompt_on_start: true
+  startup_prompt_delay_sec: 1.0
+  wait_for_sam_subscriber_sec: 5.0
+  prompt_settle_sec: 0.35
+
+# In-process geometry (replaces external tofu_state_node for prepare).
+#class_filter是物体类型，识别不同的物体的时候（特别是黄瓜和豆腐）需要设置不同的物体类型
+vision_geometry:
+  class_filter: tofu
+  offset_a: 0.03
+  vertical_offset: 0.03
+  buffer_size: 30
+  jump_threshold: 0.05
+  min_buffer_frames: 5
+
+profiles:
+  # 斜切：首刀预备，刀刃平面倾角较大（plane_angle_deg=135°）。
+  first_cut:
+    plane_angle_deg: 135.0
+    edge_align: true
+    offset_a: -0.02
+    vertical_offset: 0.023
+    joint_speed: 0.3
+    ik_retry_count: 20
+    candidate_count: 40
+    preview_steps: 15
+    cut_depth: 0.017
+    safety_margin_deg: 15.0
+    arrival_tolerance_deg: 2.0
+    arrival_timeout_s: 10.0
+    use_vision: true
+
+  # 竖切：第一段轮转后的预备（workflow 第二阶段），刀刃竖直面（plane_angle_deg=90°）。
+  after_rotation_1:
+    plane_angle_deg: 90.0
+    edge_align: true
+    offset_a: 0.0015
+    vertical_offset: 0.0035
+    joint_speed: 0.3
+    ik_retry_count: 20
+    candidate_count: 40
+    preview_steps: 15
+    cut_depth: 0.017
+    safety_margin_deg: 15.0
+    arrival_tolerance_deg: 2.0
+    arrival_timeout_s: 10.0
+    use_vision: true
+
+  # 黄瓜任务专用 profile；视觉提示词覆盖为 cucumber。
+  cucumber:
+    perception_text_prompt: cucumber
+    class_filter: cucumber
+    min_buffer_frames: 2   # 未命中 shared 时 hold 后至少 2 帧
+    use_shared_hold_geometry: true   # 编排：复用 hold 锁定几何，避免左臂遮挡后重识别
+    shared_hold_geometry_max_age_s: 120.0
+    vision_settle_after_hold_sec: 0.0   # 有 shared 时不必再等
+  # 沿 principal_axis 偏移，±1 ≈ ±半长（prepare 包内独立实现）
+    hold_along_axis_fraction: -1
+  # 右臂基座固定平移 [+X前 +Y上 +Z右]（X 与左臂同向，Y/Z 与左臂相反）
+    target_offset_m: [-0.02, 0.03, 0.00]
+    plane_angle_deg: 90.0
+    edge_align: true
+    offset_a: 0.00
+    vertical_offset: 0.00
+    joint_speed: 0.3
+    ik_retry_count: 20
+    candidate_count: 40
+    preview_steps: 15
+    cut_depth: 0.017
+    safety_margin_deg: 15.0
+    arrival_tolerance_deg: 2.0
+    arrival_timeout_s: 10.0
+    use_vision: true
+
+  # 竖切：第二段轮转后的预备；与 after_rotation_1 同为竖切几何（90°）。
+  after_rotation_2:
+    plane_angle_deg: 90.0
+    edge_align: true
+    offset_a: 0.0015
+    vertical_offset: 0.0035
+    joint_speed: 0.3
+    ik_retry_count: 20
+    candidate_count: 40
+    preview_steps: 15
+    cut_depth: 0.017
+    safety_margin_deg: 15.0
+    arrival_tolerance_deg: 2.0
+    arrival_timeout_s: 10.0
+    use_vision: true

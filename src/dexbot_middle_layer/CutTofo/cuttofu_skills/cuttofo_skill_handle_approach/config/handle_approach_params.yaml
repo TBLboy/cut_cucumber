@@ -1,0 +1,57 @@
+default_profile: default
+lock_timeout_s: 30.0
+publish_phase1_complete: true
+phase1_complete_topic: /task/phase1_complete
+
+robot:
+  ip: "192.168.2.161"
+  arm_type: right
+  xcore_sdk_root: ""
+  xcore_local_ip: ""
+  xcore_robot_class: ""
+  linkerbot_sdk_src: ""
+  vel_scale: 0.15
+  accel_scale: 0.15
+  ik_pos_tol_m: 0.012
+  hand_o6_enable: true
+  hand_can_interface: can0
+  hand_can_interface_type: socketcan
+  hand_o6_side: right
+  hand_o6_settle_sec: 0.45
+
+perception:
+  subscribe_enable: false  # 关闭感知订阅，使用手动设置的handle_objects_topic
+  publish_text_prompt_on_start: true
+  startup_prompt_delay_sec: 1.0
+  handle_objects_topic: /cuttofu/perception/objects_with_pose
+  depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+  camera_info_topic: /camera/camera/color/camera_info
+  text_prompt: "wooden cleaver handle"
+  prompt_settle_sec: 0.35
+  wait_for_sam_subscriber_sec: 3.0
+  handle_class_keywords: "wooden cleaver handle,handle,cleaver handle"
+  handle_min_confidence: 0.20
+  depth_scale: 1.0
+  calibration_file: ""
+  lock_min_samples: 6
+  lock_max_std_m: 0.004
+  multi_frame_lock_enabled: false  # 关闭多帧锁定，1帧就锁刀把中心
+
+profiles:
+  default:
+    arm_type: right
+    y_before_handle_m: 0.13   #相对刀把中心y坐标上移的距离
+    z_before_handle_m: 0.05   #相对刀把中心z坐标左移的距离
+    y_step_after_z_m: 0.11   #上移后再下移的距离
+    z_clearance_above_table_m: 0.05
+    target_x_compensation_m: -0.03  #目标中心x坐标上的偏移补偿
+    target_y_compensation_m: 0.0   #目标中心y坐标上的偏移补偿
+    target_z_compensation_m: 0.01  #目标中心z坐标上的偏移补偿
+    sequence_inter_sleep_sec: 0.05
+    post_grasp_tcp_plus_y_m: 0.35    #抓握o6手后拔刀的距离
+    hand_o6_close_degrees_csv: "0,70,0,0,0,0"    #o6手闭合的角度
+    post_grasp_joint_home_rad_csv: >-
+      0.6771874035628581,1.457569969100333,-1.8302559944183567,
+      1.502017901325063,1.335380130230057,0.3556589584147424,0.7204762615021582
+    post_sequence_o6_grasp_enable: true
+    post_grasp_joint_home_enable: true

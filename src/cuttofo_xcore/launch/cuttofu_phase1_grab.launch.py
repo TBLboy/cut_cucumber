@@ -20,6 +20,7 @@ Two processes are fully isolated. Zero shared nodes. Communication only via
 import os
 
 from ament_index_python.packages import get_package_share_directory
+from cuttofo_xcore.ar5_toolbox_paths import default_hand_eye_calibration_file, find_ws_root
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -76,7 +77,7 @@ def generate_launch_description():
         default_robot_ip = _cfg_get(phase1_cfg, ("robot", "right_ip"), "192.168.2.161")
         default_calib = vision_cfg.get(
             "calibration_file_right",
-            os.path.expanduser("~/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml"),
+            default_hand_eye_calibration_file(find_ws_root()),
         )
 
     pkg_root = os.path.normpath(

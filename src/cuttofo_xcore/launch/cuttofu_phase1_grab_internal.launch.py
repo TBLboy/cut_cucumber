@@ -43,8 +43,10 @@ def generate_launch_description():
         DeclareLaunchArgument("robot_ip", default_value="192.168.2.161",
                               description="Robot controller IP for embedded xCore SDK"),
         DeclareLaunchArgument("calibration_file",
-            default_value=os.path.join(_WS, "src", "config", "calib_right",
-                                       "calibration_result.yaml"),
+            default_value=os.path.join(
+                _WS, "src", "dexbot_middle_layer", "CutTofo", "config",
+                "calibration_result_right.yaml",
+            ),
             description="Hand-eye calibration file path"),
         DeclareLaunchArgument("xcore_sdk_root",
             default_value=os.path.join(_WS, "src", "dexbot_bottom_layer",

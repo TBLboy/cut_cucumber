@@ -1,8 +1,0 @@
-<?xml version="1.0"?>
-<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="AR5-5_07R-W4C1C1">
-  <xacro:arg name="initial_positions_file" default="$(find ar5_07r_w4c1c1_moveit_config)/config/initial_positions.yaml"/>
-
-  <xacro:include filename="$(find ar5_07r_w4c1c1_description)/urdf/AR5-5_07R-W4C1C1.urdf"/>
-  <xacro:include filename="$(find ar5_07r_w4c1c1_moveit_config)/config/ar5_07r_w4c1c1.ros2_control.xacro"/>
-  <xacro:ar5_07r_ros2_control name="AR5FakeSystem" initial_positions_file="$(arg initial_positions_file)"/>
-</robot>

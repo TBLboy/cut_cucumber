@@ -25,7 +25,8 @@ logger = logging.getLogger(__name__)
 _PLACEHOLDER_WARN_EMITTED = False
 
 
-def _mask_to_bool(m):
+def _mask_to_bool(m: np.ndarray) -> np.ndarray:
+    """二值 mask → bool。兼容 SAM 的 0/255、pose_estimator 传入的 0/1、以及 bool / float。"""
     if m.dtype == bool or m.dtype == np.bool_:
         return np.asarray(m, dtype=bool)
     if np.issubdtype(m.dtype, np.floating):
@@ -36,7 +37,8 @@ def _mask_to_bool(m):
     return m > 127
 
 
-def _align_mask_to_depth(mask, depth_image):
+def _align_mask_to_depth(mask, depth_image: np.ndarray) -> np.ndarray:
+    """将二值 mask 缩放到与 depth 相同 (H,W)，避免索引越界。"""
     dh, dw = int(depth_image.shape[0]), int(depth_image.shape[1])
     m = np.squeeze(np.asarray(mask))
     if m.ndim != 2:
@@ -47,6 +49,7 @@ def _align_mask_to_depth(mask, depth_image):
         return mb
     try:
         import cv2
+
         m8 = mb.astype(np.uint8) * 255
         resized = cv2.resize(m8, (dw, dh), interpolation=cv2.INTER_NEAREST)
         return resized > 127
@@ -60,6 +63,10 @@ def _align_mask_to_depth(mask, depth_image):
             max(mw - 1, 0),
         )
         return mb[np.ix_(sr, sc)]
+    except Exception as e:
+        raise ValueError(
+            f"mask shape {m.shape} != depth {(dh, dw)} and resize failed: {e}"
+        ) from e
 
 
 def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner_mode="aabb",

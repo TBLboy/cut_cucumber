@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>cuttofo_orchestrator</name>
+  <version>0.1.0</version>
+  <description>Thin workflow orchestrator for CutTofo tofu skills.</description>
+  <maintainer email="2271600191@qq.com">kim</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>cuttofo_skill_interfaces</depend>
+  <depend>cuttofo_skill_common</depend>
+  <depend>cuttofo_skill_tofu_cut_round</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

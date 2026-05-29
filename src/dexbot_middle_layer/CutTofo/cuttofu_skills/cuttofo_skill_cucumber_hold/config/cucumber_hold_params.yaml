@@ -1,0 +1,67 @@
+vision_timeout_s: 15.0
+motion_timeout_s: 120.0
+rt_settle_delay_s: 0.5
+default_profile: default
+
+robot:
+  ip: "192.168.2.160"
+  arm_type: left
+  xcore_sdk_root: ""
+  xcore_local_ip: ""
+  xcore_robot_class: ""
+  linkerbot_sdk_src: ""
+  vel_scale: 0.15
+  accel_scale: 0.15
+  ik_pos_tol_m: 0.012
+  tool_frame_name: cut_tofo_tcp
+  use_tool0_only: false
+  tool_offset:
+    x: 0.00
+    y: 0.02
+    z: 0.19
+    roll: 0.0
+    pitch: 0.0
+    yaw: 0.0
+
+perception:
+  text_prompt: cucumber
+  class_keywords: cucumber
+  min_confidence: 0.25
+  lock_min_samples: 2   # SAM ~1Hz; 3 frames often exceeds orchestrator vision_timeout
+  lock_max_std_m: 0.03
+  hold_along_axis_fraction: 1   # 0=center; ±1 ≈ ±half-length along principal axis
+  press_down_m: 0.0
+  startup_prompt_delay_sec: 0.5
+  wait_for_sam_subscriber_sec: 5.0
+  prompt_settle_sec: 1.0
+  publish_text_prompt_on_start: true
+
+transform:
+  left_calibration_file: ""
+
+profiles:
+  default:
+    motion_mode: nrt
+    nrt_speed: 0.24
+    nrt_max_step_m: 0.08   # 长距离 TCP 分段步长（米）
+    nrt_direct_to_press: false   # NRT 一段插值直达 press_left；false 时先 approach 再 press（RT 仍用两路点）
+    nrt_approach_min_separation_m: 0.01   # 仅 nrt_direct_to_press=false 时生效
+    hold_along_axis_fraction: 1
+    press_down_m: 0.0
+    manual_offset_m: [-0.03, 0.00, 0.05]   # 左臂基座：+X前 +Y下 +Z左
+    approach_offset_m: [0.0, -0.08, 0.08]   # 与 press 间距需 >= nrt_approach_min_separation_m (0.10m)
+    rt:
+      # 阻抗 RT 对网络/力控更敏感；先位置 RT，失败再试阻抗（见 workflow 两次调用）
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      stiffness: [800.0, 800.0, 800.0, 80.0, 80.0, 80.0]
+      duration_s: 0.0
+      speed_scale: 0.8
+      max_linear_velocity: 0.04
+      max_acceleration: 0.25
+      max_angular_velocity: 0.0   # TCP orientation locked; translation only
+
+  release:
+    joint_speed: 0.3
+    # home_joint_positions_deg 单位是「度」（非弧度）；左臂初始点2
+    home_joint_positions_deg: [-2.2, 45.3, 53.31, 39.54, 12.35, 50.08, 30.19]

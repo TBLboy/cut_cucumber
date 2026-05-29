@@ -1,10 +1,23 @@
 import os
+import sys
 import xml.etree.ElementTree as ET
 
+_LAUNCH_DIR = os.path.dirname(os.path.realpath(__file__))
+_PKG_SRC = os.path.normpath(os.path.join(_LAUNCH_DIR, ".."))
+if _PKG_SRC not in sys.path:
+    sys.path.insert(0, _PKG_SRC)
+
 import numpy as np
-import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
+from cuttofo_xcore.ar5_toolbox_paths import (
+    ar5_dual_arm_bringup_dir,
+    ar5_rviz_config_path,
+    default_hand_eye_calibration_file,
+    expand_package_urls,
+    find_ws_root,
+    process_dual_arm_xacro,
+)
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, SetEnvironmentVariable
 from launch.conditions import IfCondition
@@ -118,7 +131,7 @@ def _compute_camera_link_tf(calib_file):
 def _viz_setup(context, *args, **kwargs):
     """Build robot_description and add visualization infrastructure (robot state publisher,
     hand joint bridge, world_display TF). These are needed for RViz to show the robot model."""
-    pkg = get_package_share_directory('ar5_dual_arm_bringup')
+    pkg = ar5_dual_arm_bringup_dir()
     xacro_path = os.path.join(pkg, 'urdf', 'AR5_dual_W4C1C1.urdf.xacro')
 
     right_hand_mount_xyz = LaunchConfiguration('right_hand_mount_xyz').perform(context).strip()
@@ -126,8 +139,7 @@ def _viz_setup(context, *args, **kwargs):
     right_hand_mount_pitch = LaunchConfiguration('right_hand_mount_pitch').perform(context).strip()
     right_hand_mount_yaw = LaunchConfiguration('right_hand_mount_yaw').perform(context).strip()
 
-    doc = xacro.process_file(xacro_path)
-    robot_xml = doc.toprettyxml(indent='  ')
+    robot_xml = process_dual_arm_xacro(xacro_path)
     root = ET.fromstring(robot_xml)
 
     right_xyz = LaunchConfiguration('right_arm_xyz').perform(context).strip()
@@ -141,7 +153,7 @@ def _viz_setup(context, *args, **kwargs):
         rpy_str = f'{right_hand_mount_roll or "0"} {right_hand_mount_pitch or "0"} {right_hand_mount_yaw or "0"}'
         _set_fixed_joint_origin(root, 'right_tcp_to_hand_mount', right_hand_mount_xyz, rpy_str)
 
-    robot_xml = ET.tostring(root, encoding='unicode')
+    robot_xml = expand_package_urls(ET.tostring(root, encoding='unicode'))
     rsp_params = {'robot_description': robot_xml}
 
     use_real_hand = LaunchConfiguration('use_real_hand').perform(context).lower() == 'true'
@@ -203,7 +215,7 @@ def _viz_setup(context, *args, **kwargs):
         else:
             calib_file = vision_cfg.get(
                 "calibration_file_right",
-                "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml",
+                default_hand_eye_calibration_file(find_ws_root()),
             )
     cam_tf = _compute_camera_link_tf(calib_file)
     if cam_tf is None:
@@ -253,7 +265,7 @@ def generate_launch_description():
     else:
         default_calib = vision_cfg.get(
             "calibration_file_right",
-            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml",
+            default_hand_eye_calibration_file(find_ws_root()),
         )
 
     perception_config = _find_perception_config()
@@ -286,10 +298,7 @@ def generate_launch_description():
         sam3_params.insert(0, perception_config)
         pose_params.insert(0, perception_config)
 
-    rviz_config = os.path.join(
-        get_package_share_directory("ar5_dual_arm_bringup"),
-        "rviz", "dual_display.rviz",
-    )
+    rviz_config = ar5_rviz_config_path()
 
     return LaunchDescription([
         # ── Launch Arguments（默认值从 config 读取，命令行可覆盖） ──
@@ -327,7 +336,6 @@ def generate_launch_description():
                               default_value=str(phases_cfg.get("manual_jump_phase", "IDLE"))),
         DeclareLaunchArgument("auto_advance",
                               default_value=str(phases_cfg.get("auto_advance", True)).lower()),
-        DeclareLaunchArgument("enable_legacy_coordinator", default_value="false"),
         DeclareLaunchArgument("phase2_timeout_s", default_value="5.0"),
         DeclareLaunchArgument("enable_rviz", default_value="false"),
 
@@ -450,23 +458,7 @@ def generate_launch_description():
             }],
         ),
 
-        # ── 6. 协调节点 ─────────────────────────────────────────
-        Node(
-            package="cuttofo_xcore",
-            executable="tofu_cut_coordinator_node",
-            name="tofu_cut_coordinator_node",
-            output="screen",
-            condition=IfCondition(LaunchConfiguration("enable_legacy_coordinator")),
-            parameters=[{
-                "plane_angle_deg": LaunchConfiguration("plane_angle_deg"),
-                "edge_align": LaunchConfiguration("edge_align"),
-                "offset_a": LaunchConfiguration("offset_a"),
-                "vertical_offset": LaunchConfiguration("vertical_offset"),
-                "knife_grabbed_timeout": 300.0,
-            }],
-        ),
-
-        # ── 6.5 全局 Phase 管理器 ──────────────────────────────
+        # ── 6. 全局 Phase 管理器 ──────────────────────────────
         Node(
             package="cuttofo_xcore",
             executable="phase_manager_node",

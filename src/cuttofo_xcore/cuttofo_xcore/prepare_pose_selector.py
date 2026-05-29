@@ -27,10 +27,11 @@ from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
 from offline_urdf_kinematics import OfflineURDFKinematics
+from cuttofo_xcore.ar5_toolbox_paths import resolve_urdf_rel_path
 
 
-URDF_PATH = (
-    "/home/tbl/Project/dexbot_ros2_ws/src/"
+URDF_PATH = resolve_urdf_rel_path(
+    "dexbot_middle_layer/CutTofo/toolbox/"
     "ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf"
 )
 

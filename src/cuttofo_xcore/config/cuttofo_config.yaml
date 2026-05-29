@@ -8,7 +8,7 @@ arms:
     - 0.12506
     - 0.25620
     urdf:
-      path: ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
+      path: dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
       base_link: AR5-5_07R-W4C1C1_base
       tip_link: AR5-5_07R-W4C1C1_link7
       joint_names:
@@ -36,7 +36,7 @@ arms:
     - 0.0
     - 0.0
     urdf:
-      path: ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf
+      path: dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf
       base_link: AR5-5_07L-W4C1C1_base
       tip_link: AR5-5_07L-W4C1C1_link7
       joint_names:
@@ -60,8 +60,8 @@ vision:
   class_filter: ridged_tofu
   # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
   corner_mode: aabb
-  calibration_file_right: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml
-  calibration_file_left: /home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml
+  calibration_file_right: /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_right.yaml
+  calibration_file_left: /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_left.yaml
   valid_timeout: 2.0
   buffer_size: 15
   jump_threshold: 0.05

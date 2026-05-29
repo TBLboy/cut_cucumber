@@ -25,9 +25,67 @@ import os
 import time
 import threading
 import logging
+import subprocess
 import json
 import ast
 from typing import Optional
+
+
+def _ipv4_assigned_on_host(ip: str) -> bool:
+    ip = (ip or "").strip()
+    if not ip:
+        return False
+    try:
+        out = subprocess.run(
+            ["ip", "-4", "-o", "addr", "show"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        ).stdout
+        return any(f" {ip}/" in line for line in out.splitlines())
+    except Exception:
+        return False
+
+
+def _detect_src_ip_for_robot(robot_ip: str) -> str:
+    try:
+        result = subprocess.run(
+            ["ip", "route", "get", str(robot_ip).strip()],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        if result.returncode == 0:
+            tokens = result.stdout.strip().split()
+            for i, token in enumerate(tokens):
+                if token == "src" and i + 1 < len(tokens):
+                    return tokens[i + 1]
+    except Exception:
+        pass
+    return ""
+
+
+def _resolve_xcore_local_ip(configured: str, robot_ip: str, logger) -> str:
+    """Use a bindable local IP for xCore RT/UDP (invalid config breaks RT only)."""
+    configured = (configured or "").strip()
+    if configured and _ipv4_assigned_on_host(configured):
+        return configured
+    detected = _detect_src_ip_for_robot(robot_ip)
+    if configured and not _ipv4_assigned_on_host(configured):
+        logger.warning(
+            "xcore_local_ip=%r is not assigned on this host; using %r for RT/UDP "
+            "(robot_ip=%r). Set DEXBOT_LOCAL_IP or launch xcore_local_ip:=<your NIC IP>.",
+            configured,
+            detected or "SDK auto-detect",
+            robot_ip,
+        )
+    elif not configured and detected:
+        logger.info(
+            "xcore_local_ip auto from route to %r: %r", robot_ip, detected
+        )
+    return detected
 import numpy as np
 import rclpy
 from rclpy.callback_groups import ReentrantCallbackGroup
@@ -116,7 +174,7 @@ class RobotControllerNode(Node):
             "xcore_sdk_root", ""
         )
         self.declare_parameter("xcore_robot_class", "xMateErProRobot")
-        self.declare_parameter("xcore_local_ip", "192.168.2.100")
+        self.declare_parameter("xcore_local_ip", "")
         self.declare_parameter("xcore_use_stream", False)
         self.declare_parameter("xcore_rt_follow", False)
         self.declare_parameter("xcore_calibrate_force_before_rt_path", True)
@@ -139,7 +197,11 @@ class RobotControllerNode(Node):
         arm_backend = str(self.get_parameter("arm_backend").value)
         xcore_sdk_root = str(self.get_parameter("xcore_sdk_root").value)
         xcore_robot_class = str(self.get_parameter("xcore_robot_class").value)
-        xcore_local_ip = str(self.get_parameter("xcore_local_ip").value)
+        xcore_local_ip = _resolve_xcore_local_ip(
+            str(self.get_parameter("xcore_local_ip").value),
+            str(robot_ip),
+            self.get_logger(),
+        )
         xcore_use_stream = bool(self.get_parameter("xcore_use_stream").value)
         xcore_rt_follow = bool(self.get_parameter("xcore_rt_follow").value)
         xcore_calibrate_force_before_rt_path = bool(

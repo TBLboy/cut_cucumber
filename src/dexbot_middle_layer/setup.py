@@ -38,11 +38,13 @@ setup(
             "xcore_follow_tcp_chain_node = CutTofo.ros.xcore_follow_tcp_chain_node:main",
             "xcore_follow_tcp_chain_node_new = CutTofo.ros.xcore_follow_tcp_chain_node_new:main",
             "xcore_follow_tcp_chain_node_movej = CutTofo.ros.xcore_follow_tcp_chain_node_movej:main",
+            "xcore_follow_phase1_node = CutTofo.ros.xcore_follow_phase1_node:main",
             # ── CutTofo: monitor / coordination nodes ──
             "object_monitor_node = CutTofo.ros.demo_monitor_node:main",
             "xcore_monitor_node = CutTofo.ros.xcore_monitor_node:main",
             "xcore_monitor_handle_chain_node = CutTofo.ros.xcore_monitor_node:main",
             "xcore_monitor_handle_sequence_node = CutTofo.ros.xcore_monitor_handle_sequence_node:main",
+            "xcore_monitor_phase1_node = CutTofo.ros.xcore_monitor_phase1_node:main",
             "cut_tofu_object_recognition_node = CutTofo.ros.cut_tofu_object_recognition_node:main",
             "xcore_monitor_handle_sequence_node_parallel = CutTofo.ros.xcore_monitor_handle_sequence_node_parallel:main",
             "xcore_follow_tcp_chain_node_parallel = CutTofo.ros.xcore_follow_tcp_chain_node_parallel:main",

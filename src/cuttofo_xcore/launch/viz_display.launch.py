@@ -1,6 +1,6 @@
 """可视化启动文件：双臂 + 虚拟灵巧手 + RealSense 点云 + 豆腐视觉管线。
 
-继承 ar5_dual_arm_bringup/dual_display.launch.py 的全部功能，
+继承 dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup 的双臂可视化资源，
 额外添加 viz_hand_joint_bridge 节点，并将 robot_state_publisher
 重定向到 /joint_states_full（包含臂+手关节数据）。
 
@@ -21,12 +21,24 @@ Usage:
 from __future__ import annotations
 
 import os
+import sys
 import xml.etree.ElementTree as ET
 
+_LAUNCH_DIR = os.path.dirname(os.path.realpath(__file__))
+_PKG_SRC = os.path.normpath(os.path.join(_LAUNCH_DIR, ".."))
+if _PKG_SRC not in sys.path:
+    sys.path.insert(0, _PKG_SRC)
+
 import numpy as np
-import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
+from cuttofo_xcore.ar5_toolbox_paths import (
+    ar5_dual_arm_bringup_dir,
+    default_hand_eye_calibration_file,
+    expand_package_urls,
+    find_ws_root,
+    process_dual_arm_xacro,
+)
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
@@ -146,7 +158,7 @@ def _setup(context, *args, **kwargs):
     # ---------------------------------------------------------------
     # 1. Build robot_description (same logic as dual_display.launch.py)
     # ---------------------------------------------------------------
-    pkg = get_package_share_directory('ar5_dual_arm_bringup')
+    pkg = ar5_dual_arm_bringup_dir()
     xacro_path = os.path.join(pkg, 'urdf', 'AR5_dual_W4C1C1.urdf.xacro')
 
     right_hand_mount_xyz = LaunchConfiguration('right_hand_mount_xyz').perform(context).strip()
@@ -154,8 +166,7 @@ def _setup(context, *args, **kwargs):
     right_hand_mount_pitch = LaunchConfiguration('right_hand_mount_pitch').perform(context).strip()
     right_hand_mount_yaw = LaunchConfiguration('right_hand_mount_yaw').perform(context).strip()
 
-    doc = xacro.process_file(xacro_path)
-    robot_xml = doc.toprettyxml(indent='  ')
+    robot_xml = process_dual_arm_xacro(xacro_path)
     root = ET.fromstring(robot_xml)
 
     # Patch arm base origins (same as dual_display.launch.py)
@@ -171,7 +182,7 @@ def _setup(context, *args, **kwargs):
         rpy_str = f'{right_hand_mount_roll or "0"} {right_hand_mount_pitch or "0"} {right_hand_mount_yaw or "0"}'
         _set_fixed_joint_origin(root, 'right_tcp_to_hand_mount', right_hand_mount_xyz, rpy_str)
 
-    robot_xml = ET.tostring(root, encoding='unicode')
+    robot_xml = expand_package_urls(ET.tostring(root, encoding='unicode'))
     rsp_params = {'robot_description': robot_xml}
 
     # ---------------------------------------------------------------
@@ -199,7 +210,7 @@ def _setup(context, *args, **kwargs):
     else:
         calib_file = vision_cfg.get(
             "calibration_file_right",
-            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_right/calibration_result.yaml",
+            default_hand_eye_calibration_file(find_ws_root()),
         )
 
     # Compute world→camera_link TF from calibration T_base_cam

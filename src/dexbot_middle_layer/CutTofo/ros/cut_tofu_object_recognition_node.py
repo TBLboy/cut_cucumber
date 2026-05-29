@@ -61,16 +61,13 @@ from std_srvs.srv import Trigger
 from CutTofo.ros.cut_tofu_phase3_lib import compute_mask_top_y_base
 
 
-_CUTTOFO_PKG_ROOT = os.path.normpath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+_CUTTOFO_ROOT = os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 )
 
 
 def _default_calibration_file() -> str:
-    """Resolve calibration file path relative to package root."""
-    return os.path.join(
-        _CUTTOFO_PKG_ROOT, "config", "calib_right", "calibration_result.yaml"
-    )
+    return os.path.join(_CUTTOFO_ROOT, "config", "calibration_result_right.yaml")
 
 
 def _split_keywords(v: str) -> List[str]:
@@ -213,7 +210,7 @@ class CutTofuObjectRecognitionNode(Node):
         )
         self.declare_parameter(
             "sam3_text_prompt_topic",
-            "/sam3/text_prompt",
+            "/cuttofu/vision/text_prompt",
             ParameterDescriptor(
                 description="发给 sam3_detector_node 的 String 话题；留空则不在识别节点内切换 SAM 提示词"
             ),

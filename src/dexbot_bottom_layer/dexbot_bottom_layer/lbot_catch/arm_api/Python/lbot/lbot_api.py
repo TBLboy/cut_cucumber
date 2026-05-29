@@ -233,8 +233,62 @@ class LibraryLoader:
                     test_path = os.path.join(root, lib_name)
                     if os.path.exists(test_path):
                         return test_path
-        
+
+        # colcon install 可能只装了 Python 而未带上 libs/：回退到源码树
+        for extra_root in LibraryLoader._fallback_lbot_dirs():
+            if system in LbotConfig.LIBRARY_PATHS:
+                if machine in LbotConfig.LIBRARY_PATHS[system]:
+                    rel = LbotConfig.LIBRARY_PATHS[system][machine]
+                    lib_path = os.path.join(extra_root, rel)
+                    if os.path.exists(lib_path):
+                        return lib_path
+            libs_dir = os.path.join(extra_root, "libs")
+            if os.path.exists(libs_dir):
+                for root, dirs, files in os.walk(libs_dir):
+                    for lib_name in LbotConfig.ALTERNATIVE_LIB_NAMES:
+                        test_path = os.path.join(root, lib_name)
+                        if os.path.exists(test_path):
+                            return test_path
+
         raise ImportError(f"未找到合适的库文件。系统: {system}, 架构: {machine}")
+
+    @staticmethod
+    def _fallback_lbot_dirs() -> List[str]:
+        dirs: List[str] = []
+        seen: set[str] = set()
+
+        def _add(path: str) -> None:
+            p = os.path.abspath(path)
+            if p in seen or not os.path.isdir(p):
+                return
+            seen.add(p)
+            dirs.append(p)
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        for marker in (os.sep + "install" + os.sep, os.sep + "build" + os.sep):
+            if marker in here:
+                ws_root = here.split(marker, 1)[0]
+                for base in (ws_root, os.path.join(ws_root, "dexbot_ros2_ws")):
+                    for sub in ("src", "build"):
+                        _add(
+                            os.path.join(
+                                base,
+                                sub,
+                                "dexbot_bottom_layer",
+                                "dexbot_bottom_layer",
+                                "lbot_catch",
+                                "arm_api",
+                                "Python",
+                                "lbot",
+                            )
+                        )
+        try:
+            from dexbot_bottom_layer.ws_paths import lbot_python_dir
+
+            _add(lbot_python_dir())
+        except Exception:
+            pass
+        return dirs
 
     @staticmethod
     def load_library():

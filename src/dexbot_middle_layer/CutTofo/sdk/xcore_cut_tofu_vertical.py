@@ -15,13 +15,13 @@ cd /home/wang2025248085/Desktop/jy_dexrob_P/cut_workspace/src/xcoresdk_python/sd
 竖着
 cd /home/wang2025248085/Desktop/jy_dexrob_P/cut_workspace/src/xcoresdk_python/sdk_bundle/example
 
-python3.10 demo_cut_tofu_vertical.py \
-  --robot-ip 192.168.2.84 \
-  --local-ip 192.168.2.100 \
-  --cycles 9 \
+python3.10 xcore_cut_tofu_vertical.py \
+  --robot-ip 192.168.2.161 \
+  --local-ip 192.168.2.110 \
+  --cycles 2 \
   --cut-direction base_y \
   --press-normal-mm 0 \
-  --cut-move-mm -62 \
+  --cut-move-mm -12 \
   --cut-drag-x-mm 0 \
   --cut-duration-s 3.0 \
   --return-duration-s 3.0 \
@@ -41,6 +41,7 @@ import argparse
 import glob
 import importlib.util
 import math
+import os
 import platform
 import socket
 import subprocess
@@ -50,24 +51,22 @@ from bisect import bisect_right
 from datetime import timedelta
 from pathlib import Path
 
-import setup_path
-
 # ---------------------------------------------------------------------------
 # 现场默认参数（原 shell 一行命令中的取值）；直接改此处即可。
 # 命令行传入同名选项时仍会覆盖这里的 default。
 # ---------------------------------------------------------------------------
 # 常用现场参数：后续用户优先改这里，不必翻到 argparse 区域。
 # ---------------------------------------------------------------------------
-DEMO_DEFAULT_ROBOT_IP = "192.168.2.84"  # 控制器 IPv4 地址
-DEMO_DEFAULT_LOCAL_IP = "192.168.2.100"  # 本机直连网卡 IPv4 地址
-DEMO_DEFAULT_CYCLES = 6  # 总切削刀数 / 循环次数
+DEMO_DEFAULT_ROBOT_IP = "192.168.2.161"  # 控制器 IPv4 地址（右臂）
+DEMO_DEFAULT_LOCAL_IP = "192.168.2.110"  # 本机直连网卡 IPv4 地址
+DEMO_DEFAULT_CYCLES = 1  # 总切削刀数 / 循环次数
 
 # 主切削：当前默认沿法兰 +Z 在基坐标系中的方向做主切削。
 # 可选值：
 # - "base_y"   : 沿基座 +Y 切 (正切)
 # - "flange_z" : 沿法兰 +Z（在基座中的投影方向）切 （斜切）
 DEMO_DEFAULT_CUT_DIRECTION = "base_y"  # 主切削方向：base_y 或 flange_z
-DEMO_DEFAULT_CUT_MOVE_MM = -56.0  # 单刀主切削位移，单位 mm
+DEMO_DEFAULT_CUT_MOVE_MM = -30.0  # 单刀主切削位移，单位 mm
 DEMO_DEFAULT_CUT_DURATION_S = 0.90  # 单刀主切削时长，单位 s
 
 # 切向拖拽：始终叠加在 base X。
@@ -111,18 +110,40 @@ DEMO_DEFAULT_MODE = "i"  # 默认控制模式：i=笛卡尔阻抗，p=笛卡尔�
 def _import_xcore_sdk():
     """按扩展模块路径强制加载，避免导入到 .pyi/namespace package 导致缺类。"""
     here = Path(__file__).resolve()
-    rel = here.parent.parent / "Release"
+    release_roots: list[Path] = []
+    env_root = os.environ.get("DEXBOT_XCORE_SDK_ROOT", "").strip()
+    if env_root:
+        release_roots.append(Path(env_root) / "Release")
+    release_roots.append(here.parent.parent / "Release")
+    release_roots.append(
+        here.parents[3]
+        / "dexbot_bottom_layer"
+        / "dexbot_bottom_layer"
+        / "xcoresdk_python-v0.5.1.ar_12"
+        / "Release"
+    )
+
     sysname = platform.system()
     if sysname == "Linux":
-        patt = str(rel / "linux" / "xCoreSDK_python*.so")
+        sub, ext = "linux", "xCoreSDK_python*.so"
     elif sysname == "Windows":
-        patt = str(rel / "windows" / "xCoreSDK_python*.pyd")
+        sub, ext = "windows", "xCoreSDK_python*.pyd"
     else:
         raise ImportError("Unsupported operating system")
 
-    cands = sorted(glob.glob(patt))
+    cands: list[str] = []
+    tried: list[str] = []
+    for rel in release_roots:
+        patt = str(rel / sub / ext)
+        tried.append(patt)
+        cands = sorted(glob.glob(patt))
+        if cands:
+            break
+
     if not cands:
-        raise ImportError(f"找不到 xCoreSDK_python 扩展模块: glob={patt}")
+        raise ImportError(
+            "找不到 xCoreSDK_python 扩展模块，已尝试: " + "; ".join(tried)
+        )
     so_path = cands[0]
 
     if "cpython-310" in so_path and not (

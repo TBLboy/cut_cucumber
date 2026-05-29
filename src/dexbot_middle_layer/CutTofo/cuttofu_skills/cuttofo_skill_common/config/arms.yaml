@@ -1,0 +1,35 @@
+# Shared arm / URDF settings for all CutTofo skills.
+active_arm: right
+arms:
+  right:
+    namespace: /arm_r
+    tcp_offset: [0.01089, 0.12506, 0.25620]
+    urdf:
+      path: dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
+      base_link: AR5-5_07R-W4C1C1_base
+      tip_link: AR5-5_07R-W4C1C1_link7
+      joint_names:
+        - AR5-5_07R-W4C1C1_joint_1
+        - AR5-5_07R-W4C1C1_joint_2
+        - AR5-5_07R-W4C1C1_joint_3
+        - AR5-5_07R-W4C1C1_joint_4
+        - AR5-5_07R-W4C1C1_joint_5
+        - AR5-5_07R-W4C1C1_joint_6
+        - AR5-5_07R-W4C1C1_joint_7
+    q_home_deg: [0.0, -30.0, 0.0, 60.0, 0.0, 45.0, 0.0]
+  left:
+    namespace: /arm_l
+    tcp_offset: [0.0, 0.0, 0.0]
+    urdf:
+      path: dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf
+      base_link: AR5-5_07L-W4C1C1_base
+      tip_link: AR5-5_07L-W4C1C1_link7
+      joint_names:
+        - AR5-5_07L-W4C1C1_joint_1
+        - AR5-5_07L-W4C1C1_joint_2
+        - AR5-5_07L-W4C1C1_joint_3
+        - AR5-5_07L-W4C1C1_joint_4
+        - AR5-5_07L-W4C1C1_joint_5
+        - AR5-5_07L-W4C1C1_joint_6
+        - AR5-5_07L-W4C1C1_joint_7
+    q_home_deg: [0.0, 30.0, 0.0, -60.0, 0.0, -45.0, 0.0]

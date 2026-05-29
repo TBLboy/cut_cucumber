@@ -34,18 +34,24 @@ from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node, PushRosNamespace
 
 # 单一真相源：默认 IP 从环境变量 $DEXBOT_ROBOT_IP 读取（左右臂分别允许独立覆盖），
-# fallback 192.168.2.84。集中修改请见 config/robot_defaults.env。
-_DEFAULT_ROBOT_IP_FALLBACK = '192.168.2.84'
-_DEFAULT_LOCAL_IP_FALLBACK = '192.168.2.100'
+# fallback 192.168.2.161（右臂）。集中修改请见 config/robot_defaults.env。
+_DEFAULT_ROBOT_IP_FALLBACK = '192.168.2.161'
+# Empty = SDK auto-detect via `ip route get <robot_ip>` (see config/robot_defaults.env).
+_DEFAULT_LOCAL_IP_FALLBACK = ''
 
 def _find_ws_root() -> str:
-    import os
+    """Workspace with src/dexbot_bottom_layer (nested dexbot_ros2_ws/ supported)."""
+    env_root = os.environ.get("DEXBOT_WS_ROOT", "").strip()
+    if env_root and os.path.isdir(os.path.join(env_root, "src", "dexbot_bottom_layer")):
+        return os.path.normpath(env_root)
+
     p = os.path.dirname(os.path.realpath(__file__))
-    for _ in range(10):
-        if os.path.isdir(os.path.join(p, "src", "dexbot_bottom_layer")):
-            return p
+    for _ in range(14):
+        for root in (p, os.path.join(p, "dexbot_ros2_ws")):
+            if os.path.isdir(os.path.join(root, "src", "dexbot_bottom_layer")):
+                return os.path.normpath(root)
         p = os.path.dirname(p)
-    return os.path.expanduser("~/Project/dexbot_ros2_ws")
+    return os.path.expanduser("~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws")
 
 
 _WS = _find_ws_root()

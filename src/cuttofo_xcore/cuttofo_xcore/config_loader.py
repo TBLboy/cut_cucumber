@@ -6,6 +6,8 @@ from typing import Any, Dict
 import numpy as np
 import yaml
 
+from cuttofo_xcore.ar5_toolbox_paths import resolve_urdf_rel_path
+
 _WS_ROOT = os.environ.get(
     "DEXBOT_WS_ROOT",
     os.path.expanduser("~/Project/dexbot_ros2_ws"),
@@ -35,7 +37,7 @@ def get_arm_config(arm_side: str | None = None) -> Dict[str, Any]:
 
 def get_urdf_path(arm_config: Dict[str, Any]) -> str:
     rel = arm_config["urdf"]["path"]
-    return os.path.normpath(os.path.join(_WS_ROOT, "src", rel))
+    return os.path.normpath(resolve_urdf_rel_path(rel))
 
 
 _LEFT_MIRROR = np.diag([1.0, -1.0, -1.0])

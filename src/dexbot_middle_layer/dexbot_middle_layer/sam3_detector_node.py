@@ -6,7 +6,7 @@ SAM3 Detector Node - Image Segmentation Service
 ROS2 node wrapping SAM3Detector for image segmentation.
 
 Subscribes:
-    /camera/color/image_raw (sensor_msgs/Image): Input RGB images
+    Color image topic depends on camera_backend (Orbbec vs Intel RealSense), see Parameters.
 
 Services:
     /sam3/segment_text (std_srvs/Trigger): Segment with text prompt
@@ -17,10 +17,17 @@ Publishes:
     /detected_objects (dexbot_interfaces_mid/ObjectStateArray): Detected objects with masks
 
 Parameters:
-    model_path (str): Path to SAM3 model, default "/home/kim/models/sam3"
+    model_path (str): Path to SAM3 model, default "/home/a/models/sam3"
     detection_threshold (float): Detection confidence threshold, default 0.5
     text_prompt (str): Default text prompt for detection, default 'strawberry'
     publish_visualization (bool): Whether to publish visualization, default True
+    camera_backend (str): auto | orbbec | realsense — which color topic SAM3 subscribes to.
+    color_image_topic (str): If non-empty, overrides camera_backend (full topic name).
+    camera_detect_poll_sec (float): When camera_backend=auto, poll interval for publisher detection.
+    camera_detect_timeout_sec (float): When camera_backend=auto, seconds before fallback.
+    multi_segment_prompts (str): If non-empty, comma- or semicolon-separated English prompts;
+        runs SAM3 once per prompt and merges into one /detected_objects (class_id = that prompt).
+        If empty, uses text_prompt only (backward compatible).
 
 Author: Dexbot Team
 Date: 2026-02
@@ -32,6 +39,7 @@ import numpy as np
 import cv2
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 from std_msgs.msg import String
 from cv_bridge import CvBridge
@@ -41,6 +49,10 @@ from dexbot_interfaces_mid.msg import ObjectState, ObjectStateArray
 
 # Import SAM3Detector from local utils
 from .vision.pipeline.sam3_detector import SAM3Detector
+
+# Orbbec: dexbot_bottom_layer camera_node. RealSense: realsense2_camera default namespace.
+ORBBEC_COLOR_IMAGE_TOPIC = "/camera/color/image_raw"
+REALSENSE_COLOR_IMAGE_TOPIC = "/camera/camera/color/image_raw"
 
 
 class SAM3DetectorNode(Node):
@@ -55,8 +67,9 @@ class SAM3DetectorNode(Node):
         super().__init__("sam3_detector_node")
 
         # Declare parameters
-        self.declare_parameter("image_topic", "/camera/color/image_raw")
         self.declare_parameter("model_path", "/home/tbl/Project/models/sam3")
+        # 与旧版 launch（image_topic）兼容；非空时等同 color_image_topic
+        self.declare_parameter("image_topic", "")
         self.declare_parameter("detection_threshold", 0.5)
         self.declare_parameter("text_prompt", "strawberry")
         self.declare_parameter("publish_visualization", True)
@@ -66,11 +79,25 @@ class SAM3DetectorNode(Node):
         self.declare_parameter("warmup_on_start", True)
         self.declare_parameter("warmup_width", 640)
         self.declare_parameter("warmup_height", 360)
+        self.declare_parameter("camera_backend", "auto")
+        self.declare_parameter("color_image_topic", "")
+        self.declare_parameter("camera_detect_poll_sec", 0.3)
+        self.declare_parameter("camera_detect_timeout_sec", 15.0)
+        self.declare_parameter("multi_segment_prompts", "")
 
         # Get parameters
         model_path = self.get_parameter("model_path").value
         self.threshold = self.get_parameter("detection_threshold").value
         self.text_prompt = self.get_parameter("text_prompt").value
+        self.multi_segment_prompts_raw = str(
+            self.get_parameter("multi_segment_prompts").value or ""
+        ).strip()
+        self._detection_prompts = self._parse_prompt_list(
+            self.multi_segment_prompts_raw, str(self.text_prompt).strip()
+        )
+        self.get_logger().info(
+            f'SAM3 检测提示词序列 ({len(self._detection_prompts)} 条): {self._detection_prompts}'
+        )
         self.publish_viz = self.get_parameter("publish_visualization").value
         auto_detect = self.get_parameter("auto_detect").value
         detection_rate = self.get_parameter("detection_rate").value
@@ -108,11 +135,12 @@ class SAM3DetectorNode(Node):
         self.latest_image_stamp = None
         self._image_lock = threading.Lock()
 
-        # Create subscribers
-        image_topic = str(self.get_parameter("image_topic").value)
-        self.image_sub = self.create_subscription(
-            Image, image_topic, self.image_callback, 10
-        )
+        self._image_sub = None
+        self._color_image_topic = ""
+        self._camera_resolve_timer = None
+        self._camera_resolve_deadline = None
+
+        self._setup_color_image_subscription()
 
         self.prompt_sub = self.create_subscription(
             String, "/sam3/text_prompt", self.prompt_callback, 10
@@ -138,6 +166,132 @@ class SAM3DetectorNode(Node):
         self.no_detection_count = 0
         self.get_logger().info("SAM3 detector node initialized successfully")
 
+    @staticmethod
+    def _parse_prompt_list(multi_raw: str, fallback_single: str) -> list:
+        """Split multi_segment_prompts; if empty use one-element list from text_prompt."""
+        s = (multi_raw or "").strip()
+        if s:
+            if ";" in s or "|" in s:
+                parts = s.replace("|", ";").split(";")
+                out = [p.strip() for p in parts if p.strip()]
+            else:
+                out = [p.strip() for p in s.split(",") if p.strip()]
+            if out:
+                return out
+        one = (fallback_single or "").strip() or "object"
+        return [one]
+
+    def _topic_num_publishers(self, topic: str) -> int:
+        if not topic.startswith("/"):
+            topic = "/" + topic
+        try:
+            return int(self.count_publishers(topic))
+        except AttributeError:
+            try:
+                infos = self.get_publishers_info_by_topic(topic)
+                return len(infos) if infos is not None else 0
+            except AttributeError:
+                self.get_logger().warn(
+                    "无法查询话题发布者数量，请在参数中显式设置 camera_backend 或 color_image_topic。"
+                )
+                return 0
+
+    def _pick_color_topic_auto(self):
+        n_orbbec = self._topic_num_publishers(ORBBEC_COLOR_IMAGE_TOPIC)
+        n_realsense = self._topic_num_publishers(REALSENSE_COLOR_IMAGE_TOPIC)
+        if n_orbbec > 0 and n_realsense > 0:
+            self.get_logger().warn(
+                "检测到 Orbbec 与 RealSense 彩色话题同时有发布者；默认使用 Orbbec "
+                f"({ORBBEC_COLOR_IMAGE_TOPIC})。若需 RealSense，请设置 camera_backend:=realsense。"
+            )
+            return ORBBEC_COLOR_IMAGE_TOPIC
+        if n_orbbec > 0:
+            self.get_logger().info(
+                f"自动选择 Orbbec 彩色话题: {ORBBEC_COLOR_IMAGE_TOPIC}（发布者 {n_orbbec}）"
+            )
+            return ORBBEC_COLOR_IMAGE_TOPIC
+        if n_realsense > 0:
+            self.get_logger().info(
+                f"自动选择 RealSense 彩色话题: {REALSENSE_COLOR_IMAGE_TOPIC}（发布者 {n_realsense}）"
+            )
+            return REALSENSE_COLOR_IMAGE_TOPIC
+        return None
+
+    def _setup_color_subscription(self, topic: str, *, source: str):
+        if self._image_sub is not None:
+            return
+        self._color_image_topic = topic
+        self.get_logger().info(f"SAM3 订阅彩色图像: {topic}（{source}）")
+        # 与 realsense2_camera 等常见彩色流一致（BEST_EFFORT），避免与 RELIABLE 默认不匹配
+        self._image_sub = self.create_subscription(
+            Image,
+            topic,
+            self.image_callback,
+            qos_profile_sensor_data,
+        )
+
+    def _on_resolve_camera_color_topic(self):
+        if self._image_sub is not None:
+            if self._camera_resolve_timer is not None:
+                self._camera_resolve_timer.cancel()
+                self._camera_resolve_timer = None
+            return
+        topic = self._pick_color_topic_auto()
+        if topic is not None:
+            self._setup_color_subscription(topic, source="camera_backend=auto")
+            if self._camera_resolve_timer is not None:
+                self._camera_resolve_timer.cancel()
+                self._camera_resolve_timer = None
+            return
+        if time.monotonic() >= self._camera_resolve_deadline:
+            self.get_logger().error(
+                "camera_backend=auto：在超时时间内未检测到 Orbbec 或 RealSense 彩色话题发布者；"
+                f"回退订阅 Orbbec 默认 {ORBBEC_COLOR_IMAGE_TOPIC}（可能无图像）。"
+                "请确认相机节点已启动，或设置 camera_backend / color_image_topic。"
+            )
+            self._setup_color_subscription(
+                ORBBEC_COLOR_IMAGE_TOPIC, source="auto-timeout-fallback-orbbec"
+            )
+            if self._camera_resolve_timer is not None:
+                self._camera_resolve_timer.cancel()
+                self._camera_resolve_timer = None
+
+    def _setup_color_image_subscription(self):
+        legacy = str(self.get_parameter("image_topic").value or "").strip()
+        override = (self.get_parameter("color_image_topic").value or "").strip()
+        if not override and legacy:
+            override = legacy
+        if override:
+            self._setup_color_subscription(override, source="参数 color_image_topic")
+            return
+
+        backend = (self.get_parameter("camera_backend").value or "auto").strip().lower()
+        if backend not in ("auto", "orbbec", "realsense"):
+            self.get_logger().warn(
+                f"未知 camera_backend={backend!r}，按 auto 处理。"
+            )
+            backend = "auto"
+
+        if backend == "orbbec":
+            self._setup_color_subscription(
+                ORBBEC_COLOR_IMAGE_TOPIC, source="camera_backend=orbbec"
+            )
+            return
+        if backend == "realsense":
+            self._setup_color_subscription(
+                REALSENSE_COLOR_IMAGE_TOPIC, source="camera_backend=realsense"
+            )
+            return
+
+        poll = max(0.05, float(self.get_parameter("camera_detect_poll_sec").value))
+        timeout = max(poll, float(self.get_parameter("camera_detect_timeout_sec").value))
+        self._camera_resolve_deadline = time.monotonic() + timeout
+        self._camera_resolve_timer = self.create_timer(poll, self._on_resolve_camera_color_topic)
+        self.get_logger().info(
+            f"camera_backend=auto：每 {poll:.2f}s 检测发布者，最长 {timeout:.1f}s "
+            f"（Orbbec: {ORBBEC_COLOR_IMAGE_TOPIC}，RealSense: {REALSENSE_COLOR_IMAGE_TOPIC}）"
+        )
+
     def _run_startup_warmup(self):
         if not self.warmup_on_start:
             return
@@ -148,7 +302,7 @@ class SAM3DetectorNode(Node):
         try:
             self.detector.segment_with_text(
                 warmup_img,
-                self.text_prompt,
+                self._detection_prompts[0],
                 threshold=self.threshold,
                 only_max_mask=True,
             )
@@ -173,9 +327,22 @@ class SAM3DetectorNode(Node):
                 self._image_lock.release()
 
     def prompt_callback(self, msg):
-        """Update text prompt dynamically."""
-        self.text_prompt = msg.data
-        self.get_logger().info(f"Updated text prompt to: {self.text_prompt}")
+        """Update detection prompts dynamically (one string or comma/semicolon-separated list)."""
+        raw = (msg.data or "").strip()
+        if not raw:
+            return
+        self.text_prompt = raw
+        self._detection_prompts = self._parse_prompt_list(raw, raw)
+        self.get_logger().info(f"Updated detection prompts to: {self._detection_prompts}")
+        with self._image_lock:
+            if self.latest_image is None:
+                self.get_logger().warn(
+                    "text_prompt 已更新，尚无彩色图；等待 auto_detect 下一帧"
+                )
+                return
+            image = self.latest_image.copy()
+            stamp = self.latest_image_stamp
+        self.perform_detection(image, stamp)
 
     def auto_detect_callback(self):
         """Automatic detection timer callback."""
@@ -184,113 +351,117 @@ class SAM3DetectorNode(Node):
                 return
             image = self.latest_image.copy()
             stamp = self.latest_image_stamp
-            prompt = self.text_prompt
-        self.perform_detection(image, stamp, prompt)
+        self.perform_detection(image, stamp)
 
-    def perform_detection(self, image, stamp, text_prompt):
+    def perform_detection(self, image, stamp, prompts=None):
         """
         Perform object detection and publish results.
 
         Args:
             image (np.ndarray): Input image in BGR format (already a copy, safe to use directly)
             stamp: ROS2 timestamp corresponding to the image
-            text_prompt (str): Text prompt for detection
+            prompts (list[str] | None): If None, uses self._detection_prompts (each prompt = one SAM3 pass).
         """
         try:
             image_copy = image
             stamp_copy = stamp
+            use_prompts = prompts if prompts is not None else self._detection_prompts
+            if not use_prompts:
+                use_prompts = ["object"]
 
-            # 推理在锁外进行
-            masks, labels, boxes, scores = self.detector.segment_with_text(
-                image_copy, text_prompt, threshold=self.threshold,
-                only_max_mask=self.only_max_mask,
+            viz_colors = (
+                (0, 255, 0),
+                (0, 165, 255),
+                (255, 0, 255),
+                (255, 255, 0),
+                (0, 255, 255),
             )
 
-            if not masks:
-                self.no_detection_count += 1
-                if self.no_detection_count <= 3 or self.no_detection_count % 20 == 0:
-                    self.get_logger().debug(
-                        f'No objects detected (count={self.no_detection_count}, '
-                        f'prompt="{text_prompt}", threshold={self.threshold:.2f})'
-                    )
-                return
-
-            self.no_detection_count = 0
-
-            # Create ObjectStateArray message
             objects_msg = ObjectStateArray()
             objects_msg.header.stamp = stamp_copy if stamp_copy else self.get_clock().now().to_msg()
             objects_msg.header.frame_id = "camera_color_optical_frame"
 
-            # Create visualization image
-            if self.publish_viz:
-                viz_image = image_copy.copy()
+            viz_image = image_copy.copy() if self.publish_viz else None
 
-            for i, (mask, label, box, score) in enumerate(
-                zip(masks, labels, boxes, scores)
-            ):
-                # Create ObjectState message
-                obj_state = ObjectState()
-                obj_state.header = objects_msg.header
-                obj_state.id = i
-                obj_state.class_id = label
-                obj_state.confidence = float(score)
+            oid = 0
+            total_masks = 0
 
-                # Convert mask to binary and encode as image message
-                mask_binary = (mask > 0.5).astype(np.uint8) * 255
-                mask_msg = self.bridge.cv2_to_imgmsg(mask_binary, encoding="mono8")
-                mask_msg.header = objects_msg.header
-                obj_state.mask_image = mask_msg
+            for pi, text_prompt in enumerate(use_prompts):
+                masks, labels, boxes, scores = self.detector.segment_with_text(
+                    image_copy,
+                    text_prompt,
+                    threshold=self.threshold,
+                    only_max_mask=self.only_max_mask,
+                )
+                if not masks:
+                    continue
 
-                mask_area_px = float(np.count_nonzero(mask_binary))
+                color = viz_colors[pi % len(viz_colors)]
 
-                # 将 2D 几何信息存入 geometric_features
-                # [x, y, width, height, mask_area_px]
-                obj_state.geometric_features = [
-                    float(box[0]), float(box[1]),
-                    float(box[2] - box[0]), float(box[3] - box[1]),
-                    mask_area_px,
-                ]
+                for mask, _lbl, box, score in zip(masks, labels, boxes, scores):
+                    obj_state = ObjectState()
+                    obj_state.header = objects_msg.header
+                    obj_state.id = oid
+                    oid += 1
+                    total_masks += 1
+                    # 与下游关键词匹配：用英文提示词作 class_id（如 wooden table → table）
+                    obj_state.class_id = text_prompt
+                    obj_state.confidence = float(score)
 
-                objects_msg.objects.append(obj_state)
+                    mask_binary = (mask > 0.5).astype(np.uint8) * 255
+                    mask_msg = self.bridge.cv2_to_imgmsg(mask_binary, encoding="mono8")
+                    mask_msg.header = objects_msg.header
+                    obj_state.mask_image = mask_msg
 
-                # Draw on visualization
-                if self.publish_viz:
-                    # Draw mask overlay
-                    color_mask = np.zeros_like(viz_image)
-                    color = (0, 255, 0)  # Green
-                    color_mask[mask > 0.5] = color
-                    viz_image = cv2.addWeighted(viz_image, 0.7, color_mask, 0.3, 0)
+                    mask_area_px = float(np.count_nonzero(mask_binary))
+                    obj_state.geometric_features = [
+                        float(box[0]),
+                        float(box[1]),
+                        float(box[2] - box[0]),
+                        float(box[3] - box[1]),
+                        mask_area_px,
+                    ]
+                    objects_msg.objects.append(obj_state)
 
-                    # Draw bounding box
-                    x1, y1, x2, y2 = [int(v) for v in box]
-                    cv2.rectangle(viz_image, (x1, y1), (x2, y2), color, 2)
+                    if self.publish_viz and viz_image is not None:
+                        color_mask = np.zeros_like(viz_image)
+                        color_mask[mask > 0.5] = color
+                        viz_image = cv2.addWeighted(viz_image, 0.7, color_mask, 0.3, 0)
+                        x1, y1, x2, y2 = [int(v) for v in box]
+                        cv2.rectangle(viz_image, (x1, y1), (x2, y2), color, 2)
+                        label_text = f"{text_prompt[:32]}: {score:.2f}"
+                        cv2.putText(
+                            viz_image,
+                            label_text,
+                            (x1, max(y1 - 10, 0)),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.5,
+                            color,
+                            2,
+                        )
 
-                    # Draw label
-                    label_text = f"{label}: {score:.2f}"
-                    cv2.putText(
-                        viz_image,
-                        label_text,
-                        (x1, y1 - 10),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        0.5,
-                        color,
-                        2,
+            if total_masks == 0:
+                self.no_detection_count += 1
+                if self.no_detection_count <= 3 or self.no_detection_count % 20 == 0:
+                    self.get_logger().info(
+                        f"No objects detected (count={self.no_detection_count}, "
+                        f"prompts={use_prompts}, threshold={self.threshold:.2f})"
                     )
+                return
 
-            # Publish results
+            self.no_detection_count = 0
             self.objects_pub.publish(objects_msg)
 
-            if self.publish_viz:
+            if self.publish_viz and viz_image is not None:
                 viz_msg = self.bridge.cv2_to_imgmsg(viz_image, encoding="bgr8")
                 viz_msg.header = objects_msg.header
                 self.viz_pub.publish(viz_msg)
 
             self.detection_count += 1
             if self.detection_count <= 3 or self.detection_count % 20 == 0:
-                self.get_logger().debug(
-                    f"Detection #{self.detection_count}: Found {len(masks)} objects "
-                    f'for prompt "{text_prompt}"'
+                self.get_logger().info(
+                    f"Detection #{self.detection_count}: {total_masks} object(s) "
+                    f"across {len(use_prompts)} prompt(s)"
                 )
 
         except Exception as e:

@@ -1,0 +1,114 @@
+<mujoco model="AR5_dual_W4C1C1">
+  <compiler angle="radian"/>
+
+  <asset>
+    <mesh name="AR5-5_07R-W4C1C1_base" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_base.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link1" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link2" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link2.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link3" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link3.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link4" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link4.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link5" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link5.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link6" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link6.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link7" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link7.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_base" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_base.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link1" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link2" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link2.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link3" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link3.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link4" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link4.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link5" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link5.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link6" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link6.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link7" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link7.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_base"/>
+    <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_base"/>
+    <body name="AR5-5_07R-W4C1C1_link1">
+      <inertial pos="-1e-06 0.000621 0.167909" quat="0.999997 0.000531118 0.00163028 0.00193396" mass="2.683" diaginertia="0.00493674 0.00452343 0.00432909"/>
+      <joint name="AR5-5_07R-W4C1C1_joint_1" pos="0 0 0" axis="0 0 1" range="-3.1067 3.1067" actuatorfrcrange="-108 108"/>
+      <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_link1"/>
+      <body name="AR5-5_07R-W4C1C1_link2" pos="0 0 0.1745">
+        <inertial pos="2e-05 0.003081 0.102986" quat="0.99742 -0.0717838 -3.70567e-06 0.000805645" mass="2.3" diaginertia="0.0115191 0.0100527 0.00423304"/>
+        <joint name="AR5-5_07R-W4C1C1_joint_2" pos="0 0 0" axis="0 1 0" range="-2.0944 2.0944" actuatorfrcrange="-108 108"/>
+        <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_link2"/>
+        <body name="AR5-5_07R-W4C1C1_link3" pos="0 0 0.314">
+          <inertial pos="0.007089 0.000655 -0.016514" quat="0.99748 -0.00638254 -0.0687629 -0.0162892" mass="1.862" diaginertia="0.00524608 0.00470371 0.00261784"/>
+          <joint name="AR5-5_07R-W4C1C1_joint_3" pos="0 0 0" axis="0 0 1" range="-3.1067 3.1067" actuatorfrcrange="-66 66"/>
+          <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_link3"/>
+          <body name="AR5-5_07R-W4C1C1_link4" pos="0.0105 0 0">
+            <inertial pos="-0.007832 0.004209 0.073402" quat="0.984016 -0.159139 0.0445852 0.0663272" mass="1.234" diaginertia="0.00392013 0.00323212 0.00171433"/>
+            <joint name="AR5-5_07R-W4C1C1_joint_4" pos="0 0 0" axis="0 1 0" range="-1.0472 2.5307" actuatorfrcrange="-66 66"/>
+            <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_link4"/>
+            <body name="AR5-5_07R-W4C1C1_link5" pos="-0.0105 0 0.272">
+              <inertial pos="0.000268 -0.001475 -0.084143" quat="0.999472 -0.0290985 -0.00973323 -0.010698" mass="1.328" diaginertia="0.0028436 0.00221131 0.00184958"/>
+              <joint name="AR5-5_07R-W4C1C1_joint_5" pos="0 0 0" axis="0 0 1" range="-3.1067 3.1067" actuatorfrcrange="-19 19"/>
+              <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_link5"/>
+              <body name="AR5-5_07R-W4C1C1_link6">
+                <inertial pos="0.005172 -0.000614 5.5e-05" quat="0.00812 0.704988 -0.000351095 0.709173" mass="0.93" diaginertia="0.000929393 0.000878686 0.00072271"/>
+                <joint name="AR5-5_07R-W4C1C1_joint_6" pos="0 0 0" axis="0 1 0" range="-0.9599 0.9599" actuatorfrcrange="-19 19"/>
+                <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_link6"/>
+                <body name="AR5-5_07R-W4C1C1_link7">
+                  <inertial pos="-0.002716 3.1e-05 0.054983" quat="0.690199 -0.155582 -0.157515 0.688918" mass="0.332" diaginertia="0.000793943 0.000539439 0.000441667"/>
+                  <joint name="AR5-5_07R-W4C1C1_joint_7" pos="0 0 0" axis="1 0 0" range="-0.9599 0.9599" actuatorfrcrange="-19 19"/>
+                  <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07R-W4C1C1_link7"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="AR5-5_07L-W4C1C1_link1">
+      <inertial pos="1e-06 -0.000621 0.167909" quat="0.999997 -0.000531118 -0.00163028 0.00193396" mass="2.683" diaginertia="0.00493674 0.00452343 0.00432909"/>
+      <joint name="AR5-5_07L-W4C1C1_joint_1" pos="0 0 0" axis="0 0 1" range="-3.1067 3.1067" actuatorfrcrange="-108 108"/>
+      <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_link1"/>
+      <body name="AR5-5_07L-W4C1C1_link2" pos="0 0 0.1745">
+        <inertial pos="-2e-05 -0.003081 0.102986" quat="0.99742 0.0717838 3.70567e-06 0.000805645" mass="2.3" diaginertia="0.0115191 0.0100527 0.00423304"/>
+        <joint name="AR5-5_07L-W4C1C1_joint_2" pos="0 0 0" axis="0 1 0" range="-2.0944 2.0944" actuatorfrcrange="-108 108"/>
+        <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_link2"/>
+        <body name="AR5-5_07L-W4C1C1_link3" pos="0 0 0.314">
+          <inertial pos="0.007097 -0.000659 -0.016531" quat="0.997475 0.00666453 -0.0689001 0.0158749" mass="1.862" diaginertia="0.00524691 0.00470445 0.00261743"/>
+          <joint name="AR5-5_07L-W4C1C1_joint_3" pos="0 0 0" axis="0 0 1" range="-3.1067 3.1067" actuatorfrcrange="-66 66"/>
+          <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_link3"/>
+          <body name="AR5-5_07L-W4C1C1_link4" pos="0.0105 0 0">
+            <inertial pos="-0.007826 -0.004207 0.073404" quat="0.983995 0.159096 0.04534 -0.0662269" mass="1.234" diaginertia="0.00392058 0.00323193 0.0017136"/>
+            <joint name="AR5-5_07L-W4C1C1_joint_4" pos="0 0 0" axis="0 1 0" range="-1.0472 2.5307" actuatorfrcrange="-66 66"/>
+            <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_link4"/>
+            <body name="AR5-5_07L-W4C1C1_link5" pos="-0.0105 0 0.272">
+              <inertial pos="0.000284 0.001651 -0.084133" quat="0.999502 0.0263782 -0.00820774 0.0152264" mass="1.329" diaginertia="0.00281644 0.00221139 0.00182032"/>
+              <joint name="AR5-5_07L-W4C1C1_joint_5" pos="0 0 0" axis="0 0 1" range="-3.1067 3.1067" actuatorfrcrange="-19 19"/>
+              <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_link5"/>
+              <body name="AR5-5_07L-W4C1C1_link6">
+                <inertial pos="0.005406 0.000612 -3.9e-05" quat="-0.00263042 0.709166 0.00913489 0.704977" mass="0.93" diaginertia="0.000902061 0.000851562 0.000720737"/>
+                <joint name="AR5-5_07L-W4C1C1_joint_6" pos="0 0 0" axis="0 1 0" range="-0.9599 0.9599" actuatorfrcrange="-19 19"/>
+                <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_link6"/>
+                <body name="AR5-5_07L-W4C1C1_link7">
+                  <inertial pos="-0.00277 0.000316 0.054881" quat="0.690089 -0.152839 -0.158402 0.689439" mass="0.33" diaginertia="0.000791341 0.000537112 0.000441147"/>
+                  <joint name="AR5-5_07L-W4C1C1_joint_7" pos="0 0 0" axis="1 0 0" range="-0.9599 0.9599" actuatorfrcrange="-19 19"/>
+                  <geom type="mesh" rgba="1 1 1 1" mesh="AR5-5_07L-W4C1C1_link7"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <general name="AR5-5_07R-W4C1C1_joint_1_act" joint="AR5-5_07R-W4C1C1_joint_1" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07R-W4C1C1_joint_2_act" joint="AR5-5_07R-W4C1C1_joint_2" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07R-W4C1C1_joint_3_act" joint="AR5-5_07R-W4C1C1_joint_3" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07R-W4C1C1_joint_4_act" joint="AR5-5_07R-W4C1C1_joint_4" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07R-W4C1C1_joint_5_act" joint="AR5-5_07R-W4C1C1_joint_5" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07R-W4C1C1_joint_6_act" joint="AR5-5_07R-W4C1C1_joint_6" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07R-W4C1C1_joint_7_act" joint="AR5-5_07R-W4C1C1_joint_7" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07L-W4C1C1_joint_1_act" joint="AR5-5_07L-W4C1C1_joint_1" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07L-W4C1C1_joint_2_act" joint="AR5-5_07L-W4C1C1_joint_2" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07L-W4C1C1_joint_3_act" joint="AR5-5_07L-W4C1C1_joint_3" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07L-W4C1C1_joint_4_act" joint="AR5-5_07L-W4C1C1_joint_4" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07L-W4C1C1_joint_5_act" joint="AR5-5_07L-W4C1C1_joint_5" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07L-W4C1C1_joint_6_act" joint="AR5-5_07L-W4C1C1_joint_6" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+    <general name="AR5-5_07L-W4C1C1_joint_7_act" joint="AR5-5_07L-W4C1C1_joint_7" ctrllimited="true" ctrlrange="-3.14 3.14" gaintype="affine" biastype="affine" gainprm="100" biasprm="0 -100"/>
+  </actuator>
+</mujoco>

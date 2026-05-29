@@ -1,0 +1,54 @@
+wait_server_timeout_sec: 15.0
+result_timeout_sec: 600.0
+vision_timeout_s: 5.0
+feedback: true
+
+handle_approach_action_name: /handle_approach/execute
+handle_approach_lock_timeout_s: 30.0
+
+prepare_action_name: /tofu_prepare/execute
+cut_round_action_name: /tofu_cut_round/execute
+vertical_cut_action_name: /tofu_vertical_cut/execute
+cut_round_resume_service_name: /tofu_cut_round/resume
+cucumber_hold_action_name: /cucumber_hold/execute
+tofu_state_node_name: tofu_state_node
+
+# handle_approach: needs handle_approach_node with perception_subscribe_enable (skills_bringup sets true)
+steps:
+  # 阶段 1：启动后自动执行（抓刀把 → 第一刀预备 → 横切第 1 轮）
+  - {skill: handle_approach, profile: default, use_perception: true}
+  - {skill: prepare, profile: first_cut}
+  - {skill: cut_round, profile: round_1, round_index: 1}
+  # 阶段 2：旋转豆腐后按回车再继续（预备 → 横切第 2 轮）
+  - skill: prepare
+    profile: after_rotation_1
+    wait_before: true
+    wait_profile: phase_after_round_1
+    wait_message: "[阶段2] 第1轮切完，请旋转豆腐后按回车继续横切第2轮... "
+  - {skill: cut_round, profile: round_2, round_index: 2}
+  # 阶段 3：再次旋转后按回车（预备 → 竖切）
+  - skill: prepare
+    profile: after_rotation_2
+    wait_before: true
+    wait_profile: phase_after_round_2
+    wait_message: "[阶段3] 第2轮切完，请旋转豆腐后按回车进行竖切... "
+  - {skill: vertical_cut, profile: default}
+
+# 仅切黄瓜请用: ros2 launch cuttofo_orchestrator cucumber_workflow_execute.launch.py
+
+# cut_round 执行中暂停（刀抬起换向等）时的确认；与上面 wait_before 互补
+operator_wait:
+  round_1:
+    wait_for_enter: true
+    wait_message: "[横切1/2] 刀已暂停，调整后可按回车继续本刀... "
+    wait_continue_file: /tmp/cuttofo_round1_continue
+  round_2:
+    wait_for_enter: true
+    wait_message: "[横切2/2] 刀已暂停，调整后可按回车继续本刀... "
+    wait_continue_file: /tmp/cuttofo_round2_continue
+  phase_after_round_1:
+    wait_for_enter: true
+    wait_continue_file: /tmp/cuttofo_phase_after_round1_continue
+  phase_after_round_2:
+    wait_for_enter: true
+    wait_continue_file: /tmp/cuttofo_phase_after_round2_continue

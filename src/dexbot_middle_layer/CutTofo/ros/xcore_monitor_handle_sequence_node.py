@@ -107,16 +107,13 @@ _TCP_POSE_QOS = QoSProfile(
 )
 
 
-_CUTTOFO_PKG_ROOT = os.path.normpath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+_CUTTOFO_ROOT = os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 )
 
 
 def _default_calibration_file() -> str:
-    """Resolve calibration file path relative to package root."""
-    return os.path.join(
-        _CUTTOFO_PKG_ROOT, "config", "calib_right", "calibration_result.yaml"
-    )
+    return os.path.join(_CUTTOFO_ROOT, "config", "calibration_result_right.yaml")
 
 
 def _split_keywords(v: str) -> List[str]:

@@ -17,6 +17,8 @@ import time
 from datetime import timedelta
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
+import numpy as np
+
 from .lbot_api import LbotArm, LbotEuler, LbotPosition
 
 
@@ -51,23 +53,38 @@ def _default_xcore_sdk_root() -> str:
     marker = os.sep + "build" + os.sep
     if marker in here:
         ws_root = here.split(marker, 1)[0]
-        return os.path.join(
-            ws_root,
-            "src",
-            "dexbot_bottom_layer",
-            "dexbot_bottom_layer",
-            sdk_dirname,
-        )
+        for base in (ws_root, os.path.join(ws_root, "dexbot_ros2_ws")):
+            cand = os.path.join(
+                base,
+                "src",
+                "dexbot_bottom_layer",
+                "dexbot_bottom_layer",
+                sdk_dirname,
+            )
+            if os.path.isdir(os.path.join(cand, "Release", "linux")):
+                return cand
     marker = os.sep + "install" + os.sep
     if marker in here:
         ws_root = here.split(marker, 1)[0]
-        return os.path.join(
-            ws_root,
-            "src",
-            "dexbot_bottom_layer",
-            "dexbot_bottom_layer",
-            sdk_dirname,
-        )
+        for base in (ws_root, os.path.join(ws_root, "dexbot_ros2_ws")):
+            cand = os.path.join(
+                base,
+                "src",
+                "dexbot_bottom_layer",
+                "dexbot_bottom_layer",
+                sdk_dirname,
+            )
+            if os.path.isdir(os.path.join(cand, "Release", "linux")):
+                return cand
+
+    try:
+        from dexbot_bottom_layer.ws_paths import xcore_sdk_root as _ws_sdk
+
+        cand = _ws_sdk()
+        if os.path.isdir(os.path.join(cand, "Release", "linux")):
+            return cand
+    except Exception:
+        pass
 
     # 3) 保底：仍按“内层包目录”推导一次
     inner_pkg = os.path.abspath(os.path.join(here, "..", "..", "..", "..", ".."))
@@ -1825,6 +1842,8 @@ class XCoreLbotRobot:
                 if rt is None:
                     raise RuntimeError("getRtMotionController() returned None")
 
+                self._rt_reconnect_network(rt, "RT_SEG")
+
                 # 2) 与 slice 脚本一致：setFcCoor(identity, world) + setCartesianImpedance
                 identity16 = [
                     1.0, 0.0, 0.0, 0.0,
@@ -2283,6 +2302,8 @@ class XCoreLbotRobot:
                 rt = self._robot.getRtMotionController()
                 if rt is None:
                     raise RuntimeError("getRtMotionController() returned None")
+
+                self._rt_reconnect_network(rt, "RT_PATH")
 
                 identity16 = [
                     1.0, 0.0, 0.0, 0.0,
@@ -3206,6 +3227,22 @@ class XCoreLbotRobot:
                 classes.append(item)
         return classes
 
+    def _rt_reconnect_network(self, rt, label: str = "RT") -> None:
+        """RT 力控/笛卡尔指令前刷新 UDP 通道，避免 setFcCoor 报 network (256)。"""
+        try:
+            ec: Dict[str, Any] = {}
+            rt.reconnectNetwork(ec)
+            if self._ec_has_error(ec):
+                print(
+                    f"[{label}] reconnectNetwork warn: {self._format_ec(ec)}",
+                    flush=True,
+                )
+            else:
+                print(f"[{label}] reconnectNetwork OK", flush=True)
+        except Exception as exc:
+            print(f"[{label}] reconnectNetwork ignored: {exc}", flush=True)
+        time.sleep(0.05)
+
     def _ensure_power_ready(self):
         if self._robot is None:
             return
@@ -3554,6 +3591,132 @@ class XCoreLbotRobot:
             return [float(v) for v in converted[:6]]
         except Exception:
             return list(end_pose_6)
+
+    def tcp_goal_base_to_flange_pose(
+        self,
+        px: float,
+        py: float,
+        pz: float,
+        qx: float,
+        qy: float,
+        qz: float,
+        qw: float,
+    ) -> Optional[Tuple[LbotPosition, LbotEuler]]:
+        """基座系 TCP 位姿 → flangeInBase（与 toolset.end 一致）。"""
+        if not self._connected or self._robot is None or self._xcore is None:
+            return None
+        if self._toolset is None:
+            return None
+        try:
+            util = getattr(self._xcore, "utility", None)
+            if util is None or not hasattr(util, "postureToTransArray"):
+                return None
+            rxe, rye, rze = util.quaternionToEuler(
+                float(qw), float(qx), float(qy), float(qz)
+            )
+            tcp6 = [
+                float(px),
+                float(py),
+                float(pz),
+                float(rxe),
+                float(rye),
+                float(rze),
+            ]
+            arr_bt = util.postureToTransArray(tcp6)
+            mat_bt = np.asarray(list(arr_bt), dtype=np.float64).reshape(4, 4)
+
+            end = self._toolset.end
+            ft6 = [
+                float(end.trans[0]),
+                float(end.trans[1]),
+                float(end.trans[2]),
+                float(end.rpy[0]),
+                float(end.rpy[1]),
+                float(end.rpy[2]),
+            ]
+            arr_ft = util.postureToTransArray(ft6)
+            mat_ft = np.asarray(list(arr_ft), dtype=np.float64).reshape(4, 4)
+
+            mat_bf = mat_bt @ np.linalg.inv(mat_ft)
+            arr16 = util.transMatrixToArray_all(mat_bf)
+            fl6 = util.transArrayToPosture(arr16)
+            if len(fl6) < 6:
+                return None
+            return (
+                LbotPosition(x=float(fl6[0]), y=float(fl6[1]), z=float(fl6[2])),
+                LbotEuler(x=float(fl6[3]), y=float(fl6[4]), z=float(fl6[5])),
+            )
+        except Exception:
+            return None
+
+    def _flange_pose_to_tcp6_list(
+        self,
+        fx: float,
+        fy: float,
+        fz: float,
+        erx: float,
+        ery: float,
+        erz: float,
+    ) -> Optional[List[float]]:
+        if not self._connected or self._toolset is None or self._xcore is None:
+            return None
+        try:
+            util = getattr(self._xcore, "utility", None)
+            if util is None or not hasattr(util, "postureToTransArray"):
+                return None
+            fl6 = [float(fx), float(fy), float(fz), float(erx), float(ery), float(erz)]
+            arr_bf = util.postureToTransArray(fl6)
+            mat_bf = np.asarray(list(arr_bf), dtype=np.float64).reshape(4, 4)
+            end = self._toolset.end
+            ft6 = [
+                float(end.trans[0]),
+                float(end.trans[1]),
+                float(end.trans[2]),
+                float(end.rpy[0]),
+                float(end.rpy[1]),
+                float(end.rpy[2]),
+            ]
+            arr_ft = util.postureToTransArray(ft6)
+            mat_ft = np.asarray(list(arr_ft), dtype=np.float64).reshape(4, 4)
+            mat_bt = mat_bf @ mat_ft
+            arr16 = util.transMatrixToArray_all(mat_bt)
+            tcp6 = util.transArrayToPosture(arr16)
+            if len(tcp6) < 6:
+                return None
+            return [float(tcp6[i]) for i in range(6)]
+        except Exception:
+            return None
+
+    def flange_pose_to_tcp_base_xyz(
+        self,
+        fx: float,
+        fy: float,
+        fz: float,
+        erx: float,
+        ery: float,
+        erz: float,
+    ) -> Optional[np.ndarray]:
+        tcp6 = self._flange_pose_to_tcp6_list(fx, fy, fz, erx, ery, erz)
+        if tcp6 is None:
+            return None
+        return np.array([tcp6[0], tcp6[1], tcp6[2]], dtype=np.float64)
+
+    def flange_pose_to_tcp_base_pose(
+        self,
+        fx: float,
+        fy: float,
+        fz: float,
+        erx: float,
+        ery: float,
+        erz: float,
+    ) -> Optional[Tuple[LbotPosition, LbotEuler]]:
+        tcp6 = self._flange_pose_to_tcp6_list(fx, fy, fz, erx, ery, erz)
+        if tcp6 is None:
+            return None
+        return (
+            LbotPosition(x=tcp6[0], y=tcp6[1], z=tcp6[2]),
+            LbotEuler(x=tcp6[3], y=tcp6[4], z=tcp6[5]),
+        )
 
     def _update_cache(self, joints: List[float], pose: Tuple[LbotPosition, LbotEuler]):
         with self._state_lock:

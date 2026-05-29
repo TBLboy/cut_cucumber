@@ -1,0 +1,16 @@
+string profile
+---
+bool success
+string message
+int32 error_code
+string error_tag
+string stage_path
+int32 executed_waypoints
+float64 elapsed_s
+---
+string current_stage
+float32 progress
+int32 waypoint_index
+int32 waypoint_count
+bool waiting_for_resume
+int32 round_index

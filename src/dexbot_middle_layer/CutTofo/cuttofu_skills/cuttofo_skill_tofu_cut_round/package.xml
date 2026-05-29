@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>cuttofo_skill_tofu_cut_round</name>
+  <version>0.1.0</version>
+  <description>Horizontal tofu cut round: cut cycles + return + human rotation wait.</description>
+  <maintainer email="2271600191@qq.com">kim</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>cuttofo_skill_common</depend>
+  <depend>cuttofo_skill_interfaces</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -92,8 +92,9 @@ class Phase1GrabLifecycleNode(Node):
         arm_type = str(self.get_parameter("arm_type").value).strip()
         robot_ip = str(self.get_parameter("robot_ip").value).strip()
 
-        pkg = _pkg_root()
-        calib_default = os.path.join(pkg, "src", "config", "calib_right", "calibration_result.yaml")
+        from cuttofo_xcore.ar5_toolbox_paths import default_hand_eye_calibration_file, find_ws_root
+
+        calib_default = default_hand_eye_calibration_file(find_ws_root())
         calib = str(self.get_parameter("calibration_file").value).strip() or calib_default
 
         sdk_default = os.path.join(pkg, "src", "dexbot_bottom_layer", "dexbot_bottom_layer",

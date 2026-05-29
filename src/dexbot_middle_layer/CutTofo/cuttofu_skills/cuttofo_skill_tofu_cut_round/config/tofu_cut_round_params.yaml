@@ -1,0 +1,103 @@
+rt_settle_delay_s: 1.0
+service_timeout_s: 120.0
+default_profile: round_1
+
+profiles:
+  round_1:
+    cut:
+      prefer_rt_impedance: true
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      cycles: 8    #切割次数
+      cut_direction: flange_z
+      cut_move: 0.045   #切割深度
+      step_x: 0.0
+      step_y: 0.0
+      step_z: -0.0155  #每刀移动距离
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.05
+      max_acceleration: 0.35
+      max_angular_velocity: 0.5
+    return:
+      source: cut
+      return_extra_offset_m: 0.04
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.05
+      max_acceleration: 0.35
+      max_angular_velocity: 0.5
+    human_wait:
+      wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
+      wait_joint_speed: 0.3
+      resume_timeout_s: 600.0
+
+  round_2:
+    cut:
+      prefer_rt_impedance: true
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      cycles: 8  #切割次数
+      cut_direction: flange_z
+      cut_move: 0.045   #切割深度
+      step_x: 0.0
+      step_y: 0.0
+      step_z: -0.0155  #每刀移动距离
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.04
+      max_acceleration: 0.25
+      max_angular_velocity: 0.4
+    return:
+      source: cut
+      return_extra_offset_m: 0.04
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.05
+      max_acceleration: 0.35
+      max_angular_velocity: 0.5
+    human_wait:
+      wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
+      wait_joint_speed: 0.3
+      resume_timeout_s: 600.0
+
+  cucumber:
+    cut:
+      prefer_rt_impedance: true
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      cycles: 10   #切割次数
+      cut_direction: flange_z
+      cut_move: 0.085   #切割深度
+      step_x: 0.0
+      step_y: 0.0
+      step_z: -0.003   #每刀移动距离
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.04
+      max_acceleration: 0.25
+      max_angular_velocity: 0.4
+    return:
+      skip_return_anchor: true   # 黄瓜：切完不做 TCP 回撤，直接 wait_joints MoveJ
+      source: cut
+      return_extra_offset_m: 0.04
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.05
+      max_acceleration: 0.35
+      max_angular_velocity: 0.5
+    human_wait:
+      # skip_human_wait: 仅跳过等人按回车；wait_joint_positions 仍会执行（与豆腐横切一致）
+      skip_human_wait: true
+      wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
+      wait_joint_speed: 0.3
+      resume_timeout_s: 600.0

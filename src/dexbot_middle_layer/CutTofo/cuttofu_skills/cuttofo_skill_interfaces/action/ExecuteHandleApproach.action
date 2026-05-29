@@ -1,0 +1,15 @@
+# Phase-1 knife pull: lock handle (optional) → 5-step approach → O6 grasp → TCP retract → joint home
+string profile
+bool use_perception
+geometry_msgs/Pose handle_pose
+float64 lock_timeout_s
+---
+bool success
+string message
+int32 error_code
+string error_tag
+string stage_path
+geometry_msgs/Pose final_tcp_pose
+---
+string current_stage
+float32 progress

@@ -1,0 +1,42 @@
+# CutTofo vision stack parameters (sam3_detector_node + pose_estimator_node).
+# Prompt at runtime: skills publish to /cuttofu/vision/text_prompt (global).
+
+sam3_detector_node:
+  ros__parameters:
+    # HuggingFace 本地目录（含 config.json、model.safetensors 等），不是单独的 .pt 权重文件
+    model_path: /home/a/models/sam3
+    detection_threshold: 0.30
+    #wooden cleaver handle
+    text_prompt: cucumber
+    publish_visualization: true
+    auto_detect: true
+    detection_rate: 10.0
+    only_max_mask: false
+    warmup_on_start: true
+    warmup_width: 640
+    warmup_height: 360
+    camera_backend: realsense
+  # color_image_topic left empty → auto RealSense /camera/camera/color/image_raw
+
+pose_estimator_node:
+  ros__parameters:
+    calibration_file: ""
+    depth_scale: 1.0
+    include_mask_in_output: true
+    sync_queue_size: 60
+    sync_slop_sec: 1.5
+    # SAM 推理 ~0.8s，检测时间戳与深度难以在 approximate 模式对齐
+    depth_sync_mode: latest
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/camera/color/camera_info
+    pose_smoothing_alpha: 0.4
+    corner_mode: aabb
+    y_filter_percentile: 80.0
+    x_percentile_low: 1.0
+    x_percentile_high: 99.0
+    z_percentile_low: 1.0
+    z_percentile_high: 99.0
+    top_y_percentile: 90.0
+    # RealSense 深度多为 BEST_EFFORT；true(RELIABLE+TRANSIENT_LOCAL) 常导致收不到深度
+    depth_qos_reliable: false
+    sync_diag_log_sec: 10.0

@@ -1,0 +1,24 @@
+# 仅黄瓜切割流程（左臂按住 → 右臂预备 → cut_round 竖切 → 左臂归位）
+# 由 cucumber_workflow_execute.launch.py 通过 CUTTOFO_WORKFLOW_CONFIG 加载
+
+wait_server_timeout_sec: 15.0
+result_timeout_sec: 600.0
+# SAM ~1Hz; hold lock needs lock_min_samples frames — keep >= skill vision_timeout_s (15s)
+vision_timeout_s: 15.0
+feedback: true
+
+prepare_action_name: /tofu_prepare/execute
+cut_round_action_name: /tofu_cut_round/execute
+vertical_cut_action_name: /tofu_vertical_cut/execute
+cut_round_resume_service_name: /tofu_cut_round/resume
+cucumber_hold_action_name: /cucumber_hold/execute
+tofu_state_node_name: tofu_state_node
+
+steps:
+  - {skill: cucumber_hold, profile: default}
+  # hold 后左臂可能挡相机；稍等再 prepare（shared 几何优先时主要等手臂静止）
+  - {skill: prepare, profile: cucumber, settle_before_sec: 1.0}
+  - {skill: cut_round, profile: cucumber}
+  - {skill: cucumber_hold, profile: release}
+
+operator_wait: {}

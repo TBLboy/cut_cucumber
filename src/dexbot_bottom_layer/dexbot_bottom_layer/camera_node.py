@@ -44,6 +44,7 @@ class CameraNode(Node):
         super().__init__("camera_node")
 
         # Declare parameters
+        self.declare_parameter("camera_type", "gemini335l")
         self.declare_parameter("width", 1280)
         self.declare_parameter("height", 720)
         self.declare_parameter("fps", 30)
@@ -55,6 +56,14 @@ class CameraNode(Node):
         self.declare_parameter("cy", 359.8208313)
 
         # Get parameters
+        camera_type = str(self.get_parameter("camera_type").value).strip().lower()
+        if camera_type not in ("gemini335l", "gemini", ""):
+            self.get_logger().warn(
+                f"camera_type={camera_type!r}：本 camera_node 只实现 Orbbec Gemini335L 管线，"
+                "该参数不会切换到其它相机。未安装 pyorbbecsdk 时将仍为合成图。"
+                "若使用 RealSense，请单独运行 realsense2_camera，并在标定 launch 中设 enable_camera:=false。"
+            )
+
         width = self.get_parameter("width").value
         height = self.get_parameter("height").value
         fps = self.get_parameter("fps").value

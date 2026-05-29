@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>cuttofu_vision</name>
+  <version>0.1.0</version>
+  <description>CutTofo vision bringup: RealSense + SAM3 + pose estimation with cuttofu topic namespace.</description>
+  <maintainer email="2271600191@qq.com">kim</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>dexbot_interfaces_mid</exec_depend>
+  <exec_depend>dexbot_middle_layer</exec_depend>
+  <exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>dexbot_toolbox</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

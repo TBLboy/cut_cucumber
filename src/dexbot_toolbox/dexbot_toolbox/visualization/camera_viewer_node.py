@@ -35,6 +35,7 @@ import numpy as np
 import yaml
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
 from scipy.spatial.transform import Rotation as R
@@ -74,7 +75,9 @@ class CameraViewerNode(Node):
         self.declare_parameter('display_rate', 12.0)
         self.declare_parameter('window_width', 960)
         self.declare_parameter('stale_threshold', 3.0)
-        self.declare_parameter('image_topic', '/camera/color/image_raw')
+        self.declare_parameter('raw_image_topic', '/camera/color/image_raw')
+        # 非空时覆盖 raw_image_topic（与旧版 launch 兼容）
+        self.declare_parameter('image_topic', '')
         self.declare_parameter('aruco_debug_topic', '/aruco/debug_image')
         self.declare_parameter('sam3_result_topic', '/sam3/segmentation_result')
         self.declare_parameter('calibration_file', '')
@@ -91,7 +94,12 @@ class CameraViewerNode(Node):
         self._stale_threshold = max(
             0.2, float(self.get_parameter('stale_threshold').value)
         )
-        image_topic = str(self.get_parameter('image_topic').value)
+        image_topic = str(self.get_parameter('raw_image_topic').value)
+        legacy = str(self.get_parameter('image_topic').value).strip()
+        if legacy:
+            image_topic = legacy
+        if not image_topic:
+            image_topic = '/camera/color/image_raw'
         aruco_topic = str(self.get_parameter('aruco_debug_topic').value)
         sam3_topic = str(self.get_parameter('sam3_result_topic').value)
         calibration_file = str(self.get_parameter('calibration_file').value)
@@ -131,9 +139,9 @@ class CameraViewerNode(Node):
         self._fps_start = time.monotonic()
         self._fps = 0.0
 
-        # 订阅
+        # 原始彩色图：与 RealSense 等相机驱动常用 SENSOR_DATA QoS 对齐
         self.create_subscription(
-            Image, image_topic, self._raw_callback, 10)
+            Image, image_topic, self._raw_callback, qos_profile_sensor_data)
         self.create_subscription(
             Image, aruco_topic, self._aruco_callback, 10)
         self.create_subscription(
