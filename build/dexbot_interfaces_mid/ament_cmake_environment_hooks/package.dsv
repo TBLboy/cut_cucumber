@@ -1,0 +1,4 @@
+source;share/dexbot_interfaces_mid/local_setup.bash
+source;share/dexbot_interfaces_mid/local_setup.dsv
+source;share/dexbot_interfaces_mid/local_setup.sh
+source;share/dexbot_interfaces_mid/local_setup.zsh

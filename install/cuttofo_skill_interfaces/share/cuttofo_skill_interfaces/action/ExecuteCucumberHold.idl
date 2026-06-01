@@ -1,0 +1,39 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from cuttofo_skill_interfaces/action/ExecuteCucumberHold.action
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Point.idl"
+
+module cuttofo_skill_interfaces {
+  module action {
+    @verbatim (language="comment", text=
+      "profile: default (vision hold) | release (left arm home)")
+    struct ExecuteCucumberHold_Goal {
+      string profile;
+
+      boolean use_vision;
+
+      double timeout_s;
+    };
+    struct ExecuteCucumberHold_Result {
+      boolean success;
+
+      string message;
+
+      int32 error_code;
+
+      string error_tag;
+
+      string stage_path;
+
+      geometry_msgs::msg::Point hold_point_right;
+
+      geometry_msgs::msg::Point hold_point_left;
+    };
+    struct ExecuteCucumberHold_Feedback {
+      string current_stage;
+
+      float progress;
+    };
+  };
+};

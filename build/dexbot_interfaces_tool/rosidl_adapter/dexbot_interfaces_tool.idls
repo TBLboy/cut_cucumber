@@ -1,0 +1,11 @@
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/ClassificationF1Score.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/EndToEndTime.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/FruitLossRate.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/GraspSuccessRate.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/PerceptionLatency.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/PerceptionOrientationError.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/PerceptionPositionError.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/PlacementAccuracy.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/SystemStability.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/TaskState.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_tool/rosidl_adapter/dexbot_interfaces_tool:msg/TrajectorySmoothness.idl

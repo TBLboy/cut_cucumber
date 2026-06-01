@@ -1,0 +1,36 @@
+[0.128s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description -- -j20 -l20
+[0.143s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description -- -j20 -l20
+[0.148s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description
+[0.151s] -- Install configuration: ""
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/urdf
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/urdf/linkerhand_o6_right.xacro
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/urdf/linkerhand_o6_right.urdf
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/index_proximal.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/pinky_distal.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/middle_proximal.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/hand_base_link.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/thumb_distal.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/middle_distal.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/thumb_metacarpals_base2.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/ring_distal.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/pinky_proximal.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/thumb_metacarpals.STL
+[0.151s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/ring_proximal.STL
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/index_distal.STL
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/ament_index/resource_index/package_run_dependencies/linkerhand_o6_r_description
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/ament_index/resource_index/parent_prefix_path/linkerhand_o6_r_description
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/ament_prefix_path.sh
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/ament_prefix_path.dsv
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/path.sh
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/path.dsv
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.bash
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.sh
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.zsh
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.dsv
+[0.152s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/package.dsv
+[0.153s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/ament_index/resource_index/packages/linkerhand_o6_r_description
+[0.153s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/cmake/linkerhand_o6_r_descriptionConfig.cmake
+[0.153s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/cmake/linkerhand_o6_r_descriptionConfig-version.cmake
+[0.153s] -- Up-to-date: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/package.xml
+[0.154s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description

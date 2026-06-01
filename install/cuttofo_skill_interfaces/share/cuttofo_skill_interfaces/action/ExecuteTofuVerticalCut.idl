@@ -1,0 +1,36 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from cuttofo_skill_interfaces/action/ExecuteTofuVerticalCut.action
+// generated code does not contain a copyright notice
+
+
+module cuttofo_skill_interfaces {
+  module action {
+    struct ExecuteTofuVerticalCut_Goal {
+      string profile;
+    };
+    struct ExecuteTofuVerticalCut_Result {
+      boolean success;
+
+      string message;
+
+      int32 error_code;
+
+      string error_tag;
+
+      string stage_path;
+
+      int32 executed_waypoints;
+
+      double elapsed_s;
+    };
+    struct ExecuteTofuVerticalCut_Feedback {
+      string current_stage;
+
+      float progress;
+
+      int32 waypoint_index;
+
+      int32 waypoint_count;
+    };
+  };
+};

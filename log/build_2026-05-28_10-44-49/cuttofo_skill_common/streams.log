@@ -1,0 +1,65 @@
+[0.302s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../../build/cuttofo_skill_common build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/install.log --single-version-externally-managed install_data
+[0.422s] running egg_info
+[0.422s] creating ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info
+[0.422s] writing ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/PKG-INFO
+[0.422s] writing dependency_links to ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/dependency_links.txt
+[0.422s] writing requirements to ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/requires.txt
+[0.422s] writing top-level names to ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/top_level.txt
+[0.422s] writing manifest file '../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/SOURCES.txt'
+[0.423s] reading manifest file '../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/SOURCES.txt'
+[0.423s] writing manifest file '../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/SOURCES.txt'
+[0.423s] running build
+[0.423s] running build_py
+[0.423s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build
+[0.423s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib
+[0.423s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common
+[0.423s] copying cuttofo_skill_common/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common
+[0.423s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception
+[0.423s] copying cuttofo_skill_common/perception/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception
+[0.423s] copying cuttofo_skill_common/perception/tofu_state_holder.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception
+[0.423s] copying cuttofo_skill_common/perception/topics.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception
+[0.424s] copying cuttofo_skill_common/perception/prompt_client.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors
+[0.424s] copying cuttofo_skill_common/errors/descriptors.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors
+[0.424s] copying cuttofo_skill_common/errors/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors
+[0.424s] copying cuttofo_skill_common/errors/tofu_codes.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors
+[0.424s] copying cuttofo_skill_common/errors/builders.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors
+[0.424s] copying cuttofo_skill_common/errors/format.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors
+[0.424s] running install
+[0.424s] running install_lib
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception/tofu_state_holder.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception/topics.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/perception/prompt_client.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors/descriptors.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors/tofu_codes.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors/builders.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/errors/format.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors
+[0.425s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception/__init__.py to __init__.cpython-310.pyc
+[0.425s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception/tofu_state_holder.py to tofu_state_holder.cpython-310.pyc
+[0.425s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception/topics.py to topics.cpython-310.pyc
+[0.425s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/perception/prompt_client.py to prompt_client.cpython-310.pyc
+[0.426s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/__init__.py to __init__.cpython-310.pyc
+[0.426s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors/descriptors.py to descriptors.cpython-310.pyc
+[0.426s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors/__init__.py to __init__.cpython-310.pyc
+[0.426s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors/tofu_codes.py to tofu_codes.cpython-310.pyc
+[0.426s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors/builders.py to builders.cpython-310.pyc
+[0.427s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/errors/format.py to format.cpython-310.pyc
+[0.427s] running install_data
+[0.427s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/share/ament_index
+[0.427s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/share/ament_index/resource_index
+[0.427s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/share/ament_index/resource_index/packages
+[0.427s] copying resource/cuttofo_skill_common -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/share/ament_index/resource_index/packages
+[0.427s] copying package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/share/cuttofo_skill_common
+[0.427s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/share/cuttofo_skill_common/config
+[0.427s] copying config/arms.yaml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/share/cuttofo_skill_common/config
+[0.427s] running install_egg_info
+[0.428s] Copying ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common-0.1.0-py3.10.egg-info
+[0.428s] running install_scripts
+[0.438s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/install.log'
+[0.449s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../../build/cuttofo_skill_common build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/install.log --single-version-externally-managed install_data

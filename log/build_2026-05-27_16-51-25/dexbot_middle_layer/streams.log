@@ -1,0 +1,165 @@
+[0.303s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_middle_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/install.log --single-version-externally-managed install_data
+[0.418s] running egg_info
+[0.419s] creating ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info
+[0.419s] writing ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/PKG-INFO
+[0.419s] writing dependency_links to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/dependency_links.txt
+[0.419s] writing entry points to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/entry_points.txt
+[0.419s] writing requirements to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/requires.txt
+[0.419s] writing top-level names to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/top_level.txt
+[0.419s] writing manifest file '../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/SOURCES.txt'
+[0.421s] reading manifest file '../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/SOURCES.txt'
+[0.421s] adding license file 'LICENSE'
+[0.421s] writing manifest file '../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/SOURCES.txt'
+[0.421s] running build
+[0.421s] running build_py
+[0.421s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build
+[0.421s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib
+[0.421s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo
+[0.421s] copying CutTofo/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo
+[0.421s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer
+[0.421s] copying dexbot_middle_layer/pick_place_action_server.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer
+[0.422s] copying dexbot_middle_layer/pose_estimator_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer
+[0.422s] copying dexbot_middle_layer/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer
+[0.422s] copying dexbot_middle_layer/sam3_detector_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer
+[0.422s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/xcore_monitor_handle_sequence_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/xcore_phase1_paths.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/cut_tofu_phase3_lib.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/xcore_monitor_phase1_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/cut_tofu_object_recognition_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/xcore_follow_tcp_chain_node_movej.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/xcore_phase1_motion.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] copying CutTofo/ros/xcore_follow_phase1_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros
+[0.422s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/robot
+[0.422s] copying dexbot_middle_layer/robot/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/robot
+[0.422s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision
+[0.422s] copying dexbot_middle_layer/vision/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision
+[0.422s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion
+[0.422s] copying dexbot_middle_layer/motion/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion
+[0.422s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/pipeline
+[0.422s] copying dexbot_middle_layer/vision/pipeline/vision_utils.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/pipeline
+[0.422s] copying dexbot_middle_layer/vision/pipeline/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/pipeline
+[0.422s] copying dexbot_middle_layer/vision/pipeline/sam3_detector.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/pipeline
+[0.422s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/entities
+[0.422s] copying dexbot_middle_layer/vision/entities/camera_model.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/entities
+[0.422s] copying dexbot_middle_layer/vision/entities/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/entities
+[0.422s] copying dexbot_middle_layer/vision/entities/detections.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/entities
+[0.422s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/skills
+[0.423s] copying dexbot_middle_layer/motion/skills/pick_and_place.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/skills
+[0.423s] copying dexbot_middle_layer/motion/skills/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/skills
+[0.423s] copying dexbot_middle_layer/motion/skills/ik_helpers.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/skills
+[0.423s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities
+[0.423s] copying dexbot_middle_layer/motion/entities/trajectory.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities
+[0.423s] copying dexbot_middle_layer/motion/entities/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities
+[0.423s] copying dexbot_middle_layer/motion/entities/motion_primitive.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities
+[0.423s] copying dexbot_middle_layer/motion/entities/constraints.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities
+[0.423s] running install
+[0.423s] running install_lib
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/xcore_monitor_handle_sequence_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/xcore_phase1_paths.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/cut_tofu_phase3_lib.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/xcore_monitor_phase1_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/cut_tofu_object_recognition_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/xcore_phase1_motion.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/CutTofo/ros/xcore_follow_phase1_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/pick_place_action_server.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/robot
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/robot/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/robot
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/pipeline
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/pipeline/vision_utils.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/pipeline
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/pipeline/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/pipeline
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/pipeline/sam3_detector.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/pipeline
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/entities
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/entities/camera_model.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/entities
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/entities/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/entities
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/entities/detections.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/entities
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/vision/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/pose_estimator_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion
+[0.424s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/skills
+[0.424s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/skills/pick_and_place.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/skills
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/skills/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/skills
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/skills/ik_helpers.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/skills
+[0.425s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities/trajectory.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities/motion_primitive.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/entities/constraints.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/motion/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion
+[0.425s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/sam3_detector_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer
+[0.425s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/__init__.py to __init__.cpython-310.pyc
+[0.425s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/xcore_monitor_handle_sequence_node.py to xcore_monitor_handle_sequence_node.cpython-310.pyc
+[0.432s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/xcore_phase1_paths.py to xcore_phase1_paths.cpython-310.pyc
+[0.432s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/cut_tofu_phase3_lib.py to cut_tofu_phase3_lib.cpython-310.pyc
+[0.433s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/xcore_monitor_phase1_node.py to xcore_monitor_phase1_node.cpython-310.pyc
+[0.437s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/cut_tofu_object_recognition_node.py to cut_tofu_object_recognition_node.cpython-310.pyc
+[0.439s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py to xcore_follow_tcp_chain_node_movej.cpython-310.pyc
+[0.460s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/__init__.py to __init__.cpython-310.pyc
+[0.460s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/xcore_phase1_motion.py to xcore_phase1_motion.cpython-310.pyc
+[0.461s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/CutTofo/ros/xcore_follow_phase1_node.py to xcore_follow_phase1_node.cpython-310.pyc
+[0.462s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/pick_place_action_server.py to pick_place_action_server.cpython-310.pyc
+[0.464s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/robot/__init__.py to __init__.cpython-310.pyc
+[0.464s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/pipeline/vision_utils.py to vision_utils.cpython-310.pyc
+[0.465s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/pipeline/__init__.py to __init__.cpython-310.pyc
+[0.465s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/pipeline/sam3_detector.py to sam3_detector.cpython-310.pyc
+[0.466s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/entities/camera_model.py to camera_model.cpython-310.pyc
+[0.466s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/entities/__init__.py to __init__.cpython-310.pyc
+[0.466s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/entities/detections.py to detections.cpython-310.pyc
+[0.466s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/vision/__init__.py to __init__.cpython-310.pyc
+[0.466s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/pose_estimator_node.py to pose_estimator_node.cpython-310.pyc
+[0.467s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/__init__.py to __init__.cpython-310.pyc
+[0.467s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/skills/pick_and_place.py to pick_and_place.cpython-310.pyc
+[0.467s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/skills/__init__.py to __init__.cpython-310.pyc
+[0.467s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/skills/ik_helpers.py to ik_helpers.cpython-310.pyc
+[0.467s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities/trajectory.py to trajectory.cpython-310.pyc
+[0.468s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities/__init__.py to __init__.cpython-310.pyc
+[0.468s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities/motion_primitive.py to motion_primitive.cpython-310.pyc
+[0.468s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/entities/constraints.py to constraints.cpython-310.pyc
+[0.468s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/motion/__init__.py to __init__.cpython-310.pyc
+[0.468s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/sam3_detector_node.py to sam3_detector_node.cpython-310.pyc
+[0.469s] running install_data
+[0.469s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/share/ament_index
+[0.469s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/share/ament_index/resource_index
+[0.469s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/share/ament_index/resource_index/packages
+[0.469s] copying resource/dexbot_middle_layer -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/share/ament_index/resource_index/packages
+[0.469s] copying package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/share/dexbot_middle_layer
+[0.469s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/share/dexbot_middle_layer/CutTofo
+[0.469s] copying CutTofo/config/cut_tofu_phase3_sequence.json -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/share/dexbot_middle_layer/CutTofo
+[0.469s] running install_egg_info
+[0.470s] Copying ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer-0.0.0-py3.10.egg-info
+[0.470s] running install_scripts
+[0.479s] Installing cut_tofu_object_recognition_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing demo_ar5_left_tcp_y_ground_angle script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing demo_xcore_movej script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing demo_xcore_movel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing demo_xcore_rotate_elbow_range script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing demo_xcore_rotate_pos_y_tcp script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing object_follow_tcp_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing object_monitor_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing pick_place_action_server script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing pose_estimator_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing read_xcore_current_pose_6d script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing sam3_detector_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_follow_phase1_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_follow_tcp_chain_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_follow_tcp_chain_node_movej script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_follow_tcp_chain_node_new script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_follow_tcp_chain_node_parallel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_follow_tcp_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_monitor_handle_chain_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_monitor_handle_sequence_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.479s] Installing xcore_monitor_handle_sequence_node_parallel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.480s] Installing xcore_monitor_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.480s] Installing xcore_monitor_phase1_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.480s] Installing xcore_move_to_xyz_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.480s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/install.log'
+[0.492s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_middle_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/install.log --single-version-externally-managed install_data

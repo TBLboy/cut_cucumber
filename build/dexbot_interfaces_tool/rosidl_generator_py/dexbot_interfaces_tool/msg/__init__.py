@@ -1,0 +1,11 @@
+from dexbot_interfaces_tool.msg._classification_f1_score import ClassificationF1Score  # noqa: F401
+from dexbot_interfaces_tool.msg._end_to_end_time import EndToEndTime  # noqa: F401
+from dexbot_interfaces_tool.msg._fruit_loss_rate import FruitLossRate  # noqa: F401
+from dexbot_interfaces_tool.msg._grasp_success_rate import GraspSuccessRate  # noqa: F401
+from dexbot_interfaces_tool.msg._perception_latency import PerceptionLatency  # noqa: F401
+from dexbot_interfaces_tool.msg._perception_orientation_error import PerceptionOrientationError  # noqa: F401
+from dexbot_interfaces_tool.msg._perception_position_error import PerceptionPositionError  # noqa: F401
+from dexbot_interfaces_tool.msg._placement_accuracy import PlacementAccuracy  # noqa: F401
+from dexbot_interfaces_tool.msg._system_stability import SystemStability  # noqa: F401
+from dexbot_interfaces_tool.msg._task_state import TaskState  # noqa: F401
+from dexbot_interfaces_tool.msg._trajectory_smoothness import TrajectorySmoothness  # noqa: F401

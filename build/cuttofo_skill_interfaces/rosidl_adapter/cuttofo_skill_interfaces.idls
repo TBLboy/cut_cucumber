@@ -1,0 +1,6 @@
+/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/rosidl_adapter/cuttofo_skill_interfaces:action/ExecuteTofuPrepare.idl
+/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/rosidl_adapter/cuttofo_skill_interfaces:action/ExecuteTofuCutRound.idl
+/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/rosidl_adapter/cuttofo_skill_interfaces:action/ExecuteTofuVerticalCut.idl
+/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/rosidl_adapter/cuttofo_skill_interfaces:action/ExecuteHandleApproach.idl
+/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/rosidl_adapter/cuttofo_skill_interfaces:action/ExecuteCucumberHold.idl
+/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/rosidl_adapter/cuttofo_skill_interfaces:srv/ResumeTofuCutRound.idl

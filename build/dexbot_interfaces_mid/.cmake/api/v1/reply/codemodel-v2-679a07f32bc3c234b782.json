@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-626b9ffa5b218cc7b0ec.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "dexbot_interfaces_mid__py",
+					"jsonFile" : "directory-dexbot_interfaces_mid__py-3d7bb8138c7673ee3ec7.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/dexbot_interfaces_mid__py",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "dexbot_interfaces_mid__rs",
+					"jsonFile" : "directory-dexbot_interfaces_mid__rs-fcb2a4d0adaab4fb063b.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/dexbot_interfaces_mid__rs",
+					"targetIndexes" : 
+					[
+						16
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "dexbot_interfaces_mid",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_dexbot_interfaces_mid_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_dexbot_interfaces_mid_egg-777352193f681c6f213e.json",
+					"name" : "ament_cmake_python_build_dexbot_interfaces_mid_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_copy_dexbot_interfaces_mid::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_copy_dexbot_interfaces_mid-ed292701823f980b63a7.json",
+					"name" : "ament_cmake_python_copy_dexbot_interfaces_mid",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid-1e12b9298d3ee85da990.json",
+					"name" : "dexbot_interfaces_mid",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__cpp-84674d78ee4aa8559c5a.json",
+					"name" : "dexbot_interfaces_mid__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "dexbot_interfaces_mid__py::@96e1342ef7ba0827688e",
+					"jsonFile" : "target-dexbot_interfaces_mid__py-f7e276e6a924ca5f1090.json",
+					"name" : "dexbot_interfaces_mid__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_generator_c-ebb9e3c25948335882d5.json",
+					"name" : "dexbot_interfaces_mid__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_generator_py-3bdc5ce84fd4053e946a.json",
+					"name" : "dexbot_interfaces_mid__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_c-4a150bf68538dffd2163.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_c__pyext-87106f3d5710b063604c.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_cpp-4c57152329b91185e25b.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_fastrtps_c-c8361dd46aaabe6fdb50.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_fastrtps_c__pyext-50cb4cb61ef3d95c0c0d.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_fastrtps_cpp-96643bdf094097ed8010.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_introspection_c-9c961941f2a12e66cbab.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_introspection_c__pyext-3c0c06aab6a7052660a1.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid__rosidl_typesupport_introspection_cpp-4f2f39d3ae7d93ef2226.json",
+					"name" : "dexbot_interfaces_mid__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "dexbot_interfaces_mid__rs::@80016d62164a76b169d7",
+					"jsonFile" : "target-dexbot_interfaces_mid__rs-b5b431b3a6194eff9c53.json",
+					"name" : "dexbot_interfaces_mid__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dexbot_interfaces_mid_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dexbot_interfaces_mid_uninstall-f804127d4627af4ed0a0.json",
+					"name" : "dexbot_interfaces_mid_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-0e3d511f668b02fddafa.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid",
+		"source" : "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

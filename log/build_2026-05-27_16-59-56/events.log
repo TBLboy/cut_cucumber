@@ -1,0 +1,771 @@
+[0.000000] (-) TimerEvent: {}
+[0.000315] (-) JobUnselected: {'identifier': 'cuttofo_lbot_interfaces'}
+[0.000332] (-) JobUnselected: {'identifier': 'cuttofo_xcore'}
+[0.000341] (-) JobUnselected: {'identifier': 'dexbot_bottom_layer'}
+[0.000349] (-) JobUnselected: {'identifier': 'dexbot_bringup'}
+[0.000356] (-) JobUnselected: {'identifier': 'dexbot_high_layer'}
+[0.000363] (-) JobUnselected: {'identifier': 'dexbot_interfaces_low'}
+[0.000370] (-) JobUnselected: {'identifier': 'dexbot_interfaces_mid'}
+[0.000377] (-) JobUnselected: {'identifier': 'dexbot_interfaces_tool'}
+[0.000384] (-) JobUnselected: {'identifier': 'dexbot_middle_layer'}
+[0.000391] (-) JobUnselected: {'identifier': 'dexbot_toolbox'}
+[0.000398] (-) JobUnselected: {'identifier': 'linkerhand_o6_r_description'}
+[0.000405] (-) JobUnselected: {'identifier': 'mujoco_ros2_control'}
+[0.000413] (-) JobUnselected: {'identifier': 'mujoco_ros2_control_demos'}
+[0.000420] (-) JobUnselected: {'identifier': 'mujoco_ros2_control_msgs'}
+[0.000427] (-) JobUnselected: {'identifier': 'mujoco_ros2_control_plugins'}
+[0.000434] (-) JobUnselected: {'identifier': 'mujoco_ros2_control_tests'}
+[0.000443] (mujoco_vendor) JobQueued: {'identifier': 'mujoco_vendor', 'dependencies': OrderedDict()}
+[0.000696] (mujoco_vendor) JobStarted: {'identifier': 'mujoco_vendor'}
+[0.004113] (mujoco_vendor) JobProgress: {'identifier': 'mujoco_vendor', 'progress': 'cmake'}
+[0.004439] (mujoco_vendor) Command: {'cmd': ['/usr/bin/cmake', '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_vendor', '-DAMENT_CMAKE_SYMLINK_INSTALL=1', '-DCMAKE_INSTALL_PREFIX=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor'], 'cwd': '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor', 'env': OrderedDict([('LESSOPEN', '| /usr/bin/lesspipe %s'), ('HTTPS_PROXY', 'http://127.0.0.1:10808/'), ('no_proxy', 'localhost,127.0.0.0/8,::1'), ('USER', 'a'), ('all_proxy', 'socks://127.0.0.1:10808/'), ('XDG_SESSION_TYPE', 'x11'), ('SHLVL', '1'), ('LD_LIBRARY_PATH', '/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/home/a'), ('OLDPWD', '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src'), ('DESKTOP_SESSION', 'ubuntu'), ('NO_PROXY', 'localhost,127.0.0.0/8,::1'), ('ROS_PYTHON_VERSION', '3'), ('GNOME_SHELL_SESSION_MODE', 'ubuntu'), ('GTK_MODULES', 'gail:atk-bridge'), ('SYSTEMD_EXEC_PID', '2528'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', 'truecolor'), ('https_proxy', 'http://127.0.0.1:10808/'), ('ROS_DISTRO', 'humble'), ('GTK_IM_MODULE', 'ibus'), ('LOGNAME', 'a'), ('ALL_PROXY', 'socks://127.0.0.1:10808/'), ('http_proxy', 'http://127.0.0.1:10808/'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('XDG_SESSION_CLASS', 'user'), ('USERNAME', 'a'), ('TERM', 'xterm-256color'), ('GNOME_DESKTOP_SESSION_ID', 'this-is-deprecated'), ('ROS_LOCALHOST_ONLY', '0'), ('WINDOWPATH', '2'), ('PATH', '/opt/ros/humble/bin:/home/a/.local/bin:/home/a/.local/bin:/home/a/.local/bin:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/x86/x86_energy_perf_policy:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/x86/turbostat:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/cpupower:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/perf:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin'), ('SESSION_MANAGER', 'local/a-System-Product-Name:@/tmp/.ICE-unix/2313,unix/a-System-Product-Name:/tmp/.ICE-unix/2313'), ('XDG_MENU_PREFIX', 'gnome-'), ('ftp_proxy', 'http://127.0.0.1:10808/'), ('GNOME_TERMINAL_SCREEN', '/org/gnome/Terminal/screen/ed448d92_aa88_4630_af15_dfea6c0b1ca5'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('DISPLAY', ':1'), ('LANG', 'en_US.UTF-8'), ('XDG_CURRENT_DESKTOP', 'ubuntu:GNOME'), ('XMODIFIERS', '@im=ibus'), ('XDG_SESSION_DESKTOP', 'ubuntu'), ('XAUTHORITY', '/run/user/1000/gdm/Xauthority'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('GNOME_TERMINAL_SERVICE', ':1.88'), ('SSH_AGENT_LAUNCHER', 'gnome-keyring'), ('SSH_AUTH_SOCK', '/run/user/1000/keyring/ssh'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('SHELL', '/bin/bash'), ('QT_ACCESSIBILITY', '1'), ('GDMSESSION', 'ubuntu'), ('LESSCLOSE', '/usr/bin/lesspipe %s %s'), ('GPG_AGENT_INFO', '/run/user/1000/gnupg/S.gpg-agent:0:1'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor'), ('LC_ALL', 'en_US.UTF-8'), ('XDG_CONFIG_DIRS', '/etc/xdg/xdg-ubuntu:/etc/xdg'), ('FTP_PROXY', 'http://127.0.0.1:10808/'), ('XDG_DATA_DIRS', '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('HTTP_PROXY', 'http://127.0.0.1:10808/'), ('COLCON', '1'), ('VTE_VERSION', '6800'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[0.033666] (mujoco_vendor) StdoutLine: {'line': b'-- The C compiler identification is GNU 11.4.0\n'}
+[0.061629] (mujoco_vendor) StdoutLine: {'line': b'-- The CXX compiler identification is GNU 11.4.0\n'}
+[0.065057] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting C compiler ABI info\n'}
+[0.097875] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting C compiler ABI info - done\n'}
+[0.099988] (-) TimerEvent: {}
+[0.101491] (mujoco_vendor) StdoutLine: {'line': b'-- Check for working C compiler: /usr/bin/cc - skipped\n'}
+[0.101669] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting C compile features\n'}
+[0.101870] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting C compile features - done\n'}
+[0.103500] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info\n'}
+[0.139979] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info - done\n'}
+[0.143002] (mujoco_vendor) StdoutLine: {'line': b'-- Check for working CXX compiler: /usr/bin/c++ - skipped\n'}
+[0.143120] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting CXX compile features\n'}
+[0.143336] (mujoco_vendor) StdoutLine: {'line': b'-- Detecting CXX compile features - done\n'}
+[0.144151] (mujoco_vendor) StdoutLine: {'line': b'-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)\n'}
+[0.200118] (-) TimerEvent: {}
+[0.214724] (mujoco_vendor) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter \n'}
+[0.243127] (mujoco_vendor) StdoutLine: {'line': b'-- Override CMake install command with custom implementation using symlinks instead of copying resources\n'}
+[0.254580] (mujoco_vendor) StdoutLine: {'line': b'-- Downloading MuJoCo prebuilt binary: mujoco-3.4.0-linux-x86_64.tar.gz\n'}
+[0.300225] (-) TimerEvent: {}
+[0.400480] (-) TimerEvent: {}
+[0.500755] (-) TimerEvent: {}
+[0.600975] (-) TimerEvent: {}
+[0.701270] (-) TimerEvent: {}
+[0.801554] (-) TimerEvent: {}
+[0.901891] (-) TimerEvent: {}
+[1.002208] (-) TimerEvent: {}
+[1.102470] (-) TimerEvent: {}
+[1.202646] (-) TimerEvent: {}
+[1.302834] (-) TimerEvent: {}
+[1.403087] (-) TimerEvent: {}
+[1.503344] (-) TimerEvent: {}
+[1.603624] (-) TimerEvent: {}
+[1.703866] (-) TimerEvent: {}
+[1.804081] (-) TimerEvent: {}
+[1.904308] (-) TimerEvent: {}
+[2.004505] (-) TimerEvent: {}
+[2.104708] (-) TimerEvent: {}
+[2.204966] (-) TimerEvent: {}
+[2.305192] (-) TimerEvent: {}
+[2.405468] (-) TimerEvent: {}
+[2.505682] (-) TimerEvent: {}
+[2.605930] (-) TimerEvent: {}
+[2.706221] (-) TimerEvent: {}
+[2.806491] (-) TimerEvent: {}
+[2.906680] (-) TimerEvent: {}
+[3.006884] (-) TimerEvent: {}
+[3.107114] (-) TimerEvent: {}
+[3.207343] (-) TimerEvent: {}
+[3.307547] (-) TimerEvent: {}
+[3.407867] (-) TimerEvent: {}
+[3.508066] (-) TimerEvent: {}
+[3.608252] (-) TimerEvent: {}
+[3.708427] (-) TimerEvent: {}
+[3.808594] (-) TimerEvent: {}
+[3.908833] (-) TimerEvent: {}
+[4.009105] (-) TimerEvent: {}
+[4.109282] (-) TimerEvent: {}
+[4.209502] (-) TimerEvent: {}
+[4.309818] (-) TimerEvent: {}
+[4.410077] (-) TimerEvent: {}
+[4.510340] (-) TimerEvent: {}
+[4.610556] (-) TimerEvent: {}
+[4.710857] (-) TimerEvent: {}
+[4.811154] (-) TimerEvent: {}
+[4.911310] (-) TimerEvent: {}
+[5.011542] (-) TimerEvent: {}
+[5.111792] (-) TimerEvent: {}
+[5.212037] (-) TimerEvent: {}
+[5.312209] (-) TimerEvent: {}
+[5.412389] (-) TimerEvent: {}
+[5.512554] (-) TimerEvent: {}
+[5.612721] (-) TimerEvent: {}
+[5.712905] (-) TimerEvent: {}
+[5.813131] (-) TimerEvent: {}
+[5.913349] (-) TimerEvent: {}
+[6.013576] (-) TimerEvent: {}
+[6.113829] (-) TimerEvent: {}
+[6.214002] (-) TimerEvent: {}
+[6.314287] (-) TimerEvent: {}
+[6.414542] (-) TimerEvent: {}
+[6.514794] (-) TimerEvent: {}
+[6.615000] (-) TimerEvent: {}
+[6.715214] (-) TimerEvent: {}
+[6.815423] (-) TimerEvent: {}
+[6.915611] (-) TimerEvent: {}
+[7.015784] (-) TimerEvent: {}
+[7.115933] (-) TimerEvent: {}
+[7.216067] (-) TimerEvent: {}
+[7.316237] (-) TimerEvent: {}
+[7.416395] (-) TimerEvent: {}
+[7.516615] (-) TimerEvent: {}
+[7.616825] (-) TimerEvent: {}
+[7.717016] (-) TimerEvent: {}
+[7.817162] (-) TimerEvent: {}
+[7.917286] (-) TimerEvent: {}
+[8.017446] (-) TimerEvent: {}
+[8.117694] (-) TimerEvent: {}
+[8.217966] (-) TimerEvent: {}
+[8.318153] (-) TimerEvent: {}
+[8.418520] (-) TimerEvent: {}
+[8.518719] (-) TimerEvent: {}
+[8.619016] (-) TimerEvent: {}
+[8.719509] (-) TimerEvent: {}
+[8.819952] (-) TimerEvent: {}
+[8.920279] (-) TimerEvent: {}
+[9.020582] (-) TimerEvent: {}
+[9.120842] (-) TimerEvent: {}
+[9.221144] (-) TimerEvent: {}
+[9.321330] (-) TimerEvent: {}
+[9.421527] (-) TimerEvent: {}
+[9.521700] (-) TimerEvent: {}
+[9.621860] (-) TimerEvent: {}
+[9.722142] (-) TimerEvent: {}
+[9.822299] (-) TimerEvent: {}
+[9.922458] (-) TimerEvent: {}
+[10.022625] (-) TimerEvent: {}
+[10.122813] (-) TimerEvent: {}
+[10.223029] (-) TimerEvent: {}
+[10.323300] (-) TimerEvent: {}
+[10.423464] (-) TimerEvent: {}
+[10.523599] (-) TimerEvent: {}
+[10.623742] (-) TimerEvent: {}
+[10.723886] (-) TimerEvent: {}
+[10.824054] (-) TimerEvent: {}
+[10.924220] (-) TimerEvent: {}
+[11.024370] (-) TimerEvent: {}
+[11.124502] (-) TimerEvent: {}
+[11.224640] (-) TimerEvent: {}
+[11.324791] (-) TimerEvent: {}
+[11.424924] (-) TimerEvent: {}
+[11.525080] (-) TimerEvent: {}
+[11.625200] (-) TimerEvent: {}
+[11.725370] (-) TimerEvent: {}
+[11.825570] (-) TimerEvent: {}
+[11.925881] (-) TimerEvent: {}
+[12.026154] (-) TimerEvent: {}
+[12.126330] (-) TimerEvent: {}
+[12.226552] (-) TimerEvent: {}
+[12.326832] (-) TimerEvent: {}
+[12.427154] (-) TimerEvent: {}
+[12.527414] (-) TimerEvent: {}
+[12.627596] (-) TimerEvent: {}
+[12.727882] (-) TimerEvent: {}
+[12.828165] (-) TimerEvent: {}
+[12.928431] (-) TimerEvent: {}
+[13.028688] (-) TimerEvent: {}
+[13.128984] (-) TimerEvent: {}
+[13.229147] (-) TimerEvent: {}
+[13.329320] (-) TimerEvent: {}
+[13.429486] (-) TimerEvent: {}
+[13.529682] (-) TimerEvent: {}
+[13.630026] (-) TimerEvent: {}
+[13.730252] (-) TimerEvent: {}
+[13.830432] (-) TimerEvent: {}
+[13.930590] (-) TimerEvent: {}
+[14.030831] (-) TimerEvent: {}
+[14.131095] (-) TimerEvent: {}
+[14.231306] (-) TimerEvent: {}
+[14.331478] (-) TimerEvent: {}
+[14.431653] (-) TimerEvent: {}
+[14.531893] (-) TimerEvent: {}
+[14.632140] (-) TimerEvent: {}
+[14.732324] (-) TimerEvent: {}
+[14.832500] (-) TimerEvent: {}
+[14.932770] (-) TimerEvent: {}
+[15.033035] (-) TimerEvent: {}
+[15.133186] (-) TimerEvent: {}
+[15.233489] (-) TimerEvent: {}
+[15.333761] (-) TimerEvent: {}
+[15.434018] (-) TimerEvent: {}
+[15.534262] (-) TimerEvent: {}
+[15.634443] (-) TimerEvent: {}
+[15.734652] (-) TimerEvent: {}
+[15.834913] (-) TimerEvent: {}
+[15.935174] (-) TimerEvent: {}
+[16.035340] (-) TimerEvent: {}
+[16.135606] (-) TimerEvent: {}
+[16.235795] (-) TimerEvent: {}
+[16.336035] (-) TimerEvent: {}
+[16.436267] (-) TimerEvent: {}
+[16.536512] (-) TimerEvent: {}
+[16.636784] (-) TimerEvent: {}
+[16.737151] (-) TimerEvent: {}
+[16.837417] (-) TimerEvent: {}
+[16.937736] (-) TimerEvent: {}
+[17.038002] (-) TimerEvent: {}
+[17.138129] (-) TimerEvent: {}
+[17.238283] (-) TimerEvent: {}
+[17.338520] (-) TimerEvent: {}
+[17.438766] (-) TimerEvent: {}
+[17.539023] (-) TimerEvent: {}
+[17.639136] (-) TimerEvent: {}
+[17.739379] (-) TimerEvent: {}
+[17.839621] (-) TimerEvent: {}
+[17.939893] (-) TimerEvent: {}
+[18.040159] (-) TimerEvent: {}
+[18.140495] (-) TimerEvent: {}
+[18.240803] (-) TimerEvent: {}
+[18.341059] (-) TimerEvent: {}
+[18.441309] (-) TimerEvent: {}
+[18.541581] (-) TimerEvent: {}
+[18.641830] (-) TimerEvent: {}
+[18.742081] (-) TimerEvent: {}
+[18.842321] (-) TimerEvent: {}
+[18.942581] (-) TimerEvent: {}
+[19.042847] (-) TimerEvent: {}
+[19.143104] (-) TimerEvent: {}
+[19.243341] (-) TimerEvent: {}
+[19.343598] (-) TimerEvent: {}
+[19.443891] (-) TimerEvent: {}
+[19.544147] (-) TimerEvent: {}
+[19.644295] (-) TimerEvent: {}
+[19.744451] (-) TimerEvent: {}
+[19.844699] (-) TimerEvent: {}
+[19.944955] (-) TimerEvent: {}
+[20.045125] (-) TimerEvent: {}
+[20.145372] (-) TimerEvent: {}
+[20.245622] (-) TimerEvent: {}
+[20.345872] (-) TimerEvent: {}
+[20.446194] (-) TimerEvent: {}
+[20.546353] (-) TimerEvent: {}
+[20.646541] (-) TimerEvent: {}
+[20.746764] (-) TimerEvent: {}
+[20.847027] (-) TimerEvent: {}
+[20.947298] (-) TimerEvent: {}
+[21.047530] (-) TimerEvent: {}
+[21.147690] (-) TimerEvent: {}
+[21.248013] (-) TimerEvent: {}
+[21.348278] (-) TimerEvent: {}
+[21.448534] (-) TimerEvent: {}
+[21.548781] (-) TimerEvent: {}
+[21.648966] (-) TimerEvent: {}
+[21.749243] (-) TimerEvent: {}
+[21.849501] (-) TimerEvent: {}
+[21.949848] (-) TimerEvent: {}
+[22.050038] (-) TimerEvent: {}
+[22.150213] (-) TimerEvent: {}
+[22.250388] (-) TimerEvent: {}
+[22.350684] (-) TimerEvent: {}
+[22.450949] (-) TimerEvent: {}
+[22.551208] (-) TimerEvent: {}
+[22.651459] (-) TimerEvent: {}
+[22.751709] (-) TimerEvent: {}
+[22.851966] (-) TimerEvent: {}
+[22.952174] (-) TimerEvent: {}
+[23.052439] (-) TimerEvent: {}
+[23.152692] (-) TimerEvent: {}
+[23.252958] (-) TimerEvent: {}
+[23.353273] (-) TimerEvent: {}
+[23.453530] (-) TimerEvent: {}
+[23.553803] (-) TimerEvent: {}
+[23.654122] (-) TimerEvent: {}
+[23.754374] (-) TimerEvent: {}
+[23.854633] (-) TimerEvent: {}
+[23.954958] (-) TimerEvent: {}
+[24.055161] (-) TimerEvent: {}
+[24.155359] (-) TimerEvent: {}
+[24.255537] (-) TimerEvent: {}
+[24.355810] (-) TimerEvent: {}
+[24.456085] (-) TimerEvent: {}
+[24.556246] (-) TimerEvent: {}
+[24.656422] (-) TimerEvent: {}
+[24.756608] (-) TimerEvent: {}
+[24.856778] (-) TimerEvent: {}
+[24.957065] (-) TimerEvent: {}
+[25.057342] (-) TimerEvent: {}
+[25.157589] (-) TimerEvent: {}
+[25.257834] (-) TimerEvent: {}
+[25.358086] (-) TimerEvent: {}
+[25.458255] (-) TimerEvent: {}
+[25.558504] (-) TimerEvent: {}
+[25.658697] (-) TimerEvent: {}
+[25.759043] (-) TimerEvent: {}
+[25.859310] (-) TimerEvent: {}
+[25.959567] (-) TimerEvent: {}
+[26.059764] (-) TimerEvent: {}
+[26.159949] (-) TimerEvent: {}
+[26.260160] (-) TimerEvent: {}
+[26.360451] (-) TimerEvent: {}
+[26.460641] (-) TimerEvent: {}
+[26.560900] (-) TimerEvent: {}
+[26.661120] (-) TimerEvent: {}
+[26.761392] (-) TimerEvent: {}
+[26.861721] (-) TimerEvent: {}
+[26.961995] (-) TimerEvent: {}
+[27.062168] (-) TimerEvent: {}
+[27.162339] (-) TimerEvent: {}
+[27.262539] (-) TimerEvent: {}
+[27.362843] (-) TimerEvent: {}
+[27.463149] (-) TimerEvent: {}
+[27.563328] (-) TimerEvent: {}
+[27.663627] (-) TimerEvent: {}
+[27.763893] (-) TimerEvent: {}
+[27.864148] (-) TimerEvent: {}
+[27.964337] (-) TimerEvent: {}
+[28.064516] (-) TimerEvent: {}
+[28.164736] (-) TimerEvent: {}
+[28.265127] (-) TimerEvent: {}
+[28.365399] (-) TimerEvent: {}
+[28.465655] (-) TimerEvent: {}
+[28.565918] (-) TimerEvent: {}
+[28.666160] (-) TimerEvent: {}
+[28.766364] (-) TimerEvent: {}
+[28.866564] (-) TimerEvent: {}
+[28.966829] (-) TimerEvent: {}
+[29.067087] (-) TimerEvent: {}
+[29.167260] (-) TimerEvent: {}
+[29.267440] (-) TimerEvent: {}
+[29.367651] (-) TimerEvent: {}
+[29.467837] (-) TimerEvent: {}
+[29.567995] (-) TimerEvent: {}
+[29.668189] (-) TimerEvent: {}
+[29.768382] (-) TimerEvent: {}
+[29.868581] (-) TimerEvent: {}
+[29.968752] (-) TimerEvent: {}
+[30.068939] (-) TimerEvent: {}
+[30.169216] (-) TimerEvent: {}
+[30.269430] (-) TimerEvent: {}
+[30.369684] (-) TimerEvent: {}
+[30.469867] (-) TimerEvent: {}
+[30.570126] (-) TimerEvent: {}
+[30.670311] (-) TimerEvent: {}
+[30.770504] (-) TimerEvent: {}
+[30.870773] (-) TimerEvent: {}
+[30.971126] (-) TimerEvent: {}
+[31.071459] (-) TimerEvent: {}
+[31.171790] (-) TimerEvent: {}
+[31.272070] (-) TimerEvent: {}
+[31.372318] (-) TimerEvent: {}
+[31.472529] (-) TimerEvent: {}
+[31.572821] (-) TimerEvent: {}
+[31.673142] (-) TimerEvent: {}
+[31.773343] (-) TimerEvent: {}
+[31.873532] (-) TimerEvent: {}
+[31.973832] (-) TimerEvent: {}
+[32.074157] (-) TimerEvent: {}
+[32.174501] (-) TimerEvent: {}
+[32.274889] (-) TimerEvent: {}
+[32.375115] (-) TimerEvent: {}
+[32.475406] (-) TimerEvent: {}
+[32.575713] (-) TimerEvent: {}
+[32.676019] (-) TimerEvent: {}
+[32.776327] (-) TimerEvent: {}
+[32.876653] (-) TimerEvent: {}
+[32.976935] (-) TimerEvent: {}
+[33.077216] (-) TimerEvent: {}
+[33.177486] (-) TimerEvent: {}
+[33.277788] (-) TimerEvent: {}
+[33.377991] (-) TimerEvent: {}
+[33.478263] (-) TimerEvent: {}
+[33.578424] (-) TimerEvent: {}
+[33.678677] (-) TimerEvent: {}
+[33.778879] (-) TimerEvent: {}
+[33.879153] (-) TimerEvent: {}
+[33.979370] (-) TimerEvent: {}
+[34.079602] (-) TimerEvent: {}
+[34.179844] (-) TimerEvent: {}
+[34.280137] (-) TimerEvent: {}
+[34.380443] (-) TimerEvent: {}
+[34.480632] (-) TimerEvent: {}
+[34.580834] (-) TimerEvent: {}
+[34.681068] (-) TimerEvent: {}
+[34.781313] (-) TimerEvent: {}
+[34.881517] (-) TimerEvent: {}
+[34.981690] (-) TimerEvent: {}
+[35.081866] (-) TimerEvent: {}
+[35.182213] (-) TimerEvent: {}
+[35.282406] (-) TimerEvent: {}
+[35.382628] (-) TimerEvent: {}
+[35.482961] (-) TimerEvent: {}
+[35.583152] (-) TimerEvent: {}
+[35.683363] (-) TimerEvent: {}
+[35.783547] (-) TimerEvent: {}
+[35.883814] (-) TimerEvent: {}
+[35.984088] (-) TimerEvent: {}
+[36.084355] (-) TimerEvent: {}
+[36.184636] (-) TimerEvent: {}
+[36.284913] (-) TimerEvent: {}
+[36.385153] (-) TimerEvent: {}
+[36.485430] (-) TimerEvent: {}
+[36.585741] (-) TimerEvent: {}
+[36.686047] (-) TimerEvent: {}
+[36.786324] (-) TimerEvent: {}
+[36.886592] (-) TimerEvent: {}
+[36.986870] (-) TimerEvent: {}
+[37.087218] (-) TimerEvent: {}
+[37.187468] (-) TimerEvent: {}
+[37.287703] (-) TimerEvent: {}
+[37.387954] (-) TimerEvent: {}
+[37.488140] (-) TimerEvent: {}
+[37.588323] (-) TimerEvent: {}
+[37.688513] (-) TimerEvent: {}
+[37.788780] (-) TimerEvent: {}
+[37.889002] (-) TimerEvent: {}
+[37.989225] (-) TimerEvent: {}
+[38.089449] (-) TimerEvent: {}
+[38.189728] (-) TimerEvent: {}
+[38.289963] (-) TimerEvent: {}
+[38.390230] (-) TimerEvent: {}
+[38.490422] (-) TimerEvent: {}
+[38.590713] (-) TimerEvent: {}
+[38.691030] (-) TimerEvent: {}
+[38.791366] (-) TimerEvent: {}
+[38.891642] (-) TimerEvent: {}
+[38.991896] (-) TimerEvent: {}
+[39.092175] (-) TimerEvent: {}
+[39.192414] (-) TimerEvent: {}
+[39.292770] (-) TimerEvent: {}
+[39.392957] (-) TimerEvent: {}
+[39.493261] (-) TimerEvent: {}
+[39.593520] (-) TimerEvent: {}
+[39.693717] (-) TimerEvent: {}
+[39.793919] (-) TimerEvent: {}
+[39.894229] (-) TimerEvent: {}
+[39.926911] (mujoco_vendor) StderrLine: {'line': b'\x1b[33mCMake Warning at CMakeLists.txt:88 (message):\n'}
+[39.927062] (mujoco_vendor) StderrLine: {'line': b'  patchelf not found.  MuJoCo plugin RPATHs will not be fixed; Debian\n'}
+[39.927099] (mujoco_vendor) StderrLine: {'line': b"  packaging will fail with 'cannot find libmujoco.so.3.4.0'.\n"}
+[39.927127] (mujoco_vendor) StderrLine: {'line': b'\n'}
+[39.927154] (mujoco_vendor) StderrLine: {'line': b'\x1b[0m\n'}
+[39.962738] (mujoco_vendor) StdoutLine: {'line': b'-- Configuring done\n'}
+[39.964006] (mujoco_vendor) StdoutLine: {'line': b'-- Generating done\n'}
+[39.964746] (mujoco_vendor) StdoutLine: {'line': b'-- Build files have been written to: /home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor\n'}
+[39.967789] (mujoco_vendor) CommandEnded: {'returncode': 0}
+[39.968108] (mujoco_vendor) JobProgress: {'identifier': 'mujoco_vendor', 'progress': 'build'}
+[39.968452] (mujoco_vendor) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor', '--', '-j20', '-l20'], 'cwd': '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor', 'env': OrderedDict([('LESSOPEN', '| /usr/bin/lesspipe %s'), ('HTTPS_PROXY', 'http://127.0.0.1:10808/'), ('no_proxy', 'localhost,127.0.0.0/8,::1'), ('USER', 'a'), ('all_proxy', 'socks://127.0.0.1:10808/'), ('XDG_SESSION_TYPE', 'x11'), ('SHLVL', '1'), ('LD_LIBRARY_PATH', '/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/home/a'), ('OLDPWD', '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src'), ('DESKTOP_SESSION', 'ubuntu'), ('NO_PROXY', 'localhost,127.0.0.0/8,::1'), ('ROS_PYTHON_VERSION', '3'), ('GNOME_SHELL_SESSION_MODE', 'ubuntu'), ('GTK_MODULES', 'gail:atk-bridge'), ('SYSTEMD_EXEC_PID', '2528'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', 'truecolor'), ('https_proxy', 'http://127.0.0.1:10808/'), ('ROS_DISTRO', 'humble'), ('GTK_IM_MODULE', 'ibus'), ('LOGNAME', 'a'), ('ALL_PROXY', 'socks://127.0.0.1:10808/'), ('http_proxy', 'http://127.0.0.1:10808/'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('XDG_SESSION_CLASS', 'user'), ('USERNAME', 'a'), ('TERM', 'xterm-256color'), ('GNOME_DESKTOP_SESSION_ID', 'this-is-deprecated'), ('ROS_LOCALHOST_ONLY', '0'), ('WINDOWPATH', '2'), ('PATH', '/opt/ros/humble/bin:/home/a/.local/bin:/home/a/.local/bin:/home/a/.local/bin:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/x86/x86_energy_perf_policy:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/x86/turbostat:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/cpupower:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/perf:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin'), ('SESSION_MANAGER', 'local/a-System-Product-Name:@/tmp/.ICE-unix/2313,unix/a-System-Product-Name:/tmp/.ICE-unix/2313'), ('XDG_MENU_PREFIX', 'gnome-'), ('ftp_proxy', 'http://127.0.0.1:10808/'), ('GNOME_TERMINAL_SCREEN', '/org/gnome/Terminal/screen/ed448d92_aa88_4630_af15_dfea6c0b1ca5'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('DISPLAY', ':1'), ('LANG', 'en_US.UTF-8'), ('XDG_CURRENT_DESKTOP', 'ubuntu:GNOME'), ('XMODIFIERS', '@im=ibus'), ('XDG_SESSION_DESKTOP', 'ubuntu'), ('XAUTHORITY', '/run/user/1000/gdm/Xauthority'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('GNOME_TERMINAL_SERVICE', ':1.88'), ('SSH_AGENT_LAUNCHER', 'gnome-keyring'), ('SSH_AUTH_SOCK', '/run/user/1000/keyring/ssh'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('SHELL', '/bin/bash'), ('QT_ACCESSIBILITY', '1'), ('GDMSESSION', 'ubuntu'), ('LESSCLOSE', '/usr/bin/lesspipe %s %s'), ('GPG_AGENT_INFO', '/run/user/1000/gnupg/S.gpg-agent:0:1'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor'), ('LC_ALL', 'en_US.UTF-8'), ('XDG_CONFIG_DIRS', '/etc/xdg/xdg-ubuntu:/etc/xdg'), ('FTP_PROXY', 'http://127.0.0.1:10808/'), ('XDG_DATA_DIRS', '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('HTTP_PROXY', 'http://127.0.0.1:10808/'), ('COLCON', '1'), ('VTE_VERSION', '6800'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[39.986469] (mujoco_vendor) CommandEnded: {'returncode': 0}
+[39.986845] (mujoco_vendor) JobProgress: {'identifier': 'mujoco_vendor', 'progress': 'install'}
+[39.990716] (mujoco_vendor) Command: {'cmd': ['/usr/bin/cmake', '--install', '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor'], 'cwd': '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor', 'env': OrderedDict([('LESSOPEN', '| /usr/bin/lesspipe %s'), ('HTTPS_PROXY', 'http://127.0.0.1:10808/'), ('no_proxy', 'localhost,127.0.0.0/8,::1'), ('USER', 'a'), ('all_proxy', 'socks://127.0.0.1:10808/'), ('XDG_SESSION_TYPE', 'x11'), ('SHLVL', '1'), ('LD_LIBRARY_PATH', '/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/home/a'), ('OLDPWD', '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src'), ('DESKTOP_SESSION', 'ubuntu'), ('NO_PROXY', 'localhost,127.0.0.0/8,::1'), ('ROS_PYTHON_VERSION', '3'), ('GNOME_SHELL_SESSION_MODE', 'ubuntu'), ('GTK_MODULES', 'gail:atk-bridge'), ('SYSTEMD_EXEC_PID', '2528'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', 'truecolor'), ('https_proxy', 'http://127.0.0.1:10808/'), ('ROS_DISTRO', 'humble'), ('GTK_IM_MODULE', 'ibus'), ('LOGNAME', 'a'), ('ALL_PROXY', 'socks://127.0.0.1:10808/'), ('http_proxy', 'http://127.0.0.1:10808/'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('XDG_SESSION_CLASS', 'user'), ('USERNAME', 'a'), ('TERM', 'xterm-256color'), ('GNOME_DESKTOP_SESSION_ID', 'this-is-deprecated'), ('ROS_LOCALHOST_ONLY', '0'), ('WINDOWPATH', '2'), ('PATH', '/opt/ros/humble/bin:/home/a/.local/bin:/home/a/.local/bin:/home/a/.local/bin:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/x86/x86_energy_perf_policy:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/x86/turbostat:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/power/cpupower:/usr/src/linux-headers-6.19.14-2-liquorix-amd64/tools/perf:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin'), ('SESSION_MANAGER', 'local/a-System-Product-Name:@/tmp/.ICE-unix/2313,unix/a-System-Product-Name:/tmp/.ICE-unix/2313'), ('XDG_MENU_PREFIX', 'gnome-'), ('ftp_proxy', 'http://127.0.0.1:10808/'), ('GNOME_TERMINAL_SCREEN', '/org/gnome/Terminal/screen/ed448d92_aa88_4630_af15_dfea6c0b1ca5'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('DISPLAY', ':1'), ('LANG', 'en_US.UTF-8'), ('XDG_CURRENT_DESKTOP', 'ubuntu:GNOME'), ('XMODIFIERS', '@im=ibus'), ('XDG_SESSION_DESKTOP', 'ubuntu'), ('XAUTHORITY', '/run/user/1000/gdm/Xauthority'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('GNOME_TERMINAL_SERVICE', ':1.88'), ('SSH_AGENT_LAUNCHER', 'gnome-keyring'), ('SSH_AUTH_SOCK', '/run/user/1000/keyring/ssh'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('SHELL', '/bin/bash'), ('QT_ACCESSIBILITY', '1'), ('GDMSESSION', 'ubuntu'), ('LESSCLOSE', '/usr/bin/lesspipe %s %s'), ('GPG_AGENT_INFO', '/run/user/1000/gnupg/S.gpg-agent:0:1'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_vendor'), ('LC_ALL', 'en_US.UTF-8'), ('XDG_CONFIG_DIRS', '/etc/xdg/xdg-ubuntu:/etc/xdg'), ('FTP_PROXY', 'http://127.0.0.1:10808/'), ('XDG_DATA_DIRS', '/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('HTTP_PROXY', 'http://127.0.0.1:10808/'), ('COLCON', '1'), ('VTE_VERSION', '6800'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[39.994058] (mujoco_vendor) StdoutLine: {'line': b'-- Install configuration: ""\n'}
+[39.994271] (-) TimerEvent: {}
+[39.994501] (mujoco_vendor) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[39.994538] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/environment/library_path.sh\n'}
+[39.998171] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/environment/library_path.dsv\n'}
+[40.001752] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/environment/mujoco_vendor.dsv\n'}
+[40.005386] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/ament_index/resource_index/package_run_dependencies/mujoco_vendor\n'}
+[40.008730] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/ament_index/resource_index/parent_prefix_path/mujoco_vendor\n'}
+[40.012137] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/environment/ament_prefix_path.sh\n'}
+[40.015478] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/environment/ament_prefix_path.dsv\n'}
+[40.018796] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/environment/path.sh\n'}
+[40.022107] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/environment/path.dsv\n'}
+[40.025550] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/local_setup.bash\n'}
+[40.028850] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/local_setup.sh\n'}
+[40.032161] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/local_setup.zsh\n'}
+[40.035469] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/local_setup.dsv\n'}
+[40.038813] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/package.dsv\n'}
+[40.042133] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/ament_index/resource_index/packages/mujoco_vendor\n'}
+[40.045138] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/cmake/ament_cmake_export_targets-extras.cmake\n'}
+[40.048492] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/cmake/ament_cmake_export_include_directories-extras.cmake\n'}
+[40.051793] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/cmake/mujoco_vendor-extras.cmake\n'}
+[40.055073] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/cmake/mujoco_vendorConfig.cmake\n'}
+[40.058377] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/cmake/mujoco_vendorConfig-version.cmake\n'}
+[40.061618] (mujoco_vendor) StdoutLine: {'line': b'-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/package.xml\n'}
+[40.064922] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor\n'}
+[40.064951] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate\n'}
+[40.064976] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/glfw_corevideo.h\n'}
+[40.065036] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/glfw_adapter.cc\n'}
+[40.065064] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/simulate.h\n'}
+[40.065113] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/glfw_dispatch.cc\n'}
+[40.065150] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake\n'}
+[40.065175] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake/SimulateDependencies.cmake\n'}
+[40.065199] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake/SimulateOptions.cmake\n'}
+[40.065277] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake/FindOrFetch.cmake\n'}
+[40.065307] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake/MujocoHarden.cmake\n'}
+[40.065335] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake/MujocoMacOS.cmake\n'}
+[40.065360] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake/CheckAvxSupport.cmake\n'}
+[40.065384] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/cmake/MujocoLinkOptions.cmake\n'}
+[40.065417] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/glfw_corevideo.mm\n'}
+[40.065442] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/platform_ui_adapter.h\n'}
+[40.065466] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/main.cc\n'}
+[40.065508] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/simulate.cc\n'}
+[40.065544] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/array_safety.h\n'}
+[40.065569] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/platform_ui_adapter.cc\n'}
+[40.065654] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/glfw_adapter.h\n'}
+[40.065690] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/README.md\n'}
+[40.065713] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/simulate/glfw_dispatch.h\n'}
+[40.065737] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin\n'}
+[40.065762] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/basic\n'}
+[40.065897] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/compile\n'}
+[40.066348] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/simulate\n'}
+[40.066991] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/record\n'}
+[40.067333] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/mujoco_plugin\n'}
+[40.067361] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/mujoco_plugin/libsensor.so\n'}
+[40.067663] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/mujoco_plugin/libelasticity.so\n'}
+[40.067875] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/mujoco_plugin/libsdf_plugin.so\n'}
+[40.068127] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/mujoco_plugin/libactuator.so\n'}
+[40.068194] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/testspeed\n'}
+[40.068382] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/bin/dependencies\n'}
+[40.068712] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/THIRD_PARTY_NOTICES\n'}
+[40.068756] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm\n'}
+[40.068868] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm_benchmark.d.ts\n'}
+[40.068894] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm.wasm\n'}
+[40.072293] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm.d.ts\n'}
+[40.072458] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm_benchmark.wasm.map\n'}
+[40.072486] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm_benchmark.wasm\n'}
+[40.072763] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm.wasm.map\n'}
+[40.072889] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm.js\n'}
+[40.073050] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/wasm/mujoco_wasm_benchmark.js\n'}
+[40.073184] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include\n'}
+[40.073298] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco\n'}
+[40.073323] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjtnum.h\n'}
+[40.073348] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjrender.h\n'}
+[40.073422] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjplugin.h\n'}
+[40.073451] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mujoco.h\n'}
+[40.073476] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental\n'}
+[40.073614] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd\n'}
+[40.073639] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/writer.h\n'}
+[40.073666] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/utils.h\n'}
+[40.073690] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics\n'}
+[40.073715] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/meshCollisionAPI.h\n'}
+[40.073740] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/tokens.h\n'}
+[40.073782] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/keyframe.h\n'}
+[40.073811] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/actuator.h\n'}
+[40.073839] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/api.h\n'}
+[40.073868] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/imageableAPI.h\n'}
+[40.073893] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/jointAPI.h\n'}
+[40.073918] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/materialAPI.h\n'}
+[40.073942] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/sceneAPI.h\n'}
+[40.074019] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/tendon.h\n'}
+[40.074048] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/siteAPI.h\n'}
+[40.074073] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/mjcPhysics/collisionAPI.h\n'}
+[40.074097] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/usd.h\n'}
+[40.074184] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/experimental/usd/layer_sink.h\n'}
+[40.074218] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjexport.h\n'}
+[40.074243] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjsan.h\n'}
+[40.074273] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjthread.h\n'}
+[40.074301] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjxmacro.h\n'}
+[40.074330] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjmacro.h\n'}
+[40.074354] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjvisualize.h\n'}
+[40.074383] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjui.h\n'}
+[40.074411] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjdata.h\n'}
+[40.074436] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjspec.h\n'}
+[40.074464] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/include/mujoco/mjmodel.h\n'}
+[40.074508] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample\n'}
+[40.074537] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake\n'}
+[40.074565] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake/FindOrFetch.cmake\n'}
+[40.074593] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake/MujocoHarden.cmake\n'}
+[40.074626] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake/MujocoMacOS.cmake\n'}
+[40.074657] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake/CheckAvxSupport.cmake\n'}
+[40.074685] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake/SampleDependencies.cmake\n'}
+[40.074716] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake/SampleOptions.cmake\n'}
+[40.074743] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/cmake/MujocoLinkOptions.cmake\n'}
+[40.074775] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/array_safety.h\n'}
+[40.074803] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/testspeed.cc\n'}
+[40.074832] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/dependencies.cc\n'}
+[40.074863] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/basic.cc\n'}
+[40.074894] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/record.cc\n'}
+[40.074926] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/sample/compile.cc\n'}
+[40.074957] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model\n'}
+[40.074985] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate\n'}
+[40.075014] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/helix.xml\n'}
+[40.075045] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/container.xml\n'}
+[40.075076] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/particle_free.xml\n'}
+[40.075107] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/asset\n'}
+[40.075135] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/asset/marble.png\n'}
+[40.075286] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/scene.xml\n'}
+[40.075318] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/cylinder.xml\n'}
+[40.075351] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/particle.xml\n'}
+[40.075379] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/leaves.xml\n'}
+[40.075409] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/bowl.xml\n'}
+[40.075439] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/particle_free2d.xml\n'}
+[40.075468] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/stonehenge.xml\n'}
+[40.075496] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/README.md\n'}
+[40.075527] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/bunnies.xml\n'}
+[40.075555] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/bunny.obj\n'}
+[40.075670] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/newton_cradle.xml\n'}
+[40.075702] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/replicate/tendon.xml\n'}
+[40.075733] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/mug\n'}
+[40.075761] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/mug/mug.xml\n'}
+[40.075795] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/mug/mug.png\n'}
+[40.075834] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/mug/mug.obj\n'}
+[40.076904] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/sleep\n'}
+[40.076973] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/sleep/100_humanoids.xml\n'}
+[40.077002] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/sleep/humanoid.xml\n'}
+[40.077031] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/sleep/dominos.xml\n'}
+[40.077055] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards\n'}
+[40.077220] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/cards.xml\n'}
+[40.077246] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets\n'}
+[40.077270] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/9_of_diamonds.png\n'}
+[40.077294] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/9_of_hearts.png\n'}
+[40.077356] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/queen_of_diamonds.png\n'}
+[40.077403] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/9_of_clubs.png\n'}
+[40.077489] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/5_of_diamonds.png\n'}
+[40.077567] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/5_of_spades.png\n'}
+[40.077649] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/king_of_hearts.png\n'}
+[40.077767] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/red_joker.png\n'}
+[40.077849] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/2_of_clubs.png\n'}
+[40.077925] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/7_of_diamonds.png\n'}
+[40.078008] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/5_of_clubs.png\n'}
+[40.078087] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/4_of_spades.png\n'}
+[40.078168] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/ace_of_clubs.png\n'}
+[40.078250] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/ace_of_spades.png\n'}
+[40.078333] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/queen_of_hearts.png\n'}
+[40.078447] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/black_joker.png\n'}
+[40.078535] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/4_of_hearts.png\n'}
+[40.078618] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/3_of_diamonds.png\n'}
+[40.078695] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/2_of_hearts.png\n'}
+[40.078772] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/10_of_clubs.png\n'}
+[40.078857] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/2_of_diamonds.png\n'}
+[40.078936] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/9_of_spades.png\n'}
+[40.079024] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/8_of_diamonds.png\n'}
+[40.079109] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/10_of_hearts.png\n'}
+[40.079197] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/6_of_hearts.png\n'}
+[40.079277] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/7_of_clubs.png\n'}
+[40.079358] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/6_of_spades.png\n'}
+[40.079438] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/king_of_diamonds.png\n'}
+[40.079552] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/6_of_diamonds.png\n'}
+[40.079632] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/jack_of_clubs.png\n'}
+[40.079744] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/card.obj\n'}
+[40.079802] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/7_of_spades.png\n'}
+[40.079884] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/7_of_hearts.png\n'}
+[40.079965] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/6_of_clubs.png\n'}
+[40.080047] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/5_of_hearts.png\n'}
+[40.080129] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/ace_of_hearts.png\n'}
+[40.080212] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/8_of_clubs.png\n'}
+[40.080293] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/jack_of_diamonds.png\n'}
+[40.080411] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/queen_of_clubs.png\n'}
+[40.080530] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/4_of_diamonds.png\n'}
+[40.080607] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/3_of_clubs.png\n'}
+[40.080687] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/jack_of_spades.png\n'}
+[40.080801] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/jack_of_hearts.png\n'}
+[40.080919] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/8_of_spades.png\n'}
+[40.081136] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/king_of_clubs.png\n'}
+[40.081256] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/8_of_hearts.png\n'}
+[40.081340] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/10_of_spades.png\n'}
+[40.081423] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/king_of_spades.png\n'}
+[40.081531] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/ace_of_diamonds.png\n'}
+[40.081610] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/3_of_spades.png\n'}
+[40.081688] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/2_of_spades.png\n'}
+[40.081766] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/10_of_diamonds.png\n'}
+[40.081850] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/3_of_hearts.png\n'}
+[40.081931] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/4_of_clubs.png\n'}
+[40.082013] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cards/assets/queen_of_spades.png\n'}
+[40.082211] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/hammock\n'}
+[40.082266] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/hammock/hammock.xml\n'}
+[40.082299] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/balloons\n'}
+[40.082346] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/balloons/balloons.xml\n'}
+[40.082371] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/tendon_arm\n'}
+[40.082396] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/tendon_arm/arm26.xml\n'}
+[40.082420] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/humanoid\n'}
+[40.082444] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/humanoid/humanoid100.xml\n'}
+[40.082476] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/humanoid/100_humanoids.xml\n'}
+[40.082499] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/humanoid/humanoid.png\n'}
+[40.082579] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/humanoid/22_humanoids.xml\n'}
+[40.082679] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/humanoid/README.md\n'}
+[40.082712] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/humanoid/humanoid.xml\n'}
+[40.082740] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/tactile\n'}
+[40.082768] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/tactile/tactile.xml\n'}
+[40.082796] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube\n'}
+[40.082824] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/cube_3x3x3.xml\n'}
+[40.082854] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets\n'}
+[40.082882] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_orange_yellow.png\n'}
+[40.082910] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_red_white.png\n'}
+[40.082938] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green.png\n'}
+[40.082962] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/orange_yellow.png\n'}
+[40.082990] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_white.png\n'}
+[40.083018] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/orange_white.png\n'}
+[40.083045] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_red_yellow.png\n'}
+[40.083073] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_red.png\n'}
+[40.083105] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/white.png\n'}
+[40.083133] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_orange.png\n'}
+[40.083160] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_orange_yellow.png\n'}
+[40.083190] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/red.png\n'}
+[40.083217] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_orange_white.png\n'}
+[40.083241] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_orange.png\n'}
+[40.083269] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_red_yellow.png\n'}
+[40.083298] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/orange.png\n'}
+[40.083326] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_white.png\n'}
+[40.083353] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue.png\n'}
+[40.083381] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/red_yellow.png\n'}
+[40.083409] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_orange_white.png\n'}
+[40.083437] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_yellow.png\n'}
+[40.083464] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_red_white.png\n'}
+[40.083494] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/yellow.png\n'}
+[40.083522] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/red_white.png\n'}
+[40.083552] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/blue_yellow.png\n'}
+[40.083583] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/green_red.png\n'}
+[40.083613] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/assets/orange_red.png\n'}
+[40.083648] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/cube/README.md\n'}
+[40.083683] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/adhesion\n'}
+[40.083714] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/adhesion/active_adhesion.xml\n'}
+[40.083745] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/adhesion/README.md\n'}
+[40.083775] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex\n'}
+[40.083804] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/bunny_with_uv.xml\n'}
+[40.083834] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/sphere_full.xml\n'}
+[40.083862] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/press.xml\n'}
+[40.083891] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/flag.xml\n'}
+[40.083918] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/basket.xml\n'}
+[40.083946] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/asset\n'}
+[40.083973] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/asset/cap.obj\n'}
+[40.084002] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/asset/bunny_with_uv.obj\n'}
+[40.084218] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/asset/sponge.png\n'}
+[40.084512] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/asset/bunny.obj\n'}
+[40.084625] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/pulley.xml\n'}
+[40.084657] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/scene.xml\n'}
+[40.084690] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/sphere_trilinear.xml\n'}
+[40.084721] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/softbox.xml\n'}
+[40.084754] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/trilinear.xml\n'}
+[40.084784] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/quadratic.xml\n'}
+[40.084813] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/gripper.xml\n'}
+[40.084843] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/poncho.xml\n'}
+[40.084887] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/bunny_quadratic.xml\n'}
+[40.084916] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/trampoline.xml\n'}
+[40.084946] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/plate.xml\n'}
+[40.084977] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/gripper_trilinear.xml\n'}
+[40.085009] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/sphere_radial.xml\n'}
+[40.085042] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/poncho_vertcollide.xml\n'}
+[40.085091] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/mannequin.xml\n'}
+[40.085126] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/bunny.xml\n'}
+[40.085156] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/floppy.xml\n'}
+[40.085312] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/sphere_passive.xml\n'}
+[40.085341] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/jelly.xml\n'}
+[40.085369] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/flex/pancake.xml\n'}
+[40.085397] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/slider_crank\n'}
+[40.085429] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/slider_crank/slider_crank.xml\n'}
+[40.085457] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/car\n'}
+[40.085485] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/car/car.xml\n'}
+[40.085513] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin\n'}
+[40.085540] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/actuator\n'}
+[40.085568] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/actuator/pid.xml\n'}
+[40.085592] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf\n'}
+[40.085617] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/mug.xml\n'}
+[40.085641] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/mesh.xml\n'}
+[40.085664] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/asset\n'}
+[40.085688] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/asset/spot.obj\n'}
+[40.085737] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/asset/die.obj\n'}
+[40.085771] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/asset/README.md\n'}
+[40.085802] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/asset/spot.png\n'}
+[40.085865] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/scene.xml\n'}
+[40.086038] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/cow.xml\n'}
+[40.086065] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/gear.xml\n'}
+[40.086089] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/bowl.xml\n'}
+[40.086113] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/torus.xml\n'}
+[40.086137] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/primitives.xml\n'}
+[40.086173] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sdf/nutbolt.xml\n'}
+[40.086205] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sensor\n'}
+[40.086233] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sensor/touch_grid.xml\n'}
+[40.086262] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/sensor/a.png\n'}
+[40.086289] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/elasticity\n'}
+[40.086316] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/elasticity/scene.xml\n'}
+[40.086344] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/elasticity/belt.xml\n'}
+[40.086372] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/elasticity/coil.xml\n'}
+[40.086396] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/model/plugin/elasticity/cable.xml\n'}
+[40.086420] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/lib\n'}
+[40.086445] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/lib/libmujoco.so\n'}
+[40.086469] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/opt/mujoco_vendor/lib/libmujoco.so.3.4.0\n'}
+[40.094338] (-) TimerEvent: {}
+[40.110825] (mujoco_vendor) StdoutLine: {'line': b'-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/share/mujoco_vendor/cmake/export_mujoco_vendorExport.cmake\n'}
+[40.112058] (mujoco_vendor) CommandEnded: {'returncode': 0}
+[40.120927] (mujoco_vendor) JobEnded: {'identifier': 'mujoco_vendor', 'rc': 0}
+[40.121468] (-) EventReactorShutdown: {}

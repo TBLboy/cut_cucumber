@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-b2aec4aa85695ffac3a0.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "cuttofo_skill_interfaces__py",
+					"jsonFile" : "directory-cuttofo_skill_interfaces__py-a02fcbafd9c56dba375b.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/cuttofo_skill_interfaces__py",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "cuttofo_skill_interfaces__rs",
+					"jsonFile" : "directory-cuttofo_skill_interfaces__rs-f9668240aa9e0f8b2637.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces/cuttofo_skill_interfaces__rs",
+					"targetIndexes" : 
+					[
+						16
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "cuttofo_skill_interfaces",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_cuttofo_skill_interfaces_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_cuttofo_skill_interfaces_egg-7871994602422fabfc13.json",
+					"name" : "ament_cmake_python_build_cuttofo_skill_interfaces_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_copy_cuttofo_skill_interfaces::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_copy_cuttofo_skill_interfaces-b032e605d9a5b9645e28.json",
+					"name" : "ament_cmake_python_copy_cuttofo_skill_interfaces",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces-b998c83c786a8d62a76d.json",
+					"name" : "cuttofo_skill_interfaces",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__cpp-3a9f1dbd875ce46794a0.json",
+					"name" : "cuttofo_skill_interfaces__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "cuttofo_skill_interfaces__py::@05acfbb373b030932b83",
+					"jsonFile" : "target-cuttofo_skill_interfaces__py-3a20134e7b47c2ccaaec.json",
+					"name" : "cuttofo_skill_interfaces__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_generator_c-a7aa201ba390d86637ef.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_generator_py-048d4717c6c220569c3f.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_c-9463f2cc98eabf509a6d.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_c__pyext-9b3b984d70b65f2f287d.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_cpp-5b76ff731615fa1f70d0.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_c-9b080d56c1931be788b3.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_c__pyext-33439b0fbe2391d78a2f.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_cpp-54d65d9057955f183686.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_introspection_c-986a58dee128c8cae964.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_introspection_c__pyext-8c1939151c62edf849f0.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rosidl_typesupport_introspection_cpp-8876c58c9fb8bb453cca.json",
+					"name" : "cuttofo_skill_interfaces__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "cuttofo_skill_interfaces__rs::@1a411af05cc972041dc7",
+					"jsonFile" : "target-cuttofo_skill_interfaces__rs-818b25fc597380d00f02.json",
+					"name" : "cuttofo_skill_interfaces__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_skill_interfaces_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_skill_interfaces_uninstall-0687342888ef1947fba1.json",
+					"name" : "cuttofo_skill_interfaces_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-3a52ab3094a2e6810010.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_interfaces",
+		"source" : "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

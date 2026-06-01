@@ -1,0 +1,7 @@
+[console_scripts]
+camera_node = dexbot_bottom_layer.camera_node:main
+hand_bridge_node = dexbot_bottom_layer.hand_bridge_node:main
+lbot_controller_node = dexbot_bottom_layer.lbot_controller_node:main
+motion_planner_node = dexbot_bottom_layer.motion_planner_node:main
+xcore_controller_node = dexbot_bottom_layer.xcore_controller_node:main
+

@@ -1,0 +1,5 @@
+[33mCMake Warning at CMakeLists.txt:88 (message):
+  patchelf not found.  MuJoCo plugin RPATHs will not be fixed; Debian
+  packaging will fail with 'cannot find libmujoco.so.3.4.0'.
+
+[0m

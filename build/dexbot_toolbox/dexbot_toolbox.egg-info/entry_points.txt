@@ -1,0 +1,17 @@
+[console_scripts]
+arm_hand_gui = dexbot_toolbox.gui.arm_hand_gui:main
+aruco_detector_node = dexbot_toolbox.calibration.aruco_detector_node:main
+calibration_test_node = dexbot_toolbox.test_calibration:main
+camera_viewer_node = dexbot_toolbox.visualization.camera_viewer_node:main
+end_to_end_time_observer = dexbot_toolbox.observers.end_to_end_time_observer:main
+grasp_success_observer = dexbot_toolbox.observers.grasp_success_observer:main
+hand_eye_calibration_node = dexbot_toolbox.calibration.hand_eye_calibration_node:main
+hand_eye_replay_gui = dexbot_toolbox.gui.hand_eye_replay_gui:main
+hand_eye_static_tf_publisher = dexbot_toolbox.calibration.hand_eye_static_tf_publisher:main
+metrics_collector_node = dexbot_toolbox.metrics.metrics_collector_node:main
+metrics_publisher = dexbot_toolbox.metrics.metrics_publisher:main
+move_to_xyz_node = dexbot_toolbox.goal_sender.send_cartesian_goal:main
+perception_latency_observer = dexbot_toolbox.observers.perception_latency_observer:main
+placement_accuracy_observer = dexbot_toolbox.observers.placement_accuracy_observer:main
+trajectory_smoothness_observer = dexbot_toolbox.observers.trajectory_smoothness_observer:main
+

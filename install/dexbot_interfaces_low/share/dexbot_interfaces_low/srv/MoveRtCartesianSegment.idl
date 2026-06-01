@@ -1,0 +1,40 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/MoveRtCartesianSegment.srv
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose.idl"
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "单段 RT 笛卡尔运动（1:1 复刻 slice_cycle 的 cut 段：预规划 + 1kHz 线性插值）" "\n"
+      "- target_pose 使用 flangeInBase 坐标语义（与 GUI/JointBank/RtCartesianStream 一致）" "\n"
+      "- duration_s = 0 时由后端按距离自动算（max(min_duration, dist*8 + dRot*2) * 速度倍率）" "\n"
+      "- max_linear_velocity / max_angular_velocity 用于在 duration_s 自动计算时限速" "\n"
+      "- use_impedance 走 cartesianImpedance 模式（默认 cartesianPosition）")
+    struct MoveRtCartesianSegment_Request {
+      geometry_msgs::msg::Pose target_pose;
+
+      double duration_s;
+
+      double speed_scale;
+
+      double max_linear_velocity;
+
+      double max_angular_velocity;
+
+      boolean use_impedance;
+
+      sequence<double> stiffness;
+    };
+    struct MoveRtCartesianSegment_Response {
+      boolean success;
+
+      string message;
+
+      int32 executed_steps;
+
+      double elapsed_s;
+    };
+  };
+};

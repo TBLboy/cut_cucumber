@@ -1,0 +1,5 @@
+# HandListActions.srv - List all predefined hand actions
+---
+bool success
+string message
+string[] actions

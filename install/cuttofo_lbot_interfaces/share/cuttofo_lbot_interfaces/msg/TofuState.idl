@@ -1,0 +1,50 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from cuttofo_lbot_interfaces/msg/TofuState.msg
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Point.idl"
+#include "geometry_msgs/msg/Pose.idl"
+#include "geometry_msgs/msg/Vector3.idl"
+#include "std_msgs/msg/Header.idl"
+
+module cuttofo_lbot_interfaces {
+  module msg {
+    typedef float float__3[3];
+    module TofuState_Constants {
+      const uint8 HEALTH_TRACKING = 0;
+      const uint8 HEALTH_STALE = 1;
+      const uint8 HEALTH_LOST = 2;
+    };
+    struct TofuState {
+      std_msgs::msg::Header header;
+
+      geometry_msgs::msg::Pose pose;
+
+      float__3 extents;
+
+      float confidence;
+
+      sequence<geometry_msgs::msg::Point> top_corners;
+
+      geometry_msgs::msg::Vector3 edge_dir;
+
+      geometry_msgs::msg::Point tcp_target;
+
+      float top_y;
+
+      uint8 health_state;
+
+      float last_update_age;
+
+      uint32 stable_frames;
+
+      string source_status;
+
+      string lost_reason;
+
+      boolean is_valid;
+
+      uint32 object_id;
+    };
+  };
+};

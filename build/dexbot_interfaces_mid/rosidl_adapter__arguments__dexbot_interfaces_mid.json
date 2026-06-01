@@ -1,0 +1,13 @@
+{
+  "package_name": "dexbot_interfaces_mid",
+  "non_idl_tuples": [
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:action/PickPlace.action",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:msg/EpisodeMetrics.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:msg/GraspCandidate.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:msg/GraspResult.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:msg/ObjectState.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:msg/ObjectStateArray.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:msg/ObstacleBox.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_mid:msg/TableWorkspace.msg"
+  ]
+}

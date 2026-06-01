@@ -1,0 +1,21 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/GripperAction.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "GripperAction.srv - Execute gripper action")
+    struct GripperAction_Request {
+      @verbatim (language="comment", text=
+        "Action name from YAML config (e.g., \"准备抓握\", \"抓取草莓2.0\", \"张开\")")
+      string action_name;
+    };
+    struct GripperAction_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

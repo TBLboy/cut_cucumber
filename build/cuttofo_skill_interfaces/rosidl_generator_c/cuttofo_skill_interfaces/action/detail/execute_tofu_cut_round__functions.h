@@ -1,0 +1,1241 @@
+// generated from rosidl_generator_c/resource/idl__functions.h.em
+// with input from cuttofo_skill_interfaces:action/ExecuteTofuCutRound.idl
+// generated code does not contain a copyright notice
+
+#ifndef CUTTOFO_SKILL_INTERFACES__ACTION__DETAIL__EXECUTE_TOFU_CUT_ROUND__FUNCTIONS_H_
+#define CUTTOFO_SKILL_INTERFACES__ACTION__DETAIL__EXECUTE_TOFU_CUT_ROUND__FUNCTIONS_H_
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+#include <stdbool.h>
+#include <stdlib.h>
+
+#include "rosidl_runtime_c/visibility_control.h"
+#include "cuttofo_skill_interfaces/msg/rosidl_generator_c__visibility_control.h"
+
+#include "cuttofo_skill_interfaces/action/detail/execute_tofu_cut_round__struct.h"
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Goal__Sequence * output);
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Result__Sequence * output);
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_Feedback__Sequence * output);
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Request__Sequence * output);
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_SendGoal_Response__Sequence * output);
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Request__Sequence * output);
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_GetResult_Response__Sequence * output);
+
+/// Initialize action/ExecuteTofuCutRound message.
+/**
+ * If the init function is called twice for the same message without
+ * calling fini inbetween previously allocated memory will be leaked.
+ * \param[in,out] msg The previously allocated message pointer.
+ * Fields without a default value will not be initialized by this function.
+ * You might want to call memset(msg, 0, sizeof(
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage
+ * )) before or use
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__create()
+ * to allocate and initialize the message.
+ * \return true if initialization was successful, otherwise false
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage * msg);
+
+/// Finalize action/ExecuteTofuCutRound message.
+/**
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage * msg);
+
+/// Create action/ExecuteTofuCutRound message.
+/**
+ * It allocates the memory for the message, sets the memory to zero, and
+ * calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__init().
+ * \return The pointer to the initialized message if successful,
+ * otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__create();
+
+/// Destroy action/ExecuteTofuCutRound message.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__fini()
+ * and frees the memory of the message.
+ * \param[in,out] msg The allocated message pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage * msg);
+
+/// Check for action/ExecuteTofuCutRound message equality.
+/**
+ * \param[in] lhs The message on the left hand size of the equality operator.
+ * \param[in] rhs The message on the right hand size of the equality operator.
+ * \return true if messages are equal, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage * rhs);
+
+/// Copy a action/ExecuteTofuCutRound message.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source message pointer.
+ * \param[out] output The target message pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer is null
+ *   or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage * output);
+
+/// Initialize array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the number of elements and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__init()
+ * for each element of the array.
+ * \param[in,out] array The allocated array pointer.
+ * \param[in] size The size / capacity of the array.
+ * \return true if initialization was successful, otherwise false
+ * If the array pointer is valid and the size is zero it is guaranteed
+ # to return true.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__init(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence * array, size_t size);
+
+/// Finalize array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__fini()
+ * for each element of the array and frees the memory for the number of
+ * elements.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__fini(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence * array);
+
+/// Create array of action/ExecuteTofuCutRound messages.
+/**
+ * It allocates the memory for the array and calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__init().
+ * \param[in] size The size / capacity of the array.
+ * \return The pointer to the initialized array if successful, otherwise NULL
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence *
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__create(size_t size);
+
+/// Destroy array of action/ExecuteTofuCutRound messages.
+/**
+ * It calls
+ * cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__fini()
+ * on the array,
+ * and frees the memory of the array.
+ * \param[in,out] array The initialized array pointer.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+void
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__destroy(cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence * array);
+
+/// Check for action/ExecuteTofuCutRound message array equality.
+/**
+ * \param[in] lhs The message array on the left hand size of the equality operator.
+ * \param[in] rhs The message array on the right hand size of the equality operator.
+ * \return true if message arrays are equal in size and content, otherwise false.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__are_equal(const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence * lhs, const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence * rhs);
+
+/// Copy an array of action/ExecuteTofuCutRound messages.
+/**
+ * This functions performs a deep copy, as opposed to the shallow copy that
+ * plain assignment yields.
+ *
+ * \param[in] input The source array pointer.
+ * \param[out] output The target array pointer, which must
+ *   have been initialized before calling this function.
+ * \return true if successful, or false if either pointer
+ *   is null or memory allocation fails.
+ */
+ROSIDL_GENERATOR_C_PUBLIC_cuttofo_skill_interfaces
+bool
+cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence__copy(
+  const cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence * input,
+  cuttofo_skill_interfaces__action__ExecuteTofuCutRound_FeedbackMessage__Sequence * output);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // CUTTOFO_SKILL_INTERFACES__ACTION__DETAIL__EXECUTE_TOFU_CUT_ROUND__FUNCTIONS_H_

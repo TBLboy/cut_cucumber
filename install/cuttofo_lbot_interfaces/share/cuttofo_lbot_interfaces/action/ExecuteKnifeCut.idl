@@ -1,0 +1,30 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from cuttofo_lbot_interfaces/action/ExecuteKnifeCut.action
+// generated code does not contain a copyright notice
+
+
+module cuttofo_lbot_interfaces {
+  module action {
+    struct ExecuteKnifeCut_Goal {
+      string phase_name;
+    };
+    struct ExecuteKnifeCut_Result {
+      boolean success;
+
+      string message;
+
+      int32 executed_waypoints;
+
+      double elapsed_s;
+    };
+    struct ExecuteKnifeCut_Feedback {
+      string current_phase;
+
+      float progress;
+
+      int32 waypoint_index;
+
+      int32 waypoint_count;
+    };
+  };
+};

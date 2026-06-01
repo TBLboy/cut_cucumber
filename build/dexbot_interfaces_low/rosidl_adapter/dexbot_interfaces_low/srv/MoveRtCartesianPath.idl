@@ -1,0 +1,44 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/MoveRtCartesianPath.srv
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose.idl"
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "多路点连续 RT 笛卡尔轨迹（单条 RT 会话，按折线总长匀速，中间路点不停）" "\n"
+      "- waypoints[0..n-1] 为依次要经过的 flangeInBase 位姿（至少 1 个）" "\n"
+      "- 实际轨迹：当前 robot.posture() -> waypoints[0] -> ... -> waypoints[last]，折线插值" "\n"
+      "- duration_s = 0 时由总长 + speed_scale + max_* 自动算" "\n"
+      "- duration_s = 0 时沿路径弧长使用梯形速度曲线：一次加速 → 匀速 → 一次减速（中间路点不单独加减速）" "\n"
+      "- max_acceleration <= 0 时用内置默认（约 0.35 m/s²）" "\n"
+      "- 与 MoveRtCartesianSegment 共用同一套 RT 进入/退出逻辑")
+    struct MoveRtCartesianPath_Request {
+      sequence<geometry_msgs::msg::Pose> waypoints;
+
+      double duration_s;
+
+      double speed_scale;
+
+      double max_linear_velocity;
+
+      double max_acceleration;
+
+      double max_angular_velocity;
+
+      boolean use_impedance;
+
+      sequence<double> stiffness;
+    };
+    struct MoveRtCartesianPath_Response {
+      boolean success;
+
+      string message;
+
+      int32 executed_steps;
+
+      double elapsed_s;
+    };
+  };
+};

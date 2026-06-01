@@ -1,0 +1,9 @@
+source;share/cuttofo_skill_cucumber_hold/hook/pythonpath.ps1
+source;share/cuttofo_skill_cucumber_hold/hook/pythonpath.dsv
+source;share/cuttofo_skill_cucumber_hold/hook/pythonpath.sh
+source;share/cuttofo_skill_cucumber_hold/hook/ament_prefix_path.ps1
+source;share/cuttofo_skill_cucumber_hold/hook/ament_prefix_path.dsv
+source;share/cuttofo_skill_cucumber_hold/hook/ament_prefix_path.sh
+source;../../build/cuttofo_skill_cucumber_hold/share/cuttofo_skill_cucumber_hold/hook/pythonpath_develop.ps1
+source;../../build/cuttofo_skill_cucumber_hold/share/cuttofo_skill_cucumber_hold/hook/pythonpath_develop.dsv
+source;../../build/cuttofo_skill_cucumber_hold/share/cuttofo_skill_cucumber_hold/hook/pythonpath_develop.sh

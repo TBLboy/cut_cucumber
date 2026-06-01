@@ -1,0 +1,27 @@
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bringup
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/launch/__pycache__/dual_xcore_controllers.launch.cpython-310.pyc
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/launch/calibration_manual_withUI.launch.py
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/launch/dexrob_full.launch.py
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/launch/dexrob_hand_only.launch.py
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/launch/dual_xcore_controllers.launch.py
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/ament_index/resource_index/package_run_dependencies/dexbot_bringup
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/ament_index/resource_index/parent_prefix_path/dexbot_bringup
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/environment/ament_prefix_path.sh
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/environment/ament_prefix_path.dsv
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/environment/path.sh
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/environment/path.dsv
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/local_setup.bash
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/local_setup.sh
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/local_setup.zsh
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/local_setup.dsv
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/package.dsv
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/ament_index/resource_index/packages/dexbot_bringup
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/cmake/dexbot_bringupConfig.cmake
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/cmake/dexbot_bringupConfig-version.cmake
+-- Symlinking: /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bringup/share/dexbot_bringup/package.xml

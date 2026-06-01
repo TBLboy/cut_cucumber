@@ -1,0 +1,21 @@
+[0.296s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common:${AMENT_PREFIX_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_handle_approach/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_handle_approach/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../../build/cuttofo_skill_handle_approach build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_handle_approach/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_handle_approach/install.log --single-version-externally-managed install_data
+[0.388s] running egg_info
+[0.389s] writing ../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info/PKG-INFO
+[0.389s] writing dependency_links to ../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info/dependency_links.txt
+[0.389s] writing entry points to ../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info/entry_points.txt
+[0.389s] writing requirements to ../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info/requires.txt
+[0.389s] writing top-level names to ../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info/top_level.txt
+[0.390s] reading manifest file '../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info/SOURCES.txt'
+[0.390s] writing manifest file '../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info/SOURCES.txt'
+[0.390s] running build
+[0.390s] running build_py
+[0.390s] running install
+[0.390s] running install_lib
+[0.391s] running install_data
+[0.391s] running install_egg_info
+[0.391s] removing '/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_handle_approach/lib/python3.10/site-packages/cuttofo_skill_handle_approach-0.1.0-py3.10.egg-info' (and everything under it)
+[0.391s] Copying ../../../../../../build/cuttofo_skill_handle_approach/cuttofo_skill_handle_approach.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_handle_approach/lib/python3.10/site-packages/cuttofo_skill_handle_approach-0.1.0-py3.10.egg-info
+[0.392s] running install_scripts
+[0.401s] Installing handle_approach_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_handle_approach/lib/cuttofo_skill_handle_approach
+[0.401s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_handle_approach/install.log'
+[0.412s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common:${AMENT_PREFIX_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_handle_approach/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_handle_approach/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../../build/cuttofo_skill_handle_approach build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_handle_approach/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_handle_approach/install.log --single-version-externally-managed install_data

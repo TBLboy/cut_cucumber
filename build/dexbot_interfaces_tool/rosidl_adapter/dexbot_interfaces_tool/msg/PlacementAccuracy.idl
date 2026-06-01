@@ -1,0 +1,53 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_tool/msg/PlacementAccuracy.msg
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Point.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_tool {
+  module msg {
+    @verbatim (language="comment", text=
+      "抓取执行层指标消息" "\n"
+      "放置精度")
+    struct PlacementAccuracy {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "目标位置")
+      geometry_msgs::msg::Point target_position;
+
+      @verbatim (language="comment", text=
+        "实际位置")
+      geometry_msgs::msg::Point actual_position;
+
+      @verbatim (language="comment", text=
+        "位置误差 (单位: m)")
+      double position_error_m;
+
+      @verbatim (language="comment", text=
+        "目标角度 (绕Z轴, 单位: rad)")
+      double target_angle_rad;
+
+      @verbatim (language="comment", text=
+        "实际角度 (绕Z轴, 单位: rad)")
+      double actual_angle_rad;
+
+      @verbatim (language="comment", text=
+        "角度误差 (单位: rad)")
+      double angle_error_rad;
+
+      @verbatim (language="comment", text=
+        "角度误差 (单位: degree)")
+      double angle_error_deg;
+
+      @verbatim (language="comment", text=
+        "是否达标 (根据阈值判定)")
+      boolean meets_threshold;
+
+      @verbatim (language="comment", text=
+        "任务ID")
+      string task_id;
+    };
+  };
+};

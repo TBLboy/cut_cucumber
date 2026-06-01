@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-8f0495b6e1772853ede1.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "cuttofo_lbot_interfaces__py",
+					"jsonFile" : "directory-cuttofo_lbot_interfaces__py-14d283b4d00ded39aefa.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces/cuttofo_lbot_interfaces__py",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "cuttofo_lbot_interfaces__rs",
+					"jsonFile" : "directory-cuttofo_lbot_interfaces__rs-a140ee6e525dfd0a9dd5.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces/cuttofo_lbot_interfaces__rs",
+					"targetIndexes" : 
+					[
+						16
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "cuttofo_lbot_interfaces",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_cuttofo_lbot_interfaces_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_cuttofo_lbot_interfaces_egg-e04329cf6b1eb43b185c.json",
+					"name" : "ament_cmake_python_build_cuttofo_lbot_interfaces_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_copy_cuttofo_lbot_interfaces::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_copy_cuttofo_lbot_interfaces-61722716215d28c54573.json",
+					"name" : "ament_cmake_python_copy_cuttofo_lbot_interfaces",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces-9ce044acc6ca5420f56d.json",
+					"name" : "cuttofo_lbot_interfaces",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__cpp-5bc92386fb8692a99599.json",
+					"name" : "cuttofo_lbot_interfaces__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "cuttofo_lbot_interfaces__py::@c5c1d5795d8488570f91",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__py-2c5def58ee5688d51e32.json",
+					"name" : "cuttofo_lbot_interfaces__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_generator_c-ea1280b6fc11c9219615.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_generator_py-659baebb38abaaec210b.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_c-d8ea5f8b0f27d72f4ec5.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_c__pyext-aabf52905730b23bf5ae.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_cpp-1ba15c6d3850bb777373.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_c-0cdac320484e45da009c.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_c__pyext-ef456f51f1842be3e727.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_cpp-8613db9964dc362361df.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_introspection_c-2d710b03066bee871e8c.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_introspection_c__pyext-cf5f4888c9b18e799c2a.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rosidl_typesupport_introspection_cpp-55a543b323afa4bd421b.json",
+					"name" : "cuttofo_lbot_interfaces__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "cuttofo_lbot_interfaces__rs::@621a07405b83bdb0bc72",
+					"jsonFile" : "target-cuttofo_lbot_interfaces__rs-a57ab35f7824e4de5d8b.json",
+					"name" : "cuttofo_lbot_interfaces__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cuttofo_lbot_interfaces_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cuttofo_lbot_interfaces_uninstall-ee1321169f5ac31ed663.json",
+					"name" : "cuttofo_lbot_interfaces_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-baa305064da7cc425a39.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces",
+		"source" : "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/cuttofo_lbot_interfaces"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

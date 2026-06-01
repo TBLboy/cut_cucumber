@@ -1,0 +1,45 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/StartCartesianJog.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "StartCartesianJog.srv - Start continuous cartesian jogging")
+    struct StartCartesianJog_Request {
+      @verbatim (language="comment", text=
+        "\"x\"|\"y\"|\"z\"")
+      string axis;
+
+      @verbatim (language="comment", text=
+        "+1 / -1")
+      int32 direction;
+
+      @verbatim (language="comment", text=
+        "step in millimeters per tick")
+      float step_mm;
+
+      @verbatim (language="comment", text=
+        "ticks per second")
+      float rate_hz;
+
+      @verbatim (language="comment", text=
+        "0.0-1.0, 0 uses default")
+      float speed;
+
+      @verbatim (language="comment", text=
+        "keep current orientation if true")
+      boolean use_orientation;
+
+      @verbatim (language="comment", text=
+        "Z floor limit (m), 0 means disabled")
+      double z_floor;
+    };
+    struct StartCartesianJog_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

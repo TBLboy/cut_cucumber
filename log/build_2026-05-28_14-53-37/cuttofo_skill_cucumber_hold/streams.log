@@ -1,0 +1,18 @@
+[0.709s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_cucumber_hold': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_cucumber_hold/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_cucumber_hold/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_cucumber_hold/build --no-deps symlink_data
+[0.902s] running develop
+[1.001s] running egg_info
+[1.001s] writing cuttofo_skill_cucumber_hold.egg-info/PKG-INFO
+[1.001s] writing dependency_links to cuttofo_skill_cucumber_hold.egg-info/dependency_links.txt
+[1.001s] writing entry points to cuttofo_skill_cucumber_hold.egg-info/entry_points.txt
+[1.001s] writing requirements to cuttofo_skill_cucumber_hold.egg-info/requires.txt
+[1.001s] writing top-level names to cuttofo_skill_cucumber_hold.egg-info/top_level.txt
+[1.001s] reading manifest file 'cuttofo_skill_cucumber_hold.egg-info/SOURCES.txt'
+[1.001s] writing manifest file 'cuttofo_skill_cucumber_hold.egg-info/SOURCES.txt'
+[1.001s] running build_ext
+[1.001s] Creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_cucumber_hold/lib/python3.10/site-packages/cuttofo-skill-cucumber-hold.egg-link (link to .)
+[1.001s] Installing cucumber_hold_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_cucumber_hold/lib/cuttofo_skill_cucumber_hold
+[1.001s] Installing mujoco_bridge_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_cucumber_hold/lib/cuttofo_skill_cucumber_hold
+[1.001s] 
+[1.001s] Installed /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_cucumber_hold
+[1.001s] running symlink_data
+[1.001s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_cucumber_hold' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_cucumber_hold/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_cucumber_hold/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_cucumber_hold/build --no-deps symlink_data

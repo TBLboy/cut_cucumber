@@ -1,0 +1,73 @@
+{
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_custom_target"
+		],
+		"files" : 
+		[
+			"/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces/cuttofo_lbot_interfaces__rs/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 35,
+				"parent" : 0
+			}
+		]
+	},
+	"id" : "cuttofo_lbot_interfaces__rs::@621a07405b83bdb0bc72",
+	"name" : "cuttofo_lbot_interfaces__rs",
+	"paths" : 
+	{
+		"build" : "cuttofo_lbot_interfaces__rs",
+		"source" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces/cuttofo_lbot_interfaces__rs"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "",
+			"sourceIndexes" : 
+			[
+				0
+			]
+		},
+		{
+			"name" : "CMake Rules",
+			"sourceIndexes" : 
+			[
+				1,
+				2
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"isGenerated" : true,
+			"path" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces/cuttofo_lbot_interfaces__rs/CMakeFiles/cuttofo_lbot_interfaces__rs",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces/cuttofo_lbot_interfaces__rs/CMakeFiles/cuttofo_lbot_interfaces__rs.rule",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_lbot_interfaces/rosidl_generator_rs/cuttofo_lbot_interfaces/rust/src/lib.rs.rule",
+			"sourceGroupIndex" : 1
+		}
+	],
+	"type" : "UTILITY"
+}

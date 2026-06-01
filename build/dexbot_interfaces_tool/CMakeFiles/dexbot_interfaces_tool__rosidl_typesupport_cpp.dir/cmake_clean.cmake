@@ -1,0 +1,42 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/classification_f1_score__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/classification_f1_score__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/end_to_end_time__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/end_to_end_time__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/fruit_loss_rate__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/fruit_loss_rate__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/grasp_success_rate__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/grasp_success_rate__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_latency__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_latency__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_orientation_error__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_orientation_error__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_position_error__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_position_error__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/placement_accuracy__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/placement_accuracy__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/system_stability__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/system_stability__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/task_state__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/task_state__type_support.cpp.o.d"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/trajectory_smoothness__type_support.cpp.o"
+  "CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/trajectory_smoothness__type_support.cpp.o.d"
+  "libdexbot_interfaces_tool__rosidl_typesupport_cpp.pdb"
+  "libdexbot_interfaces_tool__rosidl_typesupport_cpp.so"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/classification_f1_score__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/end_to_end_time__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/fruit_loss_rate__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/grasp_success_rate__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_latency__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_orientation_error__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/perception_position_error__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/placement_accuracy__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/system_stability__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/task_state__type_support.cpp"
+  "rosidl_typesupport_cpp/dexbot_interfaces_tool/msg/trajectory_smoothness__type_support.cpp"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/dexbot_interfaces_tool__rosidl_typesupport_cpp.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

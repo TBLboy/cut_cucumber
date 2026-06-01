@@ -1,0 +1,131 @@
+[0.391s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_toolbox': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_toolbox build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/install.log --single-version-externally-managed install_data
+[0.491s] running egg_info
+[0.492s] creating ../../../build/dexbot_toolbox/dexbot_toolbox.egg-info
+[0.492s] writing ../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/PKG-INFO
+[0.492s] writing dependency_links to ../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/dependency_links.txt
+[0.492s] writing entry points to ../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/entry_points.txt
+[0.492s] writing requirements to ../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/requires.txt
+[0.492s] writing top-level names to ../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/top_level.txt
+[0.492s] writing manifest file '../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/SOURCES.txt'
+[0.493s] reading manifest file '../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/SOURCES.txt'
+[0.493s] adding license file 'LICENSE'
+[0.493s] writing manifest file '../../../build/dexbot_toolbox/dexbot_toolbox.egg-info/SOURCES.txt'
+[0.493s] running build
+[0.493s] running build_py
+[0.493s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build
+[0.493s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib
+[0.493s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox
+[0.493s] copying dexbot_toolbox/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox
+[0.493s] copying dexbot_toolbox/test_calibration.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox
+[0.493s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.493s] copying dexbot_toolbox/calibration/aruco_detector_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.493s] copying dexbot_toolbox/calibration/candidate_pose_sampling.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.493s] copying dexbot_toolbox/calibration/calibrate_tool_offset.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.493s] copying dexbot_toolbox/calibration/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.493s] copying dexbot_toolbox/calibration/hand_eye_calibration_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.493s] copying dexbot_toolbox/calibration/hand_eye_static_tf_publisher.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.493s] copying dexbot_toolbox/calibration/calibrate_arm_geometry.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.494s] copying dexbot_toolbox/calibration/auto_calibration_quality.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration
+[0.494s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/visualization
+[0.494s] copying dexbot_toolbox/visualization/camera_viewer_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/visualization
+[0.494s] copying dexbot_toolbox/visualization/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/visualization
+[0.494s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender
+[0.494s] copying dexbot_toolbox/goal_sender/execution_plan.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender
+[0.494s] copying dexbot_toolbox/goal_sender/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender
+[0.494s] copying dexbot_toolbox/goal_sender/perception_target.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender
+[0.494s] copying dexbot_toolbox/goal_sender/send_cartesian_goal.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender
+[0.494s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/gui
+[0.494s] copying dexbot_toolbox/gui/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/gui
+[0.494s] copying dexbot_toolbox/gui/arm_hand_gui.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/gui
+[0.494s] copying dexbot_toolbox/gui/hand_eye_replay_gui.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/gui
+[0.494s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers
+[0.494s] copying dexbot_toolbox/observers/end_to_end_time_observer.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers
+[0.494s] copying dexbot_toolbox/observers/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers
+[0.494s] copying dexbot_toolbox/observers/trajectory_smoothness_observer.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers
+[0.494s] copying dexbot_toolbox/observers/placement_accuracy_observer.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers
+[0.494s] copying dexbot_toolbox/observers/perception_latency_observer.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers
+[0.494s] copying dexbot_toolbox/observers/grasp_success_observer.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers
+[0.494s] running install
+[0.494s] running install_lib
+[0.495s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox
+[0.495s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/aruco_detector_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/candidate_pose_sampling.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/calibrate_tool_offset.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/hand_eye_calibration_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/hand_eye_static_tf_publisher.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/calibrate_arm_geometry.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/calibration/auto_calibration_quality.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/test_calibration.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox
+[0.495s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/visualization
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/visualization/camera_viewer_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/visualization
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/visualization/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/visualization
+[0.495s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender/execution_plan.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender/perception_target.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/goal_sender/send_cartesian_goal.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender
+[0.495s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/gui
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/gui/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/gui
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/gui/arm_hand_gui.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/gui
+[0.495s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/gui/hand_eye_replay_gui.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/gui
+[0.496s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers
+[0.496s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers/end_to_end_time_observer.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers
+[0.496s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers
+[0.496s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers/trajectory_smoothness_observer.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers
+[0.496s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers/placement_accuracy_observer.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers
+[0.496s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers/perception_latency_observer.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers
+[0.496s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build/lib/dexbot_toolbox/observers/grasp_success_observer.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers
+[0.496s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/__init__.py to __init__.cpython-310.pyc
+[0.496s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/aruco_detector_node.py to aruco_detector_node.cpython-310.pyc
+[0.496s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/candidate_pose_sampling.py to candidate_pose_sampling.cpython-310.pyc
+[0.497s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/calibrate_tool_offset.py to calibrate_tool_offset.cpython-310.pyc
+[0.498s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/__init__.py to __init__.cpython-310.pyc
+[0.498s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/hand_eye_calibration_node.py to hand_eye_calibration_node.cpython-310.pyc
+[0.505s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/hand_eye_static_tf_publisher.py to hand_eye_static_tf_publisher.cpython-310.pyc
+[0.506s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/calibrate_arm_geometry.py to calibrate_arm_geometry.cpython-310.pyc
+[0.507s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/calibration/auto_calibration_quality.py to auto_calibration_quality.cpython-310.pyc
+[0.507s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/test_calibration.py to test_calibration.cpython-310.pyc
+[0.507s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/visualization/camera_viewer_node.py to camera_viewer_node.cpython-310.pyc
+[0.508s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/visualization/__init__.py to __init__.cpython-310.pyc
+[0.508s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender/execution_plan.py to execution_plan.cpython-310.pyc
+[0.508s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender/__init__.py to __init__.cpython-310.pyc
+[0.508s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender/perception_target.py to perception_target.cpython-310.pyc
+[0.509s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/goal_sender/send_cartesian_goal.py to send_cartesian_goal.cpython-310.pyc
+[0.510s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/gui/__init__.py to __init__.cpython-310.pyc
+[0.510s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/gui/arm_hand_gui.py to arm_hand_gui.cpython-310.pyc
+[0.521s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/gui/hand_eye_replay_gui.py to hand_eye_replay_gui.cpython-310.pyc
+[0.523s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers/end_to_end_time_observer.py to end_to_end_time_observer.cpython-310.pyc
+[0.523s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers/__init__.py to __init__.cpython-310.pyc
+[0.523s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers/trajectory_smoothness_observer.py to trajectory_smoothness_observer.cpython-310.pyc
+[0.524s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers/placement_accuracy_observer.py to placement_accuracy_observer.cpython-310.pyc
+[0.524s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers/perception_latency_observer.py to perception_latency_observer.cpython-310.pyc
+[0.524s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox/observers/grasp_success_observer.py to grasp_success_observer.cpython-310.pyc
+[0.524s] running install_data
+[0.524s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/share/ament_index
+[0.524s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/share/ament_index/resource_index
+[0.524s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/share/ament_index/resource_index/packages
+[0.524s] copying resource/dexbot_toolbox -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/share/ament_index/resource_index/packages
+[0.524s] copying package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/share/dexbot_toolbox
+[0.525s] running install_egg_info
+[0.525s] Copying ../../../build/dexbot_toolbox/dexbot_toolbox.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages/dexbot_toolbox-0.0.0-py3.10.egg-info
+[0.525s] running install_scripts
+[0.534s] Installing arm_hand_gui script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing aruco_detector_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing calibration_test_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing camera_viewer_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing end_to_end_time_observer script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing grasp_success_observer script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing hand_eye_calibration_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing hand_eye_replay_gui script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing hand_eye_static_tf_publisher script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing metrics_collector_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing metrics_publisher script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing move_to_xyz_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing perception_latency_observer script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing placement_accuracy_observer script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] Installing trajectory_smoothness_observer script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/dexbot_toolbox
+[0.534s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/install.log'
+[0.553s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_toolbox' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_toolbox/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_toolbox build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_toolbox/install.log --single-version-externally-managed install_data

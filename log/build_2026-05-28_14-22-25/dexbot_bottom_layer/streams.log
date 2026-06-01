@@ -1,0 +1,23 @@
+[0.361s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build --no-deps symlink_data --force
+[0.517s] running develop
+[0.601s] running egg_info
+[0.602s] writing dexbot_bottom_layer.egg-info/PKG-INFO
+[0.602s] writing dependency_links to dexbot_bottom_layer.egg-info/dependency_links.txt
+[0.602s] writing entry points to dexbot_bottom_layer.egg-info/entry_points.txt
+[0.602s] writing requirements to dexbot_bottom_layer.egg-info/requires.txt
+[0.602s] writing top-level names to dexbot_bottom_layer.egg-info/top_level.txt
+[0.604s] reading manifest file 'dexbot_bottom_layer.egg-info/SOURCES.txt'
+[0.604s] writing manifest file 'dexbot_bottom_layer.egg-info/SOURCES.txt'
+[0.606s] running build_ext
+[0.606s] Creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot-bottom-layer.egg-link (link to .)
+[0.606s] Installing camera_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.606s] Installing hand_bridge_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.607s] Installing lbot_controller_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.607s] Installing motion_planner_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.607s] Installing xcore_controller_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.607s] 
+[0.607s] Installed /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer
+[0.607s] running symlink_data
+[0.607s] symbolically linking /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/resource/dexbot_bottom_layer -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/share/ament_index/resource_index/packages
+[0.607s] symbolically linking /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/share/dexbot_bottom_layer
+[0.621s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build --no-deps symlink_data --force

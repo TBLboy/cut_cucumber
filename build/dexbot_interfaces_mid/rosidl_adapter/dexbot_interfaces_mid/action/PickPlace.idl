@@ -1,0 +1,64 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from dexbot_interfaces_mid/action/PickPlace.action
+// generated code does not contain a copyright notice
+
+#include "dexbot_interfaces_mid/msg/EpisodeMetrics.idl"
+#include "dexbot_interfaces_mid/msg/GraspCandidate.idl"
+#include "geometry_msgs/msg/Pose.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_mid {
+  module action {
+    @verbatim (language="comment", text=
+      "PickPlace.action - 抓取-放置动作")
+    struct PickPlace_Goal {
+      @verbatim (language="comment", text=
+        "Goal")
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "抓取策略")
+      dexbot_interfaces_mid::msg::GraspCandidate grasp_candidate;
+
+      @verbatim (language="comment", text=
+        "放置点位")
+      geometry_msgs::msg::Pose place_pose;
+
+      @verbatim (language="comment", text=
+        "实验ID")
+      string experiment_id;
+
+      @verbatim (language="comment", text=
+        "速度缩放 (0.0-1.0)")
+      float speed_scaling;
+    };
+    struct PickPlace_Result {
+      @verbatim (language="comment", text=
+        "Result" "\n"
+        "整体是否成功")
+      boolean success;
+
+      @verbatim (language="comment", text=
+        "评估指标")
+      dexbot_interfaces_mid::msg::EpisodeMetrics metrics;
+
+      @verbatim (language="comment", text=
+        "状态消息")
+      string message;
+    };
+    struct PickPlace_Feedback {
+      @verbatim (language="comment", text=
+        "Feedback" "\n"
+        "当前阶段 (\"approaching\"/\"grasping\"/\"lifting\"/\"placing\"/\"retracting\")")
+      string current_phase;
+
+      @verbatim (language="comment", text=
+        "进度 (0.0-1.0)")
+      float progress;
+
+      @verbatim (language="comment", text=
+        "当前接触力 (N)")
+      float current_force;
+    };
+  };
+};

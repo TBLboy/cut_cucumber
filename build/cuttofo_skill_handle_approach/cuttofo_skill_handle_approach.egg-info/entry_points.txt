@@ -1,0 +1,3 @@
+[console_scripts]
+handle_approach_node = cuttofo_skill_handle_approach.handle_approach_node:main
+

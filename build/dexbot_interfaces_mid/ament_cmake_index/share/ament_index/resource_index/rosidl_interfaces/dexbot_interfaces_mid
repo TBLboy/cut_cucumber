@@ -1,0 +1,16 @@
+action/PickPlace.action
+action/PickPlace.idl
+msg/EpisodeMetrics.idl
+msg/EpisodeMetrics.msg
+msg/GraspCandidate.idl
+msg/GraspCandidate.msg
+msg/GraspResult.idl
+msg/GraspResult.msg
+msg/ObjectState.idl
+msg/ObjectState.msg
+msg/ObjectStateArray.idl
+msg/ObjectStateArray.msg
+msg/ObstacleBox.idl
+msg/ObstacleBox.msg
+msg/TableWorkspace.idl
+msg/TableWorkspace.msg

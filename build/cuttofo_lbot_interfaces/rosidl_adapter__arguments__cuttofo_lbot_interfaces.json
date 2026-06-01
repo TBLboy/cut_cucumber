@@ -1,0 +1,8 @@
+{
+  "package_name": "cuttofo_lbot_interfaces",
+  "non_idl_tuples": [
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/cuttofo_lbot_interfaces:msg/TofuState.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/cuttofo_lbot_interfaces:action/MoveToPreparePose.action",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/cuttofo_lbot_interfaces:action/ExecuteKnifeCut.action"
+  ]
+}

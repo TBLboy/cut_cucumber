@@ -1,0 +1,16 @@
+setup.py
+dexbot_interfaces_mid/__init__.py
+dexbot_interfaces_mid.egg-info/PKG-INFO
+dexbot_interfaces_mid.egg-info/SOURCES.txt
+dexbot_interfaces_mid.egg-info/dependency_links.txt
+dexbot_interfaces_mid.egg-info/top_level.txt
+dexbot_interfaces_mid/action/__init__.py
+dexbot_interfaces_mid/action/_pick_place.py
+dexbot_interfaces_mid/msg/__init__.py
+dexbot_interfaces_mid/msg/_episode_metrics.py
+dexbot_interfaces_mid/msg/_grasp_candidate.py
+dexbot_interfaces_mid/msg/_grasp_result.py
+dexbot_interfaces_mid/msg/_object_state.py
+dexbot_interfaces_mid/msg/_object_state_array.py
+dexbot_interfaces_mid/msg/_obstacle_box.py
+dexbot_interfaces_mid/msg/_table_workspace.py

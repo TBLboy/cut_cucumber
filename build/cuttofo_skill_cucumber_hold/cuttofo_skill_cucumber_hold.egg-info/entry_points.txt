@@ -1,0 +1,4 @@
+[console_scripts]
+cucumber_hold_node = cuttofo_skill_cucumber_hold.cucumber_hold_node:main
+mujoco_bridge_node = cuttofo_skill_cucumber_hold.mujoco_bridge_launcher:main
+

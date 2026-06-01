@@ -1,0 +1,29 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/MoveJoints.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "MoveJoints.srv - Move robot to joint configuration")
+    struct MoveJoints_Request {
+      @verbatim (language="comment", text=
+        "7 joint angles in radians")
+      sequence<double> target_joints;
+
+      @verbatim (language="comment", text=
+        "Speed factor (0.0-1.0), 0 uses default")
+      float speed;
+
+      @verbatim (language="comment", text=
+        "Optional label for logging")
+      string label;
+    };
+    struct MoveJoints_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

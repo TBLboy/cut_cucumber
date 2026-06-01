@@ -1,0 +1,25 @@
+running egg_info
+writing ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/PKG-INFO
+writing dependency_links to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/dependency_links.txt
+writing entry points to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/entry_points.txt
+writing requirements to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/requires.txt
+writing top-level names to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/top_level.txt
+reading manifest file '../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/SOURCES.txt'
+running build
+running build_py
+running install
+running install_lib
+running install_data
+running install_egg_info
+removing '/home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer-0.0.0-py3.10.egg-info' (and everything under it)
+Copying ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer-0.0.0-py3.10.egg-info
+running install_scripts
+Installing pick_place_action_client script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_direct_step_rt_shell script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_drag_hybrid_record script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_replay_joint_keyframes script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_reset_cut_and_home script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_slice_cycle_continuous_anchor_impedance script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/install.log'

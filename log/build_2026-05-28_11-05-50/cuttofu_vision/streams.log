@@ -1,0 +1,22 @@
+[0.331s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build --no-deps symlink_data --force
+[0.433s] running develop
+[0.507s] running egg_info
+[0.507s] writing cuttofu_vision.egg-info/PKG-INFO
+[0.507s] writing dependency_links to cuttofu_vision.egg-info/dependency_links.txt
+[0.508s] writing entry points to cuttofu_vision.egg-info/entry_points.txt
+[0.508s] writing requirements to cuttofu_vision.egg-info/requires.txt
+[0.508s] writing top-level names to cuttofu_vision.egg-info/top_level.txt
+[0.508s] reading manifest file 'cuttofu_vision.egg-info/SOURCES.txt'
+[0.509s] writing manifest file 'cuttofu_vision.egg-info/SOURCES.txt'
+[0.510s] running build_ext
+[0.510s] Creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu-vision.egg-link (link to .)
+[0.510s] Installing legacy_topic_relay script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/cuttofu_vision
+[0.510s] 
+[0.510s] Installed /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision
+[0.510s] running symlink_data
+[0.510s] symbolically linking /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/resource/cuttofu_vision -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/ament_index/resource_index/packages
+[0.510s] symbolically linking /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision
+[0.510s] symbolically linking /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/launch/vision_perception_only.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/launch
+[0.510s] symbolically linking /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/launch/vision_bringup.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/launch
+[0.510s] symbolically linking /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/config/vision_params.yaml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/config
+[0.526s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build --no-deps symlink_data --force

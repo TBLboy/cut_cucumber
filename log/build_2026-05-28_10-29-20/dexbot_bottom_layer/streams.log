@@ -1,0 +1,32 @@
+[0.409s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_bottom_layer': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_bottom_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/install.log --single-version-externally-managed install_data
+[0.510s] running egg_info
+[0.510s] writing ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/PKG-INFO
+[0.510s] writing dependency_links to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/dependency_links.txt
+[0.510s] writing entry points to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/entry_points.txt
+[0.510s] writing requirements to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/requires.txt
+[0.510s] writing top-level names to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/top_level.txt
+[0.511s] reading manifest file '../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/SOURCES.txt'
+[0.512s] adding license file 'LICENSE'
+[0.512s] writing manifest file '../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/SOURCES.txt'
+[0.512s] running build
+[0.512s] running build_py
+[0.512s] copying dexbot_bottom_layer/camera_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.513s] copying dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.513s] running install
+[0.513s] running install_lib
+[0.514s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.514s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/camera_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.514s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py to lbot_robot_xcore.cpython-310.pyc
+[0.526s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/camera_node.py to camera_node.cpython-310.pyc
+[0.527s] running install_data
+[0.527s] running install_egg_info
+[0.528s] removing '/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer-0.0.0-py3.10.egg-info' (and everything under it)
+[0.528s] Copying ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer-0.0.0-py3.10.egg-info
+[0.528s] running install_scripts
+[0.536s] Installing camera_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.536s] Installing hand_bridge_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.536s] Installing lbot_controller_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.536s] Installing motion_planner_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.536s] Installing xcore_controller_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.537s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/install.log'
+[0.550s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_bottom_layer' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_bottom_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/install.log --single-version-externally-managed install_data

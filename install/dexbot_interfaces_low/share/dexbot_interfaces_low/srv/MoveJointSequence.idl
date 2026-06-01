@@ -1,0 +1,33 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/MoveJointSequence.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "MoveJointSequence.srv - Move robot through a queued joint-space sequence")
+    struct MoveJointSequence_Request {
+      @verbatim (language="comment", text=
+        "Concatenated joint targets, 7 values per point, radians")
+      sequence<double> target_joints_flat;
+
+      @verbatim (language="comment", text=
+        "Speed factor (0.0-1.0), 0 uses default")
+      float speed;
+
+      @verbatim (language="comment", text=
+        "Default zone / blend radius in mm for queued motion")
+      int32 zone_mm;
+
+      @verbatim (language="comment", text=
+        "Optional label for logging")
+      string label;
+    };
+    struct MoveJointSequence_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

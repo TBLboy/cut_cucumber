@@ -1,0 +1,4 @@
+Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description -- -j20 -l20
+Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description -- -j20 -l20
+Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description
+Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description

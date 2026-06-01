@@ -1,0 +1,67 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from cuttofo_skill_interfaces/action/ExecuteTofuPrepare.action
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose.idl"
+
+module cuttofo_skill_interfaces {
+  module action {
+    struct ExecuteTofuPrepare_Goal {
+      string profile;
+
+      boolean use_vision;
+
+      geometry_msgs::msg::Pose manual_target_pose;
+
+      double plane_angle_deg;
+
+      double offset_a;
+
+      double vertical_offset;
+
+      boolean edge_align;
+
+      double timeout_s;
+
+      int32 candidate_count;
+
+      int32 preview_steps;
+
+      double cut_depth;
+
+      double safety_margin_deg;
+
+      double joint_speed;
+
+      double arrival_tolerance_deg;
+
+      double arrival_timeout_s;
+
+      boolean fk_verify;
+    };
+    struct ExecuteTofuPrepare_Result {
+      boolean success;
+
+      string message;
+
+      int32 error_code;
+
+      string error_tag;
+
+      string stage_path;
+
+      geometry_msgs::msg::Pose reached_tcp_pose;
+
+      sequence<double> reached_joints;
+
+      double position_error_mm;
+    };
+    struct ExecuteTofuPrepare_Feedback {
+      string current_stage;
+
+      float progress;
+
+      sequence<double> current_joints;
+    };
+  };
+};

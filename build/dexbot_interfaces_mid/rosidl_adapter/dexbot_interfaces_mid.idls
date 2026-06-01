@@ -1,0 +1,8 @@
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:action/PickPlace.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:msg/EpisodeMetrics.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:msg/GraspCandidate.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:msg/GraspResult.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:msg/ObjectState.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:msg/ObjectStateArray.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:msg/ObstacleBox.idl
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/rosidl_adapter/dexbot_interfaces_mid:msg/TableWorkspace.idl

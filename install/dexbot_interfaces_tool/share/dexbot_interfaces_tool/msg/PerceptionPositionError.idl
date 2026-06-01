@@ -1,0 +1,33 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_tool/msg/PerceptionPositionError.msg
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Point.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_tool {
+  module msg {
+    @verbatim (language="comment", text=
+      "感知层指标消息" "\n"
+      "物体中心位置误差")
+    struct PerceptionPositionError {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "算法输出的物体中心坐标 (相机坐标系)")
+      geometry_msgs::msg::Point predicted_position;
+
+      @verbatim (language="comment", text=
+        "真实物体中心坐标 (相机坐标系)")
+      geometry_msgs::msg::Point ground_truth_position;
+
+      @verbatim (language="comment", text=
+        "位置误差 (欧氏距离, 单位: m)")
+      double position_error;
+
+      @verbatim (language="comment", text=
+        "物体ID (用于追踪)")
+      string object_id;
+    };
+  };
+};

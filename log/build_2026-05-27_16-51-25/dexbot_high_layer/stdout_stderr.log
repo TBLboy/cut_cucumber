@@ -1,0 +1,73 @@
+running egg_info
+creating ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info
+writing ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/PKG-INFO
+writing dependency_links to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/dependency_links.txt
+writing entry points to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/entry_points.txt
+writing requirements to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/requires.txt
+writing top-level names to ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/top_level.txt
+writing manifest file '../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/SOURCES.txt'
+reading manifest file '../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../../build/dexbot_high_layer/dexbot_high_layer.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build
+creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib
+creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer
+copying dexbot_high_layer/pick_place_action_client.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer
+copying dexbot_high_layer/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer
+creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/direct_step_rt_shell.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/slice_cycle_continuous_anchor_impedance.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/slice_cycle_fast_precise_step_once_fcstart_tangential_drag_post_return.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/reset_cut_and_home.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/log.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/replay_joint_keyframes.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/drag_hybrid_record.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/sdk_support.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+copying dexbot_high_layer/slice_cucumber/setup_path.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber
+running install
+running install_lib
+creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/pick_place_action_client.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer
+creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/direct_step_rt_shell.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/slice_cycle_continuous_anchor_impedance.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/slice_cycle_fast_precise_step_once_fcstart_tangential_drag_post_return.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/reset_cut_and_home.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/log.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/replay_joint_keyframes.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/drag_hybrid_record.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/sdk_support.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/build/lib/dexbot_high_layer/slice_cucumber/setup_path.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/pick_place_action_client.py to pick_place_action_client.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/direct_step_rt_shell.py to direct_step_rt_shell.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/slice_cycle_continuous_anchor_impedance.py to slice_cycle_continuous_anchor_impedance.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/slice_cycle_fast_precise_step_once_fcstart_tangential_drag_post_return.py to slice_cycle_fast_precise_step_once_fcstart_tangential_drag_post_return.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/reset_cut_and_home.py to reset_cut_and_home.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/log.py to log.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/replay_joint_keyframes.py to replay_joint_keyframes.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/drag_hybrid_record.py to drag_hybrid_record.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/sdk_support.py to sdk_support.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer/slice_cucumber/setup_path.py to setup_path.cpython-310.pyc
+running install_data
+creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/share/ament_index
+creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/share/ament_index/resource_index
+creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/share/ament_index/resource_index/packages
+copying resource/dexbot_high_layer -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/share/ament_index/resource_index/packages
+copying package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/share/dexbot_high_layer
+running install_egg_info
+Copying ../../../build/dexbot_high_layer/dexbot_high_layer.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/python3.10/site-packages/dexbot_high_layer-0.0.0-py3.10.egg-info
+running install_scripts
+Installing pick_place_action_client script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_direct_step_rt_shell script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_drag_hybrid_record script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_replay_joint_keyframes script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_reset_cut_and_home script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+Installing slice_cucumber_slice_cycle_continuous_anchor_impedance script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_high_layer/lib/dexbot_high_layer
+writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_high_layer/install.log'

@@ -1,0 +1,99 @@
+[I|2026-05-28 14:02:53.567 552673] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:02:53.653 552673] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:02:53.698 552673] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:02:53.739 552673] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:02:53.739 552673] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:02:53.743 552673] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:03:18.337 552765] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:03:18.379 552765] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:05:04.159 552673] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:05:04.200 552673] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:05:04.201 552673] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:05:04.202 552673] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:05:04.204 552673] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:10:11.296 554215] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:10:11.385 554215] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:10:11.428 554215] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:10:11.471 554215] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:10:11.472 554215] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:10:11.480 554215] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.327 554215] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:11:16.368 554215] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:11:16.369 554215] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:11:16.369 554215] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.370 554215] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:16:39.934 556126] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:16:40.021 556126] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:16:40.064 556126] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:16:40.105 556126] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:16:40.105 556126] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:16:40.110 556126] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.744 556126] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:17:37.785 556126] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:17:37.785 556126] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:17:37.786 556126] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.787 556126] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:23:09.845 558532] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:23:09.933 558532] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:23:09.976 558532] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:23:10.017 558532] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:23:10.017 558532] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:23:10.020 558532] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.064 558532] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:31:09.106 558532] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:31:09.106 558532] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:31:09.107 558532] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.109 558532] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:31:23.748 560212] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:13.156 5559] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:13.242 5559] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:13.286 5559] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:13.327 5559] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:13.327 5559] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:13.332 5559] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.466 5559] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:19.508 5559] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:19.508 5559] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:19.508 5559] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.510 5559] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:50:47.889 6399] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:47.975 6399] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:48.019 6399] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:48.060 6399] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:48.060 6399] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:48.064 6399] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:51:22.229 6485] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:51:22.271 6485] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:51:22.837 6485] uid: 57e19f3c-fb69 | stop end (0)
+[I|2026-05-28 14:51:22.883 6485] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:51:22.925 6485] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:51:22.969 6485] uid: 57e19f3c-fb69 | setToolset end, Set toolset to tool0, wobj0, (0)
+[I|2026-05-28 14:51:22.970 6485] uid: 57e19f3c-fb69 | setRtNetworkTolerance end, percent: 20% (0)
+[I|2026-05-28 14:51:23.012 6485] uid: 57e19f3c-fb69 | calibrateForceSensor end true, 0, (0)
+[I|2026-05-28 14:51:23.355 6485] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: RtCommand (0)
+[I|2026-05-28 14:51:23.365 6485] uid: 57e19f3c-fb69 | set receive data timeout 1ms
+[I|2026-05-28 14:51:23.365 6485] uid: 57e19f3c-fb69 | set rt local port to 1337
+[I|2026-05-28 14:51:23.366 6485] uid: 57e19f3c-fb69 | setFcCoor [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] world (0)
+[I|2026-05-28 14:51:23.366 6485] uid: 57e19f3c-fb69 | setCartesianImpedance [800, 800, 800, 80, 80, 80] (0)
+[I|2026-05-28 14:51:23.366 6485] uid: 57e19f3c-fb69 | setCartesianImpedanceDesiredTorque [0, 0, 0, 0, 0, 0] (0)
+[E|2026-05-28 14:51:23.419 6485] uid: 57e19f3c-fb69 | startMove open udp (99)
+[I|2026-05-28 14:51:23.424 6485] uid: 57e19f3c-fb69 | RtControlT stopMove
+[I|2026-05-28 14:51:23.424 6485] uid: 57e19f3c-fb69 | exec stopLoop
+[I|2026-05-28 14:51:23.577 6485] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-28 14:51:23.624 6484] uid: 57e19f3c-fb69 | stop end (769)
+[I|2026-05-28 14:51:23.667 6484] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:51:23.708 6484] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:51:23.752 6484] uid: 57e19f3c-fb69 | setToolset end, Set toolset to tool0, wobj0, (0)
+[I|2026-05-28 14:51:23.753 6484] uid: 57e19f3c-fb69 | setRtNetworkTolerance end, percent: 20% (0)
+[I|2026-05-28 14:51:23.794 6484] uid: 57e19f3c-fb69 | calibrateForceSensor end true, 0, (0)
+[I|2026-05-28 14:51:24.135 6484] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: RtCommand (0)
+[I|2026-05-28 14:51:24.139 6484] uid: 57e19f3c-fb69 | setFcCoor [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] world (256)
+[I|2026-05-28 14:51:24.139 6484] uid: 57e19f3c-fb69 | RtControlT stopMove
+[I|2026-05-28 14:51:24.139 6484] uid: 57e19f3c-fb69 | exec stopLoop
+[I|2026-05-28 14:51:24.226 6484] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-28 14:54:54.061 6399] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:54:54.276 6399] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:54:54.276 6399] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:54:54.277 6399] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:54:54.281 6399] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:55:46.714 7447] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100

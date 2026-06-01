@@ -1,0 +1,44 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_tool/msg/FruitLossRate.msg
+// generated code does not contain a copyright notice
+
+#include "builtin_interfaces/msg/Time.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_tool {
+  module msg {
+    @verbatim (language="comment", text=
+      "抓取执行层指标消息" "\n"
+      "水果损失率")
+    struct FruitLossRate {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "总处理水果数量")
+      int32 total_fruits;
+
+      @verbatim (language="comment", text=
+        "损坏水果数量")
+      int32 damaged_fruits;
+
+      @verbatim (language="comment", text=
+        "损坏类型统计" "\n"
+        "抓烂")
+      int32 crushed_fruits;
+
+      @verbatim (language="comment", text=
+        "摔坏")
+      int32 dropped_fruits;
+
+      @verbatim (language="comment", text=
+        "水果损失率")
+      double loss_rate;
+
+      @verbatim (language="comment", text=
+        "评估时间段")
+      builtin_interfaces::msg::Time start_time;
+
+      builtin_interfaces::msg::Time end_time;
+    };
+  };
+};

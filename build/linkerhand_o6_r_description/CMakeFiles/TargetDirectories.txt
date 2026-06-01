@@ -1,0 +1,9 @@
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/uninstall.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/linkerhand_o6_r_description_uninstall.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/test.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/edit_cache.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/rebuild_cache.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/list_install_components.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/install.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/install/local.dir
+/home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description/CMakeFiles/install/strip.dir

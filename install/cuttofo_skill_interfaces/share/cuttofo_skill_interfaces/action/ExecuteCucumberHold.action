@@ -1,0 +1,15 @@
+# profile: default (vision hold) | release (left arm home)
+string profile
+bool use_vision
+float64 timeout_s
+---
+bool success
+string message
+int32 error_code
+string error_tag
+string stage_path
+geometry_msgs/Point hold_point_right
+geometry_msgs/Point hold_point_left
+---
+string current_stage
+float32 progress

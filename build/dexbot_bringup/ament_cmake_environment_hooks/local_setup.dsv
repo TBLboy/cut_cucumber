@@ -1,0 +1,2 @@
+source;share/dexbot_bringup/environment/ament_prefix_path.sh
+source;share/dexbot_bringup/environment/path.sh

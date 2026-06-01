@@ -1,0 +1,19 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/StopCartesianJog.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "StopCartesianJog.srv - Stop continuous cartesian jogging")
+    struct StopCartesianJog_Request {
+      uint8 structure_needs_at_least_one_member;
+    };
+    struct StopCartesianJog_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

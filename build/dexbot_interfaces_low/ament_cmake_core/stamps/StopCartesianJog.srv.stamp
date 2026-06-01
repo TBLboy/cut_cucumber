@@ -1,0 +1,4 @@
+# StopCartesianJog.srv - Stop continuous cartesian jogging
+---
+bool success
+string message

@@ -1,0 +1,356 @@
+[0.048s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build', '--packages-select', 'cuttofu_vision', '--base-paths', 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo']
+[0.048s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=False, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=20, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=['cuttofu_vision'], packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0x7feb93c710f0>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x7feb93d5ab90>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x7feb93d5ab90>>)
+[0.125s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.125s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.125s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.125s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.125s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.126s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo'
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extensions ['ignore', 'ignore_ament_install']
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'ignore'
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'ignore_ament_install'
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extensions ['colcon_pkg']
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'colcon_pkg'
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extensions ['colcon_meta']
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'colcon_meta'
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extensions ['ros']
+[0.126s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'ros'
+[0.131s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extensions ['cmake', 'python']
+[0.131s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'cmake'
+[0.131s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'python'
+[0.131s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extensions ['python_setup_py']
+[0.131s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo) by extension 'python_setup_py'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extensions ['ignore', 'ignore_ament_install']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'ignore'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'ignore_ament_install'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extensions ['colcon_pkg']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'colcon_pkg'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extensions ['colcon_meta']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'colcon_meta'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extensions ['ros']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'ros'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extensions ['cmake', 'python']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'cmake'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'python'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extensions ['python_setup_py']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/__pycache__) by extension 'python_setup_py'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extensions ['ignore', 'ignore_ament_install']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'ignore'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'ignore_ament_install'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extensions ['colcon_pkg']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'colcon_pkg'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extensions ['colcon_meta']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'colcon_meta'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extensions ['ros']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'ros'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extensions ['cmake', 'python']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'cmake'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'python'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extensions ['python_setup_py']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config) by extension 'python_setup_py'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extensions ['ignore', 'ignore_ament_install']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extension 'ignore'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extension 'ignore_ament_install'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extensions ['colcon_pkg']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extension 'colcon_pkg'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extensions ['colcon_meta']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extension 'colcon_meta'
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extensions ['ros']
+[0.132s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator) by extension 'ros'
+[0.134s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator' with type 'ros.ament_python' and name 'cuttofo_orchestrator'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extensions ['ignore', 'ignore_ament_install']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'ignore'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'ignore_ament_install'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extensions ['colcon_pkg']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'colcon_pkg'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extensions ['colcon_meta']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'colcon_meta'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extensions ['ros']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'ros'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extensions ['cmake', 'python']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'cmake'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'python'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extensions ['python_setup_py']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills) by extension 'python_setup_py'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extensions ['ignore', 'ignore_ament_install']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extension 'ignore'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extension 'ignore_ament_install'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extensions ['colcon_pkg']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extension 'colcon_pkg'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extensions ['colcon_meta']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extension 'colcon_meta'
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extensions ['ros']
+[0.134s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common) by extension 'ros'
+[0.135s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common' with type 'ros.ament_python' and name 'cuttofo_skill_common'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extensions ['ignore', 'ignore_ament_install']
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extension 'ignore'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extension 'ignore_ament_install'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extensions ['colcon_pkg']
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extension 'colcon_pkg'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extensions ['colcon_meta']
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extension 'colcon_meta'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extensions ['ros']
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold) by extension 'ros'
+[0.135s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold' with type 'ros.ament_python' and name 'cuttofo_skill_cucumber_hold'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extensions ['ignore', 'ignore_ament_install']
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extension 'ignore'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extension 'ignore_ament_install'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extensions ['colcon_pkg']
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extension 'colcon_pkg'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extensions ['colcon_meta']
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extension 'colcon_meta'
+[0.135s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extensions ['ros']
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach) by extension 'ros'
+[0.136s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach' with type 'ros.ament_python' and name 'cuttofo_skill_handle_approach'
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extensions ['ignore', 'ignore_ament_install']
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extension 'ignore'
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extension 'ignore_ament_install'
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extensions ['colcon_pkg']
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extension 'colcon_pkg'
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extensions ['colcon_meta']
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extension 'colcon_meta'
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extensions ['ros']
+[0.136s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces) by extension 'ros'
+[0.137s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces' with type 'ros.ament_cmake' and name 'cuttofo_skill_interfaces'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extensions ['ignore', 'ignore_ament_install']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extension 'ignore'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extension 'ignore_ament_install'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extensions ['colcon_pkg']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extension 'colcon_pkg'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extensions ['colcon_meta']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extension 'colcon_meta'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extensions ['ros']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round) by extension 'ros'
+[0.137s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round' with type 'ros.ament_python' and name 'cuttofo_skill_tofu_cut_round'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extensions ['ignore', 'ignore_ament_install']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extension 'ignore'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extension 'ignore_ament_install'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extensions ['colcon_pkg']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extension 'colcon_pkg'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extensions ['colcon_meta']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extension 'colcon_meta'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extensions ['ros']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare) by extension 'ros'
+[0.138s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare' with type 'ros.ament_python' and name 'cuttofo_skill_tofu_prepare'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extensions ['ignore', 'ignore_ament_install']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extension 'ignore'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extension 'ignore_ament_install'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extensions ['colcon_pkg']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extension 'colcon_pkg'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extensions ['colcon_meta']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extension 'colcon_meta'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extensions ['ros']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut) by extension 'ros'
+[0.138s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut' with type 'ros.ament_python' and name 'cuttofo_skill_tofu_vertical_cut'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extensions ['ignore', 'ignore_ament_install']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extension 'ignore'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extension 'ignore_ament_install'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extensions ['colcon_pkg']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extension 'colcon_pkg'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extensions ['colcon_meta']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extension 'colcon_meta'
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extensions ['ros']
+[0.138s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision) by extension 'ros'
+[0.139s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision' with type 'ros.ament_python' and name 'cuttofu_vision'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extensions ['ignore', 'ignore_ament_install']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'ignore'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'ignore_ament_install'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extensions ['colcon_pkg']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'colcon_pkg'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extensions ['colcon_meta']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'colcon_meta'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extensions ['ros']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'ros'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extensions ['cmake', 'python']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'cmake'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'python'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extensions ['python_setup_py']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros) by extension 'python_setup_py'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extensions ['ignore', 'ignore_ament_install']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'ignore'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'ignore_ament_install'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extensions ['colcon_pkg']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'colcon_pkg'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extensions ['colcon_meta']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'colcon_meta'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extensions ['ros']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'ros'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extensions ['cmake', 'python']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'cmake'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'python'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extensions ['python_setup_py']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/ros/__pycache__) by extension 'python_setup_py'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extensions ['ignore', 'ignore_ament_install']
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'ignore'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'ignore_ament_install'
+[0.139s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extensions ['colcon_pkg']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'colcon_pkg'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extensions ['colcon_meta']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'colcon_meta'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extensions ['ros']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'ros'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extensions ['cmake', 'python']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'cmake'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'python'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extensions ['python_setup_py']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts) by extension 'python_setup_py'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extensions ['ignore', 'ignore_ament_install']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'ignore'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'ignore_ament_install'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extensions ['colcon_pkg']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'colcon_pkg'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extensions ['colcon_meta']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'colcon_meta'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extensions ['ros']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'ros'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extensions ['cmake', 'python']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'cmake'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'python'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extensions ['python_setup_py']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/sdk) by extension 'python_setup_py'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extensions ['ignore', 'ignore_ament_install']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'ignore'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'ignore_ament_install'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extensions ['colcon_pkg']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'colcon_pkg'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extensions ['colcon_meta']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'colcon_meta'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extensions ['ros']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'ros'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extensions ['cmake', 'python']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'cmake'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'python'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extensions ['python_setup_py']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox) by extension 'python_setup_py'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extensions ['ignore', 'ignore_ament_install']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'ignore'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'ignore_ament_install'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extensions ['colcon_pkg']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'colcon_pkg'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extensions ['colcon_meta']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'colcon_meta'
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extensions ['ros']
+[0.140s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'ros'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extensions ['cmake', 'python']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'cmake'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'python'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extensions ['python_setup_py']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/GUI) by extension 'python_setup_py'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extensions ['ignore', 'ignore_ament_install']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extension 'ignore'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extension 'ignore_ament_install'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extensions ['colcon_pkg']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extension 'colcon_pkg'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extensions ['colcon_meta']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extension 'colcon_meta'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extensions ['ros']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description) by extension 'ros'
+[0.141s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description' with type 'ros.ament_cmake' and name 'ar5_07l_w4c1c1_description'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extensions ['ignore', 'ignore_ament_install']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extension 'ignore'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extension 'ignore_ament_install'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extensions ['colcon_pkg']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extension 'colcon_pkg'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extensions ['colcon_meta']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extension 'colcon_meta'
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extensions ['ros']
+[0.141s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description) by extension 'ros'
+[0.142s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description' with type 'ros.ament_cmake' and name 'ar5_07r_w4c1c1_description'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extensions ['ignore', 'ignore_ament_install']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extension 'ignore'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extension 'ignore_ament_install'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extensions ['colcon_pkg']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extension 'colcon_pkg'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extensions ['colcon_meta']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extension 'colcon_meta'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extensions ['ros']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup) by extension 'ros'
+[0.142s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup' with type 'ros.ament_cmake' and name 'ar5_dual_arm_bringup'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extensions ['ignore', 'ignore_ament_install']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extension 'ignore'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extension 'ignore_ament_install'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extensions ['colcon_pkg']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extension 'colcon_pkg'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extensions ['colcon_meta']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extension 'colcon_meta'
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extensions ['ros']
+[0.142s] Level 1:colcon.colcon_core.package_identification:_identify(dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration) by extension 'ros'
+[0.143s] DEBUG:colcon.colcon_core.package_identification:Package 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration' with type 'ros.ament_python' and name 'cuttofo_calibration'
+[0.143s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.161s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'ar5_07l_w4c1c1_description' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'ar5_07r_w4c1c1_description' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_calibration' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/cuttofo_calibration'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_skill_common' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_skill_interfaces' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'ar5_dual_arm_bringup' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_dual_arm_bringup'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_skill_cucumber_hold' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_cucumber_hold'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_skill_handle_approach' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_handle_approach'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_skill_tofu_cut_round' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_skill_tofu_prepare' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_skill_tofu_vertical_cut' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut'
+[0.162s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'cuttofo_orchestrator' in 'dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator'
+[0.162s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[0.162s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[0.163s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 299 installed packages in /opt/ros/humble
+[0.164s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[0.181s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'cmake_args' from command line to 'None'
+[0.181s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'cmake_target' from command line to 'None'
+[0.182s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.182s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'cmake_clean_cache' from command line to 'False'
+[0.182s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'cmake_clean_first' from command line to 'False'
+[0.182s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'cmake_force_configure' from command line to 'False'
+[0.182s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'ament_cmake_args' from command line to 'None'
+[0.182s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'catkin_cmake_args' from command line to 'None'
+[0.182s] Level 5:colcon.colcon_core.verb:set package 'cuttofu_vision' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.182s] DEBUG:colcon.colcon_core.verb:Building package 'cuttofu_vision' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision', 'merge_install': False, 'path': '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision', 'symlink_install': False, 'test_result_base': None}
+[0.182s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.182s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.183s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision' with build type 'ament_python'
+[0.183s] Level 1:colcon.colcon_core.shell:create_environment_hook('cuttofu_vision', 'ament_prefix_path')
+[0.183s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.183s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/hook/ament_prefix_path.ps1'
+[0.184s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/hook/ament_prefix_path.dsv'
+[0.184s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/hook/ament_prefix_path.sh'
+[0.184s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.184s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.286s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision'
+[0.286s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.286s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.436s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../build/cuttofu_vision build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/install.log --single-version-externally-managed install_data
+[0.557s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../build/cuttofu_vision build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/install.log --single-version-externally-managed install_data
+[0.558s] Level 1:colcon.colcon_core.environment:checking '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision' for CMake module files
+[0.558s] Level 1:colcon.colcon_core.environment:checking '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision' for CMake config files
+[0.558s] Level 1:colcon.colcon_core.environment:checking '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib'
+[0.558s] Level 1:colcon.colcon_core.environment:checking '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/bin'
+[0.558s] Level 1:colcon.colcon_core.environment:checking '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/pkgconfig/cuttofu_vision.pc'
+[0.558s] Level 1:colcon.colcon_core.environment:checking '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages'
+[0.558s] Level 1:colcon.colcon_core.shell:create_environment_hook('cuttofu_vision', 'pythonpath')
+[0.558s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/hook/pythonpath.ps1'
+[0.559s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/hook/pythonpath.dsv'
+[0.559s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/hook/pythonpath.sh'
+[0.559s] Level 1:colcon.colcon_core.environment:checking '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/bin'
+[0.559s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(cuttofu_vision)
+[0.559s] INFO:colcon.colcon_core.shell:Creating package script '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/package.ps1'
+[0.560s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/package.dsv'
+[0.560s] INFO:colcon.colcon_core.shell:Creating package script '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/package.sh'
+[0.560s] INFO:colcon.colcon_core.shell:Creating package script '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/package.bash'
+[0.560s] INFO:colcon.colcon_core.shell:Creating package script '/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/package.zsh'
+[0.560s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/colcon-core/packages/cuttofu_vision)
+[0.561s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[0.561s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[0.561s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[0.561s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[0.563s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[0.563s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[0.563s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[0.570s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[0.570s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/a/projects/dexbot_ros2_ws_525/install/local_setup.ps1'
+[0.570s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/a/projects/dexbot_ros2_ws_525/install/_local_setup_util_ps1.py'
+[0.571s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/a/projects/dexbot_ros2_ws_525/install/setup.ps1'
+[0.571s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/a/projects/dexbot_ros2_ws_525/install/local_setup.sh'
+[0.571s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/a/projects/dexbot_ros2_ws_525/install/_local_setup_util_sh.py'
+[0.572s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/a/projects/dexbot_ros2_ws_525/install/setup.sh'
+[0.572s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/a/projects/dexbot_ros2_ws_525/install/local_setup.bash'
+[0.572s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/a/projects/dexbot_ros2_ws_525/install/setup.bash'
+[0.572s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/a/projects/dexbot_ros2_ws_525/install/local_setup.zsh'
+[0.573s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/a/projects/dexbot_ros2_ws_525/install/setup.zsh'

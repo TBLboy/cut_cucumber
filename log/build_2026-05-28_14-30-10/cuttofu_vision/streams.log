@@ -1,0 +1,17 @@
+[0.655s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build --no-deps symlink_data
+[0.806s] running develop
+[0.892s] running egg_info
+[0.892s] writing cuttofu_vision.egg-info/PKG-INFO
+[0.892s] writing dependency_links to cuttofu_vision.egg-info/dependency_links.txt
+[0.892s] writing entry points to cuttofu_vision.egg-info/entry_points.txt
+[0.892s] writing requirements to cuttofu_vision.egg-info/requires.txt
+[0.892s] writing top-level names to cuttofu_vision.egg-info/top_level.txt
+[0.893s] reading manifest file 'cuttofu_vision.egg-info/SOURCES.txt'
+[0.893s] writing manifest file 'cuttofu_vision.egg-info/SOURCES.txt'
+[0.894s] running build_ext
+[0.894s] Creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu-vision.egg-link (link to .)
+[0.895s] Installing legacy_topic_relay script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/cuttofu_vision
+[0.895s] 
+[0.895s] Installed /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision
+[0.895s] running symlink_data
+[0.914s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build --no-deps symlink_data

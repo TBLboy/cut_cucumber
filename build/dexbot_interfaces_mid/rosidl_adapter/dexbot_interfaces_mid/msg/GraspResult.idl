@@ -1,0 +1,60 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_mid/msg/GraspResult.msg
+// generated code does not contain a copyright notice
+
+#include "builtin_interfaces/msg/Time.idl"
+#include "geometry_msgs/msg/Pose.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_mid {
+  module msg {
+    @verbatim (language="comment", text=
+      "GraspResult - 抓取结果消息" "\n"
+      "用于评估系统的观察者模式，核心节点发布此消息作为\"契约\"")
+    struct GraspResult {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "抓取结果" "\n"
+        "抓取是否成功")
+      boolean success;
+
+      @verbatim (language="comment", text=
+        "失败类型 (仅当success=false时有效)" "\n"
+        "NONE, MISSED, DROP, DAMAGE, PLACEMENT")
+      string failure_type;
+
+      @verbatim (language="comment", text=
+        "NONE: 成功" "\n"
+        "MISSED: 空抓（爪子闭合时未抓到水果）" "\n"
+        "DROP: 掉落（抓取过程中或运输过程中水果掉落）" "\n"
+        "DAMAGE: 损伤（抓取力度过大导致水果被抓烂）" "\n"
+        "PLACEMENT: 放置偏差（放置位姿偏差极大导致堆叠倒塌或滑出）" "\n"
+        "时间信息" "\n"
+        "抓取任务开始时间")
+      builtin_interfaces::msg::Time start_time;
+
+      @verbatim (language="comment", text=
+        "抓取任务结束时间")
+      builtin_interfaces::msg::Time end_time;
+
+      @verbatim (language="comment", text=
+        "位姿信息 (用于放置精度评估)" "\n"
+        "目标放置位姿")
+      geometry_msgs::msg::Pose target_pose;
+
+      @verbatim (language="comment", text=
+        "实际放置位姿")
+      geometry_msgs::msg::Pose actual_pose;
+
+      @verbatim (language="comment", text=
+        "元数据" "\n"
+        "任务ID")
+      string task_id;
+
+      @verbatim (language="comment", text=
+        "物体ID")
+      uint32 object_id;
+    };
+  };
+};

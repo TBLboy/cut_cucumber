@@ -1,0 +1,40 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/MoveCartesian.srv
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose.idl"
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "MoveCartesian.srv - Move robot to cartesian pose")
+    struct MoveCartesian_Request {
+      geometry_msgs::msg::Pose target_pose;
+
+      @verbatim (language="comment", text=
+        "If false, only position is constrained (orientation free)")
+      boolean use_orientation;
+
+      @verbatim (language="comment", text=
+        "Speed factor (0.0-1.0), 0 uses default")
+      float speed;
+
+      @verbatim (language="comment", text=
+        "Optional label for logging")
+      string label;
+
+      @verbatim (language="comment", text=
+        "Z floor limit (m), 0 means disabled")
+      double z_floor;
+
+      @verbatim (language="comment", text=
+        "Skip trajectory validation (for pre-motion moves)")
+      boolean skip_validation;
+    };
+    struct MoveCartesian_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

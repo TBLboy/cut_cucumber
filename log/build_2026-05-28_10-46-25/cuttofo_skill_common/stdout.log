@@ -1,0 +1,72 @@
+running egg_info
+writing ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/PKG-INFO
+writing dependency_links to ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/dependency_links.txt
+writing requirements to ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/requires.txt
+writing top-level names to ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/top_level.txt
+reading manifest file '../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/SOURCES.txt'
+writing manifest file '../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/geometry
+copying cuttofo_skill_common/geometry/dual_arm_transform.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/geometry
+copying cuttofo_skill_common/geometry/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/geometry
+copying cuttofo_skill_common/geometry/tofu_geometry.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/geometry
+creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/arm
+copying cuttofo_skill_common/arm/xcore_arm_adapter.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/arm
+copying cuttofo_skill_common/arm/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/arm
+creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config
+copying cuttofo_skill_common/config/skill_config.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config
+copying cuttofo_skill_common/config/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config
+copying cuttofo_skill_common/config/paths.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config
+copying cuttofo_skill_common/config/loader.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config
+creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/kinematics
+copying cuttofo_skill_common/kinematics/prepare_solver.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/kinematics
+copying cuttofo_skill_common/kinematics/offline_urdf_kinematics.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/kinematics
+copying cuttofo_skill_common/kinematics/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/kinematics
+creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/trajectory
+copying cuttofo_skill_common/trajectory/cut_trajectory.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/trajectory
+copying cuttofo_skill_common/trajectory/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/trajectory
+copying cuttofo_skill_common/trajectory/cut_round_path.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/trajectory
+running install
+running install_lib
+creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/geometry
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/geometry/dual_arm_transform.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/geometry
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/geometry/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/geometry
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/geometry/tofu_geometry.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/geometry
+creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/arm
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/arm/xcore_arm_adapter.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/arm
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/arm/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/arm
+creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config/skill_config.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config/paths.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/config/loader.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config
+creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/kinematics
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/kinematics/prepare_solver.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/kinematics
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/kinematics/offline_urdf_kinematics.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/kinematics
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/kinematics/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/kinematics
+creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/trajectory
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/trajectory/cut_trajectory.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/trajectory
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/trajectory/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/trajectory
+copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build/lib/cuttofo_skill_common/trajectory/cut_round_path.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/trajectory
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/geometry/dual_arm_transform.py to dual_arm_transform.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/geometry/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/geometry/tofu_geometry.py to tofu_geometry.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/arm/xcore_arm_adapter.py to xcore_arm_adapter.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/arm/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config/skill_config.py to skill_config.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config/paths.py to paths.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/config/loader.py to loader.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/kinematics/prepare_solver.py to prepare_solver.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/kinematics/offline_urdf_kinematics.py to offline_urdf_kinematics.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/kinematics/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/trajectory/cut_trajectory.py to cut_trajectory.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/trajectory/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common/trajectory/cut_round_path.py to cut_round_path.cpython-310.pyc
+running install_data
+running install_egg_info
+removing '/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common-0.1.0-py3.10.egg-info' (and everything under it)
+Copying ../../../../../../build/cuttofo_skill_common/cuttofo_skill_common.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo_skill_common-0.1.0-py3.10.egg-info
+running install_scripts
+writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/install.log'

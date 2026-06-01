@@ -1,0 +1,321 @@
+active_arm: right
+arms:
+  right:
+    namespace: /arm_r
+    hand_eye_calib: config/arm_r_hand_eye_calib.yaml
+    tcp_offset:
+    - 0.01089
+    - 0.12506
+    - 0.25620
+    urdf:
+      path: dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
+      base_link: AR5-5_07R-W4C1C1_base
+      tip_link: AR5-5_07R-W4C1C1_link7
+      joint_names:
+      - AR5-5_07R-W4C1C1_joint_1
+      - AR5-5_07R-W4C1C1_joint_2
+      - AR5-5_07R-W4C1C1_joint_3
+      - AR5-5_07R-W4C1C1_joint_4
+      - AR5-5_07R-W4C1C1_joint_5
+      - AR5-5_07R-W4C1C1_joint_6
+      - AR5-5_07R-W4C1C1_joint_7
+    q_home_deg:
+    - 0.0
+    - -30.0
+    - 0.0
+    - 60.0
+    - 0.0
+    - 45.0
+    - 0.0
+    coord_comment: X→(前) Y↑(上) Z→(右)
+  left:
+    namespace: /arm_l
+    hand_eye_calib: config/arm_l_hand_eye_calib.yaml
+    tcp_offset:
+    - 0.0
+    - 0.0
+    - 0.0
+    urdf:
+      path: dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf
+      base_link: AR5-5_07L-W4C1C1_base
+      tip_link: AR5-5_07L-W4C1C1_link7
+      joint_names:
+      - AR5-5_07L-W4C1C1_joint_1
+      - AR5-5_07L-W4C1C1_joint_2
+      - AR5-5_07L-W4C1C1_joint_3
+      - AR5-5_07L-W4C1C1_joint_4
+      - AR5-5_07L-W4C1C1_joint_5
+      - AR5-5_07L-W4C1C1_joint_6
+      - AR5-5_07L-W4C1C1_joint_7
+    q_home_deg:
+    - 0.0
+    - 30.0
+    - 0.0
+    - -60.0
+    - 0.0
+    - -45.0
+    - 0.0
+    coord_comment: X→(前) Y↓(下) Z←(左)
+vision:
+  class_filter: ridged_tofu
+  # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
+  corner_mode: aabb
+  calibration_file_right: /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_right.yaml
+  calibration_file_left: /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_left.yaml
+  valid_timeout: 2.0
+  buffer_size: 15
+  jump_threshold: 0.05
+  min_buffer_frames: 3
+  detection_threshold: 0.005
+  # AABB percentile parameters for top-corner pose estimation
+  y_filter_percentile: 80.0
+  x_percentile_low: 0.01
+  x_percentile_high: 99.9
+  z_percentile_low: 0.01
+  z_percentile_high: 99.9
+  top_y_percentile: 99.9
+phase1_grab:
+  robot:
+    right_ip: 192.168.2.161
+    left_ip: 192.168.2.160
+  lifecycle:
+    wait_before_broadcast_s: 0.5
+    broadcast_duration_s: 5.0
+  perception:
+    sam3_text_prompt: wooden cleaver handle
+    sam3_detection_rate: 5.0
+    sam3_detection_threshold: 0.3
+    pose_smoothing_alpha: 0.5
+    recognition_auto_start_delay_sec: 1.0
+    handle_keywords: wooden cleaver handle,handle,cleaver handle
+    lock_min_samples: 6
+  monitor:
+    hand_o6_close_degrees_csv: 0,0,80,0,0,0
+    post_grasp_tcp_plus_y_m: 0.35
+    post_grasp_follow_sleep_sec: 0.0
+    post_grasp_joint_home_rad_csv: 0.6771874035628581,1.457569969100333,-1.8302559944183567,1.502017901325063,1.335380130230057,0.3556589584147424,0.7204762615021582
+    target_x_compensation_m: -0.03
+    target_y_compensation_m: -0.02
+    target_z_compensation_m: 0.01
+    y_before_handle_m: 0.13
+    z_before_handle_m: 0.05
+    y_step_after_z_m: 0.11
+    follow_min_interval_sec: 1.6
+    post_reach_sleep_before_next_target_sec: 1.55
+    follow_batch_inter_sleep_sec: 0.05
+    sequence_start_tcp_wait_sec: 3.0
+    wait_follow_segment_done_timeout_sec: 180.0
+    wait_follow_segment_done_max_retries: 80
+    post_sequence_o6_grasp_enable: true
+  follow:
+    vel_scale: 0.1
+    accel_scale: 0.1
+    min_move_interval_sec: 1.5
+    hand_o6_settle_sec: 0.45
+    sequence_inter_waypoint_sleep_sec: 0.05
+    cartesian_interp_steps: 12
+    sdk_ik_pos_tol_m: 0.005
+cutting:
+  # Phase2: move knife to the pre-cut prepare pose.
+  phase2_prepare:
+    # Knife plane tilt angle in degrees when edge_align=false.
+    plane_angle_deg: 135.0
+    # false: use default knife orientation; true: align knife spine with tofu edge direction.
+    edge_align: true
+    # Horizontal offset from tofu reference corner toward arm side, in meters.
+    offset_a: -0.02
+    # Height offset above tofu top surface for the prepare TCP, in meters.
+    vertical_offset: 0.023
+    # NRT joint move speed scale for moving to the prepare pose.
+    joint_speed: 0.3
+    # IK retry count per candidate pose.
+    ik_retry_count: 20
+    # Number of candidate knife orientations sampled around the nominal pose.
+    candidate_count: 40
+    # Number of preview points used to score whether the future cut path stays inside joint limits.
+    preview_steps: 15
+    # Preview cut depth used only for Phase2 candidate scoring, in meters.
+    cut_depth: 0.017
+    # Minimum joint-limit margin required by the Phase2 cut-preview scorer, in degrees.
+    safety_margin_deg: 15.0
+    # Allowed final joint-position error after prepare movement, in degrees.
+    arrival_tolerance_deg: 2.0
+    # Max wait time for prepare movement arrival check, in seconds.
+    arrival_timeout_s: 10.0
+
+  # Phase6 re-prepare: uses Phase2 prepare logic after the second manual tofu rotation,
+  # but can override prepare geometry and IK search/scoring parameters independently.
+  phase6_prepare:
+    # Knife plane tilt angle in degrees.
+    plane_angle_deg: 90.0
+    # false: use default knife orientation; true: align knife spine with tofu edge direction.
+    edge_align: true
+    # Horizontal offset from tofu reference corner toward arm side, in meters.
+    offset_a: 0.0015
+    # Height offset above tofu top surface for the prepare TCP, in meters.
+    vertical_offset: 0.0035 # 这个可以给多一点
+    # NRT joint move speed scale for moving to the prepare pose.
+    joint_speed: 0.3
+    # IK retry count per candidate pose.
+    ik_retry_count: 20
+    # Number of candidate knife orientations sampled around the nominal pose.
+    candidate_count: 40
+    # Number of preview points used to score whether the future cut path stays inside joint limits.
+    preview_steps: 15
+    # Preview cut depth used only for Phase2 candidate scoring, in meters.
+    cut_depth: 0.017
+    # Minimum joint-limit margin required by the Phase2 cut-preview scorer, in degrees.
+    safety_margin_deg: 15.0
+    # Allowed final joint-position error after prepare movement, in degrees.
+    arrival_tolerance_deg: 2.0
+    # Max wait time for prepare movement arrival check, in seconds.
+    arrival_timeout_s: 10.0
+
+  # Phase3: first tofu cut. Per cycle: cut along flange_z/base_y, retract, step.
+  phase3_first_cut:
+    # Prefer RT Cartesian impedance mode for cutting precision/compliance.
+    prefer_rt_impedance: true
+    # If impedance start/execution fails, retry once with RT Cartesian position mode.
+    fallback_to_rt_position: true
+    # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    # Number of repeated cut cycles in this phase.
+    cycles: 8
+    # Main cut direction: base_y or flange_z.
+    cut_direction: flange_z
+    # Cut displacement per cycle, in meters.
+    cut_move: 0.045   # 阶段3给0.45，阶段3给0.35
+    # Per-cycle step along base X after one cut, in meters. Only one step axis should be non-zero.
+    step_x: 0.0
+    # Per-cycle step along base Y after one cut, in meters. Only one step axis should be non-zero.
+    step_y: 0.0
+    # Per-cycle step along base Z after one cut, in meters. Right-side prepare uses base Z- for right-to-left cutting.
+    step_z: -0.0155
+    # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
+    duration_s: 0.0
+    # MoveRtCartesianPath speed scale used when duration_s=0.
+    speed_scale: 1.0
+    # Max linear velocity for RT Cartesian path auto timing, in m/s.
+    max_linear_velocity: 0.05
+    # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
+    max_acceleration: 0.35
+    # Max angular velocity for RT Cartesian path auto timing, in rad/s.
+    max_angular_velocity: 0.5
+
+  # Phase4: test logic before tofu rotation is finalized.
+  phase4_return_to_prepare:
+    # Test-mode Phase4: return knife from Phase3 final anchor back to Phase2 prepare anchor.
+    enabled: true
+    # Source cut phase whose cycles and step_x/y/z define the accumulated offset.
+    source_phase: phase3_first_cut
+    # Return offset is -(source.cycles - 1) * [source.step_x, source.step_y, source.step_z] in base frame.
+    return_offset_mode: inverse_source_step
+    # Extra safety margin added on base Z+ when returning to prepare to avoid blade scraping tofu.
+    return_extra_offset_m: 0.04
+    # Return is free-space motion, so RT position is preferred by default.
+    prefer_rt_impedance: false
+    # If impedance is explicitly enabled and fails, retry with RT position mode.
+    fallback_to_rt_position: true
+    # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz] if prefer_rt_impedance=true.
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    # After returning to prepare, move to this joint pose and wait for user rotation.
+    wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
+    # Joint move speed scale for the wait pose.
+    wait_joint_speed: 0.3
+    # ros2 launch child processes often do not receive terminal stdin; touch this file to continue Phase4.
+    wait_continue_file: /tmp/cuttofo_phase4_continue
+    # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
+    duration_s: 0.0
+    # MoveRtCartesianPath speed scale used when duration_s=0.
+    speed_scale: 1.0
+    # Max linear velocity for RT Cartesian path auto timing, in m/s.
+    max_linear_velocity: 0.05
+    # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
+    max_acceleration: 0.35
+    # Max angular velocity for RT Cartesian path auto timing, in rad/s.
+    max_angular_velocity: 0.5
+
+  # Phase5: second tofu cut. Same cutting script as Phase3 but with independent parameters.
+  # Shares cut_trajectory.build_cut_waypoints() logic, but each parameter can be tuned separately.
+  phase5_second_cut:
+    # Prefer RT Cartesian impedance mode for cutting precision/compliance.
+    prefer_rt_impedance: true
+    # If impedance start/execution fails, retry once with RT Cartesian position mode.
+    fallback_to_rt_position: true
+    # Cartesian impedance stiffness [Kx, Ky, Kz, Krx, Kry, Krz].
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    # Number of repeated cut cycles in this phase.
+    cycles: 8
+    # Main cut direction: base_y or flange_z.
+    cut_direction: flange_z
+    # Cut displacement per cycle, in meters.
+    cut_move: 0.045
+    # Per-cycle step along base X after one cut, in meters.
+    step_x: 0.0
+    # Per-cycle step along base Y after one cut, in meters.
+    step_y: 0.0
+    # Per-cycle step along base Z after one cut, in meters.
+    step_z: -0.0155
+    # MoveRtCartesianPath duration override; 0.0 lets service compute duration from path limits.
+    duration_s: 0.0
+    # MoveRtCartesianPath speed scale used when duration_s=0.
+    speed_scale: 1.0
+    # Max linear velocity for RT Cartesian path auto timing, in m/s.
+    max_linear_velocity: 0.04
+    # Max linear acceleration for RT Cartesian path auto timing, in m/s^2.
+    max_acceleration: 0.25
+    # Max angular velocity for RT Cartesian path auto timing, in rad/s.
+    max_angular_velocity: 0.4
+
+  # Phase6: same human tofu-rotation flow as Phase4 after Phase5.
+  phase6_return_to_prepare:
+    enabled: true
+    # Reuse Phase3 step geometry for returning from Phase5 final anchor back to its prepare anchor.
+    source_phase: phase3_first_cut
+    return_offset_mode: inverse_source_step
+    # Extra safety margin added on base Z+ when returning to prepare to avoid blade scraping tofu.
+    return_extra_offset_m: 0.04
+    prefer_rt_impedance: false
+    fallback_to_rt_position: true
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    # Same wait pose as Phase4; operator rotates tofu manually, then signals continue.
+    wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
+    wait_joint_speed: 0.3
+    wait_continue_file: /tmp/cuttofo_phase6_continue
+    duration_s: 0.0
+    speed_scale: 1.0
+    max_linear_velocity: 0.05
+    max_acceleration: 0.35
+    max_angular_velocity: 0.5
+
+  # Phase7: vertical cut with knife vertical to board.
+  # Knife cuts base Y- (down), steps base Z (left=negative), push at mid-cycle and tail.
+  phase7_third_cut:
+    enabled: true
+    prefer_rt_impedance: true
+    fallback_to_rt_position: true
+    stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+    cycles: 11
+    cut_direction: base_y
+    cut_move: 0.065                         # cut depth per cycle along base Y- (m)
+    step_z: -0.006                         # per-cycle step along base Z (m): +Z=right, -Z=left
+    # Lift before each push: moves knife up along base Y+ to reduce cutting resistance.
+    push_lift_y: 0.02                     # lift distance before push (m)
+    # Mid-cycle push: knife still at bottom, push forward then backward
+    push_forward_z: 0.02                   # push along base Z+ (m)
+    push_forward_speed: 0.005               # push speed (m/s)
+    push_backward_z: -0.005                 # push along base Z- (m)
+    push_backward_speed: 0.005              # push speed (m/s)
+    # Tail push: after last cycle, return to mid-anchor and push along base Z-
+    push_tail_z: -0.02                     # tail push distance (m)
+    push_tail_speed: 0.005                 # tail push speed (m/s)
+    duration_s: 0.0
+    speed_scale: 1.0
+    max_linear_velocity: 0.04
+    max_acceleration: 0.25
+    max_angular_velocity: 0.4
+phases:
+  start_phase: PHASE_1_GRAB_KNIFE
+  manual_phase_override: false
+  manual_jump_phase: IDLE
+  auto_advance: true

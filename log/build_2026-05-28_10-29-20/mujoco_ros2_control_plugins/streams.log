@@ -1,0 +1,93 @@
+[0.004s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:/opt/ros/humble LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/lib:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_plugins -DCMAKE_INSTALL_PREFIX=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins
+[0.027s] -- The C compiler identification is GNU 11.4.0
+[0.050s] -- The CXX compiler identification is GNU 11.4.0
+[0.053s] -- Detecting C compiler ABI info
+[0.082s] -- Detecting C compiler ABI info - done
+[0.085s] -- Check for working C compiler: /usr/bin/cc - skipped
+[0.085s] -- Detecting C compile features
+[0.085s] -- Detecting C compile features - done
+[0.086s] -- Detecting CXX compiler ABI info
+[0.119s] -- Detecting CXX compiler ABI info - done
+[0.122s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[0.123s] -- Detecting CXX compile features
+[0.123s] -- Detecting CXX compile features - done
+[0.124s] -- Found ros2_control_cmake: 0.2.1 (/opt/ros/humble/share/ros2_control_cmake/cmake)
+[0.124s] -- Compiler warnings enabled for GNU
+[0.124s] -- Detected GCC Version: 11.4.0 (Major: 11, Minor: 4)
+[0.124s] -- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+[0.193s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[0.229s] -- Found rclcpp: 16.0.19 (/opt/ros/humble/share/rclcpp/cmake)
+[0.245s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[0.246s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[0.249s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[0.254s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.260s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.276s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[0.277s] -- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+[0.309s] -- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.2")  
+[0.320s] -- Found FastRTPS: /opt/ros/humble/include  
+[0.336s] -- Using RMW implementation 'rmw_fastrtps_cpp' as default
+[0.340s] -- Looking for pthread.h
+[0.390s] -- Looking for pthread.h - found
+[0.390s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+[0.442s] -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+[0.442s] -- Found Threads: TRUE  
+[0.467s] -- Found realtime_tools: 2.15.0 (/opt/ros/humble/share/realtime_tools/cmake)
+[0.485s] -- Found pluginlib: 5.1.3 (/opt/ros/humble/share/pluginlib/cmake)
+[0.497s] -- Found visualization_msgs: 4.9.1 (/opt/ros/humble/share/visualization_msgs/cmake)
+[0.522s] -- Found mujoco_ros2_control_msgs: 0.0.3 (/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/share/mujoco_ros2_control_msgs/cmake)
+[0.531s] -- Found ament_cmake_gtest: 1.3.14 (/opt/ros/humble/share/ament_cmake_gtest/cmake)
+[0.532s] -- Found gtest sources under '/opt/ros/humble/src/gtest_vendor': C++ tests using 'Google Test' will be built
+[0.570s] -- Configuring done
+[0.580s] -- Generating done
+[0.583s] -- Build files have been written to: /home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins
+[0.591s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:/opt/ros/humble LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/lib:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_plugins -DCMAKE_INSTALL_PREFIX=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins
+[0.591s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:/opt/ros/humble LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/lib:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins -- -j20 -l20
+[0.615s] [ 11%] [32mBuilding CXX object CMakeFiles/mujoco_ros2_control_plugins.dir/src/heartbeat_publisher_plugin.cpp.o[0m
+[0.615s] [ 22%] [32mBuilding CXX object gtest/CMakeFiles/gtest.dir/src/gtest-all.cc.o[0m
+[0.615s] [ 33%] [32mBuilding CXX object gtest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o[0m
+[0.615s] [ 44%] [32mBuilding CXX object CMakeFiles/mujoco_ros2_control_plugins.dir/src/external_wrench_plugin.cpp.o[0m
+[1.081s] [ 55%] [32m[1mLinking CXX static library libgtest_main.a[0m
+[1.097s] [ 55%] Built target gtest_main
+[1.988s] [ 66%] [32m[1mLinking CXX static library libgtest.a[0m
+[2.012s] [ 66%] Built target gtest
+[3.481s] [ 77%] [32m[1mLinking CXX shared library libmujoco_ros2_control_plugins.so[0m
+[3.637s] [ 77%] Built target mujoco_ros2_control_plugins
+[3.647s] [ 88%] [32mBuilding CXX object CMakeFiles/test_external_wrench_plugin.dir/test/test_external_wrench_plugin.cpp.o[0m
+[6.071s] [100%] [32m[1mLinking CXX executable test_external_wrench_plugin[0m
+[6.255s] [100%] Built target test_external_wrench_plugin
+[6.261s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:/opt/ros/humble LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/lib:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --build /home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins -- -j20 -l20
+[6.261s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:/opt/ros/humble LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/lib:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins
+[6.266s] -- Install configuration: ""
+[6.266s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/lib/libmujoco_ros2_control_plugins.so
+[6.267s] -- Set runtime path of "/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/lib/libmujoco_ros2_control_plugins.so" to ""
+[6.267s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/include
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/include/mujoco_ros2_control_plugins
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/include/mujoco_ros2_control_plugins/mujoco_ros2_control_plugins_base.hpp
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/include/mujoco_ros2_control_plugins/heartbeat_publisher_plugin.hpp
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/include/mujoco_ros2_control_plugins/external_wrench_plugin.hpp
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/mujoco_ros2_control_plugins.xml
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/environment/library_path.sh
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/environment/library_path.dsv
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/ament_index/resource_index/package_run_dependencies/mujoco_ros2_control_plugins
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/ament_index/resource_index/parent_prefix_path/mujoco_ros2_control_plugins
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/environment/ament_prefix_path.sh
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/environment/ament_prefix_path.dsv
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/environment/path.sh
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/environment/path.dsv
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/local_setup.bash
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/local_setup.sh
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/local_setup.zsh
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/local_setup.dsv
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/package.dsv
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/ament_index/resource_index/packages/mujoco_ros2_control_plugins
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/ament_index/resource_index/mujoco_ros2_control_plugins__pluginlib__plugin/mujoco_ros2_control_plugins
+[6.268s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/cmake/export_mujoco_ros2_control_pluginsExport.cmake
+[6.269s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/cmake/export_mujoco_ros2_control_pluginsExport-noconfig.cmake
+[6.269s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/cmake/ament_cmake_export_include_directories-extras.cmake
+[6.269s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/cmake/ament_cmake_export_dependencies-extras.cmake
+[6.269s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/cmake/ament_cmake_export_targets-extras.cmake
+[6.269s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/cmake/mujoco_ros2_control_pluginsConfig.cmake
+[6.269s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/cmake/mujoco_ros2_control_pluginsConfig-version.cmake
+[6.269s] -- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_plugins/share/mujoco_ros2_control_plugins/package.xml
+[6.270s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs:/opt/ros/humble LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_vendor/lib:/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/cmake --install /home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_plugins

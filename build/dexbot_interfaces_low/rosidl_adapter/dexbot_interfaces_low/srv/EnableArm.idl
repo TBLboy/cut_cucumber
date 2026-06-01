@@ -1,0 +1,19 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/EnableArm.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "EnableArm.srv - Enable/disable arm power/servo")
+    struct EnableArm_Request {
+      boolean enable;
+    };
+    struct EnableArm_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

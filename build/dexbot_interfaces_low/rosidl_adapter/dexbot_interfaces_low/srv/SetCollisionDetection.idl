@@ -1,0 +1,31 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/SetCollisionDetection.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "SetCollisionDetection.srv - Enable/disable collision detection")
+    struct SetCollisionDetection_Request {
+      boolean enable;
+
+      @verbatim (language="comment", text=
+        "seconds or vendor-specific; 0 uses node default")
+      float fallback;
+
+      @verbatim (language="comment", text=
+        "optional (vendor-defined), empty uses SDK defaults")
+      sequence<float> sensitivity;
+
+      @verbatim (language="comment", text=
+        "optional (e.g. \"stop0\"/\"stop1\"); empty uses SDK default")
+      string behaviour;
+    };
+    struct SetCollisionDetection_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

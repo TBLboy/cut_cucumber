@@ -1,0 +1,26 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/StartRtCartesianStream.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    typedef double double__6[6];
+    struct StartRtCartesianStream_Request {
+      boolean use_impedance;
+
+      boolean position_only;
+
+      uint32 timeout_ms;
+
+      double__6 stiffness;
+
+      double__6 desired_force;
+    };
+    struct StartRtCartesianStream_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

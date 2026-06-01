@@ -1,0 +1,16 @@
+{
+  "package_name": "dexbot_interfaces_tool",
+  "non_idl_tuples": [
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/ClassificationF1Score.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/EndToEndTime.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/FruitLossRate.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/GraspSuccessRate.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/PerceptionLatency.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/PerceptionOrientationError.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/PerceptionPositionError.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/PlacementAccuracy.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/SystemStability.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/TaskState.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_interfaces/dexbot_interfaces_tool:msg/TrajectorySmoothness.msg"
+  ]
+}

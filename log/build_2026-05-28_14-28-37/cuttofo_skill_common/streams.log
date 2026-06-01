@@ -1,0 +1,15 @@
+[0.350s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build --no-deps symlink_data
+[0.491s] running develop
+[0.568s] running egg_info
+[0.568s] writing cuttofo_skill_common.egg-info/PKG-INFO
+[0.569s] writing dependency_links to cuttofo_skill_common.egg-info/dependency_links.txt
+[0.569s] writing requirements to cuttofo_skill_common.egg-info/requires.txt
+[0.569s] writing top-level names to cuttofo_skill_common.egg-info/top_level.txt
+[0.570s] reading manifest file 'cuttofo_skill_common.egg-info/SOURCES.txt'
+[0.570s] writing manifest file 'cuttofo_skill_common.egg-info/SOURCES.txt'
+[0.571s] running build_ext
+[0.571s] Creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo-skill-common.egg-link (link to .)
+[0.572s] 
+[0.572s] Installed /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common
+[0.572s] running symlink_data
+[0.588s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common/build --no-deps symlink_data

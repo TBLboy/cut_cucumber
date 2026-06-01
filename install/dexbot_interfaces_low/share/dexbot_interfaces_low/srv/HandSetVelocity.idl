@@ -1,0 +1,20 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/HandSetVelocity.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "HandSetVelocity.srv - Set hand joint target velocities" "\n"
+      "values: 10 elements, supports L10-style 0~255 or L20lite-style 0~100")
+    struct HandSetVelocity_Request {
+      sequence<double> values;
+    };
+    struct HandSetVelocity_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

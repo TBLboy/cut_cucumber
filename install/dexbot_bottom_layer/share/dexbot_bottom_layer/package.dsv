@@ -1,0 +1,9 @@
+source;share/dexbot_bottom_layer/hook/pythonpath.ps1
+source;share/dexbot_bottom_layer/hook/pythonpath.dsv
+source;share/dexbot_bottom_layer/hook/pythonpath.sh
+source;share/dexbot_bottom_layer/hook/ament_prefix_path.ps1
+source;share/dexbot_bottom_layer/hook/ament_prefix_path.dsv
+source;share/dexbot_bottom_layer/hook/ament_prefix_path.sh
+source;../../build/dexbot_bottom_layer/share/dexbot_bottom_layer/hook/pythonpath_develop.ps1
+source;../../build/dexbot_bottom_layer/share/dexbot_bottom_layer/hook/pythonpath_develop.dsv
+source;../../build/dexbot_bottom_layer/share/dexbot_bottom_layer/hook/pythonpath_develop.sh

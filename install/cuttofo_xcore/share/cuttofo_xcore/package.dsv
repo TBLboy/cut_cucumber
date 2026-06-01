@@ -1,0 +1,6 @@
+source;share/cuttofo_xcore/hook/pythonpath.ps1
+source;share/cuttofo_xcore/hook/pythonpath.dsv
+source;share/cuttofo_xcore/hook/pythonpath.sh
+source;share/cuttofo_xcore/hook/ament_prefix_path.ps1
+source;share/cuttofo_xcore/hook/ament_prefix_path.dsv
+source;share/cuttofo_xcore/hook/ament_prefix_path.sh

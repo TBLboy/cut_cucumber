@@ -1,0 +1,63 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_mid/msg/EpisodeMetrics.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_mid {
+  module msg {
+    @verbatim (language="comment", text=
+      "EpisodeMetrics - 单次抓取-放置的评估指标")
+    struct EpisodeMetrics {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "成功标志 (MUST)" "\n"
+        "抓取成功")
+      boolean pick_success;
+
+      @verbatim (language="comment", text=
+        "放置成功")
+      boolean place_success;
+
+      @verbatim (language="comment", text=
+        "失败码 (0=OK, 详见文档)")
+      uint16 failure_code;
+
+      @verbatim (language="comment", text=
+        "性能指标 (MUST)" "\n"
+        "执行耗时 (ms)")
+      float execution_time_ms;
+
+      @verbatim (language="comment", text=
+        "峰值接触力 (N)")
+      float peak_force;
+
+      @verbatim (language="comment", text=
+        "峰值加加速度 (m/s³)")
+      float peak_jerk;
+
+      @verbatim (language="comment", text=
+        "精度指标 (OPTIONAL)" "\n"
+        "放置位置误差 (m)")
+      float placement_error_m;
+
+      @verbatim (language="comment", text=
+        "放置角度误差 (rad)")
+      float placement_error_rad;
+
+      @verbatim (language="comment", text=
+        "实验元数据" "\n"
+        "实验ID")
+      string experiment_id;
+
+      @verbatim (language="comment", text=
+        "使用的模板ID")
+      string template_id;
+
+      @verbatim (language="comment", text=
+        "水果类别")
+      string fruit_class;
+    };
+  };
+};

@@ -1,0 +1,21 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/StopMotion.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "StopMotion.srv — 暂停当前运动（不断电），语义对齐 xCore move_example 的 pause：" "\n"
+      "  NRT: robot.stop() +（可选）RT: stopMove/stopLoop/stopReceiveRobotState" "\n"
+      "与 /robot/emergency_stop 不同：后者 enable=true 会停并下电。")
+    struct StopMotion_Request {
+      uint8 structure_needs_at_least_one_member;
+    };
+    struct StopMotion_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

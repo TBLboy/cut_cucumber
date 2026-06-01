@@ -1,0 +1,13 @@
+running develop
+running egg_info
+writing cuttofo_skill_common.egg-info/PKG-INFO
+writing dependency_links to cuttofo_skill_common.egg-info/dependency_links.txt
+writing requirements to cuttofo_skill_common.egg-info/requires.txt
+writing top-level names to cuttofo_skill_common.egg-info/top_level.txt
+reading manifest file 'cuttofo_skill_common.egg-info/SOURCES.txt'
+writing manifest file 'cuttofo_skill_common.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_skill_common/lib/python3.10/site-packages/cuttofo-skill-common.egg-link (link to .)
+
+Installed /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_skill_common
+running symlink_data

@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "dexbot_interfaces_mid__rs",
+		"source" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_mid/dexbot_interfaces_mid__rs"
+	}
+}

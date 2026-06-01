@@ -1,0 +1,49 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/a/projects/dexbot_ros2_ws_525/build/linkerhand_o6_r_description
+-- Install configuration: ""
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/urdf
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/urdf/linkerhand_o6_right.xacro
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/urdf/linkerhand_o6_right.urdf
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/index_proximal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/pinky_distal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/middle_proximal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/hand_base_link.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/thumb_distal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/middle_distal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/thumb_metacarpals_base2.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/ring_distal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/pinky_proximal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/thumb_metacarpals.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/ring_proximal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/meshes/index_distal.STL
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/ament_index/resource_index/package_run_dependencies/linkerhand_o6_r_description
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/ament_index/resource_index/parent_prefix_path/linkerhand_o6_r_description
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/ament_prefix_path.sh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/ament_prefix_path.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/path.sh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/environment/path.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.bash
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.sh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.zsh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/local_setup.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/package.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/ament_index/resource_index/packages/linkerhand_o6_r_description
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/cmake/linkerhand_o6_r_descriptionConfig.cmake
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/cmake/linkerhand_o6_r_descriptionConfig-version.cmake
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/linkerhand_o6_r_description/share/linkerhand_o6_r_description/package.xml

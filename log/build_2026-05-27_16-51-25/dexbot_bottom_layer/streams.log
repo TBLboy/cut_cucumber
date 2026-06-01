@@ -1,0 +1,164 @@
+[0.390s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_bottom_layer': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_bottom_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/install.log --single-version-externally-managed install_data
+[0.474s] running egg_info
+[0.474s] creating ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info
+[0.474s] writing ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/PKG-INFO
+[0.474s] writing dependency_links to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/dependency_links.txt
+[0.474s] writing entry points to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/entry_points.txt
+[0.474s] writing requirements to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/requires.txt
+[0.474s] writing top-level names to ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/top_level.txt
+[0.474s] writing manifest file '../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/SOURCES.txt'
+[0.475s] reading manifest file '../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/SOURCES.txt'
+[0.475s] adding license file 'LICENSE'
+[0.476s] writing manifest file '../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info/SOURCES.txt'
+[0.476s] running build
+[0.476s] running build_py
+[0.476s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build
+[0.476s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib
+[0.476s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] copying dexbot_bottom_layer/lbot_controller_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] copying dexbot_bottom_layer/hand_bridge_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] copying dexbot_bottom_layer/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] copying dexbot_bottom_layer/motion_planner_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] copying dexbot_bottom_layer/hand_test.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] copying dexbot_bottom_layer/camera_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] copying dexbot_bottom_layer/xcore_controller_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer
+[0.476s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_controller
+[0.476s] copying dexbot_bottom_layer/lbot_controller/robot_controller.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_controller
+[0.476s] copying dexbot_bottom_layer/lbot_controller/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_controller
+[0.476s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/vision_utils
+[0.476s] copying dexbot_bottom_layer/vision_utils/gemini335l_camera.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/vision_utils
+[0.476s] copying dexbot_bottom_layer/vision_utils/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/vision_utils
+[0.476s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.476s] copying dexbot_bottom_layer/lbot_catch/trajectory_validator.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.476s] copying dexbot_bottom_layer/lbot_catch/s_curve_time_parameterization.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.476s] copying dexbot_bottom_layer/lbot_catch/stream_executor.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.476s] copying dexbot_bottom_layer/lbot_catch/time_parameterization.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.476s] copying dexbot_bottom_layer/lbot_catch/singularity.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.476s] copying dexbot_bottom_layer/lbot_catch/math_utils.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.476s] copying dexbot_bottom_layer/lbot_catch/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.477s] copying dexbot_bottom_layer/lbot_catch/tool_offset_utils.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.477s] copying dexbot_bottom_layer/lbot_catch/weighted_ik.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.477s] copying dexbot_bottom_layer/lbot_catch/config.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_angle.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.477s] copying dexbot_bottom_layer/lbot_catch/trajectory_interpolator.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch
+[0.477s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/robot_controller_motion.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/hand_controller.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/robot_controller_state.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/robot_controller.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/robot_controller_interaction.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/robot_controller_placement.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] copying dexbot_bottom_layer/xcore_controller/robot_controller_ik.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller
+[0.477s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_api/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api
+[0.477s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_api/Python/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python
+[0.477s] creating /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_api.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.477s] copying dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_lbot.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.477s] running install
+[0.477s] running install_lib
+[0.478s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_controller_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.478s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_controller
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_controller/robot_controller.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_controller
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_controller/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_controller
+[0.478s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/vision_utils
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/vision_utils/gemini335l_camera.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/vision_utils
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/vision_utils/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/vision_utils
+[0.478s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/trajectory_validator.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/s_curve_time_parameterization.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/stream_executor.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/time_parameterization.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/singularity.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/math_utils.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/tool_offset_utils.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.478s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/weighted_ik.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/config.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_angle.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.479s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api
+[0.479s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python
+[0.479s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_api.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_lbot.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/lbot_catch/trajectory_interpolator.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch
+[0.479s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/robot_controller_motion.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/hand_controller.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/robot_controller_state.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/robot_controller.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/robot_controller_interaction.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/robot_controller_placement.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller/robot_controller_ik.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/hand_bridge_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/motion_planner_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/hand_test.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/camera_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.479s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build/lib/dexbot_bottom_layer/xcore_controller_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer
+[0.479s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_controller_node.py to lbot_controller_node.cpython-310.pyc
+[0.481s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_controller/robot_controller.py to robot_controller.cpython-310.pyc
+[0.489s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_controller/__init__.py to __init__.cpython-310.pyc
+[0.489s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/vision_utils/gemini335l_camera.py to gemini335l_camera.cpython-310.pyc
+[0.490s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/vision_utils/__init__.py to __init__.cpython-310.pyc
+[0.490s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/trajectory_validator.py to trajectory_validator.cpython-310.pyc
+[0.490s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/s_curve_time_parameterization.py to s_curve_time_parameterization.cpython-310.pyc
+[0.491s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/stream_executor.py to stream_executor.cpython-310.pyc
+[0.492s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/time_parameterization.py to time_parameterization.cpython-310.pyc
+[0.492s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/singularity.py to singularity.cpython-310.pyc
+[0.493s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/math_utils.py to math_utils.cpython-310.pyc
+[0.494s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/__init__.py to __init__.cpython-310.pyc
+[0.494s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/tool_offset_utils.py to tool_offset_utils.cpython-310.pyc
+[0.494s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/weighted_ik.py to weighted_ik.cpython-310.pyc
+[0.496s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/config.py to config.cpython-310.pyc
+[0.496s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_angle.py to arm_angle.cpython-310.pyc
+[0.497s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/__init__.py to __init__.cpython-310.pyc
+[0.497s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/__init__.py to __init__.cpython-310.pyc
+[0.497s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot.py to lbot_robot.cpython-310.pyc
+[0.497s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_xcore.py to lbot_robot_xcore.cpython-310.pyc
+[0.507s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/__init__.py to __init__.cpython-310.pyc
+[0.507s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_api.py to lbot_api.cpython-310.pyc
+[0.509s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_robot_lbot.py to lbot_robot_lbot.cpython-310.pyc
+[0.510s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/lbot_catch/trajectory_interpolator.py to trajectory_interpolator.cpython-310.pyc
+[0.511s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/robot_controller_motion.py to robot_controller_motion.cpython-310.pyc
+[0.514s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/hand_controller.py to hand_controller.cpython-310.pyc
+[0.515s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/robot_controller_state.py to robot_controller_state.cpython-310.pyc
+[0.516s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/robot_controller.py to robot_controller.cpython-310.pyc
+[0.516s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/robot_controller_interaction.py to robot_controller_interaction.cpython-310.pyc
+[0.517s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/__init__.py to __init__.cpython-310.pyc
+[0.517s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/robot_controller_placement.py to robot_controller_placement.cpython-310.pyc
+[0.518s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller/robot_controller_ik.py to robot_controller_ik.cpython-310.pyc
+[0.519s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/hand_bridge_node.py to hand_bridge_node.cpython-310.pyc
+[0.520s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/__init__.py to __init__.cpython-310.pyc
+[0.520s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/motion_planner_node.py to motion_planner_node.cpython-310.pyc
+[0.521s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/hand_test.py to hand_test.cpython-310.pyc
+[0.521s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/camera_node.py to camera_node.cpython-310.pyc
+[0.522s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer/xcore_controller_node.py to xcore_controller_node.cpython-310.pyc
+[0.525s] running install_data
+[0.525s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/share/ament_index
+[0.526s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/share/ament_index/resource_index
+[0.526s] creating /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/share/ament_index/resource_index/packages
+[0.526s] copying resource/dexbot_bottom_layer -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/share/ament_index/resource_index/packages
+[0.526s] copying package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/share/dexbot_bottom_layer
+[0.526s] running install_egg_info
+[0.526s] Copying ../../../build/dexbot_bottom_layer/dexbot_bottom_layer.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages/dexbot_bottom_layer-0.0.0-py3.10.egg-info
+[0.527s] running install_scripts
+[0.535s] Installing camera_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.535s] Installing hand_bridge_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.535s] Installing lbot_controller_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.535s] Installing motion_planner_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.535s] Installing xcore_controller_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/dexbot_bottom_layer
+[0.536s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/install.log'
+[0.548s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_bottom_layer' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_bottom_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_bottom_layer/install.log --single-version-externally-managed install_data

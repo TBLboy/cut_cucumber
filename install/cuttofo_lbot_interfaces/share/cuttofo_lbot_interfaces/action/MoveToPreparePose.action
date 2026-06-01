@@ -1,0 +1,29 @@
+float64 plane_angle_deg
+bool use_vision
+geometry_msgs/Pose manual_target_pose
+float64 offset_a
+float64 vertical_offset
+bool edge_align
+float64 timeout_s
+int32 candidate_count
+int32 preview_steps
+float64 cut_depth
+float64 safety_margin_deg
+float64 joint_speed
+float64 arrival_tolerance_deg
+float64 arrival_timeout_s
+bool staged_motion_enable
+float64 staged_via_progress
+float64 staged_orientation_slerp
+int32 staged_zone_mm
+---
+bool success
+geometry_msgs/Pose reached_tcp_pose
+float64[] reached_joints
+float64 position_error_mm
+string message
+---
+string current_phase
+float32 progress
+float64 position_error_mm
+float64[] current_joints

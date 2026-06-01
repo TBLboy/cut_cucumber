@@ -1,0 +1,51 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/HandGetSnapshot.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "HandGetSnapshot.srv - Get latest hand sensor snapshot")
+    struct HandGetSnapshot_Request {
+      uint8 structure_needs_at_least_one_member;
+    };
+    struct HandGetSnapshot_Response {
+      boolean success;
+
+      string message;
+
+      double timestamp;
+
+      string model;
+
+      string side;
+
+      sequence<double> angle_pct;
+
+      sequence<uint8> angle_u8;
+
+      sequence<double> speed_pct;
+
+      sequence<uint8> speed_u8;
+
+      sequence<double> torque_pct;
+
+      sequence<uint8> torque_u8;
+
+      uint32 force_rows;
+
+      uint32 force_cols;
+
+      sequence<uint8> force_thumb_u8;
+
+      sequence<uint8> force_index_u8;
+
+      sequence<uint8> force_middle_u8;
+
+      sequence<uint8> force_ring_u8;
+
+      sequence<uint8> force_pinky_u8;
+    };
+  };
+};

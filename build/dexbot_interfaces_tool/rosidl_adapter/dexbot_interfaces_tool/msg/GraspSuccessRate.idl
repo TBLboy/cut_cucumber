@@ -1,0 +1,56 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_tool/msg/GraspSuccessRate.msg
+// generated code does not contain a copyright notice
+
+#include "builtin_interfaces/msg/Time.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_tool {
+  module msg {
+    @verbatim (language="comment", text=
+      "抓取执行层指标消息" "\n"
+      "抓取成功率")
+    struct GraspSuccessRate {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "总尝试次数")
+      int32 total_attempts;
+
+      @verbatim (language="comment", text=
+        "成功次数")
+      int32 successful_grasps;
+
+      @verbatim (language="comment", text=
+        "失败次数")
+      int32 failed_grasps;
+
+      @verbatim (language="comment", text=
+        "失败类型统计" "\n"
+        "空抓")
+      int32 missed_grasps;
+
+      @verbatim (language="comment", text=
+        "掉落")
+      int32 drops;
+
+      @verbatim (language="comment", text=
+        "损伤")
+      int32 damages;
+
+      @verbatim (language="comment", text=
+        "放置偏差")
+      int32 placement_errors;
+
+      @verbatim (language="comment", text=
+        "抓取成功率")
+      double success_rate;
+
+      @verbatim (language="comment", text=
+        "评估时间段")
+      builtin_interfaces::msg::Time start_time;
+
+      builtin_interfaces::msg::Time end_time;
+    };
+  };
+};

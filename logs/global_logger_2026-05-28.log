@@ -1,0 +1,423 @@
+[I|2026-05-28 14:02:53.482 552753] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:02:53.567 552673] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:02:53.567 552753] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:02:53.569 552758] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:02:53.653 552673] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:02:53.698 552673] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:02:53.739 552673] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:02:53.739 552673] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:02:53.743 552673] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:03:18.337 552765] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:03:18.379 552765] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:05:04.159 552673] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:05:04.200 552673] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:05:04.201 552673] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:05:04.202 552673] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:05:04.203 552758] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:05:04.204 552673] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:02:53.148 552742] uid: default_uid | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:02:53.230 552675] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:02:53.231 552742] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:02:53.233 552747] uid: 80adbc87-052a | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:02:53.315 552675] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:02:53.360 552675] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:02:53.402 552675] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:02:53.402 552675] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:02:53.406 552675] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:05:04.159 552675] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:05:04.200 552675] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:05:04.201 552675] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:05:04.201 552675] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:05:04.202 552747] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:05:04.203 552675] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:10:11.190 554279] uid: default_uid | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:10:11.273 554217] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:10:11.275 554279] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:10:11.277 554289] uid: 80adbc87-052a | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:10:11.362 554217] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:10:11.406 554217] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:10:11.448 554217] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:10:11.448 554217] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:10:11.453 554217] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.326 554217] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:11:16.368 554217] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:11:16.368 554217] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:11:16.369 554217] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.370 554289] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:11:16.371 554217] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:10:11.211 554283] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:10:11.296 554215] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:10:11.297 554283] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:10:11.298 554292] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:10:11.385 554215] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:10:11.428 554215] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:10:11.471 554215] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:10:11.472 554215] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:10:11.480 554215] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.327 554215] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:11:16.368 554215] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:11:16.369 554215] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:11:16.369 554215] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.370 554292] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:11:16.370 554215] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:16:39.851 556191] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:16:39.934 556126] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:16:39.935 556191] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:16:39.937 556202] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:16:40.021 556126] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:16:40.064 556126] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:16:40.105 556126] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:16:40.105 556126] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:16:40.110 556126] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.744 556126] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:17:37.785 556126] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:17:37.785 556126] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:17:37.786 556126] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.786 556202] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:17:37.787 556126] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:16:39.852 556194] uid: default_uid | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:16:39.935 556128] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:16:39.935 556194] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:16:39.937 556203] uid: 80adbc87-052a | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:16:40.021 556128] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:16:40.064 556128] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:16:40.105 556128] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:16:40.105 556128] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:16:40.110 556128] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.743 556128] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:17:37.785 556128] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:17:37.786 556128] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:17:37.787 556128] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.787 556203] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:17:37.788 556128] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:23:09.781 558600] uid: default_uid | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:23:09.864 558534] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:23:09.865 558600] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:23:09.866 558609] uid: 80adbc87-052a | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:23:09.949 558534] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:23:09.993 558534] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:23:10.034 558534] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:23:10.034 558534] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:23:10.037 558534] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.064 558534] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:31:09.104 558534] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:31:09.105 558534] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:31:09.106 558534] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.107 558609] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:31:09.108 558534] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:23:09.761 558596] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:23:09.845 558532] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:23:09.845 558596] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:23:09.847 558606] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:23:09.933 558532] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:23:09.976 558532] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:23:10.017 558532] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:23:10.017 558532] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:23:10.020 558532] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.064 558532] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:31:09.106 558532] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:31:09.106 558532] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:31:09.107 558532] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.108 558606] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:31:09.109 558532] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:50:13.072 5626] uid: default_uid | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:50:13.156 5561] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:13.156 5626] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:50:13.158 5635] uid: 80adbc87-052a | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:50:13.241 5561] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:13.285 5561] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:13.326 5561] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:13.326 5561] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:13.331 5561] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.465 5561] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:19.506 5561] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:19.506 5561] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:19.507 5561] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.508 5635] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:50:19.509 5561] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:50:13.072 5625] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:50:13.156 5559] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:13.157 5625] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:50:13.158 5636] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:50:13.242 5559] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:13.286 5559] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:13.327 5559] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:13.327 5559] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:13.332 5559] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.466 5559] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:19.508 5559] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:19.508 5559] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:19.508 5559] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.509 5636] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:50:19.510 5559] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-28 14:50:47.805 6467] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:50:47.889 6399] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:47.889 6467] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:50:47.891 6475] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-28 14:50:47.975 6399] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.100
+[I|2026-05-28 14:50:48.019 6399] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:48.060 6399] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:48.060 6399] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:48.064 6399] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:51:22.229 6485] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:51:22.271 6485] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:51:22.837 6485] uid: 57e19f3c-fb69 | stop end (0)
+[I|2026-05-28 14:51:22.883 6485] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:51:22.925 6485] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:51:22.969 6485] uid: 57e19f3c-fb69 | setToolset end, Set toolset to tool0, wobj0, (0)
+[I|2026-05-28 14:51:22.970 6485] uid: 57e19f3c-fb69 | setRtNetworkTolerance end, percent: 20% (0)
+[I|2026-05-28 14:51:23.012 6485] uid: 57e19f3c-fb69 | calibrateForceSensor end true, 0, (0)
+[I|2026-05-28 14:51:23.355 6485] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: RtCommand (0)
+[I|2026-05-28 14:51:23.365 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-28 14:51:23.365 6485] uid: 57e19f3c-fb69 | set receive data timeout 1ms
+[I|2026-05-28 14:51:23.365 6485] uid: 57e19f3c-fb69 | set rt local port to 1337
+[I|2026-05-28 14:51:23.366 6485] uid: 57e19f3c-fb69 | setFcCoor [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] world (0)
+[I|2026-05-28 14:51:23.366 6485] uid: 57e19f3c-fb69 | setCartesianImpedance [800, 800, 800, 80, 80, 80] (0)
+[I|2026-05-28 14:51:23.366 6485] uid: 57e19f3c-fb69 | setCartesianImpedanceDesiredTorque [0, 0, 0, 0, 0, 0] (0)
+[E|2026-05-28 14:51:23.419 6485] uid: 57e19f3c-fb69 | startMove open udp (99)
+[I|2026-05-28 14:51:23.424 6485] uid: 57e19f3c-fb69 | RtControlT stopMove
+[I|2026-05-28 14:51:23.424 6485] uid: 57e19f3c-fb69 | exec stopLoop
+[I|2026-05-28 14:51:23.429 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-28 14:51:23.577 6485] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-28 14:51:23.624 6484] uid: 57e19f3c-fb69 | stop end (769)
+[I|2026-05-28 14:51:23.667 6484] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:51:23.708 6484] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:51:23.752 6484] uid: 57e19f3c-fb69 | setToolset end, Set toolset to tool0, wobj0, (0)
+[I|2026-05-28 14:51:23.753 6484] uid: 57e19f3c-fb69 | setRtNetworkTolerance end, percent: 20% (0)
+[I|2026-05-28 14:51:23.794 6484] uid: 57e19f3c-fb69 | calibrateForceSensor end true, 0, (0)
+[I|2026-05-28 14:51:24.135 6484] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: RtCommand (0)
+[I|2026-05-28 14:51:24.139 6484] uid: 57e19f3c-fb69 | setFcCoor [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] world (256)
+[I|2026-05-28 14:51:24.139 6484] uid: 57e19f3c-fb69 | RtControlT stopMove
+[I|2026-05-28 14:51:24.139 6484] uid: 57e19f3c-fb69 | exec stopLoop
+[I|2026-05-28 14:51:24.226 6484] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:51:24.429 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:25.429 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:26.430 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:27.430 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:28.431 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:29.432 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:30.434 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:31.434 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:32.435 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:33.435 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:34.435 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:35.436 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:36.436 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:37.437 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:38.437 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:39.437 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:40.438 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:41.438 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:42.438 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:43.439 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:44.440 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:45.441 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:46.441 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:47.441 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:48.443 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:49.443 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:50.444 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:51.444 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:52.445 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:53.445 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:54.445 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:55.446 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:56.446 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:57.447 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:58.447 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:51:59.448 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:00.448 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:01.449 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:02.449 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:03.450 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:04.450 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:05.451 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:06.451 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:07.452 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:08.452 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:09.453 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:10.453 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:11.454 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:12.455 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:13.455 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:14.455 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:15.456 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:16.456 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:17.456 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:18.457 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:19.458 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:20.458 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:21.459 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:22.459 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:23.460 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:24.460 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:25.461 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:26.462 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:27.463 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:28.464 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:29.467 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:30.467 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:31.468 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:32.468 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:33.469 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:34.471 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:35.471 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:36.472 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:37.473 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:38.473 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:39.474 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:40.475 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:41.475 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:42.476 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:43.476 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:44.477 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:45.477 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:46.478 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:47.478 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:48.478 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:49.479 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:50.480 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:51.480 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:52.481 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:53.482 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:54.482 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:55.482 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:56.483 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:57.485 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:58.486 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:52:59.487 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:00.487 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:01.488 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:02.489 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:03.489 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:04.490 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:05.491 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:06.491 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:07.491 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:08.496 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:09.496 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:10.497 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:11.497 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:12.497 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:13.498 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:14.499 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:15.499 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:16.500 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:17.500 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:18.500 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:19.501 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:20.501 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:21.502 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:22.503 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:23.504 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:24.504 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:25.504 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:26.506 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:27.506 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:28.507 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:29.508 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:30.509 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:31.509 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:32.510 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:33.512 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:34.513 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:35.513 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:36.514 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:37.515 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:38.515 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:39.516 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:40.517 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:41.517 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:42.517 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:43.518 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:44.521 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:45.522 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:46.522 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:47.522 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:48.523 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:49.523 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:50.524 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:51.524 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:52.525 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:53.525 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:54.525 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:55.526 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:56.527 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:57.529 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:58.529 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:53:59.530 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:00.530 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:01.531 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:02.531 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:03.532 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:04.532 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:05.533 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:06.533 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:07.536 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:08.536 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:09.536 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:10.537 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:11.538 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:12.538 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:13.539 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:14.540 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:15.540 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:16.541 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:17.542 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:18.543 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:19.543 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:20.544 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:21.544 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:22.545 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:23.545 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:24.546 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:25.546 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:26.547 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:27.548 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:28.549 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:29.549 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:30.550 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:31.550 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:32.551 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:33.552 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:34.552 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:35.553 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:36.553 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:37.554 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:38.555 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:39.556 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:40.557 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:41.558 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:42.567 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:43.568 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:44.568 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:45.568 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:46.569 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:47.569 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:48.570 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:49.570 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:50.571 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:51.572 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:52.572 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[E|2026-05-28 14:54:53.573 6873] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect failed
+[I|2026-05-28 14:54:54.061 6399] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:54:54.276 6399] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:54:54.276 6399] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:54:54.277 6399] uid: 57e19f3c-fb69 | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:54:5[I|2026-05-28 14:50:47.805 6464] uid: default_uid | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:50:47.889 6401] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:47.889 6464] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:50:47.892 6476] uid: 80adbc87-052a | xService 192.168.2.161:6666 connect
+[I|2026-05-28 14:50:47.975 6401] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:48.018 6401] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:48.059 6401] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:48.059 6401] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:48.064 6401] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:54:54.060 6401] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:54:54.102 6401] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:54:54.102 6401] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:54:54.103 6401] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:54:54.103 6476] uid: 80adbc87-052a | xService 192.168.2.161:6666 disconnect
+[I|2026-05-28 14:54:54.104 6401] uid: 80adbc87-052a | disconnectFromRobot end (0)
+4.278 6475] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-28 14:54:54.281 6399] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)

@@ -1,0 +1,79 @@
+{
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_custom_target"
+		],
+		"files" : 
+		[
+			"/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_low/dexbot_interfaces_low__py/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 34,
+				"parent" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"id" : "dexbot_interfaces_low::@6890427a1f51a3e7e1df"
+		}
+	],
+	"id" : "dexbot_interfaces_low__py::@4ed34e3564098a0faa33",
+	"name" : "dexbot_interfaces_low__py",
+	"paths" : 
+	{
+		"build" : "dexbot_interfaces_low__py",
+		"source" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_low/dexbot_interfaces_low__py"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "",
+			"sourceIndexes" : 
+			[
+				0
+			]
+		},
+		{
+			"name" : "CMake Rules",
+			"sourceIndexes" : 
+			[
+				1,
+				2
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"isGenerated" : true,
+			"path" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_low/dexbot_interfaces_low__py/CMakeFiles/dexbot_interfaces_low__py",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_low/dexbot_interfaces_low__py/CMakeFiles/dexbot_interfaces_low__py.rule",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "/home/a/projects/dexbot_ros2_ws_525/build/dexbot_interfaces_low/rosidl_generator_py/dexbot_interfaces_low/_dexbot_interfaces_low_s.ep.rosidl_typesupport_fastrtps_c.c.rule",
+			"sourceGroupIndex" : 1
+		}
+	],
+	"type" : "UTILITY"
+}

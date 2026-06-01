@@ -1,0 +1,21 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_cucumber_hold_s.c.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_cucumber_hold_s.c.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_handle_approach_s.c.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_handle_approach_s.c.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_tofu_cut_round_s.c.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_tofu_cut_round_s.c.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_tofu_prepare_s.c.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_tofu_prepare_s.c.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_tofu_vertical_cut_s.c.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/action/_execute_tofu_vertical_cut_s.c.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/srv/_resume_tofu_cut_round_s.c.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/rosidl_generator_py/cuttofo_skill_interfaces/srv/_resume_tofu_cut_round_s.c.o.d"
+  "rosidl_generator_py/cuttofo_skill_interfaces/libcuttofo_skill_interfaces__rosidl_generator_py.pdb"
+  "rosidl_generator_py/cuttofo_skill_interfaces/libcuttofo_skill_interfaces__rosidl_generator_py.so"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang C)
+  include(CMakeFiles/cuttofo_skill_interfaces__rosidl_generator_py.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

@@ -1,0 +1,62 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_mid/msg/GraspCandidate.msg
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Point.idl"
+#include "geometry_msgs/msg/Pose.idl"
+#include "geometry_msgs/msg/Vector3.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_mid {
+  module msg {
+    @verbatim (language="comment", text=
+      "GraspCandidate - 抓取候选方案")
+    struct GraspCandidate {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "抓取位姿 (MUST)" "\n"
+        "抓取位姿")
+      geometry_msgs::msg::Pose grasp_pose;
+
+      @verbatim (language="comment", text=
+        "接近方向 (法向量)")
+      geometry_msgs::msg::Vector3 approach_vector;
+
+      @verbatim (language="comment", text=
+        "撤离方向")
+      geometry_msgs::msg::Vector3 retreat_vector;
+
+      @verbatim (language="comment", text=
+        "力控参数 (OPTIONAL)" "\n"
+        "力控阈值 (N)")
+      float force_threshold;
+
+      @verbatim (language="comment", text=
+        "夹爪张开宽度 (m)")
+      float gripper_width;
+
+      @verbatim (language="comment", text=
+        "刚度系数")
+      float stiffness;
+
+      @verbatim (language="comment", text=
+        "阻尼系数")
+      float damping;
+
+      @verbatim (language="comment", text=
+        "接触预测 (OPTIONAL)" "\n"
+        "接触点预测")
+      sequence<geometry_msgs::msg::Point> contact_points;
+
+      @verbatim (language="comment", text=
+        "元数据" "\n"
+        "使用的模板ID")
+      string template_id;
+
+      @verbatim (language="comment", text=
+        "抓取质量评分 (0.0-1.0)")
+      float quality_score;
+    };
+  };
+};

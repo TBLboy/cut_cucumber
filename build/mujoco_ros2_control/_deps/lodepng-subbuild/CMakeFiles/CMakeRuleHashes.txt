@@ -1,0 +1,11 @@
+# Hashes of file build rules.
+ec2d85167cef57aa1247dd28dbcee629 CMakeFiles/lodepng-populate
+510c3d07e7c36eb0cf6871f29ca2c4d1 CMakeFiles/lodepng-populate-complete
+349b90526b934e23074ab62b9d58cbba lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-build
+d81dbda5e6c728a4df34e66d622db7fa lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-configure
+edf9adb76f1d68223fe4afd1a3166db3 lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-download
+c7e9bab15715c427ad2d71360646dbd4 lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-install
+2a663cb63fd4337d42ad1a12fe7f3f9a lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-mkdir
+d4f1b1ed5dc62161fd627eeeaef59cf2 lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-patch
+6a225a0879c51f9c6e722bdee3065849 lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-test
+0571e282f2a3c1d26b1f71187fbff645 lodepng-populate-prefix/src/lodepng-populate-stamp/lodepng-populate-update

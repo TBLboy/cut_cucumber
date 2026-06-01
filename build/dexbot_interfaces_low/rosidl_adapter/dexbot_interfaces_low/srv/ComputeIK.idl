@@ -1,0 +1,52 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/ComputeIK.srv
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "ComputeIK.srv - 逆运动学求解服务")
+    struct ComputeIK_Request {
+      @verbatim (language="comment", text=
+        "Request")
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "目标位姿")
+      geometry_msgs::msg::Pose target_pose;
+
+      @verbatim (language="comment", text=
+        "种子关节角 (可选)")
+      sequence<double> seed_state;
+
+      @verbatim (language="comment", text=
+        "位置容差 (m)")
+      float position_tolerance;
+
+      @verbatim (language="comment", text=
+        "姿态容差 (rad)")
+      float orientation_tolerance;
+    };
+    struct ComputeIK_Response {
+      @verbatim (language="comment", text=
+        "Response" "\n"
+        "求解是否成功")
+      boolean success;
+
+      @verbatim (language="comment", text=
+        "状态消息")
+      string message;
+
+      @verbatim (language="comment", text=
+        "关节角解 (rad)")
+      sequence<double> joint_positions;
+
+      @verbatim (language="comment", text=
+        "求解耗时")
+      float solving_time_ms;
+    };
+  };
+};

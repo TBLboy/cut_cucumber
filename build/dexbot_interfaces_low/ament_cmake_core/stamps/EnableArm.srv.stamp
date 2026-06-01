@@ -1,0 +1,5 @@
+# EnableArm.srv - Enable/disable arm power/servo
+bool enable
+---
+bool success
+string message

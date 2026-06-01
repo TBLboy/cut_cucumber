@@ -1,0 +1,27 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_cucumber_hold__type_support.cpp.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_cucumber_hold__type_support.cpp.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_handle_approach__type_support.cpp.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_handle_approach__type_support.cpp.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_cut_round__type_support.cpp.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_cut_round__type_support.cpp.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_prepare__type_support.cpp.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_prepare__type_support.cpp.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_vertical_cut__type_support.cpp.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_vertical_cut__type_support.cpp.o.d"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/srv/resume_tofu_cut_round__type_support.cpp.o"
+  "CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/cuttofo_skill_interfaces/srv/resume_tofu_cut_round__type_support.cpp.o.d"
+  "libcuttofo_skill_interfaces__rosidl_typesupport_cpp.pdb"
+  "libcuttofo_skill_interfaces__rosidl_typesupport_cpp.so"
+  "rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_cucumber_hold__type_support.cpp"
+  "rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_handle_approach__type_support.cpp"
+  "rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_cut_round__type_support.cpp"
+  "rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_prepare__type_support.cpp"
+  "rosidl_typesupport_cpp/cuttofo_skill_interfaces/action/execute_tofu_vertical_cut__type_support.cpp"
+  "rosidl_typesupport_cpp/cuttofo_skill_interfaces/srv/resume_tofu_cut_round__type_support.cpp"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/cuttofo_skill_interfaces__rosidl_typesupport_cpp.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

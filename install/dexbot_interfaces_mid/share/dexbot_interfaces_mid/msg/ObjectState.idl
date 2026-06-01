@@ -1,0 +1,70 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_mid/msg/ObjectState.msg
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Point.idl"
+#include "geometry_msgs/msg/Pose.idl"
+#include "geometry_msgs/msg/Vector3.idl"
+#include "sensor_msgs/msg/Image.idl"
+#include "sensor_msgs/msg/PointCloud2.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_mid {
+  module msg {
+    @verbatim (language="comment", text=
+      "ObjectState - 物体状态信息" "\n"
+      "设计原则：字段冗余，兼容多种算法")
+    struct ObjectState {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "基础信息" "\n"
+        "唯一物体ID")
+      uint32 id;
+
+      @verbatim (language="comment", text=
+        "类别标识 (e.g., \"strawberry\", \"banana\")")
+      string class_id;
+
+      @verbatim (language="comment", text=
+        "识别置信度 (0.0-1.0)")
+      float confidence;
+
+      @verbatim (language="comment", text=
+        "位姿信息 (MUST)" "\n"
+        "6D位姿 (position + orientation)")
+      geometry_msgs::msg::Pose pose;
+
+      @verbatim (language="comment", text=
+        "主轴方向 (长条物体)")
+      geometry_msgs::msg::Vector3 principal_axis;
+
+      @verbatim (language="comment", text=
+        "视觉信息 (OPTIONAL)" "\n"
+        "2D分割掩码")
+      sensor_msgs::msg::Image mask_image;
+
+      @verbatim (language="comment", text=
+        "局部点云")
+      sensor_msgs::msg::PointCloud2 point_cloud_fragment;
+
+      @verbatim (language="comment", text=
+        "几何特征 (MAY)" "\n"
+        "[半径, 长度, 宽度, 曲率, ...]")
+      sequence<float> geometric_features;
+
+      @verbatim (language="comment", text=
+        "推荐接触点")
+      sequence<geometry_msgs::msg::Point> contact_points;
+
+      @verbatim (language="comment", text=
+        "元数据" "\n"
+        "感知算法版本")
+      string algorithm_version;
+
+      @verbatim (language="comment", text=
+        "处理耗时")
+      float processing_time_ms;
+    };
+  };
+};

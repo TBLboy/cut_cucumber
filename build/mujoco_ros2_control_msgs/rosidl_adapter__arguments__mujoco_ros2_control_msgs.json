@@ -1,0 +1,11 @@
+{
+  "package_name": "mujoco_ros2_control_msgs",
+  "non_idl_tuples": [
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_msgs:msg/ExternalWrench.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_msgs:msg/ExternalWrenchArray.msg",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_msgs:srv/ResetWorld.srv",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_msgs:srv/SetPause.srv",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_msgs:srv/StepSimulation.srv",
+    "/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/mujoco_ros2_control/mujoco_ros2_control_msgs:srv/ApplyExternalWrench.srv"
+  ]
+}

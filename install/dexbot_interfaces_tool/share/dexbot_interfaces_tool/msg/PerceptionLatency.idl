@@ -1,0 +1,36 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_tool/msg/PerceptionLatency.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_tool {
+  module msg {
+    @verbatim (language="comment", text=
+      "感知层指标消息" "\n"
+      "感知耗时")
+    struct PerceptionLatency {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "图像捕获时刻 (纳秒时间戳)")
+      int64 image_capture_time_ns;
+
+      @verbatim (language="comment", text=
+        "感知输出时刻 (纳秒时间戳)")
+      int64 perception_output_time_ns;
+
+      @verbatim (language="comment", text=
+        "感知耗时 (单位: ms)")
+      double latency_ms;
+
+      @verbatim (language="comment", text=
+        "处理的物体数量")
+      int32 num_objects;
+
+      @verbatim (language="comment", text=
+        "帧ID")
+      string frame_id;
+    };
+  };
+};

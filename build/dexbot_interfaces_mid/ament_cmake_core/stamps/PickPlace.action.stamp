@@ -1,0 +1,22 @@
+# PickPlace.action - 抓取-放置动作
+
+# Goal
+std_msgs/Header header
+GraspCandidate grasp_candidate      # 抓取策略
+geometry_msgs/Pose place_pose       # 放置点位
+string experiment_id                # 实验ID
+float32 speed_scaling               # 速度缩放 (0.0-1.0)
+
+---
+
+# Result
+bool success                        # 整体是否成功
+EpisodeMetrics metrics              # 评估指标
+string message                      # 状态消息
+
+---
+
+# Feedback
+string current_phase                # 当前阶段 ("approaching"/"grasping"/"lifting"/"placing"/"retracting")
+float32 progress                    # 进度 (0.0-1.0)
+float32 current_force               # 当前接触力 (N)

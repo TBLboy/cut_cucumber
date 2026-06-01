@@ -1,0 +1,29 @@
+string profile
+bool use_vision
+geometry_msgs/Pose manual_target_pose
+float64 plane_angle_deg
+float64 offset_a
+float64 vertical_offset
+bool edge_align
+float64 timeout_s
+int32 candidate_count
+int32 preview_steps
+float64 cut_depth
+float64 safety_margin_deg
+float64 joint_speed
+float64 arrival_tolerance_deg
+float64 arrival_timeout_s
+bool fk_verify
+---
+bool success
+string message
+int32 error_code
+string error_tag
+string stage_path
+geometry_msgs/Pose reached_tcp_pose
+float64[] reached_joints
+float64 position_error_mm
+---
+string current_stage
+float32 progress
+float64[] current_joints

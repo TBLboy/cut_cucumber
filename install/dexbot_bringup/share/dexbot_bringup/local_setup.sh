@@ -1,0 +1,1 @@
+/home/a/projects/dexbot_ros2_ws_525/build/dexbot_bringup/ament_cmake_environment_hooks/local_setup.sh

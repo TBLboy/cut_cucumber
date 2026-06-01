@@ -1,0 +1,57 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/a/projects/dexbot_ros2_ws_525/build/mujoco_ros2_control_demos
+-- Install configuration: ""
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/launch
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/launch/demo.launch.py
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/launch/01_basic_robot.launch.py
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/launch/04_transmissions.launch.py
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/launch/03_pid_control.launch.py
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/launch/02_mjcf_generation.launch.py
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/config
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/config/mujoco_ros2_control_plugins.yaml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/config/mujoco_pid.yaml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/config/controllers.yaml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/config/start_positions.xml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/config/test_robot.rviz
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/robot
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/robot/test_robot.urdf
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/robot/test_robot.xml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/pid_control
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/pid_control/test_robot_pid.xml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/scenes
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/scenes/scene.xml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/scenes/scene_info.xml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/scenes/scene_pid.xml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/mjcf_generation
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/demo_resources/mjcf_generation/test_inputs.xml
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/ament_index/resource_index/package_run_dependencies/mujoco_ros2_control_demos
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/ament_index/resource_index/parent_prefix_path/mujoco_ros2_control_demos
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/environment/ament_prefix_path.sh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/environment/ament_prefix_path.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/environment/path.sh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/environment/path.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/local_setup.bash
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/local_setup.sh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/local_setup.zsh
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/local_setup.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/package.dsv
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/ament_index/resource_index/packages/mujoco_ros2_control_demos
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/cmake/mujoco_ros2_control_demosConfig.cmake
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/cmake/mujoco_ros2_control_demosConfig-version.cmake
+-- Installing: /home/a/projects/dexbot_ros2_ws_525/install/mujoco_ros2_control_demos/share/mujoco_ros2_control_demos/package.xml

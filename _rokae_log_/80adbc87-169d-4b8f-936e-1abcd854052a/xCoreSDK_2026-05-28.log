@@ -1,0 +1,68 @@
+[I|2026-05-28 14:02:53.230 552675] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:02:53.315 552675] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:02:53.360 552675] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:02:53.402 552675] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:02:53.402 552675] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:02:53.406 552675] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:05:04.159 552675] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:05:04.200 552675] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:05:04.201 552675] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:05:04.201 552675] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:05:04.203 552675] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:10:11.273 554217] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:10:11.362 554217] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:10:11.406 554217] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:10:11.448 554217] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:10:11.448 554217] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:10:11.453 554217] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.327 554217] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:11:16.368 554217] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:11:16.368 554217] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:11:16.369 554217] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:11:16.371 554217] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:16:39.935 556128] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:16:40.021 556128] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:16:40.064 556128] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:16:40.105 556128] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:16:40.105 556128] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:16:40.110 556128] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.743 556128] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:17:37.785 556128] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:17:37.786 556128] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:17:37.787 556128] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:17:37.788 556128] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:23:09.864 558534] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:23:09.949 558534] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:23:09.993 558534] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:23:10.034 558534] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:23:10.034 558534] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:23:10.037 558534] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.064 558534] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:31:09.104 558534] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:31:09.105 558534] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:31:09.106 558534] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:31:09.108 558534] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:31:23.788 560214] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:13.156 5561] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:13.241 5561] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:13.285 5561] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:13.326 5561] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:13.326 5561] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:13.331 5561] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.465 5561] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:19.506 5561] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:19.506 5561] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:19.507 5561] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:50:19.509 5561] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:50:47.889 6401] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:47.975 6401] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100
+[I|2026-05-28 14:50:48.018 6401] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:50:48.059 6401] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:50:48.059 6401] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:50:48.064 6401] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:54:54.060 6401] uid: 80adbc87-052a | setOperationMode end, switch to auto (0)
+[I|2026-05-28 14:54:54.102 6401] uid: 80adbc87-052a | setPowerState end, switch motor true (0)
+[I|2026-05-28 14:54:54.102 6401] uid: 80adbc87-052a | setMotionControlMode end, mode: NrtCommand (0)
+[E|2026-05-28 14:54:54.103 6401] uid: 80adbc87-052a | startReceiveRobotState start receiver failed (Cannot assign requested address)
+[I|2026-05-28 14:54:54.104 6401] uid: 80adbc87-052a | disconnectFromRobot end (0)
+[I|2026-05-28 14:55:46.728 7449] uid: 80adbc87-052a | Connect to 192.168.2.161 from 192.168.2.100

@@ -1,0 +1,4 @@
+source;share/dexbot_interfaces_tool/environment/ament_prefix_path.sh
+source;share/dexbot_interfaces_tool/environment/library_path.sh
+source;share/dexbot_interfaces_tool/environment/path.sh
+source;share/dexbot_interfaces_tool/environment/pythonpath.sh

@@ -1,0 +1,55 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/OptimizeJointComfort.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "OptimizeJointComfort.srv - Optimize joint comfort while keeping pose")
+    struct OptimizeJointComfort_Request {
+      @verbatim (language="comment", text=
+        "len=7")
+      sequence<float> margins_deg;
+
+      int32 max_iterations;
+
+      float learning_rate;
+
+      float weight_limit;
+
+      float weight_mid;
+
+      float weight_smooth;
+
+      float pose_tolerance_m;
+
+      float pose_tolerance_rad;
+
+      @verbatim (language="comment", text=
+        "0.0-1.0, 0 uses default")
+      float speed;
+
+      @verbatim (language="comment", text=
+        "0 means default")
+      float zone_mm;
+
+      @verbatim (language="comment", text=
+        "apply motion if true")
+      boolean move;
+    };
+    struct OptimizeJointComfort_Response {
+      boolean success;
+
+      string message;
+
+      float min_distance_before_deg;
+
+      float min_distance_after_deg;
+
+      boolean all_satisfied;
+
+      int32 iterations;
+    };
+  };
+};

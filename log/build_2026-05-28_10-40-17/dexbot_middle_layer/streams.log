@@ -1,0 +1,48 @@
+[0.239s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_middle_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/install.log --single-version-externally-managed install_data
+[0.326s] running egg_info
+[0.327s] writing ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/PKG-INFO
+[0.327s] writing dependency_links to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/dependency_links.txt
+[0.327s] writing entry points to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/entry_points.txt
+[0.327s] writing requirements to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/requires.txt
+[0.327s] writing top-level names to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/top_level.txt
+[0.328s] reading manifest file '../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/SOURCES.txt'
+[0.328s] adding license file 'LICENSE'
+[0.329s] writing manifest file '../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/SOURCES.txt'
+[0.329s] running build
+[0.329s] running build_py
+[0.329s] copying dexbot_middle_layer/pose_estimator_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer
+[0.330s] running install
+[0.330s] running install_lib
+[0.331s] copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/pose_estimator_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer
+[0.331s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/pose_estimator_node.py to pose_estimator_node.cpython-310.pyc
+[0.333s] running install_data
+[0.333s] running install_egg_info
+[0.334s] removing '/home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer-0.0.0-py3.10.egg-info' (and everything under it)
+[0.334s] Copying ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer-0.0.0-py3.10.egg-info
+[0.334s] running install_scripts
+[0.343s] Installing cut_tofu_object_recognition_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing demo_ar5_left_tcp_y_ground_angle script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing demo_xcore_movej script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing demo_xcore_movel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing demo_xcore_rotate_elbow_range script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing demo_xcore_rotate_pos_y_tcp script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing object_follow_tcp_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing object_monitor_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing pick_place_action_server script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing pose_estimator_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing read_xcore_current_pose_6d script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing sam3_detector_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_follow_phase1_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_follow_tcp_chain_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_follow_tcp_chain_node_movej script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_follow_tcp_chain_node_new script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_follow_tcp_chain_node_parallel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_follow_tcp_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_monitor_handle_chain_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_monitor_handle_sequence_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_monitor_handle_sequence_node_parallel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_monitor_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_monitor_phase1_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] Installing xcore_move_to_xyz_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+[0.344s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/install.log'
+[0.355s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/dexbot_middle_layer build --build-base /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build install --record /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/install.log --single-version-externally-managed install_data

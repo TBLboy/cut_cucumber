@@ -1,0 +1,20 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/HandSetPosition.srv
+// generated code does not contain a copyright notice
+
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "HandSetPosition.srv - Set hand joint target positions" "\n"
+      "values: 10 elements, supports L10-style 0~255 or L20lite-style 0~100")
+    struct HandSetPosition_Request {
+      sequence<double> values;
+    };
+    struct HandSetPosition_Response {
+      boolean success;
+
+      string message;
+    };
+  };
+};

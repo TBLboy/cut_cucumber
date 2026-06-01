@@ -1,0 +1,4 @@
+int32 round_index
+---
+bool accepted
+string message

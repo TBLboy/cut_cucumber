@@ -1,0 +1,4 @@
+source;share/cuttofo_lbot_interfaces/local_setup.bash
+source;share/cuttofo_lbot_interfaces/local_setup.dsv
+source;share/cuttofo_lbot_interfaces/local_setup.sh
+source;share/cuttofo_lbot_interfaces/local_setup.zsh

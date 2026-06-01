@@ -1,0 +1,65 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_tool/msg/TaskState.msg
+// generated code does not contain a copyright notice
+
+#include "builtin_interfaces/msg/Time.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_tool {
+  module msg {
+    @verbatim (language="comment", text=
+      "TaskState - 任务状态消息" "\n"
+      "用于评估系统的观察者模式，跟踪pick-place任务的状态转换")
+    struct TaskState {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "任务状态" "\n"
+        "IDLE, DETECTING, PLANNING_GRASP, GRASPING, LIFTING, PLANNING_PLACE, PLACING, COMPLETED, FAILED")
+      string state;
+
+      @verbatim (language="comment", text=
+        "前一个状态")
+      string previous_state;
+
+      @verbatim (language="comment", text=
+        "状态转换时间" "\n"
+        "进入当前状态的时间")
+      builtin_interfaces::msg::Time state_entry_time;
+
+      @verbatim (language="comment", text=
+        "当前状态持续时间 (秒)")
+      double state_duration;
+
+      @verbatim (language="comment", text=
+        "各阶段耗时统计 (秒)" "\n"
+        "检测阶段耗时")
+      double detection_duration;
+
+      @verbatim (language="comment", text=
+        "抓取规划耗时")
+      double grasp_planning_duration;
+
+      @verbatim (language="comment", text=
+        "抓取执行耗时")
+      double grasp_execution_duration;
+
+      @verbatim (language="comment", text=
+        "放置规划耗时")
+      double place_planning_duration;
+
+      @verbatim (language="comment", text=
+        "放置执行耗时")
+      double place_execution_duration;
+
+      @verbatim (language="comment", text=
+        "元数据" "\n"
+        "任务ID")
+      string task_id;
+
+      @verbatim (language="comment", text=
+        "物体ID")
+      uint32 object_id;
+    };
+  };
+};

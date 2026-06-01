@@ -1,0 +1,39 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from cuttofo_skill_interfaces/action/ExecuteHandleApproach.action
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose.idl"
+
+module cuttofo_skill_interfaces {
+  module action {
+    @verbatim (language="comment", text=
+      "Phase-1 knife pull: lock handle (optional) → 5-step approach → O6 grasp → TCP retract → joint home")
+    struct ExecuteHandleApproach_Goal {
+      string profile;
+
+      boolean use_perception;
+
+      geometry_msgs::msg::Pose handle_pose;
+
+      double lock_timeout_s;
+    };
+    struct ExecuteHandleApproach_Result {
+      boolean success;
+
+      string message;
+
+      int32 error_code;
+
+      string error_tag;
+
+      string stage_path;
+
+      geometry_msgs::msg::Pose final_tcp_pose;
+    };
+    struct ExecuteHandleApproach_Feedback {
+      string current_stage;
+
+      float progress;
+    };
+  };
+};

@@ -1,0 +1,46 @@
+running egg_info
+writing ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/PKG-INFO
+writing dependency_links to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/dependency_links.txt
+writing entry points to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/entry_points.txt
+writing requirements to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/requires.txt
+writing top-level names to ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/top_level.txt
+reading manifest file '../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info/SOURCES.txt'
+running build
+running build_py
+copying dexbot_middle_layer/pose_estimator_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer
+running install
+running install_lib
+copying /home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/build/lib/dexbot_middle_layer/pose_estimator_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer
+byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer/pose_estimator_node.py to pose_estimator_node.cpython-310.pyc
+running install_data
+running install_egg_info
+removing '/home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer-0.0.0-py3.10.egg-info' (and everything under it)
+Copying ../../../build/dexbot_middle_layer/dexbot_middle_layer.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/python3.10/site-packages/dexbot_middle_layer-0.0.0-py3.10.egg-info
+running install_scripts
+Installing cut_tofu_object_recognition_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing demo_ar5_left_tcp_y_ground_angle script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing demo_xcore_movej script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing demo_xcore_movel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing demo_xcore_rotate_elbow_range script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing demo_xcore_rotate_pos_y_tcp script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing object_follow_tcp_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing object_monitor_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing pick_place_action_server script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing pose_estimator_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing read_xcore_current_pose_6d script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing sam3_detector_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_follow_phase1_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_follow_tcp_chain_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_follow_tcp_chain_node_movej script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_follow_tcp_chain_node_new script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_follow_tcp_chain_node_parallel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_follow_tcp_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_monitor_handle_chain_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_monitor_handle_sequence_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_monitor_handle_sequence_node_parallel script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_monitor_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_monitor_phase1_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+Installing xcore_move_to_xyz_node script to /home/a/projects/dexbot_ros2_ws_525/install/dexbot_middle_layer/lib/dexbot_middle_layer
+writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/dexbot_middle_layer/install.log'

@@ -1,0 +1,6 @@
+source;share/cuttofo_skill_handle_approach/hook/pythonpath.ps1
+source;share/cuttofo_skill_handle_approach/hook/pythonpath.dsv
+source;share/cuttofo_skill_handle_approach/hook/pythonpath.sh
+source;share/cuttofo_skill_handle_approach/hook/ament_prefix_path.ps1
+source;share/cuttofo_skill_handle_approach/hook/ament_prefix_path.dsv
+source;share/cuttofo_skill_handle_approach/hook/ament_prefix_path.sh

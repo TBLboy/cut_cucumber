@@ -1,0 +1,8 @@
+[console_scripts]
+pick_place_action_client = dexbot_high_layer.pick_place_action_client:main
+slice_cucumber_direct_step_rt_shell = dexbot_high_layer.slice_cucumber.direct_step_rt_shell:main
+slice_cucumber_drag_hybrid_record = dexbot_high_layer.slice_cucumber.drag_hybrid_record:main
+slice_cucumber_replay_joint_keyframes = dexbot_high_layer.slice_cucumber.replay_joint_keyframes:main
+slice_cucumber_reset_cut_and_home = dexbot_high_layer.slice_cucumber.reset_cut_and_home:main
+slice_cucumber_slice_cycle_continuous_anchor_impedance = dexbot_high_layer.slice_cucumber.slice_cycle_continuous_anchor_impedance:main
+

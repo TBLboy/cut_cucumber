@@ -1,0 +1,95 @@
+[0.402s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/cuttofo_xcore': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid/lib:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid/local/lib/python3.10/dist-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/cuttofo_xcore build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/install.log --single-version-externally-managed install_data
+[0.514s] running egg_info
+[0.514s] creating ../../../build/cuttofo_xcore/cuttofo_xcore.egg-info
+[0.514s] writing ../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/PKG-INFO
+[0.514s] writing dependency_links to ../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/dependency_links.txt
+[0.514s] writing entry points to ../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/entry_points.txt
+[0.514s] writing requirements to ../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/requires.txt
+[0.514s] writing top-level names to ../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/top_level.txt
+[0.514s] writing manifest file '../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/SOURCES.txt'
+[0.515s] reading manifest file '../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/SOURCES.txt'
+[0.515s] adding license file 'LICENSE'
+[0.516s] writing manifest file '../../../build/cuttofo_xcore/cuttofo_xcore.egg-info/SOURCES.txt'
+[0.516s] running build
+[0.516s] running build_py
+[0.516s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build
+[0.516s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib
+[0.516s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/prepare_pose_selector.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/viz_hand_joint_bridge.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/xcore_arm_adapter.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/config_loader.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/offline_urdf_kinematics.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/cut_trajectory.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/knife_prepare_action_server.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/phase1_grab_lifecycle_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/tofu_geometry.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/ar5_toolbox_paths.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/phase_manager_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/tofu_visualizer_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/phase1_monitor_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/tofu_state_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.516s] copying cuttofo_xcore/knife_cut_action_server.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore
+[0.517s] running install
+[0.517s] running install_lib
+[0.517s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/prepare_pose_selector.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/viz_hand_joint_bridge.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/xcore_arm_adapter.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/config_loader.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/offline_urdf_kinematics.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/cut_trajectory.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/knife_prepare_action_server.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/phase1_grab_lifecycle_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.517s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/tofu_geometry.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.518s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/ar5_toolbox_paths.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.518s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/phase_manager_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.518s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/tofu_visualizer_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.518s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/phase1_monitor_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.518s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/tofu_state_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.518s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build/lib/cuttofo_xcore/knife_cut_action_server.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore
+[0.518s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/prepare_pose_selector.py to prepare_pose_selector.cpython-310.pyc
+[0.520s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/viz_hand_joint_bridge.py to viz_hand_joint_bridge.cpython-310.pyc
+[0.521s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/xcore_arm_adapter.py to xcore_arm_adapter.cpython-310.pyc
+[0.522s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/config_loader.py to config_loader.cpython-310.pyc
+[0.523s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/offline_urdf_kinematics.py to offline_urdf_kinematics.cpython-310.pyc
+[0.523s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/cut_trajectory.py to cut_trajectory.cpython-310.pyc
+[0.524s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/knife_prepare_action_server.py to knife_prepare_action_server.cpython-310.pyc
+[0.525s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/__init__.py to __init__.cpython-310.pyc
+[0.525s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/phase1_grab_lifecycle_node.py to phase1_grab_lifecycle_node.cpython-310.pyc
+[0.526s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/tofu_geometry.py to tofu_geometry.cpython-310.pyc
+[0.526s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/ar5_toolbox_paths.py to ar5_toolbox_paths.cpython-310.pyc
+[0.527s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/phase_manager_node.py to phase_manager_node.cpython-310.pyc
+[0.529s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/tofu_visualizer_node.py to tofu_visualizer_node.cpython-310.pyc
+[0.530s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/phase1_monitor_node.py to phase1_monitor_node.cpython-310.pyc
+[0.530s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/tofu_state_node.py to tofu_state_node.cpython-310.pyc
+[0.531s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore/knife_cut_action_server.py to knife_cut_action_server.cpython-310.pyc
+[0.533s] running install_data
+[0.533s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/ament_index
+[0.533s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/ament_index/resource_index
+[0.533s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/ament_index/resource_index/packages
+[0.534s] copying resource/cuttofo_xcore -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/ament_index/resource_index/packages
+[0.534s] copying package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore
+[0.534s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/launch
+[0.534s] copying launch/cuttofu_phase1_grab.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/launch
+[0.534s] copying launch/viz_display.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/launch
+[0.534s] copying launch/cuttofu_phase1_grab_internal.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/launch
+[0.534s] copying launch/cuttofu_phase2.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/launch
+[0.534s] copying launch/cuttofu_phase1_monitor.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/launch
+[0.534s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/config
+[0.534s] copying config/cuttofo_config.yaml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/share/cuttofo_xcore/config
+[0.534s] running install_egg_info
+[0.535s] Copying ../../../build/cuttofo_xcore/cuttofo_xcore.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages/cuttofo_xcore-0.0.0-py3.10.egg-info
+[0.535s] running install_scripts
+[0.546s] Installing knife_cut_action_server script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.546s] Installing knife_prepare_action_server script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.546s] Installing phase1_grab_lifecycle_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.547s] Installing phase1_monitor_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.547s] Installing phase_manager_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.547s] Installing tofu_state_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.547s] Installing tofu_visualizer_node script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.547s] Installing viz_hand_joint_bridge script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/cuttofo_xcore
+[0.547s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/install.log'
+[0.561s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/cuttofo_xcore' returned '0': AMENT_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces LD_LIBRARY_PATH=/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid/lib:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/lib:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_xcore/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_bottom_layer/lib/python3.10/site-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_mid/local/lib/python3.10/dist-packages:/home/a/projects/dexbot_ros2_ws_525/install/dexbot_interfaces_low/local/lib/python3.10/dist-packages:/home/a/projects/dexbot_ros2_ws_525/install/cuttofo_lbot_interfaces/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/cuttofo_xcore build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofo_xcore/install.log --single-version-externally-managed install_data

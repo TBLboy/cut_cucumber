@@ -1,0 +1,40 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from cuttofo_skill_interfaces/action/ExecuteTofuCutRound.action
+// generated code does not contain a copyright notice
+
+
+module cuttofo_skill_interfaces {
+  module action {
+    struct ExecuteTofuCutRound_Goal {
+      string profile;
+    };
+    struct ExecuteTofuCutRound_Result {
+      boolean success;
+
+      string message;
+
+      int32 error_code;
+
+      string error_tag;
+
+      string stage_path;
+
+      int32 executed_waypoints;
+
+      double elapsed_s;
+    };
+    struct ExecuteTofuCutRound_Feedback {
+      string current_stage;
+
+      float progress;
+
+      int32 waypoint_index;
+
+      int32 waypoint_count;
+
+      boolean waiting_for_resume;
+
+      int32 round_index;
+    };
+  };
+};

@@ -1,0 +1,45 @@
+[0.253s] Invoking command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../build/cuttofu_vision build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/install.log --single-version-externally-managed install_data
+[0.348s] running egg_info
+[0.348s] creating ../../../../../build/cuttofu_vision/cuttofu_vision.egg-info
+[0.348s] writing ../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/PKG-INFO
+[0.348s] writing dependency_links to ../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/dependency_links.txt
+[0.348s] writing entry points to ../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/entry_points.txt
+[0.348s] writing requirements to ../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/requires.txt
+[0.349s] writing top-level names to ../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/top_level.txt
+[0.349s] writing manifest file '../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/SOURCES.txt'
+[0.350s] reading manifest file '../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/SOURCES.txt'
+[0.350s] writing manifest file '../../../../../build/cuttofu_vision/cuttofu_vision.egg-info/SOURCES.txt'
+[0.350s] running build
+[0.350s] running build_py
+[0.350s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build
+[0.350s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib
+[0.350s] creating /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib/cuttofu_vision
+[0.350s] copying cuttofu_vision/legacy_topic_relay_node.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib/cuttofu_vision
+[0.351s] copying cuttofu_vision/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib/cuttofu_vision
+[0.351s] copying cuttofu_vision/topics.py -> /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib/cuttofu_vision
+[0.351s] running install
+[0.351s] running install_lib
+[0.351s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision
+[0.351s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib/cuttofu_vision/legacy_topic_relay_node.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision
+[0.351s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib/cuttofu_vision/__init__.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision
+[0.351s] copying /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build/lib/cuttofu_vision/topics.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision
+[0.351s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision/legacy_topic_relay_node.py to legacy_topic_relay_node.cpython-310.pyc
+[0.352s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision/__init__.py to __init__.cpython-310.pyc
+[0.352s] byte-compiling /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision/topics.py to topics.cpython-310.pyc
+[0.352s] running install_data
+[0.352s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/ament_index
+[0.352s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/ament_index/resource_index
+[0.352s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/ament_index/resource_index/packages
+[0.352s] copying resource/cuttofu_vision -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/ament_index/resource_index/packages
+[0.352s] copying package.xml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision
+[0.352s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/launch
+[0.352s] copying launch/vision_perception_only.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/launch
+[0.352s] copying launch/vision_bringup.launch.py -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/launch
+[0.352s] creating /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/config
+[0.352s] copying config/vision_params.yaml -> /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/share/cuttofu_vision/config
+[0.352s] running install_egg_info
+[0.353s] Copying ../../../../../build/cuttofu_vision/cuttofu_vision.egg-info to /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages/cuttofu_vision-0.1.0-py3.10.egg-info
+[0.353s] running install_scripts
+[0.363s] Installing legacy_topic_relay script to /home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/cuttofu_vision
+[0.363s] writing list of installed files to '/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/install.log'
+[0.374s] Invoked command in '/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/cuttofu_vision' returned '0': PYTHONPATH=/home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/a/projects/dexbot_ros2_ws_525/install/cuttofu_vision/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../../../build/cuttofu_vision build --build-base /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/build install --record /home/a/projects/dexbot_ros2_ws_525/build/cuttofu_vision/install.log --single-version-externally-managed install_data

@@ -1,0 +1,58 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from dexbot_interfaces_low/msg/TrajectoryCommand.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_low {
+  module msg {
+    @verbatim (language="comment", text=
+      "TrajectoryCommand - 轨迹指令 (控制平面 → 数据平面)")
+    struct TrajectoryCommand {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "轨迹点序列" "\n"
+        "时间戳序列 (s)")
+      sequence<double> timestamps;
+
+      @verbatim (language="comment", text=
+        "关节位置序列 (rad) [t0_j0, t0_j1, ..., t1_j0, ...]")
+      sequence<double> positions;
+
+      @verbatim (language="comment", text=
+        "关节速度序列 (rad/s)")
+      sequence<double> velocities;
+
+      @verbatim (language="comment", text=
+        "关节加速度序列 (rad/s²)")
+      sequence<double> accelerations;
+
+      @verbatim (language="comment", text=
+        "执行参数" "\n"
+        "速度缩放 (0.0-1.0)")
+      float speed_scaling;
+
+      @verbatim (language="comment", text=
+        "是否启用力控")
+      boolean force_control_enabled;
+
+      @verbatim (language="comment", text=
+        "力控阈值 (N)")
+      float force_threshold;
+
+      @verbatim (language="comment", text=
+        "元数据" "\n"
+        "轨迹ID")
+      string trajectory_id;
+
+      @verbatim (language="comment", text=
+        "关节数量")
+      uint32 num_joints;
+
+      @verbatim (language="comment", text=
+        "轨迹点数量")
+      uint32 num_points;
+    };
+  };
+};

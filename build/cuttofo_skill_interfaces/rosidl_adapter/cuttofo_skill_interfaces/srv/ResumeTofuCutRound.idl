@@ -1,0 +1,17 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from cuttofo_skill_interfaces/srv/ResumeTofuCutRound.srv
+// generated code does not contain a copyright notice
+
+
+module cuttofo_skill_interfaces {
+  module srv {
+    struct ResumeTofuCutRound_Request {
+      int32 round_index;
+    };
+    struct ResumeTofuCutRound_Response {
+      boolean accepted;
+
+      string message;
+    };
+  };
+};

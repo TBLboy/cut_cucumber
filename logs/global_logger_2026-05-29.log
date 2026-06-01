@@ -1,0 +1,339 @@
+[I|2026-05-29 10:55:48.912 65350] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-29 10:55:48.997 65243] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 10:55:48.998 65350] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 10:55:48.999 65355] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-29 10:55:49.086 65243] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 10:55:49.131 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:55:49.174 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:55:49.176 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:55:49.184 65243] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 10:55:49.428 65359] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 10:55:49.428 65243] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[E|2026-05-29 10:55:49.472 65243] uid: 57e19f3c-fb69 | setToolset end, setToolset query failed (-50501)
+[I|2026-05-29 10:55:49.475 65243] uid: 57e19f3c-fb69 | setToolset end, Set toolset to end:trans:[0, 0.02, 0.19], rpy:[0, 0, 0], ref:trans:[0, 0, 0], rpy:[0, -0, 0], load:m:0, cog:[0, 0, 0] (0)
+[I|2026-05-29 10:55:50.025 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:55:50.067 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:55:50.067 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:55:50.110 65357] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 10:55:50.110 65243] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:55:50.111 65243] uid: 57e19f3c-fb69 | Process posture trans:[0.6125353035905237, 0.24838953424888102, -0.30626363058811906], rpy:[-2.1210282629435246, 0.10837311945719301, -2.4727014100291407] , s:120, z:0, js:-1
+[I|2026-05-29 10:55:50.111 65243] uid: 57e19f3c-fb69 | Append cmd j#0
+[I|2026-05-29 10:55:50.155 65243] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:55:58.690 65357] uid: 57e19f3c-fb69 | Notified j#0 [0] finish:true (0)
+[I|2026-05-29 10:55:58.742 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:55:58.786 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:55:58.787 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:55:58.829 65357] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 10:55:58.829 65243] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:55:58.829 65243] uid: 57e19f3c-fb69 | Process posture trans:[0.5960092973003035, 0.17747947680529572, -0.3242542280064403], rpy:[-2.1210515560071217, 0.10838179722479827, -2.4726841019962222] , s:120, z:0, js:-1
+[I|2026-05-29 10:55:58.829 65243] uid: 57e19f3c-fb69 | Append cmd j#1
+[I|2026-05-29 10:55:58.872 65243] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:56:02.302 65357] uid: 57e19f3c-fb69 | Notified j#1 [0] finish:true (0)
+[I|2026-05-29 10:56:02.370 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:56:02.412 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:56:02.413 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:56:02.456 65357] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 10:56:02.456 65243] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:56:02.457 65243] uid: 57e19f3c-fb69 | Process posture trans:[0.5794832910100833, 0.10656941936171037, -0.3422448254247616], rpy:[-2.121057323853104, 0.10837846723948116, -2.4726634989277647] , s:120, z:0, js:-1
+[I|2026-05-29 10:56:02.457 65243] uid: 57e19f3c-fb69 | Append cmd j#2
+[I|2026-05-29 10:56:02.499 65243] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:56:05.921 65357] uid: 57e19f3c-fb69 | Notified j#2 [0] finish:true (0)
+[I|2026-05-29 10:56:06.001 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:56:06.043 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:56:06.044 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:56:06.085 65357] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 10:56:06.085 65243] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:56:06.086 65243] uid: 57e19f3c-fb69 | Process posture trans:[0.5629572847198633, 0.03565936191812505, -0.36023542284308285], rpy:[-2.1210721189747885, 0.10838851600831706, -2.472639941825234] , s:120, z:0, js:-1
+[I|2026-05-29 10:56:06.086 65243] uid: 57e19f3c-fb69 | Append cmd j#3
+[I|2026-05-29 10:56:06.127 65243] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:56:09.549 65357] uid: 57e19f3c-fb69 | Notified j#3 [0] finish:true (0)
+[I|2026-05-29 10:56:09.616 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:56:09.658 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:56:09.661 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:56:09.703 65243] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:56:09.703 65243] uid: 57e19f3c-fb69 | Process posture trans:[0.5464312784296431, -0.03525069552546026, -0.37822602026140406], rpy:[-2.121082657281227, 0.10840068934557913, -2.4726162345137648] , s:120, z:0, js:-1
+[I|2026-05-29 10:56:09.703 65243] uid: 57e19f3c-fb69 | Append cmd j#4
+[I|2026-05-29 10:56:09.745 65243] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:56:13.165 65357] uid: 57e19f3c-fb69 | Notified j#4 [0] finish:true (0)
+[I|2026-05-29 10:56:13.244 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:56:13.286 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:56:13.287 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:56:13.330 65243] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:56:13.330 65243] uid: 57e19f3c-fb69 | Process posture trans:[0.5299052721394228, -0.10616075296904556, -0.3962166176797253], rpy:[-2.1210893132238517, 0.10840761891771118, -2.4725995197897026] , s:120, z:0, js:-1
+[I|2026-05-29 10:56:13.330 65243] uid: 57e19f3c-fb69 | Append cmd j#5
+[I|2026-05-29 10:56:13.373 65243] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:56:16.794 65357] uid: 57e19f3c-fb69 | Notified j#5 [0] finish:true (0)
+[I|2026-05-29 10:56:16.864 65243] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:56:16.906 65243] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:56:16.907 65243] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:56:16.911 65359] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 10:56:16.950 65243] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 10:56:17.193 65359] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 10:56:17.193 65243] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[I|2026-05-29 10:56:17.200 65359] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 10:56:17.203 65355] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 10:56:17.205 65243] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-29 10:57:16.891 65452] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-29 10:57:16.976 65418] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 10:57:16.980 65452] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 10:57:16.981 65457] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-29 10:57:17.066 65418] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 10:57:17.111 65418] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:57:17.153 65418] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:57:17.154 65418] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:57:17.158 65418] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 10:57:17.401 65460] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 10:57:17.402 65418] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[E|2026-05-29 10:57:17.444 65418] uid: 57e19f3c-fb69 | setToolset end, setToolset query failed (-50501)
+[I|2026-05-29 10:57:17.448 65418] uid: 57e19f3c-fb69 | setToolset end, Set toolset to end:trans:[0, 0.02, 0.19], rpy:[0, 0, 0], ref:trans:[0, 0, 0], rpy:[0, -0, 0], load:m:0, cog:[0, 0, 0] (0)
+[I|2026-05-29 10:57:18.000 65418] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:57:18.043 65418] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:57:18.045 65418] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:57:18.088 65459] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 10:57:18.088 65418] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:57:18.089 65418] uid: 57e19f3c-fb69 | Process posture trans:[0.6148486110456729, 0.25270318446866624, -0.3098969690871455], rpy:[-2.121028001160748, 0.10837322036598646, -2.4727010905858124] , s:120, z:0, js:-1
+[I|2026-05-29 10:57:18.089 65418] uid: 57e19f3c-fb69 | Append cmd j#0
+[I|2026-05-29 10:57:18.131 65418] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:57:26.656 65459] uid: 57e19f3c-fb69 | Notified j#0 [0] finish:true (0)
+[I|2026-05-29 10:57:26.704 65418] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:57:26.745 65418] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:57:26.746 65418] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:57:26.789 65459] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 10:57:26.789 65418] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:57:26.789 65418] uid: 57e19f3c-fb69 | Process posture trans:[0.6006357820002858, 0.18610679761883953, -0.3315209166772568], rpy:[-2.121079133475612, 0.10838368332698904, -2.472697272253656] , s:120, z:0, js:-1
+[I|2026-05-29 10:57:26.789 65418] uid: 57e19f3c-fb69 | Append cmd j#1
+[I|2026-05-29 10:57:26.832 65418] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:57:30.104 65459] uid: 57e19f3c-fb69 | Notified j#1 [0] finish:true (0)
+[I|2026-05-29 10:57:30.171 65418] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 10:57:30.213 65418] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 10:57:30.214 65418] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 10:57:30.256 65459] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 10:57:30.256 65418] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 10:57:30.256 65418] uid: 57e19f3c-fb69 | Process posture trans:[0.5864229529548988, 0.11951041076901288, -0.35314486426736813], rpy:[-2.121088311629667, 0.1083832796006575, -2.4726775208217453] , s:120, z:0, js:-1
+[I|2026-05-29 10:57:30.256 65418] uid: 57e19f3c-fb69 | Append cmd j#2
+[I|2026-05-29 10:57:30.299 65418] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 10:57:33.565 65459] uid: 57e19f3c-fb69 | Notified j#2 [0] finish:true (0)
+[I|20[I|2026-05-29 11:07:20.735 66299] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-29 11:07:20.819 66265] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 11:07:20.821 66299] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 11:07:20.823 66304] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-29 11:07:20.908 66265] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 11:07:20.953 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:20.995 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:20.997 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:21.004 66265] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 11:07:21.247 66307] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 11:07:21.247 66265] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[E|2026-05-29 11:07:21.290 66265] uid: 57e19f3c-fb69 | setToolset end, setToolset query failed (-50501)
+[I|2026-05-29 11:07:21.293 66265] uid: 57e19f3c-fb69 | setToolset end, Set toolset to end:trans:[0, 0.02, 0.19], rpy:[0, 0, 0], ref:trans:[0, 0, 0], rpy:[0, -0, 0], load:m:0, cog:[0, 0, 0] (0)
+[I|2026-05-29 11:07:21.843 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:21.885 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:21.885 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:21.928 66265] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:07:21.928 66306] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:07:21.929 66265] uid: 57e19f3c-fb69 | Process posture trans:[0.6123195407908735, 0.2523359314002198, -0.3096974743392341], rpy:[-2.1210285892918392, 0.10837380143883302, -2.4727008575400955] , s:120, z:0, js:-1
+[I|2026-05-29 11:07:21.929 66265] uid: 57e19f3c-fb69 | Append cmd j#0
+[I|2026-05-29 11:07:21.972 66265] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:07:30.503 66306] uid: 57e19f3c-fb69 | Notified j#0 [0] finish:true (0)
+[I|2026-05-29 11:07:30.594 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:30.636 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:30.637 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:30.678 66306] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:07:30.678 66265] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:07:30.679 66265] uid: 57e19f3c-fb69 | Process posture trans:[0.5955777197457658, 0.18537184966304762, -0.3311218153470365], rpy:[-2.1210584627624085, 0.1083833086525191, -2.472686727776844] , s:120, z:0, js:-1
+[I|2026-05-29 11:07:30.679 66265] uid: 57e19f3c-fb69 | Append cmd j#1
+[I|2026-05-29 11:07:30.720 66265] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:07:34.030 66306] uid: 57e19f3c-fb69 | Notified j#1 [0] finish:true (0)
+[I|2026-05-29 11:07:34.121 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:34.164 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:34.164 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:34.207 66306] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:07:34.207 66265] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:07:34.207 66265] uid: 57e19f3c-fb69 | Process posture trans:[0.5788358987006581, 0.11840776792587543, -0.3525461563548388], rpy:[-2.1210651877489615, 0.10838525147308012, -2.4726652722323936] , s:120, z:0, js:-1
+[I|2026-05-29 11:07:34.207 66265] uid: 57e19f3c-fb69 | Append cmd j#2
+[I|2026-05-29 11:07:34.251 66265] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:07:37.557 66306] uid: 57e19f3c-fb69 | Notified j#2 [0] finish:true (0)
+[I|2026-05-29 11:07:37.602 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:37.644 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:37.644 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:37.686 66306] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:07:37.686 66265] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:07:37.686 66265] uid: 57e19f3c-fb69 | Process posture trans:[0.5620940776555505, 0.05144368618870322, -0.3739704973626412], rpy:[-2.1210667256735456, 0.1083959323045069, -2.4726453506590214] , s:120, z:0, js:-1
+[I|2026-05-29 11:07:37.686 66265] uid: 57e19f3c-fb69 | Append cmd j#3
+[I|2026-05-29 11:07:37.728 66265] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:07:41.035 66306] uid: 57e19f3c-fb69 | Notified j#3 [0] finish:true (0)
+[I|2026-05-29 11:07:41.115 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:41.156 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:41.157 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:41.198 66265] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:07:41.199 66265] uid: 57e19f3c-fb69 | Process posture trans:[0.545352256610443, -0.015520395548468971, -0.39539483837044365], rpy:[-2.121075182912089, 0.1084112331393801, -2.4726245778506764] , s:120, z:0, js:-1
+[I|2026-05-29 11:07:41.199 66265] uid: 57e19f3c-fb69 | Append cmd j#4
+[I|2026-05-29 11:07:41.241 66265] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:07:44.545 66306] uid: 57e19f3c-fb69 | Notified j#4 [0] finish:true (0)
+[I|2026-05-29 11:07:44.634 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:44.677 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:44.679 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:44.722 66265] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:07:44.722 66265] uid: 57e19f3c-fb69 | Process posture trans:[0.5286104355653353, -0.08248447728564114, -0.4168191793782461], rpy:[-2.1210926160558827, 0.1084205759920327, -2.4726024143686005] , s:120, z:0, js:-1
+[I|2026-05-29 11:07:44.722 66265] uid: 57e19f3c-fb69 | Append cmd j#5
+[I|2026-05-29 11:07:44.764 66265] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:07:48.067 66306] uid: 57e19f3c-fb69 | Notified j#5 [0] finish:true (0)
+[I|2026-05-29 11:07:48.114 66265] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:07:48.156 66265] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:07:48.157 66265] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:07:48.161 66307] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 11:07:48.200 66265] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 11:07:48.442 66307] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 11:07:48.442 66265] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[I|2026-05-29 11:07:48.446 66307] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 11:07:48.450 66304] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 11:07:48.452 66265] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-29 11:12:48.022 66556] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-29 11:12:48.106 66522] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 11:12:48.109 66556] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 11:12:48.111 66561] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-29 11:12:48.196 66522] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 11:12:48.241 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:12:48.284 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:12:48.285 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:12:48.291 66522] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 11:12:48.534 66564] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 11:12:48.534 66522] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[E|2026-05-29 11:12:48.577 66522] uid: 57e19f3c-fb69 | setToolset end, setToolset query failed (-50501)
+[I|2026-05-29 11:12:48.579 66522] uid: 57e19f3c-fb69 | setToolset end, Set toolset to end:trans:[0, 0.02, 0.19], rpy:[0, 0, 0], ref:trans:[0, 0, 0], rpy:[0, -0, 0], load:m:0, cog:[0, 0, 0] (0)
+[I|2026-05-29 11:12:49.129 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:12:49.172 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:12:49.173 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:12:49.217 66563] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:12:49.217 66522] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:12:49.217 66522] uid: 57e19f3c-fb69 | Process posture trans:[0.6315036710058037, 0.2545183971025584, -0.3102850284433716], rpy:[-2.121028137250944, 0.1083730580727587, -2.472700995066221] , s:240, z:0, js:-1
+[I|2026-05-29 11:12:49.217 66522] uid: 57e19f3c-fb69 | Append cmd j#0
+[I|2026-05-29 11:12:49.259 66522] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:12:53.669 66563] uid: 57e19f3c-fb69 | Notified j#0 [0] finish:true (0)
+[I|2026-05-29 11:12:53.720 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:12:53.761 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:12:53.762 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:12:53.803 66563] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:12:53.803 66522] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:12:53.804 66522] uid: 57e19f3c-fb69 | Process posture trans:[0.633946018797701, 0.18973698483485443, -0.33229696346670673], rpy:[-2.1210752059332036, 0.10837614172529199, -2.472702396459749] , s:240, z:0, js:-1
+[I|2026-05-29 11:12:53.804 66522] uid: 57e19f3c-fb69 | Append cmd j#1
+[I|2026-05-29 11:12:53.847 66522] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:12:55.557 66563] uid: 57e19f3c-fb69 | Notified j#1 [0] finish:true (0)
+[I|2026-05-29 11:12:55.619 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:12:55.663 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:12:55.666 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:12:55.707 66563] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:12:55.707 66522] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:12:55.708 66522] uid: 57e19f3c-fb69 | Process posture trans:[0.636388366589598, 0.12495557256715048, -0.354308898490042], rpy:[-2.12108152972048, 0.10837912333651477, -2.4726583550206818] , s:240, z:0, js:-1
+[I|2026-05-29 11:12:55.708 66522] uid: 57e19f3c-fb69 | Append cmd j#2
+[I|2026-05-29 11:12:55.750 66522] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:12:57.459 66563] uid: 57e19f3c-fb69 | Notified j#2 [0] finish:true (0)
+[I|2026-05-29 11:12:57.518 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:12:57.560 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:12:57.561 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:12:57.603 66522] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:12:57.604 66522] uid: 57e19f3c-fb69 | Process posture trans:[0.6388307143814952, 0.06017416029944658, -0.3763208335133771], rpy:[-2.1210894983779314, 0.1083790341615341, -2.4726345959437968] , s:240, z:0, js:-1
+[I|2026-05-29 11:12:57.604 66522] uid: 57e19f3c-fb69 | Append cmd j#3
+[I|2026-05-29 11:12:57.647 66522] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:12:59.358 66563] uid: 57e19f3c-fb69 | Notified j#3 [0] finish:true (0)
+[I|2026-05-29 11:12:59.414 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:12:59.456 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:12:59.457 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:12:59.499 66522] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:12:59.500 66522] uid: 57e19f3c-fb69 | Process posture trans:[0.6412730621733925, -0.00460725196825737, -0.39833276853671223], rpy:[-2.121111422263849, 0.1083925181131218, -2.472602424695695] , s:240, z:0, js:-1
+[I|2026-05-29 11:12:59.500 66522] uid: 57e19f3c-fb69 | Append cmd j#4
+[I|2026-05-29 11:12:59.541 66522] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:13:01.255 66563] uid: 57e19f3c-fb69 | Notified j#4 [0] finish:true (0)
+[I|2026-05-29 11:13:01.317 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:13:01.360 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:13:01.361 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:13:01.403 66563] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:13:01.403 66522] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:13:01.403 66522] uid: 57e19f3c-fb69 | Process posture trans:[0.6437154099652896, -0.06938866423596125, -0.4203447035600475], rpy:[-2.12111531383904, 0.10840289255859886, -2.472582874414209] , s:240, z:0, js:-1
+[I|2026-05-29 11:13:01.403 66522] uid: 57e19f3c-fb69 | Append cmd j#5
+[I|2026-05-29 11:13:01.445 66522] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:13:03.154 66563] uid: 57e19f3c-fb69 | Notified j#5 [0] finish:true (0)
+[I|2026-05-29 11:13:03.218 66522] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:13:03.260 66522] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:13:03.261 66522] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:13:03.265 66564] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 11:13:03.312 66522] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 11:13:03.554 66564] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 11:13:03.554 66522] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[I|2026-05-29 11:13:03.559 66564] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 11:13:03.563 66561] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 11:13:03.565 66522] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)
+[I|2026-05-29 11:14:20.447 66670] uid: default_uid | xService 192.168.2.160:6666 connect
+[I|2026-05-29 11:14:20.532 66636] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 11:14:20.534 66670] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 11:14:20.535 66675] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 connect
+[I|2026-05-29 11:14:20.622 66636] uid: 57e19f3c-fb69 | Connect to 192.168.2.160 from 192.168.2.110
+[I|2026-05-29 11:14:20.667 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:20.709 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:20.711 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:20.719 66636] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 11:14:20.962 66678] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 11:14:20.962 66636] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[E|2026-05-29 11:14:21.004 66636] uid: 57e19f3c-fb69 | setToolset end, setToolset query failed (-50501)
+[I|2026-05-29 11:14:21.006 66636] uid: 57e19f3c-fb69 | setToolset end, Set toolset to end:trans:[0, 0.02, 0.19], rpy:[0, 0, 0], ref:trans:[0, 0, 0], rpy:[0, -0, 0], load:m:0, cog:[0, 0, 0] (0)
+[I|2026-05-29 11:14:21.558 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:21.600 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:21.601 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:21.643 66636] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:14:21.643 66636] uid: 57e19f3c-fb69 | Process posture trans:[0.6298260779339828, 0.25396023492493874, -0.31015106606675197], rpy:[-2.1210273863539975, 0.10837322095421195, -2.4727014044065396] , s:240, z:0, js:-1
+[I|2026-05-29 11:14:21.643 66636] uid: 57e19f3c-fb69 | Append cmd j#0
+[I|2026-05-29 11:14:21.687 66636] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:14:26.094 66677] uid: 57e19f3c-fb69 | Notified j#0 [0] finish:true (0)
+[I|2026-05-29 11:14:26.142 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:26.184 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:26.185 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:26.226 66636] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:14:26.226 66636] uid: 57e19f3c-fb69 | Process posture trans:[0.6305906120847947, 0.18862120454112852, -0.33202933102140886], rpy:[-2.12106707053233, 0.10838213150897417, -2.4726883279710794] , s:240, z:0, js:-1
+[I|2026-05-29 11:14:26.226 66636] uid: 57e19f3c-fb69 | Append cmd j#1
+[I|2026-05-29 11:14:26.268 66636] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:14:27.989 66677] uid: 57e19f3c-fb69 | Notified j#1 [0] finish:true (0)
+[I|2026-05-29 11:14:28.039 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:28.081 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:28.082 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:28.124 66677] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:14:28.124 66636] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:14:28.125 66636] uid: 57e19f3c-fb69 | Process posture trans:[0.6313551462356066, 0.12328217415731839, -0.3539075959760657], rpy:[-2.1210802680408127, 0.10837920324202592, -2.4726534622346463] , s:240, z:0, js:-1
+[I|2026-05-29 11:14:28.125 66636] uid: 57e19f3c-fb69 | Append cmd j#2
+[I|2026-05-29 11:14:28.167 66636] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:14:29.893 66677] uid: 57e19f3c-fb69 | Notified j#2 [0] finish:true (0)
+[I|2026-05-29 11:14:29.940 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:29.982 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:29.984 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:30.028 66677] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:14:30.028 66636] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:14:30.029 66636] uid: 57e19f3c-fb69 | Process posture trans:[0.6321196803864184, 0.05794314377350804, -0.3757858609307225], rpy:[-2.1210869300283224, 0.1083814917551956, -2.4726345529143634] , s:240, z:0, js:-1
+[I|2026-05-29 11:14:30.029 66636] uid: 57e19f3c-fb69 | Append cmd j#3
+[I|2026-05-29 11:14:30.071 66636] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:14:31.789 66677] uid: 57e19f3c-fb69 | Notified j#3 [0] finish:true (0)
+[I|2026-05-29 11:14:31.840 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:31.882 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:31.883 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:31.924 66677] uid: 57e19f3c-fb69 | Notified  [0] finish:false (0)
+[I|2026-05-29 11:14:31.924 66636] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:14:31.925 66636] uid: 57e19f3c-fb69 | Process posture trans:[0.6328842145372302, -0.00739588661030223, -0.39766412588537936], rpy:[-2.121086398266979, 0.10839221051264775, -2.4726297377570075] , s:240, z:0, js:-1
+[I|2026-05-29 11:14:31.925 66636] uid: 57e19f3c-fb69 | Append cmd j#4
+[I|2026-05-29 11:14:31.967 66636] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:14:33.691 66677] uid: 57e19f3c-fb69 | Notified j#4 [0] finish:true (0)
+[I|2026-05-29 11:14:33.787 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:33.829 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:33.830 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:33.871 66636] uid: 57e19f3c-fb69 | moveReset end (0)
+[I|2026-05-29 11:14:33.872 66636] uid: 57e19f3c-fb69 | Process posture trans:[0.6336487486880421, -0.07273491699411246, -0.41954239084003625], rpy:[-2.1211043538195993, 0.10841257677784491, -2.472602408164088] , s:240, z:0, js:-1
+[I|2026-05-29 11:14:33.872 66636] uid: 57e19f3c-fb69 | Append cmd j#5
+[I|2026-05-29 11:14:33.914 66636] uid: 57e19f3c-fb69 | moveStart end (0)
+[I|2026-05-29 11:14:35.634 66677] uid: 57e19f3c-fb69 | Notified j#5 [0] finish:true (0)
+[I|2026-05-29 11:14:35.687 66636] uid: 57e19f3c-fb69 | setOperationMode end, switch to auto (0)
+[I|2026-05-29 11:14:35.728 66636] uid: 57e19f3c-fb69 | setPowerState end, switch motor true (0)
+[I|2026-05-29 11:14:35.729 66636] uid: 57e19f3c-fb69 | setMotionControlMode end, mode: NrtCommand (0)
+[I|2026-05-29 11:14:35.733 66678] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 11:14:35.772 66636] uid: 57e19f3c-fb69 | set state data port to 1338
+[I|2026-05-29 11:14:36.013 66678] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 connect
+[I|2026-05-29 11:14:36.013 66636] uid: 57e19f3c-fb69 | startReceiveRobotState end, 8 ["pos_abc_m", "pos_m", "q_m"] (0)
+[I|2026-05-29 11:14:36.018 66678] uid: 57e19f3c-fb69 | xService 192.168.2.160:1337 disconnect
+[I|2026-05-29 11:14:36.022 66675] uid: 57e19f3c-fb69 | xService 192.168.2.160:6666 disconnect
+[I|2026-05-29 11:14:36.024 66636] uid: 57e19f3c-fb69 | disconnectFromRobot end (0)

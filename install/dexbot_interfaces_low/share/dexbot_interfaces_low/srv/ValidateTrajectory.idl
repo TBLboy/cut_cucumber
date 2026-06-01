@@ -1,0 +1,40 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from dexbot_interfaces_low/srv/ValidateTrajectory.srv
+// generated code does not contain a copyright notice
+
+#include "dexbot_interfaces_low/msg/TrajectoryCommand.idl"
+#include "std_msgs/msg/Header.idl"
+
+module dexbot_interfaces_low {
+  module srv {
+    @verbatim (language="comment", text=
+      "ValidateTrajectory.srv - 轨迹验证服务")
+    struct ValidateTrajectory_Request {
+      @verbatim (language="comment", text=
+        "Request")
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "待验证轨迹")
+      dexbot_interfaces_low::msg::TrajectoryCommand trajectory;
+    };
+    struct ValidateTrajectory_Response {
+      @verbatim (language="comment", text=
+        "Response" "\n"
+        "轨迹是否有效")
+      boolean valid;
+
+      @verbatim (language="comment", text=
+        "验证消息")
+      string message;
+
+      @verbatim (language="comment", text=
+        "违规项列表 (e.g., \"joint_limit\", \"velocity_limit\")")
+      sequence<string> violations;
+
+      @verbatim (language="comment", text=
+        "验证耗时")
+      float validation_time_ms;
+    };
+  };
+};
