@@ -48,12 +48,24 @@ ros2 launch cuttofo_orchestrator cucumber_workflow_execute.launch.py
 | 阶段 | steps | 确认 |
 |------|-------|------|
 | 1 | handle_approach → prepare first_cut → cut_round round_1 | 无，启动后自动跑 |
-| 2 | prepare after_rotation_1 → cut_round round_2 | 进入阶段 2 **前** 终端按回车 |
-| 3 | prepare after_rotation_2 → vertical_cut | 进入阶段 3 **前** 按回车 |
+| 2 | prepare **first_cut** → cut_round round_2 | 进入阶段 2 **前** 确认（第二次横切，刀位同阶段 1） |
+| 3 | prepare **after_rotation_1** → vertical_cut | 进入阶段 3 **前** 确认（竖切 90° 预备） |
 
-步骤上设 `wait_before: true` 即可；无 TTY 时用 `touch /tmp/cuttofo_phase_after_round1_continue` 等文件代替回车（路径见 YAML `operator_wait`）。
+步骤上设 `wait_before: true` 即可。确认继续（须在提示出现**之后**）：
 
-`cut_round` 执行中若技能上报 `waiting_for_resume`，仍会按 `operator_wait.round_1/round_2` 再停一次（刀 mid-cut 暂停，与阶段间旋转确认不同）。
+```bash
+# 推荐：任意终端
+ros2 service call /cuttofo_operator/continue std_srvs/srv/Trigger
+
+# 或 touch（路径见 YAML operator_wait.*.wait_continue_file）
+touch /tmp/cuttofo_phase_after_round1_continue
+```
+
+`ros2 launch` 下终端回车不可靠；推荐 service/touch。
+
+编排器为 **tick 状态机**（`workflow_runner.py`）：主循环只做 `spin_once` + 状态推进，操作员等待/发 Action 均不阻塞 ROS。`send_goal_timeout_sec` 默认 60s（原 15s 易在轮转后 prepare 上报超时）。
+
+豆腐 `round_1/round_2` 已 `skip_human_wait`：横切整轮结束后 Action 直接 success，**只在** `wait_before`（`phase_after_round_*`）转豆腐一次再进下一阶段。
 
 Manual resume without full workflow:
 

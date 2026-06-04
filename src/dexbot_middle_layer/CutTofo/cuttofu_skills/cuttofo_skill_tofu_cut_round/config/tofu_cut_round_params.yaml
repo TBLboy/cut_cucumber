@@ -10,7 +10,7 @@ profiles:
       stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
       cycles: 8    #切割次数
       cut_direction: flange_z
-      cut_move: 0.045   #切割深度
+      cut_move: 0.05   #切割深度
       step_x: 0.0
       step_y: 0.0
       step_z: -0.0155  #每刀移动距离
@@ -31,6 +31,8 @@ profiles:
       max_acceleration: 0.35
       max_angular_velocity: 0.5
     human_wait:
+      # 转豆腐改由编排器 phase_after_round_* 确认；避免 round_1 结束后再停一次
+      skip_human_wait: true
       wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
       wait_joint_speed: 0.3
       resume_timeout_s: 600.0
@@ -42,7 +44,7 @@ profiles:
       stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
       cycles: 8  #切割次数
       cut_direction: flange_z
-      cut_move: 0.045   #切割深度
+      cut_move: 0.05   #切割深度
       step_x: 0.0
       step_y: 0.0
       step_z: -0.0155  #每刀移动距离
@@ -63,6 +65,7 @@ profiles:
       max_acceleration: 0.35
       max_angular_velocity: 0.5
     human_wait:
+      skip_human_wait: true
       wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
       wait_joint_speed: 0.3
       resume_timeout_s: 600.0

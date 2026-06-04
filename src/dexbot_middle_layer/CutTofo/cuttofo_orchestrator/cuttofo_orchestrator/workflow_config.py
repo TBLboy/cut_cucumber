@@ -27,6 +27,8 @@ def workflow_defaults() -> dict:
     cfg = _config()
     return {
         "wait_server_timeout_sec": float(cfg.get("wait_server_timeout_sec", 15.0)),
+        "send_goal_timeout_sec": float(cfg.get("send_goal_timeout_sec", 60.0)),
+        "preflight_timeout_sec": float(cfg.get("preflight_timeout_sec", 120.0)),
         "result_timeout_sec": float(cfg.get("result_timeout_sec", 600.0)),
         "vision_timeout_s": float(cfg.get("vision_timeout_s", 5.0)),
         "feedback": bool(cfg.get("feedback", True)),

@@ -10,6 +10,7 @@ from typing import Callable, List, Optional, Tuple
 import cv2
 import numpy as np
 import rclpy
+from cuttofo_skill_common.perception.relay_context import init_relay_context
 import yaml
 from cv_bridge import CvBridge
 from dexbot_interfaces_mid.msg import ObjectState, ObjectStateArray
@@ -97,11 +98,9 @@ class _HandlePerceptionRelay:
         node = None
         executor = None
         try:
-            rclpy.init(context=ctx)
-            node = rclpy.create_node(
-                f"handle_approach_perception_relay_{threading.get_ident()}",
-                context=ctx,
-            )
+            relay_name = f"handle_approach_perception_relay_{threading.get_ident()}"
+            init_relay_context(ctx, relay_name)
+            node = rclpy.create_node(relay_name, context=ctx)
             node.create_subscription(
                 ObjectStateArray, self._objects_topic, self._on_objects, 10
             )

@@ -25,6 +25,21 @@ logger = logging.getLogger(__name__)
 _SAFETY_MARGIN_RAD = np.deg2rad(15.0)
 
 
+def _wait_node_future(node: Node, future, timeout_sec: float) -> bool:
+    """Wait for a service future without spin_until_future_complete.
+
+    Action/callback threads must not call spin_until_future_complete on a
+    MultiThreadedExecutor (deadlocks the second goal). The node's main spin()
+    thread completes async service responses.
+    """
+    deadline = time.monotonic() + max(0.0, float(timeout_sec))
+    while rclpy.ok() and time.monotonic() < deadline:
+        if future.done():
+            return True
+        time.sleep(0.01)
+    return bool(future.done())
+
+
 class XcoreArmAdapter:
     def __init__(self, node: Node, namespace: str = "/arm_r", arm_side: str = "right"):
         self._node = node
@@ -95,17 +110,24 @@ class XcoreArmAdapter:
         req = EnableArm.Request()
         req.enable = enable
         future = self._enable_arm_cli.call_async(req)
-        rclpy.spin_until_future_complete(self._node, future, timeout_sec=5.0)
-        if not future.done():
+        if not _wait_node_future(self._node, future, 5.0):
+            self._node.get_logger().error(
+                f"enable_arm({enable}) timed out on {self._enable_arm_cli.srv_name}"
+            )
             return False
         resp = future.result()
-        return resp is not None and resp.success
+        if resp is None or not resp.success:
+            detail = getattr(resp, "message", "") if resp is not None else "no response"
+            self._node.get_logger().error(
+                f"enable_arm({enable}) failed on {self._enable_arm_cli.srv_name}: {detail}"
+            )
+            return False
+        return True
 
     def _call_get_state(self):
         req = GetRobotState.Request()
         future = self._get_state_cli.call_async(req)
-        rclpy.spin_until_future_complete(self._node, future, timeout_sec=2.0)
-        if not future.done():
+        if not _wait_node_future(self._node, future, 2.0):
             return None
         resp = future.result()
         if resp is None or not resp.success:
@@ -180,8 +202,7 @@ class XcoreArmAdapter:
         future = self._move_joints_cli.call_async(req)
         if not block:
             return True
-        rclpy.spin_until_future_complete(self._node, future, timeout_sec=60.0)
-        if not future.done():
+        if not _wait_node_future(self._node, future, 60.0):
             return False
         resp = future.result()
         return resp is not None and resp.success
@@ -211,8 +232,7 @@ class XcoreArmAdapter:
         req.use_impedance = bool(use_impedance)
         req.stiffness = list(stiffness or []) if use_impedance else []
         future = self._move_rt_cartesian_path_cli.call_async(req)
-        rclpy.spin_until_future_complete(self._node, future, timeout_sec=timeout_s)
-        if not future.done():
+        if not _wait_node_future(self._node, future, timeout_s):
             return None
         return future.result()
 
@@ -235,8 +255,7 @@ class XcoreArmAdapter:
         req.z_floor = 0.0
         req.skip_validation = False
         future = self._move_cartesian_cli.call_async(req)
-        rclpy.spin_until_future_complete(self._node, future, timeout_sec=timeout_s)
-        if not future.done():
+        if not _wait_node_future(self._node, future, timeout_s):
             return False
         resp = future.result()
         return resp is not None and resp.success

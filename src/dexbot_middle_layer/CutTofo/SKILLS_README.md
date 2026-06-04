@@ -75,9 +75,9 @@ ros2 launch cuttofo_orchestrator skills_bringup.launch.py
 
 | Profile | Legacy phases |
 |---------|----------------|
-| `first_cut` | Phase2 prepare |
-| `after_rotation_1` | Phase6 prepare (after round 1) |
-| `after_rotation_2` | Phase6 prepare (before vertical) |
+| `first_cut` | 斜切预备（阶段 1/2 横切 round_1、round_2 均用此 profile） |
+| `after_rotation_1` | 竖切预备（阶段 3 vertical_cut 前，plane_angle 90°） |
+| `after_rotation_2` | 备用竖切几何（当前 orchestrator 未使用） |
 | `round_1` | Phase3 cut + wait pose |
 | `round_2` | Phase5 cut + wait pose |
 | `default` | Phase7 vertical cut |

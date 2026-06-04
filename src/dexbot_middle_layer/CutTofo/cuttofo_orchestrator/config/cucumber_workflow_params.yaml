@@ -2,6 +2,7 @@
 # 由 cucumber_workflow_execute.launch.py 通过 CUTTOFO_WORKFLOW_CONFIG 加载
 
 wait_server_timeout_sec: 15.0
+send_goal_timeout_sec: 60.0
 result_timeout_sec: 600.0
 # SAM ~1Hz; hold lock needs lock_min_samples frames — keep >= skill vision_timeout_s (15s)
 vision_timeout_s: 15.0

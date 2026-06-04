@@ -64,6 +64,7 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
     edge_align = bool(goal.edge_align) if goal.edge_align else bool(profile.get("edge_align", False))
     offset_a = float(goal.offset_a) if goal.offset_a else float(profile.get("offset_a", 0.03))
     vertical_offset = float(goal.vertical_offset) if goal.vertical_offset else float(profile.get("vertical_offset", 0.03))
+    offset_x = float(profile.get("offset_x", 0.0))
     candidate_count = int(goal.candidate_count) if goal.candidate_count > 0 else int(profile.get("candidate_count", 240))
     preview_steps = int(goal.preview_steps) if goal.preview_steps > 0 else int(profile.get("preview_steps", 15))
     cut_depth = float(goal.cut_depth) if goal.cut_depth > 0 else float(profile.get("cut_depth", 0.017))
@@ -89,12 +90,17 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
             class_filter=class_filter,
             offset_a=offset_a,
             vertical_offset=vertical_offset,
+            offset_x=offset_x,
             min_buffer_frames=int(min_buf) if min_buf is not None else None,
         )
-        vision_settle = float(profile.get("vision_settle_after_hold_sec", 0.0) or 0.0)
+        vision_settle = float(
+            profile.get("vision_settle_before_acquire_sec")
+            or profile.get("vision_settle_after_hold_sec", 0.0)
+            or 0.0
+        )
         if vision_settle > 0.0:
             node.get_logger().info(
-                f"prepare:{profile_name} vision settle {vision_settle:.1f}s (post-hold) …"
+                f"prepare:{profile_name} vision settle {vision_settle:.1f}s before acquire …"
             )
             time.sleep(vision_settle)
         prefer_shared = bool(profile.get("use_shared_hold_geometry", False))
@@ -112,7 +118,12 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
             return _fail(result, "waiting_tofu", detail, profile_name)
         if len(tofu.top_corners) >= 4:
             corners_4 = np.array([[p.x, p.y, p.z] for p in tofu.top_corners[:4]], dtype=float)
-            target_pos = compute_tcp_target_from_corners(corners_4, offset_a=offset_a, vertical_offset=vertical_offset)
+            target_pos = compute_tcp_target_from_corners(
+                corners_4,
+                offset_a=offset_a,
+                vertical_offset=vertical_offset,
+                offset_x=offset_x,
+            )
         else:
             target_pos = np.array([tofu.tcp_target.x, tofu.tcp_target.y, tofu.tcp_target.z])
         if profile_name == "cucumber":

@@ -13,6 +13,7 @@ from dexbot_interfaces_mid.msg import ObjectState, ObjectStateArray
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 
+from cuttofo_skill_common.perception.relay_context import init_relay_context
 from cuttofo_skill_common.perception.topics import OBJECTS_WITH_POSE_TOPIC
 
 
@@ -93,11 +94,9 @@ class _ObjectsTopicRelay:
         node = None
         executor = None
         try:
-            rclpy.init(context=ctx)
-            node = rclpy.create_node(
-                f"cucumber_hold_objects_relay_{threading.get_ident()}",
-                context=ctx,
-            )
+            relay_name = f"cucumber_hold_objects_relay_{threading.get_ident()}"
+            init_relay_context(ctx, relay_name)
+            node = rclpy.create_node(relay_name, context=ctx)
             node.create_subscription(
                 ObjectStateArray, self._topic, self._on_msg, 10
             )

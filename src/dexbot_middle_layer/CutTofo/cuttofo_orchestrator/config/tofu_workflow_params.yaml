@@ -1,6 +1,8 @@
 wait_server_timeout_sec: 15.0
+send_goal_timeout_sec: 60.0
+preflight_timeout_sec: 120.0
 result_timeout_sec: 600.0
-vision_timeout_s: 5.0
+vision_timeout_s: 15.0
 feedback: true
 
 handle_approach_action_name: /handle_approach/execute
@@ -19,33 +21,34 @@ steps:
   - {skill: handle_approach, profile: default, use_perception: true}
   - {skill: prepare, profile: first_cut}
   - {skill: cut_round, profile: round_1, round_index: 1}
-  # 阶段 2：旋转豆腐后按回车再继续（预备 → 横切第 2 轮）
+  # 阶段 2：转豆腐后横切第 2 轮（斜切预备 first_cut，与阶段 1 相同）
   - skill: prepare
-    profile: after_rotation_1
+    profile: first_cut
     wait_before: true
     wait_profile: phase_after_round_1
     wait_message: "[阶段2] 第1轮切完，请旋转豆腐后按回车继续横切第2轮... "
+    settle_before_sec: 2.0
+    vision_timeout_s: 15.0
   - {skill: cut_round, profile: round_2, round_index: 2}
-  # 阶段 3：再次旋转后按回车（预备 → 竖切）
+  # 阶段 3：再转豆腐后竖切（90° 预备 after_rotation_1 → vertical_cut）
   - skill: prepare
-    profile: after_rotation_2
+    profile: after_rotation_1
     wait_before: true
     wait_profile: phase_after_round_2
     wait_message: "[阶段3] 第2轮切完，请旋转豆腐后按回车进行竖切... "
+    settle_before_sec: 2.0
+    vision_timeout_s: 15.0
   - {skill: vertical_cut, profile: default}
 
 # 仅切黄瓜请用: ros2 launch cuttofo_orchestrator cucumber_workflow_execute.launch.py
+# 刀已就位、跳过拔刀: ros2 launch cuttofo_orchestrator tofu_workflow_execute_no_approach.launch.py
 
-# cut_round 执行中暂停（刀抬起换向等）时的确认；与上面 wait_before 互补
+# cut_round 内 human_wait 已 skip；仅保留阶段切换前 wait_before（phase_after_round_*）
 operator_wait:
   round_1:
-    wait_for_enter: true
-    wait_message: "[横切1/2] 刀已暂停，调整后可按回车继续本刀... "
-    wait_continue_file: /tmp/cuttofo_round1_continue
+    wait_for_enter: false
   round_2:
-    wait_for_enter: true
-    wait_message: "[横切2/2] 刀已暂停，调整后可按回车继续本刀... "
-    wait_continue_file: /tmp/cuttofo_round2_continue
+    wait_for_enter: false
   phase_after_round_1:
     wait_for_enter: true
     wait_continue_file: /tmp/cuttofo_phase_after_round1_continue

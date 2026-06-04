@@ -26,6 +26,7 @@ from cuttofo_skill_common.geometry.tofu_geometry import (
     reconstruct_corners,
 )
 from cuttofo_skill_common.perception.prepare_vision_state import PrepareVisionState
+from cuttofo_skill_common.perception.relay_context import init_relay_context
 from cuttofo_skill_common.perception.topics import (
     OBJECTS_WITH_POSE_TOPIC,
     SHARED_CUCUMBER_GEOMETRY_TOPIC,
@@ -85,11 +86,9 @@ class _ObjectsTopicRelay:
         node = None
         executor = None
         try:
-            rclpy.init(context=ctx)
-            node = rclpy.create_node(
-                f"vision_geometry_relay_{threading.get_ident()}",
-                context=ctx,
-            )
+            relay_name = f"vision_geometry_relay_{threading.get_ident()}"
+            init_relay_context(ctx, relay_name)
+            node = rclpy.create_node(relay_name, context=ctx)
             node.create_subscription(ObjectStateArray, self._topic, self._on_msg, 10)
             executor = SingleThreadedExecutor(context=ctx)
             executor.add_node(node)
@@ -134,6 +133,7 @@ class VisionGeometryTracker:
         objects_topic: str = OBJECTS_WITH_POSE_TOPIC,
         offset_a: float = 0.03,
         vertical_offset: float = 0.03,
+        offset_x: float = 0.0,
         buffer_size: int = 30,
         jump_threshold: float = 0.05,
         min_buffer_frames: int = 5,
@@ -144,6 +144,7 @@ class VisionGeometryTracker:
         self._class_filter = str(class_filter).strip()
         self._offset_a = float(offset_a)
         self._vertical_offset = float(vertical_offset)
+        self._offset_x = float(offset_x)
         self._buffer_size = max(3, int(buffer_size))
         self._jump_threshold = float(jump_threshold)
         self._min_buffer_frames = max(1, int(min_buffer_frames))
@@ -254,7 +255,10 @@ class VisionGeometryTracker:
         avg_corners = top_corners
         edge_dir = compute_edge_dir(avg_corners)
         tcp_target = compute_tcp_target_from_corners(
-            avg_corners, self._offset_a, self._vertical_offset
+            avg_corners,
+            offset_a=self._offset_a,
+            vertical_offset=self._vertical_offset,
+            offset_x=self._offset_x,
         )
 
         if is_left:
@@ -278,6 +282,7 @@ class VisionGeometryTracker:
         class_filter: str | None = None,
         offset_a: float | None = None,
         vertical_offset: float | None = None,
+        offset_x: float | None = None,
         min_buffer_frames: int | None = None,
     ) -> None:
         if class_filter is not None:
@@ -286,6 +291,8 @@ class VisionGeometryTracker:
             self._offset_a = float(offset_a)
         if vertical_offset is not None:
             self._vertical_offset = float(vertical_offset)
+        if offset_x is not None:
+            self._offset_x = float(offset_x)
         if min_buffer_frames is not None:
             self._min_buffer_frames = max(1, int(min_buffer_frames))
 
@@ -462,7 +469,10 @@ class VisionGeometryTracker:
         avg_corners = np.mean(self._buffer, axis=0)
         edge_dir = compute_edge_dir(avg_corners)
         tcp_target = compute_tcp_target_from_corners(
-            avg_corners, self._offset_a, self._vertical_offset
+            avg_corners,
+            offset_a=self._offset_a,
+            vertical_offset=self._vertical_offset,
+            offset_x=self._offset_x,
         )
 
         if is_left:

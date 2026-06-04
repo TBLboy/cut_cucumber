@@ -4,8 +4,9 @@ vision_timeout_s: 5.0
 fk_verify: false
 
 perception:
-  text_prompt: "cucumber"
-  publish_text_prompt_on_start: true
+  text_prompt: "tofu"
+  # 编排器会在每次 prepare goal 里发 prompt；开机再发易与首步 goal 冲突
+  publish_text_prompt_on_start: false
   startup_prompt_delay_sec: 1.0
   wait_for_sam_subscriber_sec: 5.0
   prompt_settle_sec: 0.35
@@ -16,6 +17,7 @@ vision_geometry:
   class_filter: tofu
   offset_a: 0.03
   vertical_offset: 0.03
+  offset_x: 0.0
   buffer_size: 30
   jump_threshold: 0.05
   min_buffer_frames: 5
@@ -23,6 +25,8 @@ vision_geometry:
 profiles:
   # 斜切：首刀预备，刀刃平面倾角较大（plane_angle_deg=135°）。
   first_cut:
+    perception_text_prompt: tofu
+    class_filter: tofu 
     plane_angle_deg: 135.0
     edge_align: true
     offset_a: -0.02
@@ -38,11 +42,16 @@ profiles:
     use_vision: true
 
   # 竖切：第一段轮转后的预备（workflow 第二阶段），刀刃竖直面（plane_angle_deg=90°）。
+  # 视觉与 first_cut 一致（tofu）；仅 IK/刀位几何不同。勿改 ridged tofu 除非 SAM 也输出该类。
   after_rotation_1:
+    perception_text_prompt: tofu
+    class_filter: tofu
+    vision_settle_before_acquire_sec: 1.5
     plane_angle_deg: 90.0
     edge_align: true
-    offset_a: 0.0015
-    vertical_offset: 0.0035
+    offset_a: 0.00        # Z 向偏移(米)，正为向左，负为向右
+    vertical_offset: 0.035  # Y 向偏移(米)，正为向上，负为向下
+    offset_x: -0.02         # X 向偏移(米)，正为向前(+X)，负为向后
     joint_speed: 0.3
     ik_retry_count: 20
     candidate_count: 40
@@ -81,6 +90,9 @@ profiles:
 
   # 竖切：第二段轮转后的预备；与 after_rotation_1 同为竖切几何（90°）。
   after_rotation_2:
+    perception_text_prompt: tofu
+    class_filter: tofu
+    vision_settle_before_acquire_sec: 1.5
     plane_angle_deg: 90.0
     edge_align: true
     offset_a: 0.0015

@@ -48,6 +48,7 @@ def workflow_defaults() -> dict:
             "class_filter": str(vision_geometry.get("class_filter", "tofu")),
             "offset_a": float(vision_geometry.get("offset_a", 0.03)),
             "vertical_offset": float(vision_geometry.get("vertical_offset", 0.03)),
+            "offset_x": float(vision_geometry.get("offset_x", 0.0)),
             "buffer_size": int(vision_geometry.get("buffer_size", 30)),
             "jump_threshold": float(vision_geometry.get("jump_threshold", 0.05)),
             "min_buffer_frames": int(vision_geometry.get("min_buffer_frames", 5)),

@@ -85,6 +85,7 @@ def compute_tcp_target_from_corners(
     corners_4: np.ndarray,
     offset_a: float = 0.03,
     vertical_offset: float = 0.03,
+    offset_x: float = 0.0,
 ) -> np.ndarray:
     """7 步几何算法: 顶面 4 角点 → TCP 目标点.
 
@@ -94,7 +95,7 @@ def compute_tcp_target_from_corners(
     Step 4: l 是 AB 在 XZ 平面内的垂线，选择 l.z < 0（朝 base Z-）
     Step 5: D = (A + B) / 2
     Step 6: D' = D + offset_a * l
-    Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
+    Step 7: TCP = [D'.x + offset_x, top_y + vertical_offset, D'.z]
     """
     # Step 1
     top_y = float(np.mean(corners_4[:, 1]))
@@ -125,8 +126,8 @@ def compute_tcp_target_from_corners(
     # Step 6: D' = D + offset_a * l（朝左/base Z- 偏移）
     D_prime = D + offset_a * l
 
-    # Step 7: TCP = [D'.x, top_y + vertical_offset, D'.z]
-    return np.array([D_prime[0], top_y + vertical_offset, D_prime[2]])
+    # Step 7: TCP = [D'.x + offset_x, top_y + vertical_offset, D'.z]
+    return np.array([D_prime[0] + float(offset_x), top_y + vertical_offset, D_prime[2]])
 
 
 def build_target_rotation_from_constraints(plane_angle_deg: float = 40.0) -> np.ndarray:

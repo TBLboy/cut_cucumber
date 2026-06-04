@@ -8,8 +8,10 @@
 
   <depend>rclpy</depend>
   <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
   <depend>cuttofo_skill_interfaces</depend>
   <depend>cuttofo_skill_common</depend>
+  <depend>dexbot_interfaces_low</depend>
   <depend>cuttofo_skill_tofu_cut_round</depend>
 
   <export>
