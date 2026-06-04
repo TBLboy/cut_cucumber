@@ -35,6 +35,10 @@ from cuttofo_skill_common.config.loader import get_arm_config
 
 _NRT_MAX_STEP_M = 0.08
 _NRT_MIN_PROGRESS_M = 0.005
+_NRT_MAX_STALLS = 3
+_TCP_VERIFY_SLACK_M = 2.5e-4
+_TRANSIT_AXIS_ARRIVAL_M = 0.04
+_TRANSIT_IK_RETRY_MAX_M = 0.055
 
 
 def arm_from_type(arm_type: str) -> LbotArm:
@@ -107,6 +111,7 @@ class XcoreDirectExecutor:
         self._lock = threading.Lock()
         self._robot: Optional[XCoreLbotRobot] = None
         self._o6_hand = None
+        self._tcp_quat_lock: Optional[np.ndarray] = None
 
         if xcore_sdk_root:
             os.environ["DEXBOT_XCORE_SDK_ROOT"] = self._xcore_sdk_root
@@ -148,6 +153,7 @@ class XcoreDirectExecutor:
         return True
 
     def disconnect(self) -> None:
+        self._tcp_quat_lock = None
         if self._o6_hand is not None:
             try:
                 self._o6_hand.close()
@@ -186,7 +192,40 @@ class XcoreDirectExecutor:
         update_cache(joints, pose)
         return True
 
+    def set_tcp_orientation_lock(self, quat: np.ndarray | None) -> None:
+        """Lock TCP orientation for subsequent move_position_only / NRT (None = use live TCP)."""
+        if quat is None:
+            self._tcp_quat_lock = None
+            return
+        self._tcp_quat_lock = np.asarray(quat, dtype=float).reshape(4)
+
+    def tcp_quat_from_joints(self, joints_rad: Sequence[float]) -> Optional[np.ndarray]:
+        """FK TCP orientation (xyzw) for a joint vector — e.g. 左臂初始点2."""
+        if self._robot is None:
+            return None
+        fk = self._robot.compute_forward_kinematics(self._arm, list(map(float, joints_rad)))
+        if fk is None:
+            return None
+        pos, euler = fk
+        conv = getattr(self._robot, "flange_pose_to_tcp_base_pose", None)
+        if callable(conv):
+            tcp_pe = conv(
+                float(pos.x),
+                float(pos.y),
+                float(pos.z),
+                float(euler.x),
+                float(euler.y),
+                float(euler.z),
+            )
+            if tcp_pe is not None:
+                pos, euler = tcp_pe
+        return R.from_euler(
+            "xyz", [float(euler.x), float(euler.y), float(euler.z)]
+        ).as_quat().astype(np.float64)
+
     def _locked_tcp_quat(self) -> Optional[np.ndarray]:
+        if self._tcp_quat_lock is not None:
+            return np.asarray(self._tcp_quat_lock, dtype=float).reshape(4)
         _, tcp_quat = self.read_tcp_pose()
         if tcp_quat is not None:
             return np.asarray(tcp_quat, dtype=float).reshape(4)
@@ -200,6 +239,132 @@ class XcoreDirectExecutor:
             return None
         return tcp_position_error_m(self._robot, self._arm, float(x), float(y), float(z))
 
+    def move_tcp_transit(
+        self,
+        x: float,
+        y: float,
+        z: float,
+        *,
+        speed: Optional[float] = None,
+        quat: np.ndarray | None = None,
+        require_progress: bool = True,
+    ) -> bool:
+        """Transit MoveJ (no forced IK). Fails if TCP does not advance toward goal."""
+        if self._robot is None:
+            return False
+        vel = self._vel if speed is None else max(0.02, float(speed))
+        dist_before = self._tcp_dist_to_goal(x, y, z)
+        if quat is not None:
+            q = np.asarray(quat, dtype=float).reshape(4)
+        else:
+            q = self._locked_tcp_quat()
+        if q is None:
+            self._error("no TCP orientation for transit")
+            return False
+        self._info(
+            f"MoveJ transit TCP ({x:.3f},{y:.3f},{z:.3f}) err≈{(dist_before or 0)*1000:.0f}mm"
+        )
+        ok = move_tcp_fixed_orientation(
+            self._robot,
+            self._arm,
+            float(x),
+            float(y),
+            float(z),
+            float(q[0]),
+            float(q[1]),
+            float(q[2]),
+            float(q[3]),
+            speed=vel,
+            accel=self._accel,
+            block=True,
+            ik_pos_tol_m=self._ik_tol,
+            verify_movej=False,
+        )
+        if not ok:
+            self._error(
+                f"MoveJ transit failed at ({x:.3f},{y:.3f},{z:.3f}): "
+                f"{self._robot.get_last_error()}"
+            )
+            return False
+        self.refresh_state()
+        dist_after = self._tcp_dist_to_goal(x, y, z)
+        if dist_before is None or dist_after is None:
+            return True
+        self._info(
+            f"transit TCP err {dist_before*1000:.0f}→{dist_after*1000:.0f}mm"
+        )
+        if dist_after <= self._ik_tol + _TCP_VERIFY_SLACK_M:
+            return True
+        if require_progress and dist_after >= dist_before - _NRT_MIN_PROGRESS_M:
+            if dist_after <= _TRANSIT_IK_RETRY_MAX_M:
+                self._info(
+                    f"transit near goal ({dist_after*1000:.0f}mm), retry with IK"
+                )
+                if self._move_tcp_ik_finish(
+                    x, y, z, q, speed=vel, dist_before_m=dist_after
+                ):
+                    return True
+            self._error(
+                f"transit stall (no progress toward goal): "
+                f"{dist_before*1000:.0f}→{dist_after*1000:.0f}mm"
+            )
+            return False
+        return True
+
+    def _move_tcp_ik_finish(
+        self,
+        x: float,
+        y: float,
+        z: float,
+        quat: np.ndarray,
+        *,
+        speed: float,
+        dist_before_m: float,
+    ) -> bool:
+        """MoveJ+IK 补完最后一段（仅用于 transit 临近目标且 MoveJ 卡住时）。"""
+        ok = move_tcp_fixed_orientation(
+            self._robot,
+            self._arm,
+            float(x),
+            float(y),
+            float(z),
+            float(quat[0]),
+            float(quat[1]),
+            float(quat[2]),
+            float(quat[3]),
+            speed=speed,
+            accel=self._accel,
+            block=True,
+            ik_pos_tol_m=self._ik_tol,
+            verify_movej=True,
+        )
+        if not ok:
+            return False
+        self.refresh_state()
+        dist_after = self._tcp_dist_to_goal(x, y, z)
+        if dist_after is None:
+            return True
+        self._info(
+            f"IK finish TCP err {dist_before_m*1000:.0f}→{dist_after*1000:.0f}mm"
+        )
+        return bool(
+            dist_after <= max(self._ik_tol, _TRANSIT_AXIS_ARRIVAL_M) + _TCP_VERIFY_SLACK_M
+            or dist_after < dist_before_m - _NRT_MIN_PROGRESS_M
+        )
+
+    def _move_tcp_transit(
+        self,
+        x: float,
+        y: float,
+        z: float,
+        *,
+        speed: Optional[float] = None,
+        require_progress: bool = True,
+    ) -> bool:
+        return self.move_tcp_transit(
+            x, y, z, speed=speed, require_progress=require_progress
+        )
+
     def _move_tcp_goal_locked_ori(
         self,
         x: float,
@@ -208,7 +373,7 @@ class XcoreDirectExecutor:
         *,
         speed: Optional[float] = None,
     ) -> bool:
-        """与 handle_approach 相同：MoveJ→验证→calcIk+MoveAbsJ（verify_movej=True）。"""
+        """Strict: MoveJ→TCP 验证→calcIk+MoveAbsJ（verify_movej=True）。"""
         if self._robot is None:
             return False
         vel = self._vel if speed is None else max(0.02, float(speed))
@@ -268,28 +433,136 @@ class XcoreDirectExecutor:
         speed: Optional[float] = None,
         max_step_m: float = _NRT_MAX_STEP_M,
     ) -> bool:
-        """Subdivided MoveJ toward a base-frame TCP goal (fixed current TCP orientation)."""
+        """Subdivided MoveJ toward a base-frame TCP goal (fixed current TCP orientation).
+
+        Each segment is planned from the **current** TCP toward the goal (not a fixed
+        start→goal line), so undershoot from MoveJ does not skew later waypoints.
+        """
+        target = np.array([float(x), float(y), float(z)], dtype=float)
+        step = max(0.03, float(max_step_m))
+        max_iters = max(2, int(math.ceil(12.0 / step)))  # guard ~12 m total travel
+
         tcp_pos, _ = self.read_tcp_pose()
         if tcp_pos is None:
             self._error("move_position_only: no current TCP pose")
             return False
-        start = np.array(tcp_pos, dtype=float)
-        target = np.array([float(x), float(y), float(z)], dtype=float)
-        dist = float(np.linalg.norm(target - start))
+        dist0 = float(np.linalg.norm(target - np.asarray(tcp_pos, dtype=float)))
+        if dist0 > step:
+            self._info(
+                f"NRT subdivide {dist0*1000:.0f}mm toward goal "
+                f"(~{step*1000:.0f}mm/step, greedy from current TCP)"
+            )
+
+        stalls = 0
+        for _ in range(max_iters):
+            tcp_pos, _ = self.read_tcp_pose()
+            if tcp_pos is None:
+                self._error("move_position_only: lost TCP pose")
+                return False
+            start = np.asarray(tcp_pos, dtype=float)
+            delta = target - start
+            dist = float(np.linalg.norm(delta))
+            if dist <= self._ik_tol + _TCP_VERIFY_SLACK_M:
+                return True
+            if dist <= step:
+                ok = self._move_tcp_transit(
+                    float(target[0]), float(target[1]), float(target[2]), speed=speed
+                )
+            else:
+                frac = min(1.0, step / dist)
+                mid = start + delta * frac
+                ok = self._move_tcp_transit(
+                    float(mid[0]), float(mid[1]), float(mid[2]), speed=speed
+                )
+            if ok:
+                stalls = 0
+            else:
+                stalls += 1
+                if stalls >= _NRT_MAX_STALLS:
+                    return False
+        self._error("move_position_only: exceeded max NRT iterations")
+        return False
+
+    def move_position_only_single_axis(
+        self,
+        axis: str,
+        target_value: float,
+        *,
+        speed: Optional[float] = None,
+        max_step_m: float = _NRT_MAX_STEP_M,
+        pin_other_axes_to_start: bool = False,
+    ) -> bool:
+        """Move primarily along one base-frame axis.
+
+        By default the non-drive axes follow **current** TCP each segment (helps long X moves).
+        With ``pin_other_axes_to_start=True``, X/Z stay at the pose where the move began
+        (use for base-frame -Y retract so MoveJ does not wander in X/Z).
+        """
+        axis_key = str(axis).strip().lower()
+        axis_idx = {"x": 0, "y": 1, "z": 2}.get(axis_key)
+        if axis_idx is None:
+            self._error(f"move_position_only_single_axis: bad axis {axis!r}")
+            return False
+
+        tcp_pos, _ = self.read_tcp_pose()
+        if tcp_pos is None:
+            self._error("move_position_only_single_axis: no current TCP pose")
+            return False
+        start0 = np.asarray(tcp_pos, dtype=float).reshape(3)
+        target_axis = float(target_value)
+        axis_tol = max(self._ik_tol, _TRANSIT_AXIS_ARRIVAL_M)
+        if float(abs(start0[axis_idx] - target_axis)) < _NRT_MIN_PROGRESS_M:
+            return True
+
+        other_mode = "pinned at start" if pin_other_axes_to_start else "follow current TCP"
+        self._info(
+            f"NRT single-axis {axis_key.upper()}: "
+            f"{start0[axis_idx]:.4f} → {target_axis:.4f} m "
+            f"(~{max(0.03, float(max_step_m))*1000:.0f}mm/step, {other_mode})"
+        )
         step = max(0.03, float(max_step_m))
-
-        if dist <= step:
-            return self._move_tcp_goal_locked_ori(x, y, z, speed=speed)
-
-        n_seg = max(2, int(math.ceil(dist / step)))
-        self._info(f"NRT subdivide {dist*1000:.0f}mm → {n_seg} segments (~{step*1000:.0f}mm/step)")
-        for i in range(1, n_seg + 1):
-            mid = start + (target - start) * (float(i) / float(n_seg))
-            if not self._move_tcp_goal_locked_ori(
+        axis_span = float(abs(target_axis - start0[axis_idx]))
+        max_iters = max(2, min(40, int(math.ceil(axis_span / step)) + 4))
+        stalls = 0
+        for _ in range(max_iters):
+            tcp_pos, _ = self.read_tcp_pose()
+            if tcp_pos is None:
+                self._error("move_position_only_single_axis: lost TCP pose")
+                return False
+            cur = np.asarray(tcp_pos, dtype=float).reshape(3)
+            cur_axis = float(cur[axis_idx])
+            if float(abs(cur_axis - target_axis)) <= axis_tol:
+                return True
+            remaining = target_axis - cur_axis
+            step_axis = math.copysign(min(step, abs(remaining)), remaining)
+            mid = cur.copy()
+            if pin_other_axes_to_start:
+                for j in range(3):
+                    if j != axis_idx:
+                        mid[j] = float(start0[j])
+            mid[axis_idx] = cur_axis + step_axis
+            if abs(remaining) <= step:
+                mid[axis_idx] = target_axis
+            if self.move_tcp_transit(
                 float(mid[0]), float(mid[1]), float(mid[2]), speed=speed
             ):
+                stalls = 0
+            else:
+                stalls += 1
+            if stalls >= _NRT_MAX_STALLS:
+                if float(abs(cur_axis - target_axis)) <= axis_tol:
+                    self._info(
+                        f"single-axis {axis_key.upper()} within {axis_tol*1000:.0f}mm "
+                        f"tol at {cur_axis:.4f}"
+                    )
+                    return True
+                self._error(
+                    f"single-axis {axis_key.upper()} stalled at "
+                    f"{cur_axis:.4f} (goal {target_axis:.4f})"
+                )
                 return False
-        return True
+        self._error("move_position_only_single_axis: exceeded max iterations")
+        return False
 
     def move_position_only_sequence(
         self,
@@ -432,13 +705,15 @@ class XcoreDirectExecutor:
         spec: dict,
         *,
         cancel_check: Callable[[], bool] | None = None,
+        speed: Optional[float] = None,
     ) -> bool:
         assert self._robot is not None
+        vel = self._vel if speed is None else max(0.02, float(speed))
         return run_follow_sequence(
             self._robot,
             self._arm,
             spec,
-            speed=self._vel,
+            speed=vel,
             accel=self._accel,
             block=True,
             ik_pos_tol_m=self._ik_tol,

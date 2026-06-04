@@ -11,6 +11,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "action/ExecuteTofuVerticalCut.action"
   "action/ExecuteHandleApproach.action"
   "action/ExecuteCucumberHold.action"
+  "action/ExecutePickPlace.action"
   "srv/ResumeTofuCutRound.srv"
   DEPENDENCIES geometry_msgs
 )

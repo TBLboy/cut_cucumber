@@ -7,7 +7,7 @@ profiles:
     prefer_rt_impedance: true
     fallback_to_rt_position: true
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-    cycles: 11
+    cycles: 10
     cut_direction: base_y
     cut_move: 0.065
     step_z: -0.006

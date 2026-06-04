@@ -774,10 +774,22 @@ class XCoreLbotRobot:
             ]
             target_end = self._flange_to_end_pose(target_flan)
             target = self._xcore.CartesianPosition(target_end)
-            ec = {}
+            ec: Dict[str, Any] = {}
             joints = self._model.calcIk(target, self._toolset, ec)
-            self._raise_if_ec(ec, "calcIk")
-            return self._normalize_joints(joints)
+            if not self._ec_has_error(ec):
+                return self._normalize_joints(joints)
+            search = getattr(self._model, "calcIk_SearchElbow", None)
+            if callable(search):
+                ec2: Dict[str, Any] = {}
+                joints2 = search(target, self._toolset, 0.05, ec2)
+                if not self._ec_has_error(ec2):
+                    return self._normalize_joints(joints2)
+                self._set_last_error(
+                    f"calcIk/SearchElbow 失败: {self._format_ec(ec2) or self._format_ec(ec)}"
+                )
+                return None
+            self._set_last_error(f"calcIk 失败: {self._format_ec(ec)}")
+            return None
         except Exception as e:
             self._set_last_error(str(e))
             return None

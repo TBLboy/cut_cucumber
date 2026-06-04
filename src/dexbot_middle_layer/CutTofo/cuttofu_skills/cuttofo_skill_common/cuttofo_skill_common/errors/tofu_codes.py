@@ -49,6 +49,23 @@ BIZ_CHOLD_RT_MOVE = 3404
 BIZ_CHOLD_RELEASE = 3405
 BIZ_CHOLD_INTERNAL = 3410
 
+# --- Pick place 3500-3599 ---
+BIZ_PICK_VISION_PLATE = 3500
+BIZ_PICK_CONNECT_ARM = 3501
+BIZ_PICK_ENABLE_ARM = 3502
+BIZ_PICK_RECORD_TCP = 3503
+BIZ_PICK_O6_CONNECT = 3504
+BIZ_PICK_O6_SEMI_CLOSE = 3505
+BIZ_PICK_MOVE_GRAB1 = 3506
+BIZ_PICK_MOVE_GRAB2 = 3507
+BIZ_PICK_O6_GRAB = 3508
+BIZ_PICK_MOVE_TO_PLATE = 3509
+BIZ_PICK_O6_RELEASE = 3510
+BIZ_PICK_RETURN_HOME = 3511
+BIZ_PICK_CONFIG = 3512
+BIZ_PICK_CANCELLED = 3513
+BIZ_PICK_INTERNAL = 3599
+
 # --- Orchestrator 3300-3399 ---
 BIZ_TORCH_INVALID_PHASE = 3300
 BIZ_TORCH_PREPARE_GOAL_SEND = 3310
@@ -112,6 +129,24 @@ _CUCUMBER_HOLD_STAGE_CODES = {
     "internal": BIZ_CHOLD_INTERNAL,
 }
 
+_PICK_PLACE_STAGE_CODES = {
+    "vision_plate": BIZ_PICK_VISION_PLATE,
+    "connect_arm": BIZ_PICK_CONNECT_ARM,
+    "enable_arm": BIZ_PICK_ENABLE_ARM,
+    "record_tcp": BIZ_PICK_RECORD_TCP,
+    "o6_connect": BIZ_PICK_O6_CONNECT,
+    "o6_semi_close": BIZ_PICK_O6_SEMI_CLOSE,
+    "move_grab1": BIZ_PICK_MOVE_GRAB1,
+    "move_grab2": BIZ_PICK_MOVE_GRAB2,
+    "o6_grab": BIZ_PICK_O6_GRAB,
+    "move_to_plate": BIZ_PICK_MOVE_TO_PLATE,
+    "o6_release": BIZ_PICK_O6_RELEASE,
+    "return_home": BIZ_PICK_RETURN_HOME,
+    "config": BIZ_PICK_CONFIG,
+    "cancelled": BIZ_PICK_CANCELLED,
+    "internal": BIZ_PICK_INTERNAL,
+}
+
 _ORCH_STAGE_CODES = {
     "invalid_phase": BIZ_TORCH_INVALID_PHASE,
     "prepare_goal_send": BIZ_TORCH_PREPARE_GOAL_SEND,
@@ -133,6 +168,7 @@ def module_prefix(module: ErrorModule) -> str:
         ErrorModule.TOFU_VERTICAL_CUT: "TVERT",
         ErrorModule.CUCUMBER_HOLD: "CHOLD",
         ErrorModule.TOFU_ORCHESTRATOR: "TORCH",
+        ErrorModule.PICK_PLACE: "PICK",
         ErrorModule.UTILITY: "UTIL",
     }.get(module, "GEN")
 
@@ -144,6 +180,7 @@ def module_path_prefix(module: ErrorModule) -> str:
         ErrorModule.TOFU_VERTICAL_CUT: "tofu_vertical_cut",
         ErrorModule.CUCUMBER_HOLD: "cucumber_hold",
         ErrorModule.TOFU_ORCHESTRATOR: "tofu_orchestrator",
+        ErrorModule.PICK_PLACE: "pick_place",
         ErrorModule.UTILITY: "utility",
     }.get(module, "generic")
 
@@ -173,6 +210,8 @@ def biz_code_for_module_stage(module: ErrorModule, stage: str) -> int:
         return _CUCUMBER_HOLD_STAGE_CODES.get(key, BIZ_CHOLD_RT_MOVE)
     if module == ErrorModule.TOFU_ORCHESTRATOR:
         return _ORCH_STAGE_CODES.get(key, BIZ_TORCH_INVALID_PHASE)
+    if module == ErrorModule.PICK_PLACE:
+        return _PICK_PLACE_STAGE_CODES.get(key, BIZ_PICK_VISION_PLATE)
     return 1
 
 

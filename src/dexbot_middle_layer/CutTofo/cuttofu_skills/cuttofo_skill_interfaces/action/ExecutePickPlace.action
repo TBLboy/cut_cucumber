@@ -1,0 +1,12 @@
+# Left arm pick small ingredients and place onto plate
+string profile
+float64 timeout_s
+---
+bool success
+string message
+int32 error_code
+string error_tag
+string stage_path
+---
+string current_stage
+float32 progress

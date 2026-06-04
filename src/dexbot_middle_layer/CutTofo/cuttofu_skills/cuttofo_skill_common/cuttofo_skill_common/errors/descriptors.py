@@ -10,6 +10,7 @@ class ErrorModule(Enum):
     TOFU_VERTICAL_CUT = auto()
     CUCUMBER_HOLD = auto()
     TOFU_ORCHESTRATOR = auto()
+    PICK_PLACE = auto()
     UTILITY = auto()
 
 

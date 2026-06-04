@@ -27,6 +27,7 @@ _SKILL_SOURCE_DIRS = {
     "cuttofo_skill_handle_approach": os.path.join(_SKILLS_ROOT, "cuttofo_skill_handle_approach"),
     "cuttofo_skill_cucumber_hold": os.path.join(_SKILLS_ROOT, "cuttofo_skill_cucumber_hold"),
     "cuttofo_skill_interfaces": os.path.join(_SKILLS_ROOT, "cuttofo_skill_interfaces"),
+    "cuttofo_skill_pick_place": os.path.join(_SKILLS_ROOT, "cuttofo_skill_pick_place"),
     "cuttofo_orchestrator": os.path.join(_CUTTOFO_ROOT, "cuttofo_orchestrator"),
 }
 

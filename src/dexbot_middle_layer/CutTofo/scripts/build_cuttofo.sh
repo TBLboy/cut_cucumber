@@ -15,6 +15,7 @@ colcon build --paths \
   "$SKILLS/cuttofo_skill_tofu_vertical_cut" \
   "$SKILLS/cuttofo_skill_handle_approach" \
   "$SKILLS/cuttofo_skill_cucumber_hold" \
+  "$SKILLS/cuttofo_skill_pick_place" \
   "$CUTTOFO/cuttofo_orchestrator" \
   "$CUTTOFO/cuttofu_vision" \
   "$CUTTOFO/toolbox/cuttofo_calibration" \

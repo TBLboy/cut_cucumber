@@ -104,7 +104,8 @@ ros2 action send_goal /tofu_vertical_cut/execute \
   cuttofo_skill_interfaces/action/ExecuteTofuVerticalCut \
   "{profile: 'default'}" --feedback
 
-
+##触发抓小料
+ros2 action send_goal /pick_place/execute cuttofo_skill_interfaces/action/ExecutePickPlace "{profile: default, timeout_s: 10.0}" --feedback
 #编译
 cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
 bash src/dexbot_middle_layer/CutTofo/scripts/build_skills.sh --packages-select cuttofo_skill_common cuttofo_skill_cucumber_hold

@@ -1,0 +1,59 @@
+# Pick & Place — 左臂抓小料放盘子参数
+#
+# 坐标系（左臂 SDK）: +X 向前, +Y 向下, +Z 向左
+# 视觉/盘子位姿在右臂基座系（右臂相机标定）；执行前用 transform 换算到左臂系
+# 盘子 Y 偏移: 正值为 plate_y - offset (向 -Y 方向即上方偏移)
+# 流程: 抓丝2→O6夹紧→基座-Y回退→初始姿态→run_sequence到盘→松手→回home
+
+default_profile: default
+vision_timeout_s: 10.0
+
+robot:
+  ip: "192.168.2.160"
+  side: left
+  arm_type: left
+  xcore_sdk_root: ""
+  xcore_local_ip: ""
+  xcore_robot_class: ""
+  linkerbot_sdk_src: ""
+  vel_scale: 0.15
+  accel_scale: 0.15
+  ik_pos_tol_m: 0.012
+
+# 感知在右臂基座系（右臂标定相机）；左臂执行需变换到左臂基座系
+transform:
+  left_calibration_file: ""   # 空则 CutTofo/config/calibration_result_left.yaml
+
+perception:
+  text_prompt: "white dinner plate"
+  plate_class_keywords: "white dinner plate,plate,dinner plate"
+  plate_min_confidence: 0.20
+  prompt_settle_sec: 0.35
+  wait_for_sam_subscriber_sec: 3.0
+  publish_text_prompt_on_start: false
+  startup_prompt_delay_sec: 0.0
+  objects_with_pose_topic: /cuttofu/perception/objects_with_pose
+
+o6_hand:
+  enable: true
+  side: left
+  can_interface: can0
+  can_interface_type: socketcan
+  settle_sec: 0.45
+
+pick:
+  # 盘子上方 Y 偏移 (+Y 向下，正值=向上偏移)
+  plate_y_offset_m: 0.20
+  # 到盘子上方 run_sequence 分段降 Z 每步长度 (米) — 日志里 3/11 Z staged 的 ~80mm 由此控制
+  plate_z_stage_m: 0.08
+  sequence_inter_sleep_sec: 0.05
+  # 抓取后沿基座 -Y 回退距离（+Y向下，减小Y=抬起；仅Y变，非TCP+Y斜线）
+  retract_y_offset_m: 0.20
+  # 回退单轴 NRT 每步最大步长 (米)；不影响 plate_z_stage_m
+  nrt_max_step_m: 0.20
+  # NRT MoveJ 速度
+  nrt_speed: 0.12
+  # 关节移动速度
+  joint_speed: 0.3
+  arrival_tolerance_deg: 2.0
+  arrival_timeout_s: 10.0
