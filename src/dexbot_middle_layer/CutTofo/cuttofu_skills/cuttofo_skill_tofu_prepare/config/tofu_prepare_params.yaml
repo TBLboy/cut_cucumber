@@ -44,14 +44,14 @@ profiles:
   # 竖切：第一段轮转后的预备（workflow 第二阶段），刀刃竖直面（plane_angle_deg=90°）。
   # 视觉与 first_cut 一致（tofu）；仅 IK/刀位几何不同。勿改 ridged tofu 除非 SAM 也输出该类。
   after_rotation_1:
-    perception_text_prompt: tofu
-    class_filter: tofu
+    perception_text_prompt: ridged tofu
+    class_filter: ridged tofu
     vision_settle_before_acquire_sec: 1.5
     plane_angle_deg: 90.0
     edge_align: true
-    offset_a: 0.00        # Z 向偏移(米)，正为向左，负为向右
+    offset_a: 0.0025        # Z 向偏移(米)，正为向左，负为向右
     vertical_offset: 0.035  # Y 向偏移(米)，正为向上，负为向下
-    offset_x: -0.02         # X 向偏移(米)，正为向前(+X)，负为向后
+    offset_x: -0.01         # X 向偏移(米)，正为向前(+X)，负为向后
     joint_speed: 0.3
     ik_retry_count: 20
     candidate_count: 40

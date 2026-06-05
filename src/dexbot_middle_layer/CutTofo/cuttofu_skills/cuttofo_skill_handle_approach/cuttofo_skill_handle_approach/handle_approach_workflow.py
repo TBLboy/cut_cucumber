@@ -37,6 +37,38 @@ def _fail(result, stage: str, message: str, code: int = 3409) -> object:
     return result
 
 
+def _fmt_err_m(err_m: float | None) -> str:
+    if err_m is None:
+        return "tcp_err=?"
+    return f"tcp_err={err_m * 1000.0:.1f}mm"
+
+
+def _log_approach_plan(
+    node: Node,
+    *,
+    tcp_pos: np.ndarray,
+    handle_xyz: Tuple[float, float, float],
+    sequence_spec: dict,
+    ik_tol_m: float,
+) -> None:
+    xh, yh, zh = handle_xyz
+    handle = np.array([xh, yh, zh], dtype=float)
+    dist_mm = float(np.linalg.norm(tcp_pos - handle)) * 1000.0
+    node.get_logger().info(
+        f"approach plan: start_tcp=({tcp_pos[0]:.4f},{tcp_pos[1]:.4f},{tcp_pos[2]:.4f}) "
+        f"handle=({xh:.4f},{yh:.4f},{zh:.4f}) dist_to_handle={dist_mm:.1f}mm "
+        f"ik_tol={ik_tol_m * 1000.0:.1f}mm"
+    )
+    for i, wp in enumerate(sequence_spec.get("waypoints", [])):
+        px, py, pz = float(wp["x"]), float(wp["y"]), float(wp["z"])
+        label = str(wp.get("label", f"{i + 1}/?")).strip()
+        step_mm = float(np.linalg.norm(np.array([px, py, pz]) - tcp_pos)) * 1000.0
+        node.get_logger().info(
+            f"approach waypoint[{i + 1}] {label} "
+            f"target=({px:.4f},{py:.4f},{pz:.4f}) Δfrom_start={step_mm:.1f}mm"
+        )
+
+
 def _pose_from_msg(pose: Pose) -> Optional[Tuple[float, float, float]]:
     px = float(pose.position.x)
     py = float(pose.position.y)
@@ -140,12 +172,40 @@ def execute_handle_approach(
             return _fail(result, "read_tcp", "cannot read current TCP from robot", 3406)
 
         plan = plan_handle_approach(xh, yh, zh, tcp_pos, tcp_quat, geom)
+        _log_approach_plan(
+            node,
+            tcp_pos=tcp_pos,
+            handle_xyz=(xh, yh, zh),
+            sequence_spec=plan.sequence_spec,
+            ik_tol_m=float(defaults.get("ik_pos_tol_m", 0.012)),
+        )
+
+        def _on_approach_step(
+            label: str, px: float, py: float, pz: float, err_m: float | None
+        ) -> None:
+            node.get_logger().info(
+                f"approach done {label} target=({px:.4f},{py:.4f},{pz:.4f}) "
+                f"{_fmt_err_m(err_m)}"
+            )
 
         feedback_cb("approach", 0.25)
-        if not executor.run_sequence(plan.sequence_spec, cancel_check=cancel_check):
+        if not executor.run_sequence(
+            plan.sequence_spec,
+            cancel_check=cancel_check,
+            step_callback=_on_approach_step,
+        ):
             if cancel_check():
                 return _fail(result, "cancelled", "cancelled during approach", 3410)
             return _fail(result, "approach", "five-step approach sequence failed", 3407)
+
+        tcp_after, _ = executor.read_tcp_pose()
+        if tcp_after is not None:
+            handle_pt = np.array([xh, yh, zh], dtype=float)
+            err_mm = float(np.linalg.norm(tcp_after - handle_pt)) * 1000.0
+            node.get_logger().info(
+                f"approach finished tcp=({tcp_after[0]:.4f},{tcp_after[1]:.4f},"
+                f"{tcp_after[2]:.4f}) dist_to_handle={err_mm:.1f}mm"
+            )
 
         if geom.post_sequence_o6_grasp_enable:
             feedback_cb("grasp", 0.78)
@@ -175,6 +235,11 @@ def execute_handle_approach(
                     q[3],
                 ):
                     return _fail(result, "retract", "TCP retract after grasp failed", 3407)
+                retract_err = executor.tcp_goal_error_m(float(p2[0]), float(p2[1]), float(p2[2]))
+                node.get_logger().info(
+                    f"post_grasp done target=({p2[0]:.4f},{p2[1]:.4f},{p2[2]:.4f}) "
+                    f"{_fmt_err_m(retract_err)}"
+                )
 
         if geom.post_grasp_joint_home_enable:
             feedback_cb("home", 0.95)

@@ -10,11 +10,13 @@ robot:
   xcore_local_ip: ""
   xcore_robot_class: ""
   linkerbot_sdk_src: ""
-  vel_scale: 0.15
-  accel_scale: 0.15
+  # 与 xcore_follow_tcp_chain_node_movej 相同：SDK 速度 = 0.15 + vel_scale*4（非直接传 vel_scale）
+  # 0.10 → ~0.55 rad/s（cuttofo_config phase1_grab.follow 默认）；0.15 → ~0.75 rad/s
+  vel_scale: 0.3  #原来为0.15
+  accel_scale: 0.3  # 原来为0.15
   ik_pos_tol_m: 0.012
   hand_o6_enable: true
-  hand_can_interface: can0
+  hand_can_interface: can1
   hand_can_interface_type: socketcan
   hand_o6_side: right
   hand_o6_settle_sec: 0.45
@@ -40,14 +42,20 @@ perception:
 profiles:
   default:
     arm_type: right
-    y_before_handle_m: 0.13   #相对刀把中心y坐标上移的距离
-    z_before_handle_m: 0.05   #相对刀把中心z坐标左移的距离
-    y_step_after_z_m: 0.11   #上移后再下移的距离
+    y_before_handle_m: 0.12   #相对刀把中心y坐标上移的距离
+    z_before_handle_m: 0.03   #相对刀把中心z坐标左移的距离
+    y_step_after_z_m: 0.10   #上移后再下移的距离
     z_clearance_above_table_m: 0.05
     target_x_compensation_m: -0.03  #目标中心x坐标上的偏移补偿
     target_y_compensation_m: 0.0   #目标中心y坐标上的偏移补偿
     target_z_compensation_m: 0.01  #目标中心z坐标上的偏移补偿
     sequence_inter_sleep_sec: 0.05
+    # 与 xcore_follow_tcp_chain_node_movej 对齐：大步长笛卡尔插值 + MoveJ 校验 + 右臂 IK 优先
+    cartesian_interp_enabled: true
+    cartesian_interp_step_m: 0.1
+    cartesian_interp_max_steps: 48
+    verify_movej: true
+    # prefer_joint_ik 省略 = auto_by_arm（右臂 true，左臂 false）
     post_grasp_tcp_plus_y_m: 0.35    #抓握o6手后拔刀的距离
     hand_o6_close_degrees_csv: "0,70,0,0,0,0"    #o6手闭合的角度
     post_grasp_joint_home_rad_csv: >-

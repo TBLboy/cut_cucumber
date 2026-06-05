@@ -20,6 +20,11 @@ class ApproachGeometryParams:
     target_y_compensation_m: float = 0.0
     target_z_compensation_m: float = 0.01
     sequence_inter_sleep_sec: float = 0.05
+    cartesian_interp_enabled: bool = True
+    cartesian_interp_step_m: float = 0.1
+    cartesian_interp_max_steps: int = 48
+    verify_movej: bool = True
+    prefer_joint_ik: bool | None = None
     post_grasp_tcp_plus_y_m: float = 0.35
     hand_o6_close_degrees_csv: str = "0,70,0,0,0,0"
     post_grasp_joint_home_rad_csv: str = (
@@ -154,8 +159,14 @@ def plan_handle_approach(
         "schema": "xcore_follow_sequence_v1",
         "quat": [q_fix[0], q_fix[1], q_fix[2], q_fix[3]],
         "inter_sleep_sec": float(params.sequence_inter_sleep_sec),
+        "cartesian_interp_enabled": bool(params.cartesian_interp_enabled),
+        "cartesian_interp_step_m": float(params.cartesian_interp_step_m),
+        "cartesian_interp_max_steps": int(params.cartesian_interp_max_steps),
+        "verify_movej": bool(params.verify_movej),
         "waypoints": spec_wps,
     }
+    if params.prefer_joint_ik is not None:
+        sequence_spec["prefer_joint_ik"] = bool(params.prefer_joint_ik)
     return HandleApproachPlan(q_fix=q_fix, waypoints=waypoints, sequence_spec=sequence_spec, params=params)
 
 

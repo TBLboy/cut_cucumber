@@ -2,8 +2,9 @@
 #
 # 坐标系（左臂 SDK）: +X 向前, +Y 向下, +Z 向左
 # 视觉/盘子位姿在右臂基座系（右臂相机标定）；执行前用 transform 换算到左臂系
-# 盘子 Y 偏移: 正值为 plate_y - offset (向 -Y 方向即上方偏移)
-# 流程: 抓丝2→O6夹紧→基座-Y回退→初始姿态→run_sequence到盘→松手→回home
+# 盘子目标手动偏移（左臂基座系，视觉锁定后叠加）: +X 向前, +Y 向下, +Z 向左
+# Y: 正值 = plate_y - offset（向上）；X/Z: 正值 = plate_x/z + offset
+# 流程: 抓丝2→O6夹紧→回抓丝1→初始点2→单轴XYZ到盘→松手→回home
 
 default_profile: default
 vision_timeout_s: 10.0
@@ -25,9 +26,12 @@ transform:
   left_calibration_file: ""   # 空则 CutTofo/config/calibration_result_left.yaml
 
 perception:
-  text_prompt: "white dinner plate"
-  plate_class_keywords: "white dinner plate,plate,dinner plate"
+  text_prompt: "cutting board"
+  plate_class_keywords: "cutting board"
   plate_min_confidence: 0.20
+  # SAM+pose 对砧板等大平面物体 publish 频率低（~1Hz）；默认 lock_n=3 需连收 3 帧才锁定
+  lock_min_samples: 1
+  lock_max_std_m: 0.03
   prompt_settle_sec: 0.35
   wait_for_sam_subscriber_sec: 3.0
   publish_text_prompt_on_start: false
@@ -44,16 +48,20 @@ o6_hand:
 pick:
   # 盘子上方 Y 偏移 (+Y 向下，正值=向上偏移)
   plate_y_offset_m: 0.20
+  # 盘子 X 偏移 (+X 向前)
+  plate_x_offset_m: 0.0
+  # 盘子 Z 偏移 (+Z 向左)
+  plate_z_offset_m: 0.00
   # 到盘子上方 run_sequence 分段降 Z 每步长度 (米) — 日志里 3/11 Z staged 的 ~80mm 由此控制
   plate_z_stage_m: 0.08
   sequence_inter_sleep_sec: 0.05
   # 抓取后沿基座 -Y 回退距离（+Y向下，减小Y=抬起；仅Y变，非TCP+Y斜线）
   retract_y_offset_m: 0.20
-  # 回退单轴 NRT 每步最大步长 (米)；不影响 plate_z_stage_m
-  nrt_max_step_m: 0.20
+  # 到盘子单轴 NRT 每步最大步长 (米)；过大易 MoveJ 卡死（建议 ≤80mm）
+  nrt_max_step_m: 0.15
   # NRT MoveJ 速度
-  nrt_speed: 0.12
+  nrt_speed: 0.20
   # 关节移动速度
-  joint_speed: 0.3
+  joint_speed: 0.5
   arrival_tolerance_deg: 2.0
   arrival_timeout_s: 10.0

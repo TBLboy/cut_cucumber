@@ -1,0 +1,18 @@
+# 抓小料 → 浇汁 串联流程
+# 由 pick_place_sauce_pour_workflow_execute.launch.py 通过 CUTTOFO_WORKFLOW_CONFIG 加载
+
+wait_server_timeout_sec: 15.0
+send_goal_timeout_sec: 60.0
+preflight_timeout_sec: 120.0
+result_timeout_sec: 600.0
+vision_timeout_s: 15.0
+feedback: true
+
+pick_place_action_name: /pick_place/execute
+sauce_pour_action_name: /sauce_pour/execute
+
+steps:
+  - {skill: pick_place, profile: default, timeout_s: 120.0}
+  - {skill: sauce_pour, profile: default, use_vision: true, replay_only: false, timeout_s: 120.0}
+
+operator_wait: {}

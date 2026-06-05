@@ -22,6 +22,8 @@ from cuttofo_orchestrator.operator_wait import (
 from cuttofo_skill_interfaces.action import (
     ExecuteCucumberHold,
     ExecuteHandleApproach,
+    ExecutePickPlace,
+    ExecuteSaucePour,
     ExecuteTofuCutRound,
     ExecuteTofuPrepare,
     ExecuteTofuVerticalCut,
@@ -125,6 +127,18 @@ class TofuWorkflowRunner:
                 str(node.get_parameter("cucumber_hold_action_name").value),
                 callback_group=group,
             ),
+            "pick_place": ActionClient(
+                node,
+                ExecutePickPlace,
+                str(node.get_parameter("pick_place_action_name").value),
+                callback_group=group,
+            ),
+            "sauce_pour": ActionClient(
+                node,
+                ExecuteSaucePour,
+                str(node.get_parameter("sauce_pour_action_name").value),
+                callback_group=group,
+            ),
         }
 
     def _refresh_prepare_client(self) -> None:
@@ -207,25 +221,28 @@ class TofuWorkflowRunner:
             self._tick_cut_round()
 
     def _tick_preflight(self) -> None:
-        prepare_name = str(self._node.get_parameter("prepare_action_name").value)
-        need = [("prepare", self._clients["prepare"])]
-        if any(str(s.get("skill")) == "handle_approach" for s in self._steps):
-            need.append(
-                (
-                    "handle_approach",
-                    self._clients["handle_approach"],
-                )
-            )
+        skill_servers = {
+            "handle_approach": self._clients["handle_approach"],
+            "prepare": self._clients["prepare"],
+            "pick_place": self._clients["pick_place"],
+            "sauce_pour": self._clients["sauce_pour"],
+        }
+        need: list[tuple[str, ActionClient]] = []
+        for step in self._steps:
+            skill = str(step.get("skill", ""))
+            if skill in skill_servers:
+                entry = (skill, skill_servers[skill])
+                if entry not in need:
+                    need.append(entry)
+        if not need:
+            need = [("prepare", self._clients["prepare"])]
         for label, client in need:
             if not client.server_is_ready():
                 now = time.time()
                 if now >= self._preflight_deadline:
                     self._fail(
-                        f"PREFLIGHT timeout: {label} action server not ready ({prepare_name}). "
-                        "Check: pgrep -afc tofu_prepare_node (must be 1); "
-                        "ros2 action info /tofu_prepare/execute (servers must be 1). "
-                        "Do not launch tofu_prepare_server.launch.py with workflow. "
-                        "Clean: pkill -9 -f tofu_prepare_node; sleep 2; ros2 daemon stop; relaunch."
+                        f"PREFLIGHT timeout: {label} action server not ready. "
+                        "Check skill server launch and ros2 action info."
                     )
                     return
                 if now - self._preflight_hint_at >= 10.0:
@@ -425,7 +442,10 @@ class TofuWorkflowRunner:
             self._refresh_prepare_client()
         self._action_label = f"{kind}:{profile}"
         self._node.get_logger().info(f"Dispatching action {self._action_label}")
-        self._action_timeout = self._node._result_timeout()
+        step_timeout = step.get("timeout_s")
+        self._action_timeout = (
+            float(step_timeout) if step_timeout is not None else self._node._result_timeout()
+        )
         self._send_future = None
         self._goal_handle = None
         self._result_future = None
@@ -466,6 +486,28 @@ class TofuWorkflowRunner:
             goal.profile = profile
             goal.use_vision = profile != "release"
             goal.timeout_s = float(self._node.get_parameter("vision_timeout_s").value)
+            return goal
+        if kind == "pick_place":
+            goal = ExecutePickPlace.Goal()
+            goal.profile = profile
+            timeout = step.get("timeout_s")
+            goal.timeout_s = (
+                float(timeout)
+                if timeout is not None
+                else float(self._node.get_parameter("vision_timeout_s").value)
+            )
+            return goal
+        if kind == "sauce_pour":
+            goal = ExecuteSaucePour.Goal()
+            goal.profile = profile
+            goal.use_vision = bool(step.get("use_vision", True))
+            goal.replay_only = bool(step.get("replay_only", False))
+            timeout = step.get("timeout_s")
+            goal.timeout_s = (
+                float(timeout)
+                if timeout is not None
+                else self._node._result_timeout()
+            )
             return goal
         raise ValueError(f"unknown action kind: {kind}")
 

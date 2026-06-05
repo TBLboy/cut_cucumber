@@ -10,7 +10,7 @@ profiles:
       stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
       cycles: 8    #切割次数
       cut_direction: flange_z
-      cut_move: 0.05   #切割深度
+      cut_move: 0.045   #切割深度
       step_x: 0.0
       step_y: 0.0
       step_z: -0.0155  #每刀移动距离
@@ -44,7 +44,7 @@ profiles:
       stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
       cycles: 8  #切割次数
       cut_direction: flange_z
-      cut_move: 0.05   #切割深度
+      cut_move: 0.045   #切割深度
       step_x: 0.0
       step_y: 0.0
       step_z: -0.0155  #每刀移动距离

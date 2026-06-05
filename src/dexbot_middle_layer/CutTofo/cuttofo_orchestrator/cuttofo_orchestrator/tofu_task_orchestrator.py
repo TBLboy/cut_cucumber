@@ -48,6 +48,8 @@ class TofuTaskOrchestrator(Node):
         self.declare_parameter(
             "cucumber_hold_action_name", defaults["cucumber_hold_action_name"]
         )
+        self.declare_parameter("pick_place_action_name", defaults["pick_place_action_name"])
+        self.declare_parameter("sauce_pour_action_name", defaults["sauce_pour_action_name"])
         self.declare_parameter("tofu_state_node_name", defaults["tofu_state_node_name"])
 
         self._steps = workflow_steps()

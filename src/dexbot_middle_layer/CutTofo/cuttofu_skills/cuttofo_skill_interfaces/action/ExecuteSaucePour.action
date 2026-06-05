@@ -1,0 +1,14 @@
+# Left arm sauce pouring: grasp bottle → lift → pour → squeeze → return
+string profile
+bool use_vision
+bool replay_only
+float64 timeout_s
+---
+bool success
+string message
+int32 error_code
+string error_tag
+string stage_path
+---
+string current_stage
+float32 progress

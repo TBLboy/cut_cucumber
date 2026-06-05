@@ -15,4 +15,5 @@ colcon build --paths \
   "$SKILLS/cuttofo_skill_handle_approach" \
   "$SKILLS/cuttofo_skill_cucumber_hold" \
   "$SKILLS/cuttofo_skill_pick_place" \
+  "$SKILLS/cuttofo_skill_sauce_pour" \
   --symlink-install "$@"

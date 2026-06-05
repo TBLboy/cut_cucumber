@@ -4,22 +4,22 @@ default_profile: default
 
 profiles:
   default:
-    prefer_rt_impedance: true
+    prefer_rt_impedance: false
     fallback_to_rt_position: true
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-    cycles: 10
+    cycles: 9
     cut_direction: base_y
     cut_move: 0.065
     step_z: -0.006
     push_lift_y: 0.02
     push_forward_z: 0.02
-    push_forward_speed: 0.005
+    push_forward_speed: 0.01 
     push_backward_z: -0.005
-    push_backward_speed: 0.005
+    push_backward_speed: 0.01
     push_tail_z: -0.02
-    push_tail_speed: 0.005
+    push_tail_speed: 0.01   #竖切尾部速度
     duration_s: 0.0
     speed_scale: 1.0
-    max_linear_velocity: 0.04
-    max_acceleration: 0.25
-    max_angular_velocity: 0.4
+    max_linear_velocity: 0.04   #竖切最大速度
+    max_acceleration: 0.25   #竖切最大加速度
+    max_angular_velocity: 0.4   #竖切最大角速度

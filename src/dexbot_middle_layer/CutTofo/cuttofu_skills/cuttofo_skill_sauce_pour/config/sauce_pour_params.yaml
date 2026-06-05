@@ -1,0 +1,98 @@
+default_profile: default
+motion_timeout_s: 120.0
+
+robot:
+  ip: "192.168.2.160"
+  arm_type: left
+  xcore_sdk_root: ""
+  xcore_local_ip: ""
+  xcore_robot_class: ""
+  linkerbot_sdk_src: ""
+  vel_scale: 0.15
+  accel_scale: 0.15
+  ik_pos_tol_m: 0.012
+  tool_offset:
+    x: 0.15232
+    y: 0.02699
+    z: 0.16380
+    roll: 0.0
+    pitch: 0.0
+    yaw: 0.0
+
+transform:
+  left_calibration_file: ""
+
+perception:
+  text_prompt: "white dinner plate"
+  plate_class_keywords: "white dinner plate,plate,dinner plate"
+  plate_min_confidence: 0.20
+  prompt_settle_sec: 0.35
+  wait_for_sam_subscriber_sec: 3.0
+  publish_text_prompt_on_start: false
+  startup_prompt_delay_sec: 0.0
+  timeout_s: 15.0
+  objects_with_pose_topic: /cuttofu/perception/objects_with_pose
+
+hand:
+  enable: true
+  can_interface: can0
+  side: left
+  settle_sec: 0.3
+  # 回放前 / 阶段 D 放瓶松手：同一准备姿态
+  prepare_angle: [100.0, 0.0, 100.0, 100.0, 100.0, 100.0]
+  prepare_torque: [50.0, 50.0, 50.0, 50.0, 50.0, 50.0]
+  # 到达抓取点后：轻力闭合即可（力矩 10）
+  grasp_angle: [51.5, 0.0, 70.0, 70.0, 70.0, 70.0]
+  grasp_torque: [10.0, 10.0, 10.0, 10.0, 10.0, 10.0]
+  # 阶段 C 挤酱：收紧/放松关节位置与力矩均独立
+  squeeze_angle: [51.5, 0.0, 65.0, 65.0, 65.0, 65.0]
+  squeeze_release_angle: [51.5, 0.0, 70.0, 70.0, 70.0, 70.0]
+  pour_tight_torque: [20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+  squeeze_cycles: 3
+  squeeze_cycle_interval_sec: 0.5
+
+phase_ready:
+  joint_positions_deg: [-2.20, 45.30, 53.31, 39.54, 12.35, 50.08, 30.19]
+  joint_speed: 0.3
+
+phase_a:
+  arm_trajectory:
+    source: inline
+    file_path: ""
+    waypoints:
+      - [0.73627, 0.61057, -0.11315, 0.95533, -0.99341, 0.53306, 0.29186]
+      - [1.58930, 0.85773, -1.57179, 1.12162, -0.74095, 0.39386, -0.32613]
+      - [1.67545, 1.15361, -1.58092, 1.23595, -0.39446, 0.34871, -0.21578]
+      - [1.53801, 1.21951, -1.51268, 1.06134, -0.33156, 0.40092, -0.18703]
+    joint_velocity: 0.3
+    joint_acceleration: 0.5
+
+phase_b_a:
+  lift_along_base_y: true
+  lift_distance_m: 0.25
+  lift_speed: 0.3
+
+phase_b_b:
+  tcp_target_offset:
+    x: 0.03
+    y: -0.08
+    z: 0.06
+  # 法兰姿态候选库见 config/flange_pose_candidates.yaml（capture_left_flange_pose 写入）
+  flange_pose_candidates: []
+  candidate_count: 40
+  preview_steps: 10
+  safety_margin_deg: 10.0
+  joint_speed: 0.5
+
+phase_d:
+  # 回到 B-a 抬升高度 → 轨迹最后一点（桌面抓取位）→ prepare 手姿松手
+  return_to_lift_first: true
+
+phase_e:
+  # 放瓶松手后先重复 B-a 抬升，再回 prepare，避免扫倒瓶子
+  lift_before_home: true
+  home_joint_positions_deg: [-2.20, 45.30, 53.31, 39.54, 12.35, 50.08, 30.19]
+  joint_speed: 0.3
+  retreat_before_lift: true
+  retreat_distance_m: 0.10
+  retreat_speed: 0.3

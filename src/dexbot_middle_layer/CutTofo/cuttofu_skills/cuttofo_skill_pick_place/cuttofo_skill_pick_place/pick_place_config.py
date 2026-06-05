@@ -48,6 +48,8 @@ def workflow_defaults() -> dict:
             perception.get("plate_class_keywords", "white dinner plate,plate,dinner plate")
         ),
         "plate_min_confidence": float(perception.get("plate_min_confidence", 0.20)),
+        "lock_min_samples": int(perception.get("lock_min_samples", 3)),
+        "lock_max_std_m": float(perception.get("lock_max_std_m", 0.01)),
         "prompt_settle_sec": float(perception.get("prompt_settle_sec", 0.35)),
         "wait_for_sam_subscriber_sec": float(perception.get("wait_for_sam_subscriber_sec", 3.0)),
         "publish_text_prompt_on_start": bool(perception.get("publish_text_prompt_on_start", False)),
@@ -69,6 +71,8 @@ def workflow_defaults() -> dict:
         "nrt_max_step_m": float(pick.get("nrt_max_step_m", 0.08)),
         "nrt_speed": float(pick.get("nrt_speed", 0.12)),
         "plate_y_offset_m": float(pick.get("plate_y_offset_m", 0.10)),
+        "plate_x_offset_m": float(pick.get("plate_x_offset_m", 0.0)),
+        "plate_z_offset_m": float(pick.get("plate_z_offset_m", 0.05)),
         "plate_z_stage_m": float(pick.get("plate_z_stage_m", 0.08)),
         "sequence_inter_sleep_sec": float(pick.get("sequence_inter_sleep_sec", 0.05)),
         "joint_speed": float(pick.get("joint_speed", 0.3)),

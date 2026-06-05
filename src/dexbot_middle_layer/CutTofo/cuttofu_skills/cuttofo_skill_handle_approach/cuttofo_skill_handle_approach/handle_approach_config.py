@@ -103,6 +103,15 @@ def geometry_from_profile(profile: dict, defaults: dict) -> ApproachGeometryPara
         target_y_compensation_m=float(profile.get("target_y_compensation_m", 0.0)),
         target_z_compensation_m=float(profile.get("target_z_compensation_m", 0.01)),
         sequence_inter_sleep_sec=float(profile.get("sequence_inter_sleep_sec", 0.05)),
+        cartesian_interp_enabled=bool(profile.get("cartesian_interp_enabled", True)),
+        cartesian_interp_step_m=float(profile.get("cartesian_interp_step_m", 0.1)),
+        cartesian_interp_max_steps=int(profile.get("cartesian_interp_max_steps", 48)),
+        verify_movej=bool(profile.get("verify_movej", True)),
+        prefer_joint_ik=(
+            bool(profile["prefer_joint_ik"])
+            if "prefer_joint_ik" in profile
+            else None
+        ),
         post_grasp_tcp_plus_y_m=float(profile.get("post_grasp_tcp_plus_y_m", 0.35)),
         hand_o6_close_degrees_csv=str(
             profile.get("hand_o6_close_degrees_csv", "0,70,0,0,0,0")

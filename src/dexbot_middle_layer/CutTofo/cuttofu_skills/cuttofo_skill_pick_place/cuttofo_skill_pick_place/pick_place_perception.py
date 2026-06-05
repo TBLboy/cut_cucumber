@@ -133,11 +133,14 @@ class PlatePerceptionLock:
             self._relay = None
 
     def diagnostics_summary(self) -> str:
+        with self._lock:
+            sample_n = len(self._samples)
         with self._diag_lock:
             ids = ",".join(self._last_class_ids[:5]) or "none"
             return (
                 f"msgs={self._msgs_total} nonempty={self._msgs_nonempty} "
                 f"matched={self._msgs_matched} invalid_pose={self._msgs_invalid_pose} "
+                f"samples={sample_n}/{self._lock_min_n} "
                 f"recent_class_id=[{ids}]"
             )
 

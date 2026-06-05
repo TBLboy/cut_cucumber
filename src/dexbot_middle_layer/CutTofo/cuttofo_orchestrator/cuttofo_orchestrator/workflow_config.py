@@ -47,6 +47,12 @@ def workflow_defaults() -> dict:
         "cucumber_hold_action_name": str(
             cfg.get("cucumber_hold_action_name", "/cucumber_hold/execute")
         ),
+        "pick_place_action_name": str(
+            cfg.get("pick_place_action_name", "/pick_place/execute")
+        ),
+        "sauce_pour_action_name": str(
+            cfg.get("sauce_pour_action_name", "/sauce_pour/execute")
+        ),
         "tofu_state_node_name": str(cfg.get("tofu_state_node_name", "tofu_state_node")),
         "operator_wait": dict(cfg.get("operator_wait", {})),
     }

@@ -61,6 +61,8 @@ def _merge_node_pick_params(node: Node, defaults: dict) -> dict:
     merged = dict(defaults)
     for key in (
         "plate_y_offset_m",
+        "plate_x_offset_m",
+        "plate_z_offset_m",
         "retract_y_offset_m",
         "nrt_max_step_m",
         "nrt_speed",
@@ -216,6 +218,8 @@ def execute_pick_place(
 
     # Pick/place params
     plate_y_offset = float(defaults["plate_y_offset_m"])
+    plate_x_offset = float(defaults.get("plate_x_offset_m", 0.0))
+    plate_z_offset = float(defaults.get("plate_z_offset_m", 0.0))
     retract_y_offset = float(defaults.get("retract_y_offset_m", 0.20))
     nrt_step_m = float(defaults.get("nrt_max_step_m", 0.08))
     nrt_speed = float(defaults.get("nrt_speed", 0.12))
@@ -223,8 +227,9 @@ def execute_pick_place(
     joint_speed = float(defaults["joint_speed"])
     node.get_logger().info(
         "Pick motion params: "
-        f"retract_y={retract_y_offset*1000:.0f}mm nrt_step={nrt_step_m*1000:.0f}mm "
-        f"plate_z_stage={plate_z_stage_m*1000:.0f}mm plate_y_offset={plate_y_offset*1000:.0f}mm"
+        f"plate_offset_xyz=({plate_x_offset*1000:.0f},{plate_y_offset*1000:.0f},{plate_z_offset*1000:.0f})mm "
+        f"nrt_step={nrt_step_m*1000:.0f}mm "
+        f"plate_z_stage={plate_z_stage_m*1000:.0f}mm"
     )
     perception_prompt = str(defaults["perception_text_prompt"])
 
@@ -373,65 +378,33 @@ def execute_pick_place(
         inter_sleep = float(defaults.get("sequence_inter_sleep_sec", 0.05))
 
         # ------------------------------------------------------------------
-        # 7. Retract along base -Y only (+Y down → decrease Y, X/Z pinned at grab pose)
-        # run_sequence 用固定路点 + MoveJ，关节插值会让 X/Z 跟着晃；改用单轴 NRT。
+        # 7. 抓丝2 夹紧后回到抓丝1（关节空间，脱离限位）
         # ------------------------------------------------------------------
         feedback_cb("retract_up", 0.62)
         if cancel_check():
-            return _fail(result, "cancelled", "cancelled before retract", profile_name)
+            return _fail(result, "cancelled", "cancelled before back to grab1", profile_name)
 
-        tcp_after_grab, _ = executor.read_tcp_pose()
-        if tcp_after_grab is None:
-            return _fail(result, "retract_up", "Failed to read TCP after grab", profile_name)
-
-        y_goal = float(tcp_after_grab[1]) - retract_y_offset
-        n_retract = max(1, int(math.ceil(abs(float(tcp_after_grab[1]) - y_goal) / max(0.03, nrt_step_m))))
-        node.get_logger().info(
-            f"Retract base -Y {retract_y_offset:.3f}m (X/Z pinned): "
-            f"Y {tcp_after_grab[1]:.4f} → {y_goal:.4f} "
-            f"at X={tcp_after_grab[0]:.4f} Z={tcp_after_grab[2]:.4f} "
-            f"(~{nrt_step_m*1000:.0f}mm/step, {n_retract} segment(s))"
-        )
-        if not executor.move_position_only_single_axis(
-            "y",
-            y_goal,
-            speed=nrt_speed,
-            max_step_m=nrt_step_m,
-            pin_other_axes_to_start=True,
-        ):
-            return _fail(result, "retract_up", f"retract failed: {executor.last_error}", profile_name)
-
-        # ------------------------------------------------------------------
-        # 7b. At retract height: restore 左臂初始点2 orientation (then go to plate)
-        # ------------------------------------------------------------------
-        feedback_cb("align_home_orient", 0.66)
-        if cancel_check():
-            return _fail(result, "cancelled", "cancelled before home orient", profile_name)
-
-        pose_after_retract, _ = executor.read_tcp_pose()
-        if pose_after_retract is None:
-            return _fail(result, "align_home_orient", "Failed to read TCP after retract", profile_name)
-
-        hq = np.asarray(home_tcp_quat, dtype=float).reshape(4)
-        rx, ry, rz = (float(pose_after_retract[0]), float(pose_after_retract[1]), float(pose_after_retract[2]))
-        node.get_logger().info(
-            f"Align home orientation at retract pose ({rx:.4f},{ry:.4f},{rz:.4f}) "
-            "before moving to plate"
-        )
-        if not executor.move_tcp(
-            rx, ry, rz,
-            float(hq[0]), float(hq[1]), float(hq[2]), float(hq[3]),
-            speed=nrt_speed,
-        ):
+        node.get_logger().info("post_grab MoveAbsJ → 抓丝1")
+        if not executor.move_to_joints(joints_grab1, speed=joint_speed):
             return _fail(
                 result,
-                "align_home_orient",
-                f"home orient at retract failed: {executor.last_error}",
+                "retract_up",
+                f"move_to_joints 抓丝1 failed: {executor.last_error}",
+                profile_name,
+            )
+
+        # 抓丝1 的 +X 工作空间不足（高 Z 长距 X 会 MoveJ 卡死）；经初始点2 过渡（X 已靠近盘子）
+        node.get_logger().info("post_grab1 MoveAbsJ → 左臂初始点2 (transit toward plate)")
+        if not executor.move_to_joints(joints_home, speed=joint_speed):
+            return _fail(
+                result,
+                "retract_up",
+                f"move_to_joints home failed: {executor.last_error}",
                 profile_name,
             )
 
         # ------------------------------------------------------------------
-        # 8. Move to plate with home q_fix (run_sequence)
+        # 8. 对齐 XYZ 到盘子上方（单轴 position-only，小步长）
         # ------------------------------------------------------------------
         feedback_cb("move_to_plate", 0.74)
         if cancel_check():
@@ -439,16 +412,18 @@ def execute_pick_place(
 
         mid_pos, _ = executor.read_tcp_pose()
         if mid_pos is None:
-            return _fail(result, "move_to_plate", "Failed to read TCP after home orient", profile_name)
+            return _fail(result, "move_to_plate", "Failed to read TCP after grab1", profile_name)
 
         plate_y_target = float(py) - plate_y_offset
-        plate_x_target = float(px)
-        plate_z_target = float(pz)
+        plate_x_target = float(px) + plate_x_offset
+        plate_z_target = float(pz) + plate_z_offset
 
         node.get_logger().info(
-            f"Plate target=({plate_x_target:.4f},{plate_y_target:.4f},{plate_z_target:.4f}) "
-            f"current=({mid_pos[0]:.4f},{mid_pos[1]:.4f},{mid_pos[2]:.4f}) "
-            f"(q_fix=home)"
+            f"Plate vision=({px:.4f},{py:.4f},{pz:.4f}) "
+            f"offset(+X={plate_x_offset*1000:.0f}mm, Y_up={plate_y_offset*1000:.0f}mm, "
+            f"+Z={plate_z_offset*1000:.0f}mm) → "
+            f"target=({plate_x_target:.4f},{plate_y_target:.4f},{plate_z_target:.4f}) "
+            f"current=({mid_pos[0]:.4f},{mid_pos[1]:.4f},{mid_pos[2]:.4f})"
         )
 
         plate_spec = _plan_plate_approach_sequence(
@@ -461,18 +436,44 @@ def execute_pick_place(
             inter_sleep_sec=inter_sleep,
         )
         n_wp = len(plate_spec["waypoints"])
-        node.get_logger().info(f"Plate run_sequence: {n_wp} waypoints (home orientation)")
+        node.get_logger().info(f"Plate XYZ: {n_wp} waypoints (position-only)")
         for wp in plate_spec["waypoints"]:
             node.get_logger().info(
                 f"  {wp.get('label', '?')}: ({wp['x']:.4f},{wp['y']:.4f},{wp['z']:.4f})"
             )
-        if not executor.run_sequence(plate_spec, cancel_check=cancel_check, speed=nrt_speed):
-            return _fail(
-                result,
-                "move_to_plate",
-                f"plate run_sequence failed: {executor.last_error}",
-                profile_name,
-            )
+        for i, wp in enumerate(plate_spec["waypoints"]):
+            if cancel_check():
+                return _fail(result, "cancelled", "cancelled during plate move", profile_name)
+            label = str(wp.get("label", f"{i + 1}/{n_wp}"))
+            px_wp, py_wp, pz_wp = float(wp["x"]), float(wp["y"]), float(wp["z"])
+            node.get_logger().info(f"Plate {label}: ({px_wp:.4f},{py_wp:.4f},{pz_wp:.4f})")
+            cur, _ = executor.read_tcp_pose()
+            if cur is None:
+                return _fail(result, "move_to_plate", f"lost TCP before {label}", profile_name)
+            cx, cy, cz = float(cur[0]), float(cur[1]), float(cur[2])
+            plate_step = min(nrt_step_m, 0.08)
+            for axis, goal, cur_v in (
+                ("x", px_wp, cx),
+                ("y", py_wp, cy),
+                ("z", pz_wp, cz),
+            ):
+                if abs(float(goal) - cur_v) <= 0.005:
+                    continue
+                if not executor.move_position_only_single_axis(
+                    axis,
+                    float(goal),
+                    speed=nrt_speed,
+                    max_step_m=plate_step,
+                    pin_other_axes_to_start=False,
+                ):
+                    return _fail(
+                        result,
+                        "move_to_plate",
+                        f"plate {label} axis {axis.upper()} failed: {executor.last_error}",
+                        profile_name,
+                    )
+            if i + 1 < n_wp and inter_sleep > 0.0:
+                time.sleep(inter_sleep)
 
         # ------------------------------------------------------------------
         # 9. O6 open (release on plate)

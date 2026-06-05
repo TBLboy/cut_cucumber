@@ -43,8 +43,8 @@ ros2 launch cuttofo_skill_cucumber_hold cucumber_hold_server.launch.py
 ros2 launch cuttofo_skill_handle_approach handle_approach_server.launch.py \
   perception_subscribe_enable:=true
 
-##启动prepare（仅单独调试技能时用；跑 workflow 时不要再起这一条）
-# ros2 launch cuttofo_skill_tofu_prepare tofu_prepare_server.launch.py
+##启动prepare
+ros2 launch cuttofo_skill_tofu_prepare tofu_prepare_server.launch.py
 
 #启动阻抗切割
 ros2 launch cuttofo_skill_tofu_cut_round tofu_cut_round_server.launch.py
@@ -52,6 +52,14 @@ ros2 launch cuttofo_skill_tofu_cut_round tofu_cut_round_server.launch.py
 #启动位置切割
 ros2 launch cuttofo_skill_tofu_vertical_cut tofu_vertical_cut_server.launch.py
 
+#启动抓小料
+ros2 launch cuttofo_skill_pick_place pick_place_server.launch.py
+
+#启动浇汁
+ros2 launch cuttofo_skill_sauce_pour sauce_pour_server.launch.py
+
+
+#完整流程
 ## 拔刀切豆腐完整流程
 ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py
 
@@ -61,6 +69,10 @@ ros2 launch cuttofo_orchestrator tofu_workflow_execute_no_approach.launch.py
 ##阶段执行完后触发下一阶段指令，二者都行
 ros2 service call /cuttofo_operator/continue std_srvs/srv/Trigger
 touch /tmp/cuttofo_phase_after_round2_continue
+
+## 抓小料和浇汁
+ros2 launch cuttofo_orchestrator pick_place_sauce_pour_workflow_execute.launch.py
+
 
 #触发指令
 ##触发hold
@@ -105,10 +117,19 @@ ros2 action send_goal /tofu_vertical_cut/execute \
   "{profile: 'default'}" --feedback
 
 ##触发抓小料
-ros2 action send_goal /pick_place/execute cuttofo_skill_interfaces/action/ExecutePickPlace "{profile: default, timeout_s: 10.0}" --feedback
-#编译
-cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
-bash src/dexbot_middle_layer/CutTofo/scripts/build_skills.sh --packages-select cuttofo_skill_common cuttofo_skill_cucumber_hold
+ros2 action send_goal /pick_place/execute \
+  cuttofo_skill_interfaces/action/ExecutePickPlace \
+  "{profile: default, timeout_s: 10.0}" --feedback
 
-##若改了orchestrator的luanch或者config，用以下命令重装
-colcon build --paths src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator --symlink-install
+##触发浇汁
+ros2 action send_goal /sauce_pour/execute \
+  cuttofo_skill_interfaces/action/ExecuteSaucePour \
+  "{profile: 'default', use_vision: true, replay_only: false, timeout_s: 120.0}"
+
+#编译skills
+cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
+bash src/dexbot_middle_layer/CutTofo/scripts/build_skills.sh 
+
+##编译全部
+cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
+bash src/dexbot_middle_layer/CutTofo/scripts/build_cuttofo.sh

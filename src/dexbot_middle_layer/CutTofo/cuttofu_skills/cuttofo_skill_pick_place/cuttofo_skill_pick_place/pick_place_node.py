@@ -43,6 +43,8 @@ class PickPlaceNode(Node):
         self.declare_parameter("perception_text_prompt", defaults["perception_text_prompt"])
         self.declare_parameter("plate_class_keywords", defaults["plate_class_keywords"])
         self.declare_parameter("plate_min_confidence", defaults["plate_min_confidence"])
+        self.declare_parameter("lock_min_samples", defaults["lock_min_samples"])
+        self.declare_parameter("lock_max_std_m", defaults["lock_max_std_m"])
         self.declare_parameter("prompt_settle_sec", defaults["prompt_settle_sec"])
         self.declare_parameter("wait_for_sam_subscriber_sec", defaults["wait_for_sam_subscriber_sec"])
         self.declare_parameter("publish_text_prompt_on_start", defaults["publish_text_prompt_on_start"])
@@ -59,6 +61,8 @@ class PickPlaceNode(Node):
 
         # Pick / place
         self.declare_parameter("plate_y_offset_m", defaults["plate_y_offset_m"])
+        self.declare_parameter("plate_x_offset_m", defaults["plate_x_offset_m"])
+        self.declare_parameter("plate_z_offset_m", defaults["plate_z_offset_m"])
         self.declare_parameter("retract_y_offset_m", defaults["retract_y_offset_m"])
         self.declare_parameter("nrt_max_step_m", defaults["nrt_max_step_m"])
         self.declare_parameter("nrt_speed", defaults["nrt_speed"])
@@ -91,6 +95,8 @@ class PickPlaceNode(Node):
             objects_topic=str(self.get_parameter("objects_with_pose_topic").value),
             class_keywords=str(self.get_parameter("plate_class_keywords").value),
             min_confidence=float(self.get_parameter("plate_min_confidence").value),
+            lock_min_samples=int(self.get_parameter("lock_min_samples").value),
+            lock_max_std_m=float(self.get_parameter("lock_max_std_m").value),
         )
 
         # xCore direct executor (arm + O6 hand)

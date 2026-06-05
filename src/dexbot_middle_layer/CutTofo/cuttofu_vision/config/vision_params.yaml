@@ -6,8 +6,8 @@ sam3_detector_node:
     # HuggingFace 本地目录（含 config.json、model.safetensors 等），不是单独的 .pt 权重文件
     model_path: /home/a/models/sam3
     detection_threshold: 0.30
-    #wooden cleaver handle
-    text_prompt: tofu
+    #wooden cleaver handle  ；  white irregular shape tofu
+    text_prompt: cutting board
     publish_visualization: true
     auto_detect: true
     detection_rate: 10.0

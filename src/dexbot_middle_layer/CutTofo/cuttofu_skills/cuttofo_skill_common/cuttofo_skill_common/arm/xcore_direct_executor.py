@@ -629,6 +629,15 @@ class XcoreDirectExecutor:
         ).as_quat()
         return p, q.astype(np.float64)
 
+    def tcp_goal_error_m(self, wx: float, wy: float, wz: float) -> Optional[float]:
+        """Euclidean TCP position error to goal (m), or None if pose unreadable."""
+        if self._robot is None:
+            return None
+        self.refresh_state()
+        return tcp_position_error_m(
+            self._robot, self._arm, float(wx), float(wy), float(wz)
+        )
+
     def get_joints(self, *, force_fresh: bool = False) -> Optional[np.ndarray]:
         if self._robot is None:
             return None
@@ -700,12 +709,150 @@ class XcoreDirectExecutor:
             waypoints.append(pose6)
         return waypoints
 
+    def _tcp_quat_from_flange_quat(
+        self, flange_quat_xyzw: Sequence[float]
+    ) -> Optional[np.ndarray]:
+        """TCP base orientation (xyzw) implied by a taught flange orientation."""
+        if self._robot is None:
+            return None
+        q = np.asarray(flange_quat_xyzw, dtype=float).reshape(4)
+        eul = R.from_quat(q).as_euler("xyz")
+        flange_pos, _ = self.get_flange_pose()
+        if flange_pos is None:
+            fx, fy, fz = 0.0, 0.0, 0.0
+        else:
+            fx, fy, fz = flange_pos
+        tcp_pe = self._robot.flange_pose_to_tcp_base_pose(
+            float(fx),
+            float(fy),
+            float(fz),
+            float(eul[0]),
+            float(eul[1]),
+            float(eul[2]),
+        )
+        if tcp_pe is None:
+            return None
+        _, tcp_eul = tcp_pe
+        return (
+            R.from_euler(
+                "xyz",
+                [float(tcp_eul.x), float(tcp_eul.y), float(tcp_eul.z)],
+            )
+            .as_quat()
+            .astype(np.float64)
+        )
+
+    def precheck_tcp_fixed_orientation(
+        self,
+        wx: float,
+        wy: float,
+        wz: float,
+        orientation_quat_xyzw: Sequence[float],
+        *,
+        label: str = "",
+    ) -> Tuple[bool, str]:
+        """IK-only check: TCP goal with pour orientation from taught flange quat."""
+        tag = str(label or "precheck").strip()
+        if self._robot is None:
+            return False, f"{tag}: robot not connected"
+
+        tcp_quat = self._tcp_quat_from_flange_quat(orientation_quat_xyzw)
+        if tcp_quat is None:
+            return False, f"{tag}: flange→TCP orientation failed"
+
+        resolved = self._robot.tcp_goal_base_to_flange_pose(
+            float(wx),
+            float(wy),
+            float(wz),
+            float(tcp_quat[0]),
+            float(tcp_quat[1]),
+            float(tcp_quat[2]),
+            float(tcp_quat[3]),
+        )
+        if resolved is None:
+            return False, f"{tag}: tcp_goal_base_to_flange_pose failed"
+
+        pos, eul = resolved
+        js = self.get_joints(force_fresh=False)
+        if js is not None and len(js) >= 7:
+            initial = list(map(float, js[:7]))
+        else:
+            initial = list(map(float, self._q_home))
+        q_tgt = self._robot.compute_inverse_kinematics(
+            self._arm, pos, eul, initial_joints=initial
+        )
+        if q_tgt is None or len(q_tgt) < 7:
+            err = self.last_error or "compute_inverse_kinematics failed"
+            return False, f"{tag}: IK failed ({err})"
+
+        fk = self._robot.compute_forward_kinematics(
+            self._arm, list(map(float, q_tgt[:7]))
+        )
+        if fk is None:
+            return False, f"{tag}: FK verify failed"
+        fk_pos, fk_eul = fk
+        tcp_pe = self._robot.flange_pose_to_tcp_base_pose(
+            float(fk_pos.x),
+            float(fk_pos.y),
+            float(fk_pos.z),
+            float(fk_eul.x),
+            float(fk_eul.y),
+            float(fk_eul.z),
+        )
+        if tcp_pe is None:
+            return False, f"{tag}: FK→TCP verify failed"
+        tcp_pos, _ = tcp_pe
+        err = float(
+            np.linalg.norm(
+                np.array(
+                    [
+                        float(tcp_pos.x) - wx,
+                        float(tcp_pos.y) - wy,
+                        float(tcp_pos.z) - wz,
+                    ]
+                )
+            )
+        )
+        if err > self._ik_tol:
+            return (
+                False,
+                f"{tag}: TCP err {err * 1000:.1f}mm > tol {self._ik_tol * 1000:.1f}mm",
+            )
+        return True, f"{tag}: OK (TCP err {err * 1000:.1f}mm)"
+
+    def move_to_approach_with_orientation(
+        self,
+        wx: float,
+        wy: float,
+        wz: float,
+        orientation_quat_xyzw: Sequence[float],
+        *,
+        speed: Optional[float] = None,
+    ) -> bool:
+        """Move to TCP pour goal with fixed orientation from taught flange quat."""
+        tcp_quat = self._tcp_quat_from_flange_quat(orientation_quat_xyzw)
+        if tcp_quat is None:
+            self._error("move_to_approach: flange→TCP orientation failed")
+            return False
+        self._info(
+            f"Approach pour TCP ({wx:.3f},{wy:.3f},{wz:.3f}) "
+            "with taught flange orientation"
+        )
+        self.set_tcp_orientation_lock(tcp_quat)
+        try:
+            return self._move_tcp_goal_locked_ori(
+                float(wx), float(wy), float(wz), speed=speed
+            )
+        finally:
+            self.set_tcp_orientation_lock(None)
+
     def run_sequence(
         self,
         spec: dict,
         *,
         cancel_check: Callable[[], bool] | None = None,
         speed: Optional[float] = None,
+        step_callback: Callable[[str, float, float, float, float | None], None] | None = None,
     ) -> bool:
         assert self._robot is not None
         vel = self._vel if speed is None else max(0.02, float(speed))
@@ -718,6 +865,7 @@ class XcoreDirectExecutor:
             block=True,
             ik_pos_tol_m=self._ik_tol,
             cancel_check=cancel_check,
+            step_callback=step_callback,
         )
 
     def move_tcp(

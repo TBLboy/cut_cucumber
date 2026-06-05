@@ -1,0 +1,41 @@
+# 法兰姿态候选库（capture_left_flange_pose 写入此文件，避免被主配置覆盖）
+flange_pose_candidates:
+  - label: capture_0
+    flange_pos_base: [0.53457, 0.2062, 0.125009]
+    flange_quat_xyzw: [0.436522949, 0.806571426, 0.1773087194, 0.3570040163]
+  - label: capture_1
+    flange_pos_base: [0.475289, 0.236919, 0.038938]
+    flange_quat_xyzw: [0.6345754202, 0.7004919813, 0.2422056316, 0.2190010326]
+  - label: capture_2
+    flange_pos_base: [0.459428, 0.222745, 0.083107]
+    flange_quat_xyzw: [0.6255227138, 0.7411694894, 0.1889112711, 0.1539534158]
+  - label: capture_3
+    flange_pos_base: [0.484228, 0.233137, 0.039711]
+    flange_quat_xyzw: [0.5352519481, 0.798571688, 0.1311355059, 0.2420580308]
+  - label: capture_4
+    flange_pos_base: [0.493752, 0.219837, -0.00191]
+    flange_quat_xyzw: [0.6193817503, 0.7555632855, 0.1552998972, 0.1461927184]
+  - label: capture_5
+    flange_pos_base: [0.542827, 0.224148, 0.02182]
+    flange_quat_xyzw: [0.518493236, 0.7911103458, 0.2053641336, 0.2512663082]
+  - label: capture_6
+    flange_pos_base: [0.477218, 0.223359, 0.031334]
+    flange_quat_xyzw: [0.5302426526, 0.8111753287, 0.1549417171, 0.1919124272]
+  - label: capture_7
+    flange_pos_base: [0.486096, 0.185139, 0.026707]
+    flange_quat_xyzw: [0.599084925, 0.7693789012, 0.1531527689, 0.1603046735]
+  - label: capture_8
+    flange_pos_base: [0.516261, 0.245227, 0.18119]
+    flange_quat_xyzw: [0.5037210946, 0.7654252731, 0.1771726334, 0.3591644026]
+  - label: capture_9
+    flange_pos_base: [0.482904, 0.195217, 0.194338]
+    flange_quat_xyzw: [0.578850199, 0.7368860016, 0.2025708123, 0.2844231598]
+  - label: capture_10
+    flange_pos_base: [0.506611, 0.266946, 0.136142]
+    flange_quat_xyzw: [0.5128030725, 0.7816334176, 0.1784098936, 0.3070050802]
+  - label: capture_11
+    flange_pos_base: [0.499862, 0.26803, 0.036275]
+    flange_quat_xyzw: [0.5283058349, 0.7927599913, 0.1768365622, 0.2472920768]
+  - label: capture_12
+    flange_pos_base: [0.453887, 0.252788, 0.049948]
+    flange_quat_xyzw: [0.5720840221, 0.7805590991, 0.1551809829, 0.1984092413]

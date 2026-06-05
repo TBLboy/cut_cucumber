@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>cuttofo_skill_sauce_pour</name>
+  <version>0.1.0</version>
+  <description>Left-arm sauce pouring skill (grasp bottle → lift → pour → squeeze → return).</description>
+  <maintainer email="2271600191@qq.com">kim</maintainer>
+  <license>Apache-2.0</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>cuttofo_skill_interfaces</exec_depend>
+  <exec_depend>cuttofo_skill_common</exec_depend>
+  <exec_depend>cuttofo_skill_pick_place</exec_depend>
+  <exec_depend>dexbot_bottom_layer</exec_depend>
+  <exec_depend>dexbot_interfaces_mid</exec_depend>
+  <exec_depend>dexbot_interfaces_low</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
