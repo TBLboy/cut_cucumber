@@ -28,8 +28,10 @@ def main(args=None):
             break
 
     if mujoco_sim_dir is None:
-        # Last resort: find relative to the package
-        for root, dirs, files in os.walk("/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src"):
+        # Last resort: use find_ws_root
+        from cuttofo_skill_common.config.paths import find_ws_root
+        ws = find_ws_root()
+        for root, dirs, files in os.walk(os.path.join(ws, "src")):
             if "mujoco_bridge_node.py" in files and "mujoco_sim" in root:
                 mujoco_sim_dir = root
                 break

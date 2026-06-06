@@ -2713,8 +2713,7 @@ class ObjectFollowTcpNode(Node):
         self.declare_parameter("robot_type", "xcore")
         self.declare_parameter(
             "xcore_sdk_root",
-            "/home/a/Desktop/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer"
-            "/xcoresdk_python-v0.5.1.ar_12",
+            "",
         )
         self.declare_parameter("xcore_local_ip", "")
         self.declare_parameter("xcore_robot_class", "")

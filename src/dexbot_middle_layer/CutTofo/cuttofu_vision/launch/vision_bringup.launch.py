@@ -27,7 +27,7 @@ def _find_ws_root() -> str:
         if parent == candidate:
             break
         candidate = parent
-    return env_root or os.path.expanduser("~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws")
+    return env_root or os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws")
 
 
 def _default_hand_eye_calibration_file() -> str:
@@ -53,6 +53,7 @@ def _load_vision_params(context):
         data = yaml.safe_load(handle) or {}
     sam3 = dict(data.get("sam3_detector_node", {}).get("ros__parameters", {}))
     pose = dict(data.get("pose_estimator_node", {}).get("ros__parameters", {}))
+    tofu_state = dict(data.get("tofu_state_node", {}).get("ros__parameters", {}))
 
     calib_override = LaunchConfiguration("calibration_file").perform(context).strip()
     if calib_override:
@@ -87,13 +88,17 @@ def _load_vision_params(context):
     elif depth_qos_arg in ("false", "0", "no"):
         pose["depth_qos_reliable"] = False
 
-    return sam3, pose
+    tofu_state["objects_topic"] = "/cuttofu/perception/objects_with_pose"
+    tofu_state.setdefault("tofu_state_topic", "/tofu_state")
+
+    return sam3, pose, tofu_state
 
 
 def _launch_setup(context, *args, **kwargs):
-    sam3_params, pose_params = _load_vision_params(context)
+    sam3_params, pose_params, tofu_state_params = _load_vision_params(context)
     enable_rs = LaunchConfiguration("enable_realsense").perform(context).lower() == "true"
     use_legacy = LaunchConfiguration("use_legacy_topics").perform(context).lower() == "true"
+    enable_tofu_state = LaunchConfiguration("enable_tofu_state").perform(context).lower() == "true"
 
     sam3_remappings = [
         ("/sam3/text_prompt", "/cuttofu/vision/text_prompt"),
@@ -118,6 +123,7 @@ def _launch_setup(context, *args, **kwargs):
                     "enable_depth": "true",
                     "rgb_camera.color_profile": LaunchConfiguration("rs_color_profile"),
                     "depth_module.depth_profile": LaunchConfiguration("rs_depth_profile"),
+                    "pointcloud.enable": LaunchConfiguration("rs_pointcloud"),
                     "align_depth.enable": "true",
                 }.items(),
             )
@@ -172,6 +178,15 @@ def _launch_setup(context, *args, **kwargs):
                 output="screen",
                 parameters=[pose_params],
                 remappings=pose_remappings,
+            ),
+            Node(
+                package="cuttofo_xcore",
+                executable="tofu_state_node",
+                name="tofu_state_node",
+                output="screen",
+                parameters=[tofu_state_params],
+                remappings=[("/objects_with_pose", "/cuttofu/perception/objects_with_pose")],
+                condition=IfCondition(LaunchConfiguration("enable_tofu_state")),
             ),
             Node(
                 package="cuttofu_vision",
@@ -231,9 +246,19 @@ def generate_launch_description() -> LaunchDescription:
                 description="RealSense depth stream profile.",
             ),
             DeclareLaunchArgument(
+                "rs_pointcloud",
+                default_value="true",
+                description="Enable RealSense pointcloud output.",
+            ),
+            DeclareLaunchArgument(
                 "use_legacy_topics",
                 default_value="false",
                 description="Relay cuttofu topics to /objects_with_pose, /detected_objects, /sam3/text_prompt.",
+            ),
+            DeclareLaunchArgument(
+                "enable_tofu_state",
+                default_value="true",
+                description="Launch tofu_state_node to publish /tofu_state from /cuttofu/perception/objects_with_pose.",
             ),
             DeclareLaunchArgument(
                 "show_camera_display",

@@ -74,7 +74,7 @@ def generate_launch_description():
 
     hand_config_arg = DeclareLaunchArgument(
         'hand_config',
-        default_value='/home/kim/projects/dexbot_ros2_ws/src/config/O6_positions.yaml',
+        default_value=os.path.expanduser('~/Project/cucumber/dexbot_ros2_ws/src/config/O6_positions.yaml'),
         description='Dexterous hand action config file',
     )
 
@@ -152,7 +152,7 @@ def generate_launch_description():
 
     xcore_sdk_root_arg = DeclareLaunchArgument(
         'xcore_sdk_root',
-        default_value='/home/kim/projects/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12',
+        default_value=os.path.expanduser('~/Project/cucumber/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12'),
         description='xCore SDK 根目录',
     )
 

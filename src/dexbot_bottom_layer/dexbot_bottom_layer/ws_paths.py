@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-_DEFAULT_WS = os.path.expanduser("~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws")
+_DEFAULT_WS = os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws")
 
 
 def find_ws_root() -> str:

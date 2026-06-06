@@ -1,0 +1,361 @@
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 78
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Grid1
+        - /TF1
+        - /TF1/Frames1
+        - /RobotModel1
+        - /RealSense Color1
+        - /RealSense Depth PointCloud1
+        - /Cucumber Visualization1
+      Splitter Ratio: 0.820588231086731
+    Tree Height: 787
+  - Class: rviz_common/Selection
+    Name: Selection
+  - Class: rviz_common/Tool Properties
+    Expanded: ~
+    Name: Tool Properties
+    Splitter Ratio: 0.5
+  - Class: rviz_common/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.5
+      Cell Size: 1
+      Class: rviz_default_plugins/Grid
+      Color: 160; 160; 164
+      Enabled: true
+      Line Style:
+        Line Width: 0.029999999329447746
+        Value: Lines
+      Name: Grid
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 10
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Frame Timeout: 15
+      Frames:
+        AR5-5_07L-W4C1C1_base:
+          Value: true
+        AR5-5_07L-W4C1C1_link1:
+          Value: false
+        AR5-5_07L-W4C1C1_link2:
+          Value: false
+        AR5-5_07L-W4C1C1_link3:
+          Value: false
+        AR5-5_07L-W4C1C1_link4:
+          Value: false
+        AR5-5_07L-W4C1C1_link5:
+          Value: false
+        AR5-5_07L-W4C1C1_link6:
+          Value: false
+        AR5-5_07L-W4C1C1_link7:
+          Value: false
+        AR5-5_07L-W4C1C1_link_tcp:
+          Value: true
+        AR5-5_07R-W4C1C1_base:
+          Value: true
+        AR5-5_07R-W4C1C1_link1:
+          Value: false
+        AR5-5_07R-W4C1C1_link2:
+          Value: false
+        AR5-5_07R-W4C1C1_link3:
+          Value: false
+        AR5-5_07R-W4C1C1_link4:
+          Value: false
+        AR5-5_07R-W4C1C1_link5:
+          Value: false
+        AR5-5_07R-W4C1C1_link6:
+          Value: false
+        AR5-5_07R-W4C1C1_link7:
+          Value: false
+        AR5-5_07R-W4C1C1_link_tcp:
+          Value: true
+        All Enabled: false
+        world:
+          Value: true
+        world_display:
+          Value: false
+      Marker Scale: 0.30000001192092896
+      Name: TF
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+      Tree:
+        world_display:
+          world:
+            AR5-5_07L-W4C1C1_base:
+              AR5-5_07L-W4C1C1_link1:
+                AR5-5_07L-W4C1C1_link2:
+                  AR5-5_07L-W4C1C1_link3:
+                    AR5-5_07L-W4C1C1_link4:
+                      AR5-5_07L-W4C1C1_link5:
+                        AR5-5_07L-W4C1C1_link6:
+                          AR5-5_07L-W4C1C1_link7:
+                            AR5-5_07L-W4C1C1_link_tcp:
+                              {}
+            AR5-5_07R-W4C1C1_base:
+              AR5-5_07R-W4C1C1_link1:
+                AR5-5_07R-W4C1C1_link2:
+                  AR5-5_07R-W4C1C1_link3:
+                    AR5-5_07R-W4C1C1_link4:
+                      AR5-5_07R-W4C1C1_link5:
+                        AR5-5_07R-W4C1C1_link6:
+                          AR5-5_07R-W4C1C1_link7:
+                            AR5-5_07R-W4C1C1_link_tcp:
+                              {}
+      Update Interval: 0
+      Value: true
+    - Alpha: 1
+      Class: rviz_default_plugins/RobotModel
+      Collision Enabled: false
+      Description File: ""
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
+      Enabled: true
+      Links:
+        AR5-5_07L-W4C1C1_base:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link1:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link2:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link3:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link4:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link5:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link6:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link7:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07L-W4C1C1_link_tcp:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        AR5-5_07R-W4C1C1_base:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link1:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link2:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link3:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link4:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link5:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link6:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link7:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        AR5-5_07R-W4C1C1_link_tcp:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+        All Links Enabled: true
+        Expand Joint Details: false
+        Expand Link Details: false
+        Expand Tree: false
+        Link Tree Style: Links in Alphabetic Order
+        world:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+      Mass Properties:
+        Inertia: false
+        Mass: false
+      Name: RobotModel
+      TF Prefix: ""
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
+    - Class: rviz_default_plugins/Image
+      Enabled: false
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
+      Name: RealSense Color
+      Normalize Range: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /camera/camera/color/image_raw
+      Value: false
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 255; 255
+      Color Transformer: RGB8
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: RealSense Depth PointCloud
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.009999999776482582
+      Style: Flat Squares
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /camera/camera/depth/color/points
+      Use Fixed Frame: true
+      Use rainbow: false
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Task Visualization
+      Namespaces:
+        {}
+      Queue Size: 10
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /cuttofu/perception/task_visualization
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: world_display
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+      Line color: 128; 128; 0
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 0.9868040680885315
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: -0.2411707043647766
+        Y: -0.07665499299764633
+        Z: -0.025814522057771683
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05000000074505806
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 0.6249995827674866
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      Yaw: 3.070002794265747
+    Saved: ~
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 1016
+  Hide Left Dock: false
+  Hide Right Dock: true
+  QMainWindow State: 000000ff00000000fd0000000100000000000001560000039efc0200000005fb0000001e005200650061006c00530065006e0073006500200043006f006c006f0072000000003d0000009f0000002800fffffffb000000100044006900730070006c006100790073010000003d0000039e000000c900fffffffb0000001200530065006c0065006300740069006f006e00000001890000009f0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007300000001d1000000c20000005c00fffffffb0000000a0056006900650077007300000002400000019b000000a400ffffff000005de0000039e00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  RealSense Color:
+    collapsed: false
+  Selection:
+    collapsed: false
+  Tool Properties:
+    collapsed: false
+  Views:
+    collapsed: false
+  Width: 1850
+  X: 70
+  Y: 27

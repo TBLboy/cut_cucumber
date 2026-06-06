@@ -207,7 +207,7 @@ class HandController:
                         candidates.append(os.path.join(env_sdk, "src"))
             candidates.extend(
                 [
-                    "/home/kim/projects/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/linkerbot-python-sdk/src",
+                    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "..", "install", "linkerbot_python_sdk", "src"),
                 ]
             )
             for local_sdk in candidates:

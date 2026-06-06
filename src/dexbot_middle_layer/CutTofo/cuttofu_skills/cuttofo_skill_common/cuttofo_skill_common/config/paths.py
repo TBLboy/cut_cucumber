@@ -30,7 +30,7 @@ def _has_dexbot_src_tree(root: str) -> bool:
 
 
 def _nested_dexbot_ros2_ws(colcon_root: str) -> str | None:
-    """Colcon root may be dexbot_ros2_ws_525 with sources under dexbot_ros2_ws/."""
+    """Colcon root may be dexbot_ros2_ws (nested parent) with sources under dexbot_ros2_ws/."""
     inner = os.path.join(colcon_root, "dexbot_ros2_ws")
     if _has_dexbot_src_tree(inner):
         return os.path.normpath(inner)
@@ -66,15 +66,13 @@ def find_ws_root() -> str:
         return os.path.normpath(env_root)
 
     for fallback in (
-        os.path.expanduser("~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws"),
-        os.path.expanduser("~/projects/dexbot_ros2_ws"),
-        os.path.expanduser("~/Project/dexbot_ros2_ws"),
+        os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws"),
     ):
         resolved = _resolve_ws_candidate(fallback)
         if resolved:
             return resolved
 
-    return os.path.expanduser("~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws")
+    return os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws")
 
 
 def cuttofo_root(ws_root: str | None = None) -> str:

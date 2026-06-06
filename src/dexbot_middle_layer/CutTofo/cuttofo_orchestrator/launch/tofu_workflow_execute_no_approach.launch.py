@@ -78,7 +78,7 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "include_tofu_state",
                 default_value="false",
-                description="Optional legacy tofu_state_node (prepare uses in-process VisionGeometryTracker).",
+                description="Optional legacy tofu_state_node; dedicated tofu_perception_node is started in skills bringup.",
             ),
             DeclareLaunchArgument(
                 "orchestrator_startup_delay_sec",

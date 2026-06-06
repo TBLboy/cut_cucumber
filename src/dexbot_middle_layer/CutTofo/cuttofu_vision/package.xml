@@ -10,6 +10,8 @@
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>dexbot_interfaces_mid</exec_depend>
   <exec_depend>dexbot_middle_layer</exec_depend>
+  <exec_depend>cuttofo_xcore</exec_depend>
+  <exec_depend>cuttofo_lbot_interfaces</exec_depend>
   <exec_depend>realsense2_camera</exec_depend>
   <exec_depend>dexbot_toolbox</exec_depend>
 

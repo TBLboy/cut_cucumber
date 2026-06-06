@@ -1,6 +1,6 @@
 """Unified logging configuration for dexbot GUI.
 
-Log directory : ~/Project/dexbot_ros2_ws/src/gui/logs/
+Log directory : ~/Project/tofu/dexbot_ros2_ws/src/gui/logs/
 Retention      : 30 days
 Format         : [LEVEL|YYYY-MM-DD HH:MM:SS.mmm] [module] message
 """

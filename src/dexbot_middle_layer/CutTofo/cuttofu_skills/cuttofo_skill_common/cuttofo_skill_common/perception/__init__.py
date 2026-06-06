@@ -13,6 +13,8 @@ from cuttofo_skill_common.perception.topics import (
     DETECTED_OBJECTS_TOPIC,
     OBJECTS_WITH_POSE_TOPIC,
     TEXT_PROMPT_TOPIC,
+    TOFU_OBJECTS_WITH_POSE_TOPIC,
+    TOFU_STATE_TOPIC,
 )
 from cuttofo_skill_common.perception.vision_geometry_tracker import VisionGeometryTracker
 
@@ -22,6 +24,8 @@ __all__ = [
     "OBJECTS_WITH_POSE_TOPIC",
     "PrepareVisionState",
     "TEXT_PROMPT_TOPIC",
+    "TOFU_OBJECTS_WITH_POSE_TOPIC",
+    "TOFU_STATE_TOPIC",
     "VisionGeometryTracker",
     "VisionPromptClient",
     "compute_hold_point_right_base",

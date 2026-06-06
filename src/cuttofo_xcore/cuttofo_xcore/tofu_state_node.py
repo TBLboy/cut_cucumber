@@ -37,6 +37,8 @@ class TofuStateNode(Node):
 
         # ── 参数声明 ──────────────────────────────────────
         self.declare_parameter("class_filter", "tofu")
+        self.declare_parameter("objects_topic", "/objects_with_pose")
+        self.declare_parameter("tofu_state_topic", "/tofu_state")
         self.declare_parameter("offset_a", 0.03)
         self.declare_parameter("vertical_offset", 0.03)
         self.declare_parameter("publish_rate", 10.0)
@@ -45,19 +47,26 @@ class TofuStateNode(Node):
         self.declare_parameter("buffer_size", 30)
         self.declare_parameter("jump_threshold", 0.05)
         self.declare_parameter("min_buffer_frames", 5)
+        self.declare_parameter("debug_tofu_geometry", True)
 
         self._class_filter = self.get_parameter("class_filter").value
+        self._objects_topic = self.get_parameter("objects_topic").value
+        self._tofu_state_topic = self.get_parameter("tofu_state_topic").value
         self._offset_a = self.get_parameter("offset_a").value
         self._vertical_offset = self.get_parameter("vertical_offset").value
         self._valid_timeout = self.get_parameter("valid_timeout").value
         self._buffer_size = self.get_parameter("buffer_size").value
         self._jump_threshold = self.get_parameter("jump_threshold").value
         self._min_buffer_frames = self.get_parameter("min_buffer_frames").value
+        self._debug_tofu_geometry = bool(
+            self.get_parameter("debug_tofu_geometry").value
+        )
 
         arm_cfg = get_arm_config()
         self._arm_side = arm_cfg["side"]
         self.get_logger().info(
-            f"TofuStateNode: arm={self._arm_side}, buffer_size={self._buffer_size}, "
+            f"TofuStateNode: arm={self._arm_side}, objects_topic={self._objects_topic}, "
+            f"tofu_state_topic={self._tofu_state_topic}, buffer_size={self._buffer_size}, "
             f"jump_threshold={self._jump_threshold:.3f}, min_frames={self._min_buffer_frames}"
         )
 
@@ -74,9 +83,9 @@ class TofuStateNode(Node):
         )
 
         self._sub = self.create_subscription(
-            ObjectStateArray, "/objects_with_pose", self._on_objects, qos
+            ObjectStateArray, self._objects_topic, self._on_objects, qos
         )
-        self._pub = self.create_publisher(TofuState, "/tofu_state", 10)
+        self._pub = self.create_publisher(TofuState, self._tofu_state_topic, 10)
 
         rate = self.get_parameter("publish_rate").value
         self._timer = self.create_timer(1.0 / rate, self._publish_timer)
@@ -92,6 +101,7 @@ class TofuStateNode(Node):
         self._last_health_state: int = TofuState.HEALTH_LOST
         self._last_source_status: str = "waiting_for_detection"
         self._last_lost_reason: str = "waiting_for_first_detection"
+        self._debug_geometry_logs_emitted: int = 0
 
     def _on_objects(self, msg: ObjectStateArray):
         # ── 1. 过滤目标 ──────────────────────────────────
@@ -193,6 +203,19 @@ class TofuStateNode(Node):
         tcp_target = compute_tcp_target_from_corners(
             avg_corners, self._offset_a, self._vertical_offset
         )
+
+        if self._debug_tofu_geometry and self._debug_geometry_logs_emitted < 8:
+            corners_str = "; ".join(
+                f"{label}=({pt[0]:.4f},{pt[1]:.4f},{pt[2]:.4f})"
+                for label, pt in zip(("A", "B", "C", "D"), avg_corners)
+            )
+            self.get_logger().info(
+                "[debug tofu_state] "
+                f"arm={self._arm_side} edge_dir=({edge_dir[0]:.4f},{edge_dir[1]:.4f},{edge_dir[2]:.4f}) "
+                f"tcp=({tcp_target[0]:.4f},{tcp_target[1]:.4f},{tcp_target[2]:.4f}) "
+                f"corners={corners_str}"
+            )
+            self._debug_geometry_logs_emitted += 1
 
         # ── 10. 左臂镜像（输出前） ──────────────────────
         if is_left:

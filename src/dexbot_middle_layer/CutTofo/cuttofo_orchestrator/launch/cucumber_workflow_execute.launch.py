@@ -67,7 +67,7 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "include_tofu_state",
                 default_value="false",
-                description="Optional legacy tofu_state_node (hold/prepare use in-process vision).",
+                description="Optional legacy tofu_state_node (cucumber flow does not require tofu_perception).",
             ),
             SetEnvironmentVariable(
                 name="CUTTOFO_WORKFLOW_CONFIG",

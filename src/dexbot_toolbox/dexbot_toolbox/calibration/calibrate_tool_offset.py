@@ -359,7 +359,8 @@ def update_config_py(result: dict):
     #     os.path.dirname(os.path.realpath(__file__)), '..', 'config.py'
     # ))
 
-    config_path = "/home/kim/projects/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/lbot_catch/config.py"
+    from dexbot_bottom_layer.ws_paths import bottom_layer_package_dir
+    config_path = os.path.join(bottom_layer_package_dir(), "lbot_catch", "config.py")
 
     if not os.path.exists(config_path):
         print(f'\n  ⚠ 找不到 config.py: {config_path}')

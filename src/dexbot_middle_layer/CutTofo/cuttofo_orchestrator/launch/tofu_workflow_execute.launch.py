@@ -1,4 +1,4 @@
-"""Full CutTofo workflow: all skill servers + optional tofu_state + orchestrator.
+"""Full CutTofo workflow: all skill servers + optional legacy tofu_state + orchestrator.
 
 Normal use (two terminals):
   T1: ros2 launch cuttofu_vision vision_bringup.launch.py ...
@@ -27,9 +27,13 @@ def generate_launch_description():
     skills_bringup_launch = os.path.join(
         share("cuttofo_orchestrator"), "launch", "skills_bringup.launch.py"
     )
+    perception_launch = os.path.join(
+        share("cuttofo_skill_tofu_perception"), "launch", "tofu_perception.launch.py"
+    )
 
     run_orchestrator = LaunchConfiguration("run_orchestrator")
     include_tofu_state = LaunchConfiguration("include_tofu_state")
+    include_tofu_perception = LaunchConfiguration("include_tofu_perception")
 
     orchestrator = Node(
         package="cuttofo_orchestrator",
@@ -57,6 +61,16 @@ def generate_launch_description():
         condition=IfCondition(include_tofu_state),
     )
 
+    tofu_perception = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(perception_launch),
+        launch_arguments={
+            "enable_vision": "false",
+            "enable_rviz": "false",
+            "enable_task_visualizer": "false",
+        }.items(),
+        condition=IfCondition(include_tofu_perception),
+    )
+
     return LaunchDescription(
         [
             DeclareLaunchArgument(
@@ -67,12 +81,18 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "include_tofu_state",
                 default_value="false",
-                description="Optional legacy tofu_state_node (prepare uses in-process VisionGeometryTracker).",
+                description="Optional legacy tofu_state_node; dedicated tofu_perception_node stays off until handle_approach finishes.",
+            ),
+            DeclareLaunchArgument(
+                "include_tofu_perception",
+                default_value="false",
+                description="Start dedicated tofu_perception_node immediately; keep false for the normal one-click tofu flow.",
             ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(skills_bringup_launch),
             ),
             tofu_state_node,
+            tofu_perception,
             orchestrator,
             shutdown_on_orchestrator_exit,
         ]

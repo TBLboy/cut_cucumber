@@ -1,0 +1,80 @@
+# Tofu task perception parameters (tofu_perception_node).
+# Aligned with cuttofo_xcore/config/cuttofo_config.yaml.
+#
+# Raw vision (SAM3 + pose_estimator for cucumber compatibility) is in tofu_vision_params.yaml.
+# Tofu corner_mode / constrained_obb run inside tofu_perception_node.
+
+tofu_perception_node:
+  ros__parameters:
+    # ── Vision prompt burst-publish ──
+    prompt: ridged_tofu
+    burst_duration_sec: 5.0
+    burst_interval_sec: 0.1
+    heartbeat_interval_sec: 5.0
+
+    # ── Class filter ──
+    class_filter: ridged_tofu
+
+    # ── Arm side ──
+    arm_side: right
+    output_frame_id: world
+
+    # ── Sliding-window buffer ──
+    buffer_size: 15
+    min_buffer_frames: 3
+    jump_threshold: 0.05
+
+    # ── TCP offset params ──
+    offset_a: -0.02
+    vertical_offset: 0.023
+
+    # ── Health state machine ──
+    valid_timeout: 2.0
+    publish_rate: 10.0
+
+    # ── Vision computation mode ──
+    corner_mode: constrained_obb
+
+    # ── Camera / calibration ──
+    # Empty → auto-resolve CutTofo/config/calibration_result_right.yaml
+    calibration_file: ""
+    depth_scale: 1.0
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/camera/color/camera_info
+    detected_objects_topic: /cuttofu/perception/detected_objects
+    depth_sync_mode: latest
+    sync_queue_size: 60
+    sync_slop_sec: 1.5
+    depth_qos_reliable: false
+
+    # ── AABB parameters ──
+    y_filter_percentile: 80.0
+    x_percentile_low: 0.01
+    x_percentile_high: 99.9
+    z_percentile_low: 0.01
+    z_percentile_high: 99.9
+    top_y_percentile: 99.9
+
+    # ── Constrained OBB parameters ──
+    mask_erode_px: 5
+    obb_margin: 0.005
+    obb_angle_step_deg: 0.5
+    obb_voxel_size: 0.002
+    obb_sor_nb_neighbors: 20
+    obb_sor_std_ratio: 1.0
+    obb_ror_radius: 0.01
+    obb_ror_nb_points: 8
+    obb_dbscan_eps: 0.01
+    obb_dbscan_min_points: 10
+    obb_depth_decimate_factor: 1
+    obb_depth_spatial_filter_d: 5
+    obb_depth_spatial_sigma_color: 20.0
+    obb_depth_spatial_sigma_space: 20.0
+    obb_depth_hole_fill_kernel: 3
+    obb_depth_median_frames: 5
+    obb_bounds_top_keep_ratio: 0.9
+    obb_top_y_percentile: 99.0
+    obb_bounds_u_percentile_low: 0.0
+    obb_bounds_u_percentile_high: 90.0
+    obb_bounds_v_percentile_low: 25.0
+    obb_bounds_v_percentile_high: 100.0

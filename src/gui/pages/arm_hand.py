@@ -1034,11 +1034,11 @@ class ArmHandPage(ttk.Frame):
 
     def _hand_open(self) -> None:
         self._log.info("[hand] open clicked")
-        self._run_async("hand: opening", lambda: self._hand_service.apply_angles(self._hand_config(), [0.0] * self._hand_service.hand_dof(self._hand_model())), lambda message: self._hand_status_var.set(f"hand: {message}"), status_target="hand")
+        self._run_async("hand: opening", lambda: self._hand_service.apply_angles(self._hand_config(), [100.0] * self._hand_service.hand_dof(self._hand_model())), lambda message: self._hand_status_var.set(f"hand: {message}"), status_target="hand")
 
     def _hand_close(self) -> None:
         self._log.info("[hand] close clicked")
-        self._run_async("hand: closing", lambda: self._hand_service.apply_angles(self._hand_config(), [100.0] * self._hand_service.hand_dof(self._hand_model())), lambda message: self._hand_status_var.set(f"hand: {message}"), status_target="hand")
+        self._run_async("hand: closing", lambda: self._hand_service.apply_angles(self._hand_config(), [0.0] * self._hand_service.hand_dof(self._hand_model())), lambda message: self._hand_status_var.set(f"hand: {message}"), status_target="hand")
 
     def _hand_apply(self) -> None:
         angles = self._hand_angles()

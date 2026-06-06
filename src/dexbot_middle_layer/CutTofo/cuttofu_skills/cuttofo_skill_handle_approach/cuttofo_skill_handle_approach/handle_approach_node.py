@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import traceback
 
 import rclpy
@@ -20,8 +19,6 @@ from cuttofo_skill_handle_approach.handle_approach_perception import (
 )
 from cuttofo_skill_handle_approach.handle_approach_workflow import execute_handle_approach
 from cuttofo_skill_handle_approach.phase1_paths import default_xcore_sdk_root
-
-_DEFAULT_ROS_DOMAIN_ID = "42"
 
 
 class HandleApproachNode(Node):
@@ -196,7 +193,6 @@ class HandleApproachNode(Node):
 
 
 def main(args=None) -> None:
-    os.environ.setdefault("ROS_DOMAIN_ID", _DEFAULT_ROS_DOMAIN_ID)
     rclpy.init(args=args)
     node = HandleApproachNode()
     executor = MultiThreadedExecutor()

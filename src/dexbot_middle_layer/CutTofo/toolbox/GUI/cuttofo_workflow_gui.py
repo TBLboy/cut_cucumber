@@ -48,7 +48,7 @@ def find_ws_root() -> Path:
         if candidate.parent == candidate:
             break
         candidate = candidate.parent
-    return Path("/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws")
+    return Path.home() / "Project" / "cucumber" / "dexbot_ros2_ws"
 
 
 def default_calibration_file(ws_root: Path) -> Path:

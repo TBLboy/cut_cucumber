@@ -1,4 +1,4 @@
-"""Sliding-window tofu geometry from /cuttofu/perception/objects_with_pose (in-process)."""
+"""Sliding-window tofu geometry from dedicated or generic objects_with_pose topics."""
 
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ from cuttofo_skill_common.perception.relay_context import init_relay_context
 from cuttofo_skill_common.perception.topics import (
     OBJECTS_WITH_POSE_TOPIC,
     SHARED_CUCUMBER_GEOMETRY_TOPIC,
+    TOFU_OBJECTS_WITH_POSE_TOPIC,
 )
 
 
@@ -58,6 +59,29 @@ def _principal_axis_from_object(obj) -> np.ndarray:
     if axis[0] < 0.0:
         axis = -axis
     return axis
+
+
+def _extract_top_corners_from_features(
+    gf: list[float], pos_geom: np.ndarray, quat_geom: np.ndarray, extents: np.ndarray
+) -> np.ndarray:
+    if len(gf) >= 22:
+        return np.array(gf[10:22], dtype=float).reshape(4, 3)
+    if len(gf) >= 20:
+        return np.array(gf[8:20], dtype=float).reshape(4, 3)
+    corners_8 = reconstruct_corners(pos_geom, quat_geom, extents)
+    return extract_top_corners(corners_8)
+
+
+def _extract_tcp_target_from_features(gf: list[float]) -> np.ndarray | None:
+    if len(gf) >= 25:
+        return np.array(gf[22:25], dtype=float)
+    return None
+
+
+def _extract_edge_dir_from_features(gf: list[float]) -> np.ndarray | None:
+    if len(gf) >= 28:
+        return np.array(gf[25:28], dtype=float)
+    return None
 
 
 class _ObjectsTopicRelay:
@@ -130,7 +154,8 @@ class VisionGeometryTracker:
         node: Node,
         *,
         class_filter: str = "tofu",
-        objects_topic: str = OBJECTS_WITH_POSE_TOPIC,
+        objects_topic: str = TOFU_OBJECTS_WITH_POSE_TOPIC,
+        fallback_objects_topic: str | None = OBJECTS_WITH_POSE_TOPIC,
         offset_a: float = 0.03,
         vertical_offset: float = 0.03,
         offset_x: float = 0.0,
@@ -141,6 +166,9 @@ class VisionGeometryTracker:
     ) -> None:
         self._node = node
         self._objects_topic = objects_topic
+        self._fallback_objects_topic = (
+            str(fallback_objects_topic).strip() if fallback_objects_topic else ""
+        )
         self._class_filter = str(class_filter).strip()
         self._offset_a = float(offset_a)
         self._vertical_offset = float(vertical_offset)
@@ -165,6 +193,13 @@ class VisionGeometryTracker:
         self._relay = _ObjectsTopicRelay(
             objects_topic, self._on_objects, node.get_logger()
         )
+        self._fallback_relay = None
+        if self._fallback_objects_topic and self._fallback_objects_topic != self._objects_topic:
+            self._fallback_relay = _ObjectsTopicRelay(
+                self._fallback_objects_topic,
+                self._on_objects,
+                node.get_logger(),
+            )
         self._shared_lock = threading.Lock()
         self._shared_latest: Optional[PrepareVisionState] = None
         self._shared_ts: float = 0.0
@@ -173,9 +208,10 @@ class VisionGeometryTracker:
             self._on_shared_objects,
             node.get_logger(),
         )
+        fallback_desc = self._fallback_objects_topic or "none"
         node.get_logger().info(
-            f"VisionGeometryTracker: topic={objects_topic!r} class={self._class_filter!r} "
-            f"arm={self._arm_side} buffer={self._buffer_size} "
+            f"VisionGeometryTracker: topic={objects_topic!r} fallback={fallback_desc!r} "
+            f"class={self._class_filter!r} arm={self._arm_side} buffer={self._buffer_size} "
             f"min_frames={self._min_buffer_frames} (dedicated relay thread)"
         )
 
@@ -183,6 +219,9 @@ class VisionGeometryTracker:
         if self._relay is not None:
             self._relay.shutdown()
             self._relay = None
+        if self._fallback_relay is not None:
+            self._fallback_relay.shutdown()
+            self._fallback_relay = None
         if self._shared_relay is not None:
             self._shared_relay.shutdown()
             self._shared_relay = None
@@ -233,7 +272,11 @@ class VisionGeometryTracker:
         gf = list(target.geometric_features)
         if len(gf) < 8:
             return None
-        extents = np.array([gf[5], gf[6], gf[7]], dtype=float)
+        extents = (
+            np.array([gf[7], gf[8], gf[9]], dtype=float)
+            if len(gf) >= 10
+            else np.array([gf[5], gf[6], gf[7]], dtype=float)
+        )
 
         is_left = self._arm_side == "left"
         if is_left:
@@ -243,28 +286,28 @@ class VisionGeometryTracker:
             pos_geom = pos
             quat_geom = quat
 
-        if len(gf) >= 20:
-            top_corners = np.array(gf[8:20], dtype=float).reshape(4, 3)
-            if is_left:
-                top_corners = mirror_corners(top_corners)
-        else:
-            corners_8 = reconstruct_corners(pos_geom, quat_geom, extents)
-            top_corners = extract_top_corners(corners_8)
-
+        top_corners = _extract_top_corners_from_features(gf, pos_geom, quat_geom, extents)
+        if is_left:
+            top_corners = mirror_corners(top_corners)
         top_corners = extract_top_corners(top_corners)
         avg_corners = top_corners
-        edge_dir = compute_edge_dir(avg_corners)
-        tcp_target = compute_tcp_target_from_corners(
-            avg_corners,
-            offset_a=self._offset_a,
-            vertical_offset=self._vertical_offset,
-            offset_x=self._offset_x,
-        )
+
+        tcp_target = _extract_tcp_target_from_features(gf)
+        edge_dir = _extract_edge_dir_from_features(gf)
+        if tcp_target is None:
+            tcp_target = compute_tcp_target_from_corners(
+                avg_corners,
+                offset_a=self._offset_a,
+                vertical_offset=self._vertical_offset,
+                offset_x=self._offset_x,
+            )
+        if edge_dir is None:
+            edge_dir = compute_edge_dir(avg_corners)
 
         if is_left:
             tcp_target = mirror_pos(tcp_target)
             edge_dir = mirror_pos(edge_dir)
-            if len(gf) < 20:
+            if len(gf) < 22:
                 avg_corners = mirror_corners(avg_corners)
 
         state = PrepareVisionState()
@@ -424,25 +467,16 @@ class VisionGeometryTracker:
             with self._diag_lock:
                 self._msgs_short_features += 1
             return
-        extents = np.array([gf[5], gf[6], gf[7]], dtype=float)
 
-        is_left = self._arm_side == "left"
-        if is_left:
-            pos_geom = mirror_pos(pos)
-            quat_geom = mirror_quat(quat)
-        else:
-            pos_geom = pos
-            quat_geom = quat
-
-        if len(gf) >= 20:
-            top_corners = np.array(gf[8:20], dtype=float).reshape(4, 3)
-            if is_left:
-                top_corners = mirror_corners(top_corners)
-        else:
-            corners_8 = reconstruct_corners(pos_geom, quat_geom, extents)
-            top_corners = extract_top_corners(corners_8)
-
-        top_corners = extract_top_corners(top_corners)
+        state = self._build_prepare_state_from_object(target)
+        if state is None:
+            with self._diag_lock:
+                self._msgs_short_features += 1
+            return
+        top_corners = np.array(
+            [[p.x, p.y, p.z] for p in state.top_corners],
+            dtype=float,
+        )
 
         with self._lock:
             if not self._waiting:
@@ -467,26 +501,7 @@ class VisionGeometryTracker:
             return
 
         avg_corners = np.mean(self._buffer, axis=0)
-        edge_dir = compute_edge_dir(avg_corners)
-        tcp_target = compute_tcp_target_from_corners(
-            avg_corners,
-            offset_a=self._offset_a,
-            vertical_offset=self._vertical_offset,
-            offset_x=self._offset_x,
-        )
-
-        if is_left:
-            tcp_target = mirror_pos(tcp_target)
-            edge_dir = mirror_pos(edge_dir)
-            if len(gf) < 20:
-                avg_corners = mirror_corners(avg_corners)
-
-        state = PrepareVisionState()
         state.top_corners = [self._make_point(c) for c in avg_corners]
-        state.edge_dir = self._make_vector3(edge_dir)
-        state.tcp_target = self._make_point(tcp_target)
-        state.principal_axis = self._make_vector3(_principal_axis_from_object(target))
-        state.length_m = float(_length_m_from_geometric_features(gf))
         state.is_valid = True
 
         with self._lock:

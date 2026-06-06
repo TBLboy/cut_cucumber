@@ -112,8 +112,8 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
         )
         if tofu is None:
             detail = (
-                "No valid vision geometry within timeout (objects_with_pose); "
-                f"{vision_tracker.diagnostics_summary()}"
+                "No valid vision geometry within timeout "
+                f"({vision_tracker._objects_topic}); {vision_tracker.diagnostics_summary()}"
             )
             return _fail(result, "waiting_tofu", detail, profile_name)
         if len(tofu.top_corners) >= 4:

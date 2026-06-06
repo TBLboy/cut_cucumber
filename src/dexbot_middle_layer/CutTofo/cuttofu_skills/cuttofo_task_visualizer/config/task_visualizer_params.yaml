@@ -1,0 +1,24 @@
+# CutTofo generic task visualizer — complete display config.
+
+task_visualizer_node:
+  ros__parameters:
+    state_topic: /cuttofu/perception/tofu_state
+    marker_topic: /cuttofu/perception/task_visualization
+    frame_id: world
+    corner_sphere_radius: 0.014
+    tcp_sphere_radius: 0.020
+    lifetime_s: 1.0
+    clear_on_empty: true
+    plane_angle_deg: 135.0
+    edge_align: true
+    knife_length: 0.12
+
+viz_hand_joint_bridge:
+  ros__parameters:
+    use_real_hand: false
+    right_input_topic: /arm_r/joint_states
+    left_input_topic: /arm_l/joint_states
+    hand_input_topic: /hand/joint_states
+    right_hand_input_topic: /arm_r/hand/joint_states
+    left_hand_input_topic: /arm_l/hand/joint_states
+    output_topic: /joint_states_full

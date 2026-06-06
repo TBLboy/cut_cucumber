@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 import subprocess
-import time
 import traceback
 
 import rclpy
@@ -11,7 +10,11 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 
-from cuttofo_skill_common.perception import VisionGeometryTracker, VisionPromptClient, schedule_startup_prompt
+from cuttofo_skill_common.perception import (
+    OBJECTS_WITH_POSE_TOPIC,
+    TOFU_OBJECTS_WITH_POSE_TOPIC,
+    VisionGeometryTracker,
+)
 from cuttofo_skill_interfaces.action import ExecuteTofuPrepare
 from cuttofo_skill_tofu_prepare.tofu_prepare_config import get_prepare_profile, workflow_defaults
 from cuttofo_skill_tofu_prepare.tofu_prepare_workflow import execute_prepare
@@ -36,19 +39,15 @@ class TofuPrepareNode(Node):
         self._action_cb_group = ReentrantCallbackGroup()
         defaults = workflow_defaults()
         vision_geom = dict(defaults.get("vision_geometry", {}))
-        self.declare_parameter("perception_text_prompt", defaults["perception_text_prompt"])
         self.declare_parameter(
-            "publish_text_prompt_on_start", defaults["publish_text_prompt_on_start"]
+            "vision_objects_topic", str(vision_geom.get("objects_topic", TOFU_OBJECTS_WITH_POSE_TOPIC))
         )
         self.declare_parameter(
-            "startup_prompt_delay_sec", defaults["startup_prompt_delay_sec"]
+            "vision_fallback_objects_topic",
+            str(vision_geom.get("fallback_objects_topic", OBJECTS_WITH_POSE_TOPIC)),
         )
         self.declare_parameter(
-            "wait_for_sam_subscriber_sec", defaults["wait_for_sam_subscriber_sec"]
-        )
-        self.declare_parameter("prompt_settle_sec", defaults["prompt_settle_sec"])
-        self.declare_parameter(
-            "vision_class_filter", str(vision_geom.get("class_filter", "tofu"))
+            "vision_class_filter", str(vision_geom.get("class_filter", "ridged_tofu"))
         )
         self.declare_parameter(
             "vision_offset_a", float(vision_geom.get("offset_a", 0.03))
@@ -67,24 +66,6 @@ class TofuPrepareNode(Node):
             "vision_min_buffer_frames", int(vision_geom.get("min_buffer_frames", 5))
         )
 
-        perception_prompt = str(self.get_parameter("perception_text_prompt").value).strip()
-        wait_sam = float(self.get_parameter("wait_for_sam_subscriber_sec").value)
-        self._vision_prompt: VisionPromptClient | None = None
-        if perception_prompt:
-            if bool(self.get_parameter("publish_text_prompt_on_start").value):
-                schedule_startup_prompt(
-                    self,
-                    perception_prompt,
-                    source="tofu_prepare",
-                    delay_sec=float(self.get_parameter("startup_prompt_delay_sec").value),
-                    wait_for_subscriber_sec=wait_sam,
-                )
-            self._vision_prompt = VisionPromptClient(
-                self, wait_for_subscriber_sec=wait_sam
-            )
-
-        # Register action server before VisionGeometryTracker so ros2 action info
-        # shows a server even while relay threads start (avoids "servers: 0" window).
         self._server = ActionServer(
             self,
             ExecuteTofuPrepare,
@@ -96,6 +77,11 @@ class TofuPrepareNode(Node):
         )
         self._vision_tracker = VisionGeometryTracker(
             self,
+            objects_topic=str(self.get_parameter("vision_objects_topic").value),
+            fallback_objects_topic=str(
+                self.get_parameter("vision_fallback_objects_topic").value
+            ).strip()
+            or None,
             class_filter=str(self.get_parameter("vision_class_filter").value),
             offset_a=float(self.get_parameter("vision_offset_a").value),
             vertical_offset=float(self.get_parameter("vision_vertical_offset").value),
@@ -105,8 +91,8 @@ class TofuPrepareNode(Node):
             min_buffer_frames=int(self.get_parameter("vision_min_buffer_frames").value),
         )
         self.get_logger().info(
-            f"TofuPrepareNode ready pid={os.getpid()} "
-            f"(vision prompt={perception_prompt!r}, in-process geometry)"
+            "TofuPrepareNode ready "
+            f"pid={os.getpid()} objects_topic={self.get_parameter('vision_objects_topic').value!r}"
         )
 
     def _on_goal_request(self, goal) -> GoalResponse:
@@ -124,19 +110,6 @@ class TofuPrepareNode(Node):
                 f"timeout_s={float(req.timeout_s):.1f}"
             )
             use_vision = bool(req.use_vision)
-            if use_vision and self._vision_prompt is not None:
-                try:
-                    profile = get_prepare_profile(profile_name)
-                except KeyError:
-                    profile = {}
-                prompt = str(profile.get("perception_text_prompt", "")).strip()
-                if not prompt:
-                    prompt = str(self.get_parameter("perception_text_prompt").value).strip()
-                if prompt:
-                    self._vision_prompt.publish_prompt(prompt, source="tofu_prepare")
-                    settle = max(0.0, float(self.get_parameter("prompt_settle_sec").value))
-                    if settle > 0.0:
-                        time.sleep(settle)
 
             def feedback_cb(stage, progress, joints):
                 feedback.current_stage = stage

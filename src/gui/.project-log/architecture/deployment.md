@@ -15,7 +15,7 @@
 ### Start Command
 
 ```bash
-cd ~/Project/dexbot_ros2_ws
+cd ~/Project/tofu/dexbot_ros2_ws
 source install/setup.bash
 python3 src/gui/main.py
 ```
@@ -39,7 +39,7 @@ python3 src/gui/main.py
 ### Development Mode
 
 ```bash
-cd ~/Project/dexbot_ros2_ws
+cd ~/Project/tofu/dexbot_ros2_ws
 source install/setup.bash
 cd src/gui/web
 uvicorn server:app --host 0.0.0.0 --port 80 --workers 1

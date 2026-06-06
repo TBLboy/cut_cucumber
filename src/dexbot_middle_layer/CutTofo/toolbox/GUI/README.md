@@ -3,7 +3,7 @@
 ## 启动
 
 ```bash
-cd /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
+cd /home/tbl/Project/cucumber/dexbot_ros2_ws
 source install/setup.bash
 python3 src/dexbot_middle_layer/CutTofo/toolbox/GUI/cuttofo_workflow_gui.py
 ```

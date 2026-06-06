@@ -2,22 +2,22 @@
   <compiler angle="radian"/>
 
   <asset>
-    <mesh name="AR5-5_07R-W4C1C1_base" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_base.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07R-W4C1C1_link1" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link1.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07R-W4C1C1_link2" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link2.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07R-W4C1C1_link3" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link3.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07R-W4C1C1_link4" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link4.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07R-W4C1C1_link5" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link5.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07R-W4C1C1_link6" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link6.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07R-W4C1C1_link7" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link7.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_base" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_base.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_link1" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link1.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_link2" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link2.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_link3" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link3.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_link4" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link4.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_link5" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link5.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_link6" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link6.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="AR5-5_07L-W4C1C1_link7" file="/home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link7.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_base" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_base.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link1" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link2" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link2.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link3" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link3.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link4" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link4.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link5" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link5.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link6" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link6.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07R-W4C1C1_link7" file="package://ar5_07r_w4c1c1_description/meshes/AR5-5_07R-W4C1C1_link7.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_base" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_base.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link1" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link1.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link2" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link2.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link3" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link3.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link4" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link4.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link5" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link5.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link6" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link6.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="AR5-5_07L-W4C1C1_link7" file="package://ar5_07l_w4c1c1_description/meshes/AR5-5_07L-W4C1C1_link7.stl" scale="0.001 0.001 0.001"/>
   </asset>
 
   <worldbody>

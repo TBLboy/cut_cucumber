@@ -39,7 +39,7 @@ def find_ws_root() -> str:
 
     if env_root:
         return os.path.normpath(env_root)
-    return os.path.expanduser("~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws")
+    return os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws")
 
 
 RIGHT_HAND_EYE_CALIB_FILENAME = "calibration_result_right.yaml"

@@ -2,9 +2,9 @@
 # Quick graph sanity check after launching CutTofo workflow.
 set -euo pipefail
 source /opt/ros/humble/setup.bash 2>/dev/null || true
-if [[ -f "${HOME}/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/install/setup.bash" ]]; then
+if [[ -f "${HOME}/Project/cucumber/dexbot_ros2_ws/install/setup.bash" ]]; then
   # shellcheck disable=SC1091
-  source "${HOME}/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/install/setup.bash"
+  source "${HOME}/Project/cucumber/dexbot_ros2_ws/install/setup.bash"
 fi
 
 prepare_procs="$(pgrep -afc tofu_prepare_node 2>/dev/null || echo 0)"

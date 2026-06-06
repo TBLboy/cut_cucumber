@@ -12,14 +12,14 @@ sudo modprobe -r nvidia_uvm
 sudo modprobe nvidia_uvm
 
 #准备运动
-cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
+cd ~/Project/cucumber/dexbot_ros2_ws
 export ROS_DOMAIN_ID=0
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 
 #双臂控制节点
-cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
+cd ~/Project/cucumber/dexbot_ros2_ws
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 
@@ -127,9 +127,9 @@ ros2 action send_goal /sauce_pour/execute \
   "{profile: 'default', use_vision: true, replay_only: false, timeout_s: 120.0}"
 
 #编译skills
-cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
+cd ~/Project/cucumber/dexbot_ros2_ws
 bash src/dexbot_middle_layer/CutTofo/scripts/build_skills.sh 
 
 ##编译全部
-cd ~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws
+cd ~/Project/cucumber/dexbot_ros2_ws
 bash src/dexbot_middle_layer/CutTofo/scripts/build_cuttofo.sh

@@ -11,17 +11,17 @@
 # ``File exists``、``pythonpath_develop.sh`` 路径错误等。请与下面 ``colcon build`` 一行保持一致。
 
 # 编译
-cd /home/a/Desktop/dexbot_ros2_ws
+cd /home/tbl/Project/cucumber/dexbot_ros2_ws
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install --build-base ./build --install-base ./install
-source /home/a/Desktop/dexbot_ros2_ws/install/setup.bash
+source /home/tbl/Project/cucumber/dexbot_ros2_ws/install/setup.bash
 
 # 仅重编本包时（与上相同：必须同时指定 build + install）：
 # colcon build --packages-select dexbot_middle_layer --symlink-install
   
 #准备运动
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-cd /home/a/Desktop/dexbot_ros2_ws
+cd /home/tbl/Project/cucumber/dexbot_ros2_ws
 source install/setup.bash
 
 
@@ -29,7 +29,7 @@ source install/setup.bash
 
 ##一键启动
 ros2 launch dexbot_bringup realsense_vision_pose_stack.launch.py  \
-  calibration_file:=/home/a/Desktop/dexbot_ros2_ws/src/config1/calibration_result_right.yaml
+  calibration_file:=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/config1/calibration_result_right.yaml
 
 ##分步骤启动
 
@@ -43,16 +43,16 @@ ros2 launch realsense2_camera rs_launch.py align_depth.enable:=true
 ### 启动感知（install 路径须与上面 colcon 编译一致，勿混用 /tmp 与桌面工作区）
 ## sam3_detector_node 订阅 RealSense 彩色图（见 perception_params.yaml：当前默认只识别刀把 text_prompt，不跑桌面）。
 source /opt/ros/humble/setup.bash
-source /home/a/Desktop/dexbot_ros2_ws/install/setup.bash
+source /home/tbl/Project/cucumber/dexbot_ros2_ws/install/setup.bash
 ros2 launch dexbot_bringup vision_stack.launch.py enable_camera_node:=false enable_viewer:=true
 
 ### 启动姿态计算（同样需要 humble + 本工作区 install；深度须与彩色/mask 对齐）
 ###pose_estimator：订阅 /detected_objects（SAM，pose 多为 0）→ 发布 /objects_with_pose（基座位姿）。
 ### 监控直连 /objects_with_pose 锁刀把时建议 include_mask_in_output:=true（perception_params 默认已开）。
 source /opt/ros/humble/setup.bash
-source /home/a/Desktop/dexbot_ros2_ws/install/setup.bash
+source /home/tbl/Project/cucumber/dexbot_ros2_ws/install/setup.bash
 ros2 run dexbot_middle_layer pose_estimator_node --ros-args \
-  -p calibration_file:=/home/a/Desktop/dexbot_ros2_ws/src/config1/calibration_result.yaml \
+  -p calibration_file:=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/config1/calibration_result.yaml \
   -p depth_scale:=1.0 \
   -p include_mask_in_output:=true \
   -r /camera/depth/image_raw:=/camera/camera/aligned_depth_to_color/image_raw \
@@ -69,13 +69,13 @@ ros2 topic echo /objects_with_pose --once
 
 ##自研机械臂一键标定
 source /opt/ros/humble/setup.bash
-source /home/a/Desktop/dexbot_ros2_ws/install/setup.bash
+source /home/tbl/Project/cucumber/dexbot_ros2_ws/install/setup.bash
 ros2 launch dexbot_bringup calibration_lbot_one.launch.py \
 robot_ip:=192.168.10.21 \
 arm_type:=right
 
 ##珞石机械臂一键标定
-export WS=/home/a/Desktop/dexbot_ros2_ws
+export WS=/home/tbl/Project/cucumber/dexbot_ros2_ws
 
 # 本 Desktop 工作区默认无 scripts/ros_env.sh；若有自建脚本再取消注释下一行
 # source "$WS/scripts/ros_env.sh"
@@ -133,7 +133,7 @@ ros2 run dexbot_middle_layer xcore_follow_tcp_chain_node_movej --ros-args \
   -p robot_ip:=192.168.2.160 \
   -p arm_type:=left \
   -p robot_type:=xcore \
-  -p xcore_sdk_root:=/home/a/Desktop/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12 \
+  -p xcore_sdk_root:=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12 \
   -p hand_o6_enable:=true \
   -p hand_can_interface:=can0 \
   -p hand_o6_side:=left \
@@ -143,7 +143,7 @@ ros2 run dexbot_middle_layer xcore_follow_tcp_chain_node_movej --ros-args \
   -p robot_ip:=192.168.2.161 \
   -p arm_type:=right \
   -p robot_type:=xcore \
-  -p xcore_sdk_root:=/home/a/Desktop/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12 \
+  -p xcore_sdk_root:=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12 \
   -p hand_o6_enable:=true \
   -p hand_can_interface:=can0 \
   -p hand_o6_side:=right \
@@ -157,7 +157,7 @@ ros2 run dexbot_middle_layer xcore_follow_tcp_chain_node_movej --ros-args \
   # 监控（默认已开感知订阅 + O6 + 关阶段二/三；深度/内参 remap 与 pose_estimator 一致）
 ros2 run dexbot_middle_layer xcore_monitor_handle_sequence_node --ros-args \
   -p arm_type:=left \
-  -p calibration_file:=/home/a/Desktop/dexbot_ros2_ws/src/config1/calibration_result.yaml \
+  -p calibration_file:=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/config1/calibration_result.yaml \
   -p hand_o6_close_degrees_csv:="0,70,0,0,0,0" \
   -p post_grasp_tcp_plus_y_m:=0.25 \
   -p target_z_compensation_m:=0.03 \
@@ -168,7 +168,7 @@ ros2 run dexbot_middle_layer xcore_monitor_handle_sequence_node --ros-args \
 
 ros2 run dexbot_middle_layer xcore_monitor_handle_sequence_node --ros-args \
   -p arm_type:=right \
-  -p calibration_file:=/home/a/Desktop/dexbot_ros2_ws/src/config1/calibration_result_right.yaml \
+  -p calibration_file:=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/config1/calibration_result_right.yaml \
   -p hand_o6_close_degrees_csv:="0,70,0,0,0,0" \
   -p post_grasp_tcp_plus_y_m:=0.35 \
   -p target_z_compensation_m:=0.01 \

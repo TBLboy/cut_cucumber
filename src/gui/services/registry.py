@@ -28,7 +28,7 @@ class LayerPaths:
 class ServiceRegistry:
     """Lazy access to shared services and package locations."""
 
-    def __init__(self, start_path: Path, side: str = "right") -> None:
+    def __init__(self, start_path: Path) -> None:
         ws_root = _find_ws_root(start_path)
         if ws_root is None:
             raise RuntimeError("Unable to locate dexbot workspace root from src/gui")
@@ -40,21 +40,22 @@ class ServiceRegistry:
             high_layer=src_root / "dexbot_high_layer",
             toolbox=src_root / "dexbot_toolbox",
         )
-        self._ros_bridge: Any | None = None
-        self._side = side
+        self._bridges: dict[str, Any] = {}
 
-    def get_ros_bridge(self):
-        if self._ros_bridge is None:
+    def get_ros_bridge(self, side: str = "right"):
+        side_key = side[0].lower()
+        if side_key not in self._bridges:
             from dexbot_toolbox.gui.arm_hand_gui import RosServiceBridge
 
-            namespace = f"arm_{self._side[0].lower()}"
-            self._ros_bridge = RosServiceBridge(node_name="dexbot_gui_shell_client", namespace=namespace)
-        return self._ros_bridge
+            namespace = f"arm_{side_key}"
+            node_name = f"dexbot_gui_{side_key}client"
+            self._bridges[side_key] = RosServiceBridge(node_name=node_name, namespace=namespace)
+        return self._bridges[side_key]
 
     def shutdown(self) -> None:
-        if self._ros_bridge is None:
-            return
-        try:
-            self._ros_bridge.shutdown()
-        finally:
-            self._ros_bridge = None
+        for side_key, bridge in list(self._bridges.items()):
+            try:
+                bridge.shutdown()
+            except Exception:
+                pass
+        self._bridges.clear()

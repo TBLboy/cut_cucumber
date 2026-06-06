@@ -121,10 +121,10 @@ UNIMPLEMENTED_ARM_METHODS = frozenset([
 
 
 class Worker:
-    def __init__(self, services: ServiceRegistry):
-        _log.debug("Worker.__init__: starting")
+    def __init__(self, services: ServiceRegistry, side: str = "right"):
+        _log.debug("Worker.__init__: starting side=%s", side)
         self.services = services
-        self.arm = ArmControlService(services)
+        self.arm = ArmControlService(services, side=side)
         _log.debug("Worker.__init__: ArmControlService created")
         self.hand = HandControlService(ws_root=services.paths.ws_root)
         _log.debug("Worker.__init__: HandControlService created")
@@ -350,16 +350,16 @@ class Worker:
 
                 elif method == "open":
                     cfg = self._hand_config(kwargs)
-                    angles = [0.0] * self.hand.hand_dof(cfg.model)
-                    _log.debug("hand.open: applying all-0 angles (%d joints)", len(angles))
+                    angles = [100.0] * self.hand.hand_dof(cfg.model)
+                    _log.debug("hand.open: applying all-100 angles (%d joints)", len(angles))
                     result = self.hand.apply_angles(cfg, angles)
                     _log.debug("hand.open: → %r", result)
                     self._send_result(msg_id, result)
 
                 elif method == "close":
                     cfg = self._hand_config(kwargs)
-                    angles = [100.0] * self.hand.hand_dof(cfg.model)
-                    _log.debug("hand.close: applying all-100 angles (%d joints)", len(angles))
+                    angles = [0.0] * self.hand.hand_dof(cfg.model)
+                    _log.debug("hand.close: applying all-0 angles (%d joints)", len(angles))
                     result = self.hand.apply_angles(cfg, angles)
                     _log.debug("hand.close: → %r", result)
                     self._send_result(msg_id, result)
@@ -416,7 +416,7 @@ if __name__ == "__main__":
     _log.debug("main: side=%r", side)
     try:
         _log.debug("main: starting ServiceRegistry init with __file__=%r side=%r", __file__, side)
-        registry = ServiceRegistry(start_path=Path(__file__), side=side)
+        registry = ServiceRegistry(start_path=Path(__file__))
         _log.debug("main: ServiceRegistry created (side=%s)", side)
     except Exception as ex:
         _log.error("FATAL: ServiceRegistry init failed: %s", ex)
@@ -425,7 +425,7 @@ if __name__ == "__main__":
 
     try:
         _log.debug("main: creating Worker")
-        worker = Worker(services=registry)
+        worker = Worker(services=registry, side=side)
         _log.debug("main: Worker created")
     except Exception as ex:
         _log.error("FATAL: Worker init failed: %s", ex)

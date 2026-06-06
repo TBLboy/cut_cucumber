@@ -60,8 +60,8 @@ vision:
   class_filter: ridged_tofu
   # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
   corner_mode: aabb
-  calibration_file_right: /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_right.yaml
-  calibration_file_left: /home/a/projects/dexbot_ros2_ws_525/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_left.yaml
+  calibration_file_right: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_right.yaml
+  calibration_file_left: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_left.yaml
   valid_timeout: 2.0
   buffer_size: 15
   jump_threshold: 0.05

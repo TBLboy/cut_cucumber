@@ -10,7 +10,7 @@ from cuttofo_xcore.ar5_toolbox_paths import resolve_urdf_rel_path
 
 _WS_ROOT = os.environ.get(
     "DEXBOT_WS_ROOT",
-    os.path.expanduser("~/Project/dexbot_ros2_ws"),
+    os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws"),
 )
 
 

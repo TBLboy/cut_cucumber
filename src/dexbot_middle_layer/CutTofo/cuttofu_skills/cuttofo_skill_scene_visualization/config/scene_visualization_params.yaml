@@ -1,0 +1,42 @@
+tofu_state_topic: /tofu_state
+marker_topic: /tofu_visualization
+frame_id: world
+plane_angle_deg: 40.0
+edge_align: false
+knife_length: 0.12
+show_uv_axes: false
+
+right_input_topic: /arm_r/joint_states
+left_input_topic: /arm_l/joint_states
+hand_input_topic: /hand/joint_states
+output_topic: /joint_states_full
+use_real_hand: false
+
+right_arm_xyz: "0 0 0"
+right_arm_rpy: "0 0 0"
+left_arm_xyz: "0 0 -0.158"
+left_arm_rpy: "3.14159265 0 0"
+right_hand_mount_xyz: "0 0 0"
+right_hand_mount_roll: "0"
+right_hand_mount_pitch: "0"
+right_hand_mount_yaw: "0"
+world_rot_roll: "-1.5707963267948966"
+world_rot_pitch: "3.14159265"
+world_rot_yaw: "0.0"
+
+enable_realsense: false
+realsense_serial: ""
+realsense_color_profile: 1280x720x30
+realsense_depth_profile: 848x480x30
+realsense_pointcloud: true
+realsense_align_depth: true
+publish_camera_tf: true
+camera_tf_from_calibration: true
+calibration_file: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_right.yaml
+approx_cam_x: "0.246382"
+approx_cam_y: "0.184995"
+approx_cam_z: "-0.173261"
+approx_cam_qx: "-0.51890945"
+approx_cam_qy: "0.47048780"
+approx_cam_qz: "-0.37032558"
+approx_cam_qw: "0.61010915"

@@ -51,7 +51,7 @@ def _find_ws_root() -> str:
             if os.path.isdir(os.path.join(root, "src", "dexbot_bottom_layer")):
                 return os.path.normpath(root)
         p = os.path.dirname(p)
-    return os.path.expanduser("~/projects/dexbot_ros2_ws_525/dexbot_ros2_ws")
+    return os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws")
 
 
 _WS = _find_ws_root()

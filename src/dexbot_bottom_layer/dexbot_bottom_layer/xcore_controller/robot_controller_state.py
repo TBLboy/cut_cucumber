@@ -287,7 +287,7 @@ class RobotControllerStateMixin:
         from ..lbot_catch.config import ArmAngleConfig
         if ArmAngleConfig.CALIBRATED:
             return  # 已加载过
-        yaml_path = os.path.join("/home/kim/projects/dexbot_ros2_ws/src/config/arm_geometry.yaml")
+        yaml_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "config", "arm_geometry.yaml")
         if not os.path.exists(yaml_path):
             return
         try:
@@ -370,7 +370,7 @@ class RobotControllerStateMixin:
         self._detect_state()
 
         # 初始化灵巧手
-        self.init_hand("/home/kim/projects/dexbot_ros2_ws/src/config/O6_positions.yaml")
+        self.init_hand(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "config", "O6_positions.yaml"))
         return True
 
     def init_hand(self, yaml_file: str = "L10_positions.yaml"):

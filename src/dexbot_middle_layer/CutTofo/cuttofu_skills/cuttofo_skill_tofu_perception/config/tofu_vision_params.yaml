@@ -1,0 +1,81 @@
+# Tofu task-specific vision stack parameters.
+# Overrides cuttofu_vision/config/vision_params.yaml when tofu_perception.launch.py
+# launches vision_bringup.launch.py with vision_param_file=tofu_vision_params.yaml.
+#
+# Aligned with cuttofo_xcore/config/cuttofo_config.yaml.
+#
+# xcore parameter mapping:
+#   vision.class_filter         → sam3 text_prompt (via prompt burst)
+#   vision.corner_mode          → pose_estimator corner_mode
+#   vision.detection_threshold  → sam3 detection_threshold
+#   vison.percentile params     → pose_estimator y_filter_percentile,
+#                                 x_percentile_low/high,
+#                                 z_percentile_low/high,
+#                                 top_y_percentile
+#
+# Values below intentionally match cuttofo_xcore/config/cuttofo_config.yaml and
+# cuttofo_xcore/launch/cuttofu_phase2.launch.py.
+
+sam3_detector_node:
+  ros__parameters:
+    model_path: /home/tbl/Project/models/sam3
+    detection_threshold: 0.005
+    text_prompt: cargo truck
+    publish_visualization: true
+    auto_detect: true
+    detection_rate: 5.0
+    only_max_mask: true
+    warmup_on_start: true
+    warmup_width: 640
+    warmup_height: 360
+    camera_backend: realsense
+
+pose_estimator_node:
+  ros__parameters:
+    calibration_file: ""
+    depth_scale: 1.0
+    include_mask_in_output: true
+    sync_queue_size: 60
+    sync_slop_sec: 1.5
+    depth_sync_mode: latest
+    depth_topic: /camera/camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/camera/color/camera_info
+    pose_smoothing_alpha: 0.5
+    # xcore: vision.corner_mode (default: constrained_obb)
+    corner_mode: constrained_obb
+    # xcore: vision.y_filter_percentile=80.0
+    y_filter_percentile: 80.0
+    # xcore: vision.x_percentile_low=0.01, x_percentile_high=99.9
+    x_percentile_low: 0.01
+    x_percentile_high: 99.9
+    # xcore: vision.z_percentile_low=0.01, z_percentile_high=99.9
+    z_percentile_low: 0.01
+    z_percentile_high: 99.9
+    # xcore: vision.top_y_percentile=99.9
+    top_y_percentile: 99.9
+    depth_qos_reliable: false
+    sync_diag_log_sec: 10.0
+
+    # Constrained OBB parameters
+    mask_erode_px: 5
+    obb_margin: 0.005
+    obb_angle_step_deg: 0.5
+    obb_voxel_size: 0.002
+    obb_sor_nb_neighbors: 20
+    obb_sor_std_ratio: 1.0
+    obb_ror_radius: 0.01
+    obb_ror_nb_points: 8
+    obb_dbscan_eps: 0.01
+    obb_dbscan_min_points: 10
+    obb_depth_decimate_factor: 1
+    obb_depth_spatial_filter_d: 5
+    obb_depth_spatial_sigma_color: 20.0
+    obb_depth_spatial_sigma_space: 20.0
+    obb_depth_hole_fill_kernel: 3
+    obb_depth_median_frames: 5
+    obb_bounds_top_keep_ratio: 0.9
+    obb_top_y_percentile: 99.0
+    obb_bounds_u_percentile_low: 0.0
+    obb_bounds_u_percentile_high: 90.0
+    obb_bounds_v_percentile_low: 25.0
+    obb_bounds_v_percentile_high: 100.0

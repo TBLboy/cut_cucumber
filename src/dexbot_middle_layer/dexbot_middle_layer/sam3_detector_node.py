@@ -17,7 +17,7 @@ Publishes:
     /detected_objects (dexbot_interfaces_mid/ObjectStateArray): Detected objects with masks
 
 Parameters:
-    model_path (str): Path to SAM3 model, default "/home/a/models/sam3"
+    model_path (str): Path to SAM3 model, default "/home/tbl/Project/models/sam3"
     detection_threshold (float): Detection confidence threshold, default 0.5
     text_prompt (str): Default text prompt for detection, default 'strawberry'
     publish_visualization (bool): Whether to publish visualization, default True
@@ -39,7 +39,7 @@ import numpy as np
 import cv2
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import Image
 from std_msgs.msg import String
 from cv_bridge import CvBridge
@@ -222,12 +222,19 @@ class SAM3DetectorNode(Node):
             return
         self._color_image_topic = topic
         self.get_logger().info(f"SAM3 订阅彩色图像: {topic}（{source}）")
-        # 与 realsense2_camera 等常见彩色流一致（BEST_EFFORT），避免与 RELIABLE 默认不匹配
+        print(f"[SAM3] Subscribed to {topic} ({source})", flush=True)
+        # RealSense RGB 流使用 RELIABLE QoS，必须匹配
+        _image_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.VOLATILE,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=5,
+        )
         self._image_sub = self.create_subscription(
             Image,
             topic,
             self.image_callback,
-            qos_profile_sensor_data,
+            _image_qos,
         )
 
     def _on_resolve_camera_color_topic(self):
@@ -315,6 +322,12 @@ class SAM3DetectorNode(Node):
 
     def image_callback(self, msg):
         """Store latest image for processing."""
+        self._img_cb_count = getattr(self, '_img_cb_count', 0) + 1
+        if self._img_cb_count <= 3 or self._img_cb_count % 100 == 0:
+            self.get_logger().info(
+                f"image_callback fired (#{self._img_cb_count}), "
+                f"encoding={msg.encoding}, size={msg.width}x{msg.height}"
+            )
         if self._image_lock.acquire(blocking=False):
             try:
                 self.latest_image = self.bridge.imgmsg_to_cv2(
@@ -346,6 +359,13 @@ class SAM3DetectorNode(Node):
 
     def auto_detect_callback(self):
         """Automatic detection timer callback."""
+        self._timer_count = getattr(self, '_timer_count', 0) + 1
+        if self._timer_count <= 3 or self._timer_count % 50 == 0:
+            has_img = self.latest_image is not None
+            size = f"{self.latest_image.shape}" if has_img else "None"
+            self.get_logger().info(
+                f"auto_detect tick #{self._timer_count}, latest_image={size}"
+            )
         with self._image_lock:
             if self.latest_image is None:
                 return

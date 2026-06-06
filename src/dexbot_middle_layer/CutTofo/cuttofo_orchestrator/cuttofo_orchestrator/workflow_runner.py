@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 import time
 import traceback
 from enum import Enum, auto
 from typing import Any, TYPE_CHECKING
 
 import rclpy
+from rcl_interfaces.srv import SetParameters
 from rclpy.action import ActionClient
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import SingleThreadedExecutor
@@ -43,6 +46,7 @@ class _Phase(Enum):
     WAIT_OPERATOR = auto()
     SETTLE = auto()
     APPLY_PARAMS = auto()
+    START_TOFU_PERCEPTION = auto()
     ACTION_CHECK_SERVER = auto()
     ACTION_SEND = auto()
     ACTION_WAIT_RESULT = auto()
@@ -79,6 +83,10 @@ class TofuWorkflowRunner:
         self._cut_round: dict[str, Any] = {}
         self._param_applied = False
         self._action_cb_group = ReentrantCallbackGroup()
+        self._tofu_perception_proc: subprocess.Popen | None = None
+        self._tofu_perception_started = False
+        self._tofu_perception_start_deadline = 0.0
+        self._tofu_perception_client = None
         self._resume_client = node.create_client(
             ResumeTofuCutRound,
             str(node.get_parameter("cut_round_resume_service_name").value),
@@ -177,6 +185,8 @@ class TofuWorkflowRunner:
                 f"Workflow exception: {exc}\n{traceback.format_exc()}"
             )
             return 1
+        finally:
+            self._stop_tofu_perception_process()
 
     def _fail(self, message: str, code: int = 1) -> None:
         self._node.get_logger().error(message)
@@ -211,6 +221,8 @@ class TofuWorkflowRunner:
             self._tick_settle()
         elif self._phase == _Phase.APPLY_PARAMS:
             self._tick_apply_params()
+        elif self._phase == _Phase.START_TOFU_PERCEPTION:
+            self._tick_start_tofu_perception()
         elif self._phase == _Phase.ACTION_CHECK_SERVER:
             self._tick_action_check_server()
         elif self._phase == _Phase.ACTION_SEND:
@@ -367,9 +379,11 @@ class TofuWorkflowRunner:
         step = self._current_step()
         assert step is not None
         class_filter = str(step.get("tofu_state_class_filter", "")).strip()
-        if class_filter and not self._param_applied:
+        vision_override = str(step.get("vision_override", "")).strip()
+
+        if not self._param_applied and (class_filter or vision_override):
             if self._param_future is None:
-                self._begin_set_class_filter(class_filter)
+                self._begin_perception_override(class_filter=class_filter, vision_override=vision_override)
                 return
             if not self._param_future.done():
                 return
@@ -395,11 +409,102 @@ class TofuWorkflowRunner:
         else:
             self._begin_simple_action(step)
 
-    def _begin_set_class_filter(self, class_filter: str) -> None:
+    def _should_auto_start_tofu_perception(self) -> bool:
+        if self._tofu_perception_started:
+            return False
+        return bool(self._node.get_parameter("tofu_perception_auto_start").value)
+
+    def _tofu_perception_service_name(self) -> str:
+        node_name = str(self._node.get_parameter("tofu_perception_node_name").value).strip()
+        if not node_name.startswith("/"):
+            node_name = f"/{node_name}"
+        return f"{node_name}/set_parameters"
+
+    def _begin_start_tofu_perception(self) -> None:
+        if self._tofu_perception_started:
+            self._advance_step()
+            return
+
+        service_name = self._tofu_perception_service_name()
+        if self._tofu_perception_client is None:
+            self._tofu_perception_client = self._node.create_client(
+                SetParameters,
+                service_name,
+                callback_group=self._action_cb_group,
+            )
+
+        package = str(self._node.get_parameter("tofu_perception_launch_package").value).strip()
+        launch_file = str(self._node.get_parameter("tofu_perception_launch_file").value).strip()
+        launch_args = [
+            str(arg).strip()
+            for arg in self._node.get_parameter("tofu_perception_launch_args").value
+            if str(arg).strip()
+        ]
+        if not package or not launch_file:
+            self._fail("tofu perception auto-start is enabled but launch package/file is empty")
+            return
+
+        cmd = ["ros2", "launch", package, launch_file, *launch_args]
+        env = os.environ.copy()
+        env.setdefault("PYTHONUNBUFFERED", "1")
+        self._node.get_logger().info(
+            "Starting dedicated tofu perception after handle_approach: " + " ".join(cmd)
+        )
+        self._tofu_perception_proc = subprocess.Popen(cmd, env=env)
+        self._tofu_perception_start_deadline = time.time() + float(
+            self._node.get_parameter("tofu_perception_startup_timeout_sec").value
+        )
+        self._phase = _Phase.START_TOFU_PERCEPTION
+
+    def _tick_start_tofu_perception(self) -> None:
+        proc = self._tofu_perception_proc
+        if proc is not None:
+            rc = proc.poll()
+            if rc is not None:
+                self._fail(f"tofu perception launch exited early with code {rc}")
+                return
+
+        if self._tofu_perception_client is None:
+            self._fail("missing tofu perception parameter client during startup")
+            return
+
+        if self._tofu_perception_client.service_is_ready():
+            self._tofu_perception_started = True
+            self._node.get_logger().info("Dedicated tofu perception is ready")
+            self._advance_step()
+            return
+
+        if time.time() >= self._tofu_perception_start_deadline:
+            self._fail(
+                "Timed out waiting for dedicated tofu perception to expose set_parameters"
+            )
+
+    def _stop_tofu_perception_process(self) -> None:
+        proc = self._tofu_perception_proc
+        self._tofu_perception_proc = None
+        if proc is None:
+            return
+        if proc.poll() is not None:
+            return
+        self._node.get_logger().info("Stopping dedicated tofu perception subprocess")
+        proc.terminate()
+        deadline = time.time() + 5.0
+        while time.time() < deadline:
+            if proc.poll() is not None:
+                return
+            time.sleep(0.1)
+        proc.kill()
+
+    def _begin_perception_override(
+        self,
+        *,
+        class_filter: str = "",
+        vision_override: str = "",
+    ) -> None:
         from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
         from rcl_interfaces.srv import SetParameters
 
-        node_name = str(self._node.get_parameter("tofu_state_node_name").value).strip()
+        node_name = str(self._node.get_parameter("tofu_perception_node_name").value).strip()
         if not node_name.startswith("/"):
             node_name = f"/{node_name}"
         client = self._node.create_client(SetParameters, f"{node_name}/set_parameters")
@@ -407,20 +512,93 @@ class TofuWorkflowRunner:
             if time.time() < self._server_deadline:
                 return
             self._node.get_logger().info(
-                f"No {node_name} (skills use in-process vision); skip class_filter={class_filter!r}"
+                f"No tofu perception node {node_name}; skip class_filter={class_filter!r} "
+                f"vision_override={vision_override!r}"
             )
+            self._param_applied = True
+            return
+
+        params = []
+        labels = []
+        if class_filter:
+            param = Parameter()
+            param.name = "class_filter"
+            param.value = ParameterValue(
+                type=ParameterType.PARAMETER_STRING,
+                string_value=str(class_filter),
+            )
+            params.append(param)
+            labels.append(f"class_filter={class_filter!r}")
+
+        if vision_override:
+            if vision_override == "phase6":
+                params.extend(
+                    [
+                        Parameter(
+                            name="prompt",
+                            value=ParameterValue(
+                                type=ParameterType.PARAMETER_STRING,
+                                string_value="ridged_tofu",
+                            ),
+                        ),
+                        Parameter(
+                            name="obb_top_y_percentile",
+                            value=ParameterValue(
+                                type=ParameterType.PARAMETER_DOUBLE,
+                                double_value=90.0,
+                            ),
+                        ),
+                        Parameter(
+                            name="obb_bounds_u_percentile_low",
+                            value=ParameterValue(
+                                type=ParameterType.PARAMETER_DOUBLE,
+                                double_value=100.0,
+                            ),
+                        ),
+                        Parameter(
+                            name="obb_bounds_u_percentile_high",
+                            value=ParameterValue(
+                                type=ParameterType.PARAMETER_DOUBLE,
+                                double_value=10.0,
+                            ),
+                        ),
+                        Parameter(
+                            name="obb_bounds_v_percentile_low",
+                            value=ParameterValue(
+                                type=ParameterType.PARAMETER_DOUBLE,
+                                double_value=0.0,
+                            ),
+                        ),
+                        Parameter(
+                            name="obb_bounds_v_percentile_high",
+                            value=ParameterValue(
+                                type=ParameterType.PARAMETER_DOUBLE,
+                                double_value=90.0,
+                            ),
+                        ),
+                        Parameter(
+                            name="corner_mode",
+                            value=ParameterValue(
+                                type=ParameterType.PARAMETER_STRING,
+                                string_value="constrained_obb",
+                            ),
+                        ),
+                    ]
+                )
+                labels.append(f"vision_override={vision_override!r}")
+            else:
+                self._node.get_logger().warn(
+                    f"Unknown vision_override={vision_override!r}, skipping"
+                )
+
+        if not params:
+            self._param_applied = True
             return
 
         req = SetParameters.Request()
-        param = Parameter()
-        param.name = "class_filter"
-        param.value = ParameterValue(
-            type=ParameterType.PARAMETER_STRING,
-            string_value=str(class_filter),
-        )
-        req.parameters = [param]
+        req.parameters = params
         self._param_future = client.call_async(req)
-        self._param_label = f"set class_filter={class_filter!r}"
+        self._param_label = f"set tofu perception {' '.join(labels)}"
         self._server_deadline = time.time() + self._node._wait_server_timeout()
 
     def _finish_param_future(self) -> bool:
@@ -581,6 +759,9 @@ class TofuWorkflowRunner:
             self._fail(f"{self._action_label} failed: {result.message}")
             return
         self._node.get_logger().info(f"{self._action_label} success")
+        if self._pending_client_key == "handle_approach" and self._should_auto_start_tofu_perception():
+            self._begin_start_tofu_perception()
+            return
         self._advance_step()
 
     def _begin_cut_round(self, step: dict) -> None:

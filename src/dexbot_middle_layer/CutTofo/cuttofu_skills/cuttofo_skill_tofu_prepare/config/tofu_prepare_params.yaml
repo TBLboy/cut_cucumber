@@ -3,19 +3,12 @@ default_profile: first_cut
 vision_timeout_s: 5.0
 fk_verify: false
 
-perception:
-  text_prompt: "tofu"
-  # 编排器会在每次 prepare goal 里发 prompt；开机再发易与首步 goal 冲突
-  publish_text_prompt_on_start: false
-  startup_prompt_delay_sec: 1.0
-  wait_for_sam_subscriber_sec: 5.0
-  prompt_settle_sec: 0.35
-
-# In-process geometry (replaces external tofu_state_node for prepare).
-#class_filter是物体类型，识别不同的物体的时候（特别是黄瓜和豆腐）需要设置不同的物体类型
+# Dedicated ridged_tofu perception output is the primary source for prepare.
 vision_geometry:
-  class_filter: tofu
-  offset_a: 0.03
+  objects_topic: /cuttofu/perception/tofu_objects_with_pose
+  fallback_objects_topic: /cuttofu/perception/objects_with_pose
+  class_filter: ridged_tofu
+  offset_a: -0.03
   vertical_offset: 0.03
   offset_x: 0.0
   buffer_size: 30
@@ -25,8 +18,7 @@ vision_geometry:
 profiles:
   # 斜切：首刀预备，刀刃平面倾角较大（plane_angle_deg=135°）。
   first_cut:
-    perception_text_prompt: tofu
-    class_filter: tofu 
+    class_filter: ridged_tofu
     plane_angle_deg: 135.0
     edge_align: true
     offset_a: -0.02
@@ -42,10 +34,9 @@ profiles:
     use_vision: true
 
   # 竖切：第一段轮转后的预备（workflow 第二阶段），刀刃竖直面（plane_angle_deg=90°）。
-  # 视觉与 first_cut 一致（tofu）；仅 IK/刀位几何不同。勿改 ridged tofu 除非 SAM 也输出该类。
+  # 视觉与 first_cut 一致（ridged_tofu）；仅 IK/刀位几何不同。
   after_rotation_1:
-    perception_text_prompt: ridged tofu
-    class_filter: ridged tofu
+    class_filter: ridged_tofu
     vision_settle_before_acquire_sec: 1.5
     plane_angle_deg: 90.0
     edge_align: true
@@ -62,9 +53,8 @@ profiles:
     arrival_timeout_s: 10.0
     use_vision: true
 
-  # 黄瓜任务专用 profile；视觉提示词覆盖为 cucumber。
+  # 黄瓜任务专用 profile；视觉筛选覆盖为 cucumber。
   cucumber:
-    perception_text_prompt: cucumber
     class_filter: cucumber
     min_buffer_frames: 2   # 未命中 shared 时 hold 后至少 2 帧
     use_shared_hold_geometry: true   # 编排：复用 hold 锁定几何，避免左臂遮挡后重识别
@@ -90,8 +80,7 @@ profiles:
 
   # 竖切：第二段轮转后的预备；与 after_rotation_1 同为竖切几何（90°）。
   after_rotation_2:
-    perception_text_prompt: tofu
-    class_filter: tofu
+    class_filter: ridged_tofu
     vision_settle_before_acquire_sec: 1.5
     plane_angle_deg: 90.0
     edge_align: true

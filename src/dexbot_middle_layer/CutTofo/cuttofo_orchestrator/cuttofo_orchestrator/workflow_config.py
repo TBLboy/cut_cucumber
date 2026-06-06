@@ -53,6 +53,32 @@ def workflow_defaults() -> dict:
         "sauce_pour_action_name": str(
             cfg.get("sauce_pour_action_name", "/sauce_pour/execute")
         ),
-        "tofu_state_node_name": str(cfg.get("tofu_state_node_name", "tofu_state_node")),
+        "tofu_perception_node_name": str(
+            cfg.get("tofu_perception_node_name", "tofu_perception_node")
+        ),
+        "tofu_perception_auto_start": bool(
+            cfg.get("tofu_perception_auto_start", False)
+        ),
+        "tofu_perception_startup_timeout_sec": float(
+            cfg.get("tofu_perception_startup_timeout_sec", 20.0)
+        ),
+        "tofu_perception_launch_package": str(
+            cfg.get("tofu_perception_launch_package", "cuttofo_skill_tofu_perception")
+        ),
+        "tofu_perception_launch_file": str(
+            cfg.get("tofu_perception_launch_file", "tofu_perception.launch.py")
+        ),
+        "tofu_perception_launch_args": [
+            str(arg)
+            for arg in cfg.get(
+                "tofu_perception_launch_args",
+                [
+                    "enable_vision:=false",
+                    "enable_rviz:=false",
+                    "enable_task_visualizer:=false",
+                ],
+            )
+        ],
+        "pose_estimator_node_name": str(cfg.get("pose_estimator_node_name", "pose_estimator_node")),
         "operator_wait": dict(cfg.get("operator_wait", {})),
     }

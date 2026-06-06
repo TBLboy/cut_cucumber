@@ -45,7 +45,7 @@ sam3_detector_node:
 pose_estimator_node:
   ros__parameters:
     # 手眼标定结果文件路径 (包含相机相对于机械臂或基座的位姿)
-    calibration_file: /home/kim/projects/dexbot_ros2_ws/src/config/calibration_result.yaml
+    calibration_file: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/config/calibration_result.yaml
     # 深度图缩放因子 (用于单位转换)
     depth_scale: 1.0
     # 输出结果中是否包含分割掩码数据

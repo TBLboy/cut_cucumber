@@ -50,7 +50,24 @@ class TofuTaskOrchestrator(Node):
         )
         self.declare_parameter("pick_place_action_name", defaults["pick_place_action_name"])
         self.declare_parameter("sauce_pour_action_name", defaults["sauce_pour_action_name"])
-        self.declare_parameter("tofu_state_node_name", defaults["tofu_state_node_name"])
+        self.declare_parameter("tofu_perception_node_name", defaults["tofu_perception_node_name"])
+        self.declare_parameter(
+            "tofu_perception_auto_start", defaults["tofu_perception_auto_start"]
+        )
+        self.declare_parameter(
+            "tofu_perception_startup_timeout_sec",
+            defaults["tofu_perception_startup_timeout_sec"],
+        )
+        self.declare_parameter(
+            "tofu_perception_launch_package", defaults["tofu_perception_launch_package"]
+        )
+        self.declare_parameter(
+            "tofu_perception_launch_file", defaults["tofu_perception_launch_file"]
+        )
+        self.declare_parameter(
+            "tofu_perception_launch_args", defaults["tofu_perception_launch_args"]
+        )
+        self.declare_parameter("pose_estimator_node_name", defaults["pose_estimator_node_name"])
 
         self._steps = workflow_steps()
         self._operator_wait = defaults["operator_wait"]

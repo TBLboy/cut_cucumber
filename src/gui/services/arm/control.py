@@ -175,12 +175,16 @@ def make_arm_bank_record(joint_positions: list[float], pose_dict: dict, *, saved
 
 
 class ArmControlService:
-    def __init__(self, services: ServiceRegistry) -> None:
+    def __init__(self, services: ServiceRegistry, side: str = "right") -> None:
         self._services = services
+        self._side = side
+
+    def _bridge(self):
+        return self._services.get_ros_bridge(self._side)
 
     def refresh_state(self) -> ArmStateSnapshot:
         _log.info("[arm] refresh_state called")
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_state], timeout_s=3.0):
             _log.error("[arm] refresh_state: /robot/get_state not reachable")
             raise RuntimeError("/robot/get_state is not reachable")
@@ -200,7 +204,7 @@ class ArmControlService:
 
     def current_state_record(self) -> tuple[list[float], dict, str]:
         _log.debug("[arm] current_state_record called")
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         joints = bridge.get_latest_joint_rad(max_age_s=1.2)
         pose6 = bridge.get_latest_cart_pose6(max_age_s=1.2)
         if joints is not None and len(joints) == 7 and pose6 is not None and len(pose6) == 6:
@@ -223,7 +227,7 @@ class ArmControlService:
 
     def goto_joint_positions(self, joints_rad: list[float], *, speed_scale: float = 0.4) -> str:
         _log.debug("[arm] goto_joint_positions joints=%s speed=%.2f", joints_rad[:3] if joints_rad else None, speed_scale)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_movej], timeout_s=5.0):
             _log.error("[arm] goto_joint_positions: /robot/move_joints not reachable")
             raise RuntimeError("/robot/move_joints is not reachable")
@@ -240,7 +244,7 @@ class ArmControlService:
     def set_enabled(self, enable: bool) -> str:
         action = "Enable" if enable else "Disable"
         _log.info("[arm] %s called", action)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_enable], timeout_s=3.0):
             _log.error("[arm] %s: /robot/enable_arm not reachable", action)
             raise RuntimeError("/robot/enable_arm is not reachable")
@@ -256,7 +260,7 @@ class ArmControlService:
     def set_estop(self, enable: bool) -> str:
         action = "E-Stop" if enable else "Recover"
         _log.info("[arm] %s called", action)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_estop], timeout_s=3.0):
             _log.error("[arm] %s: /robot/emergency_stop not reachable", action)
             raise RuntimeError("/robot/emergency_stop is not reachable")
@@ -271,7 +275,7 @@ class ArmControlService:
 
     def clear_errors(self) -> str:
         _log.info("[arm] clear_errors called")
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_clear], timeout_s=3.0):
             _log.error("[arm] clear_errors: /robot/clear_errors not reachable")
             raise RuntimeError("/robot/clear_errors is not reachable")
@@ -284,7 +288,7 @@ class ArmControlService:
 
     def set_collision_detection(self, enable: bool) -> str:
         _log.info("[arm] set_collision_detection enable=%s", enable)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_collision], timeout_s=3.0):
             _log.error("[arm] set_collision_detection: /robot/set_collision_detection not reachable")
             raise RuntimeError("/robot/set_collision_detection is not reachable")
@@ -307,7 +311,7 @@ class ArmControlService:
             _log.error("[arm] world_jog: invalid axis %s", axis)
             raise RuntimeError(f"invalid world jog axis: {axis}")
 
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_state, bridge.cli_rt_segment], timeout_s=5.0):
             _log.error("[arm] world_jog: arm motion services not reachable")
             raise RuntimeError("required arm motion services are not reachable")
@@ -354,7 +358,7 @@ class ArmControlService:
 
     def servo_move_segment(self, target_pose6: list[float], config: ServoConfig) -> dict:
         _log.info("[arm] servo_move_segment target=%s", target_pose6[:3] if target_pose6 else None)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_rt_segment, bridge.cli_state], timeout_s=5.0):
             _log.error("[arm] servo_move_segment: RT segment service not reachable")
             raise RuntimeError("RT segment service not reachable")
@@ -395,7 +399,7 @@ class ArmControlService:
 
     def servo_move_path(self, waypoints: list[list[float]], duration_s: float, config: ServoConfig) -> dict:
         _log.info("[arm] servo_move_path waypoints=%d duration=%.1f", len(waypoints) if waypoints else 0, duration_s)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_rt_path, bridge.cli_state], timeout_s=5.0):
             _log.error("[arm] servo_move_path: RT path service not reachable")
             raise RuntimeError("RT path service not reachable")
@@ -426,7 +430,7 @@ class ArmControlService:
 
     def stop_motion(self) -> str:
         _log.info("[arm] stop_motion called")
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_stop_motion], timeout_s=3.0):
             _log.error("[arm] stop_motion: /robot/stop_motion not reachable")
             raise RuntimeError("/robot/stop_motion is not reachable")
@@ -439,7 +443,7 @@ class ArmControlService:
 
     def rt_follow_start(self, seq: str, hz: float, segment_s: float, state_ms: float, speed: float) -> str:
         _log.info("[arm] rt_follow_start seq=%s hz=%.1f seg_s=%.2f speed=%.2f", seq, hz, segment_s, speed)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_rt_start], timeout_s=3.0):
             _log.error("[arm] rt_follow_start: /robot/start_rt_follow not reachable")
             raise RuntimeError("/robot/start_rt_follow is not reachable")
@@ -458,7 +462,7 @@ class ArmControlService:
 
     def rt_follow_stop(self) -> str:
         _log.info("[arm] rt_follow_stop called")
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_rt_stop], timeout_s=3.0):
             _log.error("[arm] rt_follow_stop: /robot/stop_rt_follow not reachable")
             raise RuntimeError("/robot/stop_rt_follow is not reachable")
@@ -471,7 +475,7 @@ class ArmControlService:
 
     def optimize_joint_comfort(self, params: ComfortParams) -> dict:
         _log.info("[arm] optimize_joint_comfort margins=%s", params.margins_deg[:3] if params.margins_deg else None)
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         if not bridge.wait_clients([bridge.cli_comfort], timeout_s=3.0):
             _log.error("[arm] optimize_joint_comfort: /robot/optimize_joint_comfort not reachable")
             raise RuntimeError("/robot/optimize_joint_comfort is not reachable")
@@ -504,7 +508,7 @@ class ArmControlService:
     def _pose6_to_ros_pose(self, pose6: list[float]):
         from scipy.spatial.transform import Rotation as R
 
-        bridge = self._services.get_ros_bridge()
+        bridge = self._bridge()
         ps = bridge.PoseStamped()
         ps.pose.position.x = float(pose6[0])
         ps.pose.position.y = float(pose6[1])

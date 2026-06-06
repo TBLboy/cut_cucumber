@@ -29,23 +29,19 @@ def get_prepare_profile(name: str) -> dict:
 
 def workflow_defaults() -> dict:
     cfg = _config()
-    perception = dict(cfg.get("perception", {}))
     vision_geometry = dict(cfg.get("vision_geometry", {}))
     return {
         "vision_timeout_s": float(cfg.get("vision_timeout_s", 5.0)),
         "fk_verify": bool(cfg.get("fk_verify", False)),
         "default_profile": str(cfg.get("default_profile", "first_cut")),
-        "perception_text_prompt": str(perception.get("text_prompt", "ridged tofu")),
-        "publish_text_prompt_on_start": bool(
-            perception.get("publish_text_prompt_on_start", True)
-        ),
-        "startup_prompt_delay_sec": float(perception.get("startup_prompt_delay_sec", 1.0)),
-        "wait_for_sam_subscriber_sec": float(
-            perception.get("wait_for_sam_subscriber_sec", 5.0)
-        ),
-        "prompt_settle_sec": float(perception.get("prompt_settle_sec", 0.35)),
         "vision_geometry": {
-            "class_filter": str(vision_geometry.get("class_filter", "tofu")),
+            "objects_topic": str(
+                vision_geometry.get("objects_topic", "/cuttofu/perception/tofu_objects_with_pose")
+            ),
+            "fallback_objects_topic": str(
+                vision_geometry.get("fallback_objects_topic", "/cuttofu/perception/objects_with_pose")
+            ),
+            "class_filter": str(vision_geometry.get("class_filter", "ridged_tofu")),
             "offset_a": float(vision_geometry.get("offset_a", 0.03)),
             "vertical_offset": float(vision_geometry.get("vertical_offset", 0.03)),
             "offset_x": float(vision_geometry.get("offset_x", 0.0)),

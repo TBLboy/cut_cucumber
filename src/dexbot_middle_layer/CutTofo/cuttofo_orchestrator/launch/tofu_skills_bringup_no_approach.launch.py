@@ -15,6 +15,20 @@ def generate_launch_description():
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     os.path.join(
+                        share("cuttofo_skill_tofu_perception"),
+                        "launch",
+                        "tofu_perception.launch.py",
+                    )
+                ),
+                launch_arguments=[
+                    ("enable_vision", "false"),
+                    ("enable_rviz", "false"),
+                    ("enable_task_visualizer", "false"),
+                ],
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(
                         share("cuttofo_skill_tofu_prepare"),
                         "launch",
                         "tofu_prepare_server.launch.py",

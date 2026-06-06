@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>cuttofo_skill_tofu_perception</name>
+  <version>0.1.0</version>
+  <description>Tofu task perception skill (raw vision → smoothed tofu geometry).</description>
+  <maintainer email="2271600191@qq.com">kim</maintainer>
+  <license>Apache-2.0</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>message_filters</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>dexbot_interfaces_mid</exec_depend>
+  <exec_depend>cuttofu_vision</exec_depend>
+  <exec_depend>cuttofo_skill_common</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

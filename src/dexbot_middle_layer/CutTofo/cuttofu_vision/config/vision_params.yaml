@@ -4,10 +4,10 @@
 sam3_detector_node:
   ros__parameters:
     # HuggingFace 本地目录（含 config.json、model.safetensors 等），不是单独的 .pt 权重文件
-    model_path: /home/a/models/sam3
+    model_path: /home/tbl/Project/models/sam3
     detection_threshold: 0.30
-    #wooden cleaver handle  ；  white irregular shape tofu
-    text_prompt: cutting board
+    #tofu  ；  wooden cleaver handle
+    text_prompt: tofu
     publish_visualization: true
     auto_detect: true
     detection_rate: 10.0
@@ -16,21 +16,21 @@ sam3_detector_node:
     warmup_width: 640
     warmup_height: 360
     camera_backend: realsense
+    image_topic: /camera/camera/color/image_raw
   # color_image_topic left empty → auto RealSense /camera/camera/color/image_raw
 
 pose_estimator_node:
   ros__parameters:
-    calibration_file: ""
+    calibration_file: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_right.yaml
     depth_scale: 1.0
     include_mask_in_output: true
     sync_queue_size: 60
-    sync_slop_sec: 1.5
-    # SAM 推理 ~0.8s，检测时间戳与深度难以在 approximate 模式对齐
-    depth_sync_mode: latest
+    sync_slop_sec: 0.5
+    depth_sync_mode: approximate
     depth_topic: /camera/camera/aligned_depth_to_color/image_raw
-    camera_info_topic: /camera/camera/color/camera_info
+    camera_info_topic: /camera/camera/aligned_depth_to_color/camera_info
     pose_smoothing_alpha: 0.4
-    corner_mode: aabb
+    corner_mode: constrained_obb
     y_filter_percentile: 80.0
     x_percentile_low: 1.0
     x_percentile_high: 99.0
@@ -40,3 +40,58 @@ pose_estimator_node:
     # RealSense 深度多为 BEST_EFFORT；true(RELIABLE+TRANSIENT_LOCAL) 常导致收不到深度
     depth_qos_reliable: false
     sync_diag_log_sec: 10.0
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # constrained_obb 参数（corner_mode: constrained_obb / constrained_obb_phase6 时生效）
+    # 通用参数，适用于所有 constrained_obb 模式
+    # ═══════════════════════════════════════════════════════════════════════
+    # Mask 预处理
+    mask_erode_px: 5
+    # OBB 拟合
+    obb_margin: 0.005
+    obb_angle_step_deg: 0.5
+    # 点云清洗
+    obb_voxel_size: 0.002
+    obb_sor_nb_neighbors: 20
+    obb_sor_std_ratio: 1.0
+    obb_ror_radius: 0.01
+    obb_ror_nb_points: 8
+    obb_dbscan_eps: 0.01
+    obb_dbscan_min_points: 10
+    # 深度预处理
+    obb_depth_decimate_factor: 1
+    obb_depth_spatial_filter_d: 5
+    obb_depth_spatial_sigma_color: 20.0
+    obb_depth_spatial_sigma_space: 20.0
+    obb_depth_hole_fill_kernel: 3
+    obb_depth_median_frames: 5
+    # 顶面/边界
+    obb_bounds_top_keep_ratio: 0.9
+    obb_top_y_percentile: 99.0
+    obb_bounds_u_percentile_low: 0.0
+    obb_bounds_u_percentile_high: 90.0
+    obb_bounds_v_percentile_low: 25.0
+    obb_bounds_v_percentile_high: 100.0
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # Phase6 竖切阶段覆盖参数（仅 corner_mode: constrained_obb_phase6 时生效）
+    # 与默认值不同的参数在此覆盖，其余回退到上面的通用参数
+    # ═══════════════════════════════════════════════════════════════════════
+    obb_phase6_top_y_percentile: 90.0
+    obb_phase6_bounds_u_percentile_low: 100.0
+    obb_phase6_bounds_u_percentile_high: 10.0
+    obb_phase6_bounds_v_percentile_low: 0.0
+    obb_phase6_bounds_v_percentile_high: 90.0
+
+tofu_state_node:
+  ros__parameters:
+    class_filter: tofu
+    objects_topic: /cuttofu/perception/objects_with_pose
+    tofu_state_topic: /tofu_state
+    offset_a: 0.03
+    vertical_offset: 0.03
+    publish_rate: 10.0
+    valid_timeout: 2.0
+    buffer_size: 30
+    jump_threshold: 0.05
+    min_buffer_frames: 5

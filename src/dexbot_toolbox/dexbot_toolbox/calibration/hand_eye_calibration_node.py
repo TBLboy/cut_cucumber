@@ -385,7 +385,7 @@ class HandEyeCalibrationNode(Node):
         self.declare_parameter("max_samples", 30)
         self.declare_parameter("min_samples", 10)
         self.declare_parameter("output_file",
-                               os.path.expanduser("/home/kim/projects/dexbot_ros2_ws/src/config1/calibration_result.yaml"))
+                               os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws/src/config/calibration_result.yaml"))
         self.declare_parameter("save_sample_data", True)
         self.declare_parameter("sample_log_file", "")
         self.declare_parameter("arm_type", "right")  # "right" 或 "left"

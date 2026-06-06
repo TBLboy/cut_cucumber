@@ -23,6 +23,7 @@ Date: 2026-02
 
 import sys
 import os
+from collections import deque
 import numpy as np
 import yaml
 import rclpy
@@ -40,7 +41,8 @@ from cv_bridge import CvBridge
 from scipy.spatial.transform import Rotation as R
 import message_filters
 from ament_index_python.packages import get_package_share_directory
-from rcl_interfaces.msg import ParameterDescriptor
+from rcl_interfaces.msg import ParameterDescriptor, SetParametersResult
+from std_srvs.srv import Trigger
 
 # Import dexbot interfaces
 from dexbot_interfaces_mid.msg import ObjectState, ObjectStateArray
@@ -89,6 +91,37 @@ class PoseEstimatorNode(Node):
             ),
         )
         self.declare_parameter("sync_diag_log_sec", 10.0)
+        self.declare_parameter("debug_constrained_obb", True)
+
+        # ── constrained_obb 参数 ──
+        self.declare_parameter("mask_erode_px", 5)
+        self.declare_parameter("obb_margin", 0.003)
+        self.declare_parameter("obb_angle_step_deg", 0.5)
+        self.declare_parameter("obb_voxel_size", 0.002)
+        self.declare_parameter("obb_sor_nb_neighbors", 20)
+        self.declare_parameter("obb_sor_std_ratio", 1.0)
+        self.declare_parameter("obb_ror_radius", 0.01)
+        self.declare_parameter("obb_ror_nb_points", 8)
+        self.declare_parameter("obb_dbscan_eps", 0.01)
+        self.declare_parameter("obb_dbscan_min_points", 10)
+        self.declare_parameter("obb_depth_decimate_factor", 1)
+        self.declare_parameter("obb_depth_spatial_filter_d", 5)
+        self.declare_parameter("obb_depth_spatial_sigma_color", 20.0)
+        self.declare_parameter("obb_depth_spatial_sigma_space", 20.0)
+        self.declare_parameter("obb_depth_hole_fill_kernel", 3)
+        self.declare_parameter("obb_depth_median_frames", 1)
+        self.declare_parameter("obb_bounds_top_keep_ratio", 0.8)
+        self.declare_parameter("obb_top_y_percentile", 99.0)
+        self.declare_parameter("obb_bounds_u_percentile_low", 2.0)
+        self.declare_parameter("obb_bounds_u_percentile_high", 98.0)
+        self.declare_parameter("obb_bounds_v_percentile_low", 2.0)
+        self.declare_parameter("obb_bounds_v_percentile_high", 98.0)
+        # Phase6 覆盖参数
+        self.declare_parameter("obb_phase6_top_y_percentile", 90.0)
+        self.declare_parameter("obb_phase6_bounds_u_percentile_low", 100.0)
+        self.declare_parameter("obb_phase6_bounds_u_percentile_high", 10.0)
+        self.declare_parameter("obb_phase6_bounds_v_percentile_low", 0.0)
+        self.declare_parameter("obb_phase6_bounds_v_percentile_high", 90.0)
 
         # Get parameters
         calibration_file = self.get_parameter("calibration_file").value
@@ -107,6 +140,35 @@ class PoseEstimatorNode(Node):
         self.smoothing_alpha = max(0.01, min(1.0, 
             float(self.get_parameter("pose_smoothing_alpha").value)))
         self.corner_mode = str(self.get_parameter("corner_mode").value)
+        # ── constrained_obb 参数值 ──
+        self.mask_erode_px = int(self.get_parameter("mask_erode_px").value)
+        self.obb_margin = float(self.get_parameter("obb_margin").value)
+        self.obb_angle_step_deg = float(self.get_parameter("obb_angle_step_deg").value)
+        self.obb_voxel_size = float(self.get_parameter("obb_voxel_size").value)
+        self.obb_sor_nb_neighbors = int(self.get_parameter("obb_sor_nb_neighbors").value)
+        self.obb_sor_std_ratio = float(self.get_parameter("obb_sor_std_ratio").value)
+        self.obb_ror_radius = float(self.get_parameter("obb_ror_radius").value)
+        self.obb_ror_nb_points = int(self.get_parameter("obb_ror_nb_points").value)
+        self.obb_dbscan_eps = float(self.get_parameter("obb_dbscan_eps").value)
+        self.obb_dbscan_min_points = int(self.get_parameter("obb_dbscan_min_points").value)
+        self.obb_depth_decimate_factor = int(self.get_parameter("obb_depth_decimate_factor").value)
+        self.obb_depth_spatial_filter_d = int(self.get_parameter("obb_depth_spatial_filter_d").value)
+        self.obb_depth_spatial_sigma_color = float(self.get_parameter("obb_depth_spatial_sigma_color").value)
+        self.obb_depth_spatial_sigma_space = float(self.get_parameter("obb_depth_spatial_sigma_space").value)
+        self.obb_depth_hole_fill_kernel = int(self.get_parameter("obb_depth_hole_fill_kernel").value)
+        self.obb_depth_median_frames = int(self.get_parameter("obb_depth_median_frames").value)
+        self.obb_bounds_top_keep_ratio = float(self.get_parameter("obb_bounds_top_keep_ratio").value)
+        self.obb_top_y_percentile = float(self.get_parameter("obb_top_y_percentile").value)
+        self.obb_bounds_u_percentile_low = float(self.get_parameter("obb_bounds_u_percentile_low").value)
+        self.obb_bounds_u_percentile_high = float(self.get_parameter("obb_bounds_u_percentile_high").value)
+        self.obb_bounds_v_percentile_low = float(self.get_parameter("obb_bounds_v_percentile_low").value)
+        self.obb_bounds_v_percentile_high = float(self.get_parameter("obb_bounds_v_percentile_high").value)
+        self.obb_phase6_top_y_percentile = float(self.get_parameter("obb_phase6_top_y_percentile").value)
+        self.obb_phase6_bounds_u_percentile_low = float(self.get_parameter("obb_phase6_bounds_u_percentile_low").value)
+        self.obb_phase6_bounds_u_percentile_high = float(self.get_parameter("obb_phase6_bounds_u_percentile_high").value)
+        self.obb_phase6_bounds_v_percentile_low = float(self.get_parameter("obb_phase6_bounds_v_percentile_low").value)
+        self.obb_phase6_bounds_v_percentile_high = float(self.get_parameter("obb_phase6_bounds_v_percentile_high").value)
+
         self.y_filter_percentile = float(self.get_parameter("y_filter_percentile").value)
         self.x_percentile_low = float(self.get_parameter("x_percentile_low").value)
         self.x_percentile_high = float(self.get_parameter("x_percentile_high").value)
@@ -122,7 +184,11 @@ class PoseEstimatorNode(Node):
         self._sync_diag_log_sec = max(
             0.0, float(self.get_parameter("sync_diag_log_sec").value)
         )
+        self._debug_constrained_obb = bool(
+            self.get_parameter("debug_constrained_obb").value
+        )
         self._latest_depth_msg = None
+        self._debug_obb_logs_emitted = 0
 
         # Load calibration data
         self.T_base_cam = self._load_calibration(calibration_file)
@@ -141,6 +207,14 @@ class PoseEstimatorNode(Node):
         
         # Pose smoothing cache
         self._smoothed_poses = {}  # {obj_id: {'position': np.array, 'quat': np.array, 'extents': np.array}}
+        self._depth_frame_buffer = deque(maxlen=self.obb_depth_median_frames)
+        self.add_on_set_parameters_callback(self._on_set_parameters)
+
+        self.create_service(
+            Trigger,
+            "~/reset_state",
+            self._handle_reset_state,
+        )
 
         depth_qos, depth_qos_label = self._make_depth_qos()
 
@@ -242,6 +316,105 @@ class PoseEstimatorNode(Node):
             "并将 vision 中 depth_qos_reliable 设为 false（launch: depth_qos_reliable:=false）。"
         )
 
+    def _handle_reset_state(self, _req, resp):
+        self._reset_runtime_state()
+        resp.success = True
+        resp.message = "pose estimator runtime state reset"
+        return resp
+
+    def _reset_runtime_state(self):
+        self._smoothed_poses.clear()
+        self._depth_frame_buffer = deque(maxlen=self.obb_depth_median_frames)
+        self.get_logger().info(
+            f"Pose estimator runtime state reset: depth_median_frames={self.obb_depth_median_frames}"
+        )
+
+    def _on_set_parameters(self, params):
+        updates = {}
+        reset_depth_buffer = False
+        reset_pose_cache = False
+
+        float_params = {
+            "depth_scale": "depth_scale",
+            "sync_slop_sec": "sync_slop_sec",
+            "pose_smoothing_alpha": "smoothing_alpha",
+            "y_filter_percentile": "y_filter_percentile",
+            "x_percentile_low": "x_percentile_low",
+            "x_percentile_high": "x_percentile_high",
+            "z_percentile_low": "z_percentile_low",
+            "z_percentile_high": "z_percentile_high",
+            "top_y_percentile": "top_y_percentile",
+            "obb_margin": "obb_margin",
+            "obb_angle_step_deg": "obb_angle_step_deg",
+            "obb_voxel_size": "obb_voxel_size",
+            "obb_sor_std_ratio": "obb_sor_std_ratio",
+            "obb_ror_radius": "obb_ror_radius",
+            "obb_dbscan_eps": "obb_dbscan_eps",
+            "obb_depth_spatial_sigma_color": "obb_depth_spatial_sigma_color",
+            "obb_depth_spatial_sigma_space": "obb_depth_spatial_sigma_space",
+            "obb_bounds_top_keep_ratio": "obb_bounds_top_keep_ratio",
+            "obb_top_y_percentile": "obb_top_y_percentile",
+            "obb_bounds_u_percentile_low": "obb_bounds_u_percentile_low",
+            "obb_bounds_u_percentile_high": "obb_bounds_u_percentile_high",
+            "obb_bounds_v_percentile_low": "obb_bounds_v_percentile_low",
+            "obb_bounds_v_percentile_high": "obb_bounds_v_percentile_high",
+        }
+        int_params = {
+            "sync_queue_size": "sync_queue_size",
+            "mask_erode_px": "mask_erode_px",
+            "obb_sor_nb_neighbors": "obb_sor_nb_neighbors",
+            "obb_ror_nb_points": "obb_ror_nb_points",
+            "obb_dbscan_min_points": "obb_dbscan_min_points",
+            "obb_depth_decimate_factor": "obb_depth_decimate_factor",
+            "obb_depth_spatial_filter_d": "obb_depth_spatial_filter_d",
+            "obb_depth_hole_fill_kernel": "obb_depth_hole_fill_kernel",
+            "obb_depth_median_frames": "obb_depth_median_frames",
+        }
+
+        try:
+            for param in params:
+                name = param.name
+                value = param.value
+                if name == "corner_mode":
+                    updates["corner_mode"] = str(value)
+                    reset_depth_buffer = True
+                    reset_pose_cache = True
+                elif name == "include_mask_in_output":
+                    updates["include_mask_in_output"] = bool(value)
+                elif name in ("depth_topic", "camera_info_topic", "depth_qos_reliable", "depth_sync_mode", "sync_diag_log_sec"):
+                    continue
+                elif name == "debug_constrained_obb":
+                    updates["_debug_constrained_obb"] = bool(value)
+                elif name == "sync_slop_sec":
+                    updates["sync_slop_sec"] = max(0.01, float(value))
+                elif name == "sync_queue_size":
+                    updates["sync_queue_size"] = max(1, int(value))
+                elif name == "pose_smoothing_alpha":
+                    updates["smoothing_alpha"] = max(0.01, min(1.0, float(value)))
+                    reset_pose_cache = True
+                elif name == "obb_depth_median_frames":
+                    updates["obb_depth_median_frames"] = max(1, int(value))
+                    reset_depth_buffer = True
+                elif name in int_params:
+                    updates[int_params[name]] = int(value)
+                    reset_pose_cache = True
+                elif name in float_params:
+                    updates[float_params[name]] = float(value)
+                    reset_pose_cache = True
+        except Exception as exc:
+            return SetParametersResult(successful=False, reason=str(exc))
+
+        for attr, value in updates.items():
+            setattr(self, attr, value)
+
+        if reset_depth_buffer:
+            self._depth_frame_buffer = deque(maxlen=self.obb_depth_median_frames)
+        if reset_pose_cache:
+            self._smoothed_poses.clear()
+
+        return SetParametersResult(successful=True)
+
+
     def _get_default_calibration_file(self):
         """Resolve a portable default calibration file path."""
         try:
@@ -255,7 +428,7 @@ class PoseEstimatorNode(Node):
             pass
 
         # Legacy fallback path kept for backward compatibility.
-        return "/home/kim/projects/dexbot_ros2_ws/src/config/calibration_result.yaml"
+        return os.path.expanduser("~/Project/cucumber/dexbot_ros2_ws/src/config/calibration_result.yaml")
 
     def _load_calibration(self, filepath):
         """
@@ -391,6 +564,74 @@ class PoseEstimatorNode(Node):
         result = s1 * q1 + s2 * q2
         return result / np.linalg.norm(result)
 
+
+    def _build_obb_params(self) -> dict:
+        """Build keyword dict for constrained_obb get_pose_from_mask, supporting phase6 override."""
+        params = {
+            "mask_erode_px": self.mask_erode_px,
+            "obb_margin": self.obb_margin,
+            "obb_angle_step_deg": self.obb_angle_step_deg,
+            "obb_voxel_size": self.obb_voxel_size,
+            "obb_sor_nb_neighbors": self.obb_sor_nb_neighbors,
+            "obb_sor_std_ratio": self.obb_sor_std_ratio,
+            "obb_ror_radius": self.obb_ror_radius,
+            "obb_ror_nb_points": self.obb_ror_nb_points,
+            "obb_dbscan_eps": self.obb_dbscan_eps,
+            "obb_dbscan_min_points": self.obb_dbscan_min_points,
+            "obb_depth_decimate_factor": self.obb_depth_decimate_factor,
+            "obb_depth_spatial_filter_d": self.obb_depth_spatial_filter_d,
+            "obb_depth_spatial_sigma_color": self.obb_depth_spatial_sigma_color,
+            "obb_depth_spatial_sigma_space": self.obb_depth_spatial_sigma_space,
+            "obb_depth_hole_fill_kernel": self.obb_depth_hole_fill_kernel,
+            "obb_bounds_top_keep_ratio": self.obb_bounds_top_keep_ratio,
+            "obb_top_y_percentile": self.obb_top_y_percentile,
+            "obb_bounds_u_percentile_low": self.obb_bounds_u_percentile_low,
+            "obb_bounds_u_percentile_high": self.obb_bounds_u_percentile_high,
+            "obb_bounds_v_percentile_low": self.obb_bounds_v_percentile_low,
+            "obb_bounds_v_percentile_high": self.obb_bounds_v_percentile_high,
+        }
+        if "phase6" in self.corner_mode:
+            params["obb_top_y_percentile"] = self.obb_phase6_top_y_percentile
+            params["obb_bounds_u_percentile_low"] = self.obb_phase6_bounds_u_percentile_low
+            params["obb_bounds_u_percentile_high"] = self.obb_phase6_bounds_u_percentile_high
+            params["obb_bounds_v_percentile_low"] = self.obb_phase6_bounds_v_percentile_low
+            params["obb_bounds_v_percentile_high"] = self.obb_phase6_bounds_v_percentile_high
+        return params
+
+    def _maybe_log_constrained_obb_debug(
+        self,
+        obj,
+        pose_base,
+        top_corners_base,
+        extents_3d,
+        angle_rad,
+    ) -> None:
+        if not self._debug_constrained_obb:
+            return
+        if not self.corner_mode.strip().lower().startswith("constrained_obb"):
+            return
+        if top_corners_base is None:
+            return
+        if self._debug_obb_logs_emitted >= 8:
+            return
+
+        corners = np.asarray(top_corners_base, dtype=float).reshape(4, 3)
+        corners_str = "; ".join(
+            f"{label}=({pt[0]:.4f},{pt[1]:.4f},{pt[2]:.4f})"
+            for label, pt in zip(("A", "B", "C", "D"), corners)
+        )
+        pos = pose_base[:3, 3]
+        ext = np.asarray(extents_3d, dtype=float).reshape(3)
+        self.get_logger().info(
+            "[debug constrained_obb] "
+            f"obj={obj.id} class={obj.class_id!r} mode={self.corner_mode} "
+            f"pos=({pos[0]:.4f},{pos[1]:.4f},{pos[2]:.4f}) "
+            f"ext=({ext[0]:.4f},{ext[1]:.4f},{ext[2]:.4f}) "
+            f"angle_deg={np.degrees(angle_rad):.2f} corners={corners_str}"
+        )
+        self._debug_obb_logs_emitted += 1
+
+
     def synced_callback(self, objects_msg, depth_msg):
         """
         Process detected objects with time-synchronized depth image.
@@ -410,6 +651,14 @@ class PoseEstimatorNode(Node):
         except Exception as e:
             self.get_logger().error(f"Failed to convert depth image: {e}")
             return
+
+        depth_for_pose = depth_image
+        if self.corner_mode.strip().lower().startswith("constrained_obb"):
+            self._depth_frame_buffer.append(depth_image.astype(np.float32))
+            if self.obb_depth_median_frames > 1 and len(self._depth_frame_buffer) > 1:
+                depth_for_pose = np.median(np.stack(self._depth_frame_buffer, axis=0), axis=0).astype(np.float32)
+            else:
+                depth_for_pose = self._depth_frame_buffer[-1]
 
         if self.K is None:
             self.get_logger().warning("No camera intrinsics available")
@@ -441,9 +690,10 @@ class PoseEstimatorNode(Node):
 
             # Estimate pose from mask
             try:
+                obb_params = self._build_obb_params()
                 pose_base, top_corners_base, extents_3d, angle_rad = get_pose_from_mask(
                     mask_binary,
-                    depth_image,
+                    depth_for_pose,
                     self.K,
                     self.T_base_cam,
                     depth_scale=self.depth_scale,
@@ -454,6 +704,7 @@ class PoseEstimatorNode(Node):
                     z_percentile_low=self.z_percentile_low,
                     z_percentile_high=self.z_percentile_high,
                     top_y_percentile=self.top_y_percentile,
+                    **obb_params,
                 )
 
                 if pose_base is None:
@@ -461,6 +712,14 @@ class PoseEstimatorNode(Node):
                         f"Failed to estimate pose for object {obj.id}"
                     )
                     continue
+
+                self._maybe_log_constrained_obb_debug(
+                    obj,
+                    pose_base,
+                    top_corners_base,
+                    extents_3d,
+                    angle_rad,
+                )
 
                 # Extract raw pose
                 raw_position = np.array([pose_base[0, 3], pose_base[1, 3], pose_base[2, 3]])
