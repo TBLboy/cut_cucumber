@@ -219,3 +219,45 @@
 - Next steps:
   - 继续真机验证完整 tofu workflow，重点观察 auto-start tofu_perception、phase6 override、prepare/cut 对 dedicated tofu perception 的消费是否稳定。
   - 若 GUI 手控继续报错，顺着本地 SDK 继续排查运行时依赖和 CAN/设备层通信。
+
+## 2026-06-07 09:20 CST
+
+- Objective: 对比当前 constrained_obb 与 legacy/xcore 视觉链路，收口参数并排查真机启动后 SAM3 与 tofu marker 不显示的问题。
+- Work completed:
+  1. 端到端对比当前 workspace 与 legacy/xcore 的豆腐视觉链路，确认两边都在使用 `corner_mode: constrained_obb`，但 constrained_obb 参数存在明显偏差。
+  2. 将当前测试链路中的 constrained_obb 参数向 legacy 收口，在 `tofu_perception_params.yaml` 与 `tofu_vision_params.yaml` 中统一修改：
+     - `obb_margin: 0.003`
+     - `obb_depth_median_frames: 1`
+     - `obb_bounds_top_keep_ratio: 0.8`
+     - `obb_bounds_u_percentile_low/high: 2.0 / 98.0`
+     - `obb_bounds_v_percentile_low/high: 2.0 / 98.0`
+  3. 指导用户启动完整链路 `cuttofo_skill_tofu_perception/tofu_perception.launch.py`，并基于现场 `ros2 node list` / `ros2 topic` / `ros2 param` 输出排查为何无检测、无 marker。
+  4. 确认 `tofu_perception_node`、`task_visualizer_node`、`sam3_detector_node`、`pose_estimator_node` 都已启动，`/cuttofu/perception/task_visualization` 与 `/cuttofu/perception/tofu_state` 也都存在，但 `tofu_state` 内容为空对象、marker 只在发 `DELETEALL` 清空帧。
+  5. 进一步定位根因：`sam3_detector_node` 实际订阅的是 `/camera/color/image_raw`，而现场 RealSense 真正发布的是 `/camera/camera/color/image_raw`；因此 SAM3 拿不到彩色图像，后续 `detected_objects -> tofu_state -> marker` 全链路都为空。
+  6. 在 `tofu_vision_params.yaml` 中显式补充 `image_topic: /camera/camera/color/image_raw`，强制绕过错误的旧参数继承/默认分支，避免 SAM3 继续订阅无发布者的话题。
+  7. 同时确认现场 prompt 链路状态：`/cuttofu/vision/text_prompt` 上已经是 `ridged_tofu`，但 `sam3_detector_node` 的静态参数仍保留 `text_prompt: cargo truck`；说明提示词动态发布链路是通的，真正阻断点是彩色图订阅错误，而不是 tofu_perception 没发 prompt。
+- Business logic impact:
+  - 豆腐独立感知测试链路的 constrained_obb 参数已进一步向 legacy 版本收口，便于做同口径真机效果比较。
+  - 当前链路仍保持 `cuttofu_vision -> tofu_perception_node -> task_visualizer_node` 的分层；这次排查确认“无检测/无 marker”不是感知层逻辑错误，而是 SAM3 输入彩色图话题配置错误导致上游空转。
+- Problems encountered:
+  1. 用户启动完整链路后，RViz 中看不到豆腐 marker，主观上认为 SAM3 没有开始检测。
+  2. 现场同时存在 `/camera/color/image_raw` 与 `/camera/camera/color/image_raw` 两套命名历史，但当前这次启动里只有后者有 publisher。
+  3. `sam3_detector_node` 运行时仍带有旧的 `image_topic: /camera/color/image_raw`，覆盖了 `camera_backend: realsense` 的预期行为，导致 SAM3 订错话题却没有显式崩溃。
+- Resolution:
+  - 通过 `ros2 node info`、`ros2 topic info -v`、`ros2 param dump/get`、`ros2 topic echo --once` 逐层排查，确认上游空检测是因为 SAM3 未收到 RealSense 彩色图。
+  - 在 `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/config/tofu_vision_params.yaml` 中显式加上 `image_topic: /camera/camera/color/image_raw`，要求重编译并重启链路。
+- Verification:
+  - 已确认 `/camera/camera/color/image_raw` 有 publisher，而 `/camera/color/image_raw` 无 publisher。
+  - 已确认 `/cuttofu/perception/tofu_state` 当前只发布空对象，`/cuttofu/perception/task_visualization` 当前只发布清空 marker，符合“上游无检测”的表现。
+  - 已确认 `/cuttofu/vision/text_prompt` 上的动态提示词为 `ridged_tofu`，说明 prompt 发布链路本身正常。
+  - 仍待用户按新 `image_topic` 配置重编译、重启后做真机复验。
+- Unverified items:
+  - 尚未拿到用户在修正 `image_topic` 后的新一轮真机结果，无法确认 marker 是否恢复、角点贴合是否随参数收口而改善。
+  - 尚未决定是否要进一步清理 `cargo truck` 这一静态默认 `text_prompt`，避免启动早期短暂误检。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/config/tofu_perception_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/config/tofu_vision_params.yaml`
+- Next steps:
+  - 让用户按修正后的 `image_topic` 重新编译并重启完整链路，验证 SAM3 检测、tofu_state、marker 是否恢复。
+  - 若恢复后角点仍不理想，继续拆分“参数收口效果”和“双重 constrained_obb 计算影响”两个因素。
+  - 根据真机结果，决定是否顺手清理静态 `cargo truck` 默认 prompt，避免启动阶段的类别抖动。

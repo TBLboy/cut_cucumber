@@ -4,6 +4,7 @@
 logs/
 Log/
 .vscode/
+.claude/
 __pycache__/
 *.pyc
 *.pyo
