@@ -57,7 +57,7 @@ tofu_perception_node:
 
     # ── Constrained OBB parameters ──
     mask_erode_px: 5
-    obb_margin: 0.005
+    obb_margin: 0.003
     obb_angle_step_deg: 0.5
     obb_voxel_size: 0.002
     obb_sor_nb_neighbors: 20
@@ -71,10 +71,10 @@ tofu_perception_node:
     obb_depth_spatial_sigma_color: 20.0
     obb_depth_spatial_sigma_space: 20.0
     obb_depth_hole_fill_kernel: 3
-    obb_depth_median_frames: 5
-    obb_bounds_top_keep_ratio: 0.9
+    obb_depth_median_frames: 1
+    obb_bounds_top_keep_ratio: 0.8
     obb_top_y_percentile: 99.0
-    obb_bounds_u_percentile_low: 0.0
-    obb_bounds_u_percentile_high: 90.0
-    obb_bounds_v_percentile_low: 25.0
-    obb_bounds_v_percentile_high: 100.0
+    obb_bounds_u_percentile_low: 2.0
+    obb_bounds_u_percentile_high: 98.0
+    obb_bounds_v_percentile_low: 2.0
+    obb_bounds_v_percentile_high: 98.0
