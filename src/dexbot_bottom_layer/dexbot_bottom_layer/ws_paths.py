@@ -49,5 +49,9 @@ def xcore_sdk_root() -> str:
     return os.path.join(bottom_layer_package_dir(), "xcoresdk_python-v0.5.1.ar_12")
 
 
+def linkerbot_sdk_src_dir() -> str:
+    return os.path.join(bottom_layer_package_dir(), "linkerbot-python-sdk", "src")
+
+
 def lbot_python_dir() -> str:
     return os.path.join(bottom_layer_package_dir(), "lbot_catch", "arm_api", "Python", "lbot")

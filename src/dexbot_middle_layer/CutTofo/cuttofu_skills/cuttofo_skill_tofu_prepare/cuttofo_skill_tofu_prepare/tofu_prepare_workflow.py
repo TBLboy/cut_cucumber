@@ -13,7 +13,6 @@ from cuttofo_skill_common.errors import ErrorModule, build_biz_error, format_err
 from cuttofo_skill_common.geometry.tofu_geometry import (
     build_rotation_with_edge_dir,
     build_target_rotation_from_constraints,
-    compute_tcp_target_from_corners,
     rotation_to_euler,
 )
 from cuttofo_skill_common.kinematics.offline_urdf_kinematics import OfflineURDFKinematics
@@ -29,6 +28,7 @@ from cuttofo_skill_common.config.loader import get_urdf_path
 from cuttofo_skill_common.perception.vision_geometry_tracker import VisionGeometryTracker
 from cuttofo_skill_tofu_prepare.tofu_prepare_vision_offset import (
     apply_cucumber_prepare_target_offsets,
+    apply_tofu_prepare_target_offsets,
 )
 
 if TYPE_CHECKING:
@@ -62,9 +62,6 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
 
     plane_angle = float(goal.plane_angle_deg) if goal.plane_angle_deg else float(profile.get("plane_angle_deg", 40.0))
     edge_align = bool(goal.edge_align) if goal.edge_align else bool(profile.get("edge_align", False))
-    offset_a = float(goal.offset_a) if goal.offset_a else float(profile.get("offset_a", 0.03))
-    vertical_offset = float(goal.vertical_offset) if goal.vertical_offset else float(profile.get("vertical_offset", 0.03))
-    offset_x = float(profile.get("offset_x", 0.0))
     candidate_count = int(goal.candidate_count) if goal.candidate_count > 0 else int(profile.get("candidate_count", 240))
     preview_steps = int(goal.preview_steps) if goal.preview_steps > 0 else int(profile.get("preview_steps", 15))
     cut_depth = float(goal.cut_depth) if goal.cut_depth > 0 else float(profile.get("cut_depth", 0.017))
@@ -88,9 +85,6 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
         min_buf = profile.get("min_buffer_frames")
         vision_tracker.configure(
             class_filter=class_filter,
-            offset_a=offset_a,
-            vertical_offset=vertical_offset,
-            offset_x=offset_x,
             min_buffer_frames=int(min_buf) if min_buf is not None else None,
         )
         vision_settle = float(
@@ -116,18 +110,11 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
                 f"({vision_tracker._objects_topic}); {vision_tracker.diagnostics_summary()}"
             )
             return _fail(result, "waiting_tofu", detail, profile_name)
-        if len(tofu.top_corners) >= 4:
-            corners_4 = np.array([[p.x, p.y, p.z] for p in tofu.top_corners[:4]], dtype=float)
-            target_pos = compute_tcp_target_from_corners(
-                corners_4,
-                offset_a=offset_a,
-                vertical_offset=vertical_offset,
-                offset_x=offset_x,
-            )
-        else:
-            target_pos = np.array([tofu.tcp_target.x, tofu.tcp_target.y, tofu.tcp_target.z])
+        target_pos = np.array([tofu.tcp_target.x, tofu.tcp_target.y, tofu.tcp_target.z])
         if profile_name == "cucumber":
             target_pos = apply_cucumber_prepare_target_offsets(target_pos, tofu, profile, node)
+        else:
+            target_pos = apply_tofu_prepare_target_offsets(target_pos, profile, node)
         if edge_align:
             edge_dir = np.array([tofu.edge_dir.x, tofu.edge_dir.y, tofu.edge_dir.z])
             target_R = build_rotation_with_edge_dir(plane_angle, edge_dir)

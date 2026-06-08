@@ -20,8 +20,6 @@ from cuttofo_skill_common.config.loader import (
     mirror_quat,
 )
 from cuttofo_skill_common.geometry.tofu_geometry import (
-    compute_edge_dir,
-    compute_tcp_target_from_corners,
     extract_top_corners,
     reconstruct_corners,
 )
@@ -156,9 +154,6 @@ class VisionGeometryTracker:
         class_filter: str = "tofu",
         objects_topic: str = TOFU_OBJECTS_WITH_POSE_TOPIC,
         fallback_objects_topic: str | None = OBJECTS_WITH_POSE_TOPIC,
-        offset_a: float = 0.03,
-        vertical_offset: float = 0.03,
-        offset_x: float = 0.0,
         buffer_size: int = 30,
         jump_threshold: float = 0.05,
         min_buffer_frames: int = 5,
@@ -170,9 +165,6 @@ class VisionGeometryTracker:
             str(fallback_objects_topic).strip() if fallback_objects_topic else ""
         )
         self._class_filter = str(class_filter).strip()
-        self._offset_a = float(offset_a)
-        self._vertical_offset = float(vertical_offset)
-        self._offset_x = float(offset_x)
         self._buffer_size = max(3, int(buffer_size))
         self._jump_threshold = float(jump_threshold)
         self._min_buffer_frames = max(1, int(min_buffer_frames))
@@ -295,14 +287,9 @@ class VisionGeometryTracker:
         tcp_target = _extract_tcp_target_from_features(gf)
         edge_dir = _extract_edge_dir_from_features(gf)
         if tcp_target is None:
-            tcp_target = compute_tcp_target_from_corners(
-                avg_corners,
-                offset_a=self._offset_a,
-                vertical_offset=self._vertical_offset,
-                offset_x=self._offset_x,
-            )
+            return None
         if edge_dir is None:
-            edge_dir = compute_edge_dir(avg_corners)
+            edge_dir = _principal_axis_from_object(target)
 
         if is_left:
             tcp_target = mirror_pos(tcp_target)
@@ -323,19 +310,10 @@ class VisionGeometryTracker:
         self,
         *,
         class_filter: str | None = None,
-        offset_a: float | None = None,
-        vertical_offset: float | None = None,
-        offset_x: float | None = None,
         min_buffer_frames: int | None = None,
     ) -> None:
         if class_filter is not None:
             self._class_filter = str(class_filter).strip()
-        if offset_a is not None:
-            self._offset_a = float(offset_a)
-        if vertical_offset is not None:
-            self._vertical_offset = float(vertical_offset)
-        if offset_x is not None:
-            self._offset_x = float(offset_x)
         if min_buffer_frames is not None:
             self._min_buffer_frames = max(1, int(min_buffer_frames))
 

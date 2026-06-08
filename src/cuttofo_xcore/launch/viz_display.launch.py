@@ -49,7 +49,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 def _load_cuttofo_config():
     ws_root = os.environ.get(
         "DEXBOT_WS_ROOT",
-        os.path.expanduser("~/Project/dexbot_ros2_ws"),
+        find_ws_root(),
     )
     config_path = os.path.join(ws_root, "src", "cuttofo_xcore", "config", "cuttofo_config.yaml")
     if os.path.exists(config_path):
@@ -205,7 +205,7 @@ def _setup(context, *args, **kwargs):
     if active_arm == "left":
         calib_file = vision_cfg.get(
             "calibration_file_left",
-            "/home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/calibration_result_left.yaml",
+            os.path.join(find_ws_root(), "src", "config", "calib_left", "calibration_result_left.yaml"),
         )
     else:
         calib_file = vision_cfg.get(

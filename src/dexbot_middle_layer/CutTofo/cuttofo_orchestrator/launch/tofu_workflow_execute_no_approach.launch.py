@@ -1,12 +1,11 @@
-"""豆腐切割：跳过拔刀(handle_approach)，从 prepare first_cut 开始。
+"""豆腐切割：跳过拔刀(handle_approach)，一键装配完整 vision / perception / visualizer / control，并可选自动执行编排。
 
 适用刀已抓稳、只需走预备→横切→竖切全流程。
 
-两终端示例:
-  T1: ros2 launch cuttofu_vision vision_bringup.launch.py ...
-  T2: ros2 launch cuttofo_orchestrator tofu_workflow_execute_no_approach.launch.py
+完整流程:
+  ros2 launch cuttofo_orchestrator tofu_workflow_execute_no_approach.launch.py
 
-仅起技能、不跑编排:
+仅起完整节点栈、不自动执行编排:
   ros2 launch cuttofo_orchestrator tofu_workflow_execute_no_approach.launch.py run_orchestrator:=false
 """
 
@@ -78,7 +77,7 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "include_tofu_state",
                 default_value="false",
-                description="Optional legacy tofu_state_node; dedicated tofu_perception_node is started in skills bringup.",
+                description="Optional legacy tofu_state_node; workflow uses dedicated tofu_perception_node by default.",
             ),
             DeclareLaunchArgument(
                 "orchestrator_startup_delay_sec",

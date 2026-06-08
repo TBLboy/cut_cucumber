@@ -12,6 +12,7 @@ from cuttofo_skill_common.errors import ErrorModule, build_biz_error, format_err
 from cuttofo_skill_common.trajectory.cut_round_path import (
     build_cut_cycle_waypoints,
     flange_matrix_from_arm,
+    return_to_prepare_offsets,
     return_to_prepare_waypoints,
     rt_motion_params,
 )
@@ -158,7 +159,16 @@ def execute_cut_round(goal, node, feedback_cb, resume_event: Callable[[], bool] 
         if anchor is None:
             return _fail(result, "return_anchor", "failed_to_read_flange_pose", profile_name)
 
+        dx, dy, dz = return_to_prepare_offsets(return_cfg, cut_cfg)
         return_wps = return_to_prepare_waypoints(anchor, return_cfg, cut_cfg)
+        return_target = return_wps[0]
+        node.get_logger().info(
+            f"[{profile_name}] return-to-prepare from cut end "
+            f"pose=({anchor[3]:.4f}, {anchor[7]:.4f}, {anchor[11]:.4f}) "
+            f"offset=({dx:.4f}, {dy:.4f}, {dz:.4f})m "
+            f"extra={float(return_cfg.get('return_extra_offset_m', 0.0)):.4f}m "
+            f"target=({return_target.position.x:.4f}, {return_target.position.y:.4f}, {return_target.position.z:.4f})"
+        )
         return_ok = False
         if bool(return_cfg.get("use_nrt_cartesian", False)):
             nrt_speed = float(return_cfg.get("nrt_speed", 0.15))

@@ -80,3 +80,6 @@ pose_estimator_node:
     obb_bounds_u_percentile_high: 98.0
     obb_bounds_v_percentile_low: 2.0
     obb_bounds_v_percentile_high: 98.0
+    enable_fixed_tofu_dims: false
+    fixed_tofu_long_side: 0.0
+    fixed_tofu_short_side: 0.0

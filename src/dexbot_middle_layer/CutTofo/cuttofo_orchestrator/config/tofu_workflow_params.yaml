@@ -44,12 +44,17 @@ steps:
   - skill: prepare
     profile: after_rotation_1
     wait_before: true
+    apply_params_before_wait: true
     wait_profile: phase_after_round_2
     vision_override: phase6
     wait_message: "[阶段3] 第2轮切完，请旋转豆腐后按回车进行竖切... "
     settle_before_sec: 2.0
     vision_timeout_s: 15.0
-  - {skill: vertical_cut, profile: default}
+  - skill: vertical_cut
+    profile: default
+    wait_before: true
+    wait_profile: phase_before_vertical_cut
+    wait_message: "[阶段3] 竖直放刀完成，请确认后按回车开始竖切... "
 
 # 仅切黄瓜请用: ros2 launch cuttofo_orchestrator cucumber_workflow_execute.launch.py
 # 刀已就位、跳过拔刀: ros2 launch cuttofo_orchestrator tofu_workflow_execute_no_approach.launch.py
@@ -66,3 +71,6 @@ operator_wait:
   phase_after_round_2:
     wait_for_enter: true
     wait_continue_file: /tmp/cuttofo_phase_after_round2_continue
+  phase_before_vertical_cut:
+    wait_for_enter: true
+    wait_continue_file: /tmp/cuttofo_phase_before_vertical_cut_continue

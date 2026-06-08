@@ -1,4 +1,4 @@
-"""Start tofu skill action servers only (no orchestrator)."""
+"""Start tofu skill action servers only (no orchestrator, no cucumber_hold)."""
 
 import os
 
@@ -39,15 +39,6 @@ def generate_launch_description():
                     share("cuttofo_skill_tofu_vertical_cut"),
                     "launch",
                     "tofu_vertical_cut_server.launch.py",
-                )
-            )
-        ),
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(
-                    share("cuttofo_skill_cucumber_hold"),
-                    "launch",
-                    "cucumber_hold_server.launch.py",
                 )
             )
         ),

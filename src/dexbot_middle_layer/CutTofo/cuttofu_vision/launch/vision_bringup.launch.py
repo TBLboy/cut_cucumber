@@ -124,6 +124,7 @@ def _launch_setup(context, *args, **kwargs):
                     "rgb_camera.color_profile": LaunchConfiguration("rs_color_profile"),
                     "depth_module.depth_profile": LaunchConfiguration("rs_depth_profile"),
                     "pointcloud.enable": LaunchConfiguration("rs_pointcloud"),
+                    "enable_sync": "true",
                     "align_depth.enable": "true",
                 }.items(),
             )
@@ -237,8 +238,8 @@ def generate_launch_description() -> LaunchDescription:
             ),
             DeclareLaunchArgument(
                 "rs_color_profile",
-                default_value="640x480x15",
-                description="RealSense color stream profile (USB2 D435 常用 640x480x15).",
+                default_value="424x240x15",
+                description="RealSense color stream profile (USB2 D435 常用 424x240x15).",
             ),
             DeclareLaunchArgument(
                 "rs_depth_profile",

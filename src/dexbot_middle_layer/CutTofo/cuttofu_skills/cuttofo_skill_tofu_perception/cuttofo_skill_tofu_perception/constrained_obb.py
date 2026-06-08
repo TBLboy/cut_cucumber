@@ -226,7 +226,10 @@ def clean_point_cloud(points, voxel_size=0.002, sor_nb_neighbors=20, sor_std_rat
 def fit_constrained_obb_xz(points, margin=0.003, angle_step_deg=0.5, bounds_points=None,
                            bounds_top_keep_ratio=1.0, top_y_percentile=99.0,
                            bounds_u_percentile_low=2.0, bounds_u_percentile_high=98.0,
-                           bounds_v_percentile_low=2.0, bounds_v_percentile_high=98.0):
+                           bounds_v_percentile_low=2.0, bounds_v_percentile_high=98.0,
+                           enable_fixed_dims=False,
+                           fixed_long_side=0.0,
+                           fixed_short_side=0.0):
     """Fit yaw-only OBB to points (base frame). Returns pose (4x4), top corners (4x3), extents, angle_rad.
     Points: (N,3) in base frame (cleaned eroded fit points, for yaw search only).
     bounds_points: (M,3) in base frame (full-mask uncleaned points, for final box dimensions).
@@ -234,6 +237,9 @@ def fit_constrained_obb_xz(points, margin=0.003, angle_step_deg=0.5, bounds_poin
     top_y_percentile: percentile of retained bounds points for top surface height (default 99.0).
     bounds_u_percentile_{low,high}: long-axis percentile bounds (default 2/98).
     bounds_v_percentile_{low,high}: short-axis percentile bounds (default 2/98).
+    enable_fixed_dims: if True, override measured major/minor lengths with fixed dimensions.
+    fixed_long_side: constrained long-side length in meters.
+    fixed_short_side: constrained short-side length in meters.
     """
     if len(points) < 30:
         raise ValueError(f"Not enough points for OBB fitting: {len(points)}")
@@ -353,6 +359,19 @@ def fit_constrained_obb_xz(points, margin=0.003, angle_step_deg=0.5, bounds_poin
         major_theta = np.mod(major_theta, 2*np.pi)
         e1 = np.array([-np.sin(best_theta), 0, np.cos(best_theta)])
         e3 = np.array([-np.cos(best_theta), 0, -np.sin(best_theta)])  # keep [e1,e2,e3] right-handed
+    if enable_fixed_dims:
+        long_side = float(fixed_long_side)
+        short_side = float(fixed_short_side)
+        if long_side > 0.0 and short_side > 0.0:
+            if short_side > long_side:
+                long_side, short_side = short_side, long_side
+            major_len = long_side
+            minor_len = short_side
+        else:
+            logger.warning(
+                "[constrained_obb] enable_fixed_dims=True but invalid fixed dims "
+                f"(long={long_side:.4f}, short={short_side:.4f}); using measured dims"
+            )
     e2 = np.array([0.0, 1.0, 0.0])
     # Pose rotation matrix
     R_obb = np.column_stack([e1, e2, e3])  # (3,3)
@@ -414,7 +433,10 @@ def get_pose_constrained_obb(mask, depth_image, K, T_base_cam, depth_scale=1.0,
                              obb_bounds_u_percentile_low=2.0,
                              obb_bounds_u_percentile_high=98.0,
                              obb_bounds_v_percentile_low=2.0,
-                             obb_bounds_v_percentile_high=98.0):
+                             obb_bounds_v_percentile_high=98.0,
+                             enable_fixed_dims=False,
+                             fixed_long_side=0.0,
+                             fixed_short_side=0.0):
     """Full pipeline for constrained OBB pose estimation."""
     # 1. Ensure mask matches depth size (same as existing)
     if mask is None or depth_image is None:
@@ -524,7 +546,10 @@ def get_pose_constrained_obb(mask, depth_image, K, T_base_cam, depth_scale=1.0,
                                   bounds_u_percentile_low=obb_bounds_u_percentile_low,
                                   bounds_u_percentile_high=obb_bounds_u_percentile_high,
                                   bounds_v_percentile_low=obb_bounds_v_percentile_low,
-                                  bounds_v_percentile_high=obb_bounds_v_percentile_high)
+                                  bounds_v_percentile_high=obb_bounds_v_percentile_high,
+                                  enable_fixed_dims=enable_fixed_dims,
+                                  fixed_long_side=fixed_long_side,
+                                  fixed_short_side=fixed_short_side)
 
 
 def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner_mode="aabb",
@@ -553,7 +578,10 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner
                     obb_bounds_u_percentile_low=2.0,
                     obb_bounds_u_percentile_high=98.0,
                     obb_bounds_v_percentile_low=2.0,
-                    obb_bounds_v_percentile_high=98.0):
+                    obb_bounds_v_percentile_high=98.0,
+                    enable_fixed_dims=False,
+                    fixed_long_side=0.0,
+                    fixed_short_side=0.0):
     """
     Estimate 6D pose of object from segmentation mask and depth image.
 
@@ -631,6 +659,9 @@ def get_pose_from_mask(mask, depth_image, K, T_base_cam, depth_scale=1.0, corner
             obb_bounds_u_percentile_high=obb_bounds_u_percentile_high,
             obb_bounds_v_percentile_low=obb_bounds_v_percentile_low,
             obb_bounds_v_percentile_high=obb_bounds_v_percentile_high,
+            enable_fixed_dims=enable_fixed_dims,
+            fixed_long_side=fixed_long_side,
+            fixed_short_side=fixed_short_side,
         )
         if obb_result[0] is not None:
             return obb_result

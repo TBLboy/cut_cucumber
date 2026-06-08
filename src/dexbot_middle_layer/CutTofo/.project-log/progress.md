@@ -165,59 +165,254 @@
   - 确认 marker 持续显示是否正常
   - 联调机器人模型、点云、marker 的空间对齐，并针对 calibration / TF / mount pose 做优化
 
-## 2026-06-06 21:25 CST
+## 2026-06-07 19:56 CST
 
-- Objective: 完成 525 版本豆腐独立感知层向当前 CutTofo skills 架构的迁移，打通 vision → tofu_perception → prepare/visualizer 的测试链路，并修复 GUI 对灵巧手 SDK 的源码依赖。
+- Objective: 修复直接启动 `src/gui/main.py` 时的 GUI/ROS2 环境与控制链路问题，恢复 Tkinter GUI 对双臂控制服务的可用性。
 - Work completed:
-  1. 恢复并接入 `cuttofo_skill_tofu_perception`，让豆腐任务几何计算回到独立感知节点，保持通用 `cuttofu_vision` 输出契约不变。
-  2. 调整 orchestrator：`handle_approach` 成功后自动启动 `tofu_perception_node`，并在退出时清理子进程。
-  3. 调整 prompt ownership：保留 `handle_approach_node` 管刀柄提示词，移除 `tofu_prepare` 对 tofu prompt 的发布，改为只有 `tofu_perception_node` 负责 tofu prompt。
-  4. 接入 dedicated tofu 话题链路：`/cuttofu/perception/tofu_objects_with_pose`、`/cuttofu/perception/tofu_state`，下游 prepare 和 visualizer 直接消费 dedicated tofu 感知输出。
-  5. phase6 override 已接入 orchestrator，对 `tofu_perception_node` 下发竖切专用 OBB percentile 覆盖参数，并与旧版本 phase6 行为保持一致。
-  6. 修复测试链路包发现问题：确认 `cuttofo_skill_tofu_perception` 与 `cuttofo_task_visualizer` 需要通过 CutTofo skills base path 显式构建，已完成构建验证。
-  7. 修复 SAM3 camera viewer 无绿色 mask 的问题：`tofu_vision_params.yaml` 中 `publish_visualization` 改为 `true`。
-  8. 调整 RViz tofu marker 风格以贴近 xcore 参考：去掉顶面填充，仅保留 top outline；恢复 knife spine 青色箭头；加深顶面四角连线透明度。
-  9. 更新默认提示词：测试视觉默认 `text_prompt` 改为 `cargo truck`，避免 `_none_` 或空词误检；豆腐默认 prompt/class_filter 改为 `ridged_tofu`。
-  10. 对比正确参考版本 `dexbot_ros2_ws备份/dexbot_ros2_ws（附件32-准备重构框架）/src/cuttofo_xcore`，确认当前豆腐主链路 `constrained_obb` 参数与 phase6 覆盖参数基本对齐。
-  11. 将 `tofu_vision_params.yaml` 的独立测试视觉链路也切到 `constrained_obb`，并补齐整套 OBB 参数，使独立测试链路与附件32参考版本收口。
-  12. 修复 GUI 灵巧手 SDK 导入问题：`src/gui/main.py` 启动时自动把本地 `linkerbot-python-sdk/src` 注入 `sys.path`，让 GUI 直接使用仓库中的 SDK 源码而不是外部安装包。
-- Business logic impact:
-  - 豆腐切割主路径已切回“通用 vision → dedicated tofu_perception → 下游控制/可视化”的 525/附件32 风格分层。
-  - tofu prompt ownership 已明确收口到 `tofu_perception_node`，控制链路不再切换 tofu prompt。
-  - phase6 竖切视觉覆盖逻辑恢复，与旧版本约定一致。
-  - GUI 对灵巧手的依赖方式变更为“优先使用工作区源码 SDK”。
+  1. 在 `src/gui/main.py` 的启动引导中补充 `src/dexbot_toolbox` 源码路径，解决 direct run GUI 时 `No module named 'dexbot_toolbox.gui'`。
+  2. 修复 `src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py` 中 `RcutilsLogger` 的错误调用方式，把 logging 风格的多参数 `info/warning` 改成单字符串 `f-string`，消除 `RcutilsLogger.info() takes 2 positional arguments but 4 were given`。
+  3. 重新构建 `dexbot_bottom_layer`，并确认 `ros2 launch dexbot_bringup dual_xcore_controllers.launch.py` 使用的是 `install/` 中更新后的代码，而非 `src/` 旧副本。
+  4. 在 `src/gui/main.py` 中补充对 `install/*/lib/python3.10/site-packages` 与 `install/*/local/lib/python3.10/dist-packages` 的 Python 路径注入，解决 GUI 直接启动时 `No module named 'dexbot_interfaces_low'`。
+  5. 继续定位后确认仅补 `sys.path` 不足以支持 `rclpy.create_client()`，因为 ROS2 typesupport 动态库仍依赖完整 runtime 环境；已复现并确认错误为 `Could not load library libdexbot_interfaces_low__rosidl_typesupport_fastrtps_c.so`。
+  6. 将 `src/gui/main.py` 改为环境自举入口：若当前进程未带完整工作空间环境，则自动 `source install/setup.bash`，继承补齐后的 `PYTHONPATH` / `AMENT_PREFIX_PATH` / `LD_LIBRARY_PATH` 并 `exec` 自身，避免用户必须手工 source 后再启 GUI。
+  7. 用独立 Python 探针验证了问题分层：在完整 `source install/setup.bash` 环境中可成功 `create_client(MoveJoints, ...)`，而仅靠 GUI 手动补 `sys.path` 时会稳定复现 typesupport 动态库加载失败。
+- Business logic impact: 无主业务逻辑变更；本轮修改属于 GUI 启动与 ROS2 runtime 集成修复，不改变豆腐主流程或控制语义。
 - Problems encountered:
-  1. `cuttofo_skill_tofu_perception` / `cuttofo_task_visualizer` 初始 `package not found`，根因是当前构建方式依赖 CutTofo skills base path，而不是根工作区自动发现。
-  2. 初始独立测试视觉参数 `tofu_vision_params.yaml` 中 `publish_visualization=false`，导致 camera viewer 打开但不画 SAM3 绿色 mask。
-  3. 初始 task visualizer 虽声明对齐 xcore，但视觉风格仍有偏差（额外顶面填充、颜色/透明度不一致）。
-  4. GUI 手控页在源码树直接启动时无法导入 `linkerbot`，根因是 Python 未自动包含本地 SDK `src` 目录。
+  1. `src/gui/main.py` 直接启动时依次暴露出三层环境问题：缺少 `dexbot_toolbox` 源码路径、缺少 `dexbot_interfaces_low` Python 包路径、缺少 ROS2 typesupport 动态库运行时路径。
+  2. `dexbot_bottom_layer` 的 logger 修复首次只改了 `src/`，未重建 `install/`，导致用户重新 source 后仍命中旧代码。
+  3. GUI 运行期间持续出现 `Publisher already registered for provided node name`，说明 `RosServiceBridge`/`rclpy.Node` 可能被重复创建；该问题与 typesupport 失败是独立问题。
 - Resolution:
-  - 使用 CutTofo skills `--base-paths` 显式构建缺失包并重新 source。
-  - 调整 `tofu_vision_params.yaml`、`tofu_perception_params.yaml`、`task_visualizer_node.py`、`workflow_runner.py`、`main.py` 完成链路收口。
-  - 通过对比附件32 的 `cuttofo_config.yaml` 和 phase6 逻辑，核对并对齐 constrained_obb 参数与默认 prompt/class_filter。
+  - 逐层补齐 GUI 的源码路径、install Python 包路径与运行时环境自举逻辑。
+  - 对 `dexbot_bottom_layer` 重新构建，确保 launch 链路使用已修复的安装产物。
+  - 将重复 node 名告警记录为后续待处理项，暂不与当前主故障混淆。
 - Verification:
-  - `colcon build --base-paths ...cuttofo_skill_tofu_perception ...cuttofo_task_visualizer ...cuttofo_orchestrator --symlink-install` 通过。
-  - `ros2 launch cuttofu_vision vision_bringup.launch.py ...`、`ros2 launch cuttofo_skill_tofu_perception tofu_perception.launch.py ...`、`ros2 launch cuttofo_task_visualizer task_visualizer.launch.py ...` 已能进入用户真机测试阶段。
-  - `python3 -c "... import linkerbot; print(linkerbot.__file__)"` 已确认 GUI 命中本地 SDK 源码路径。
+  - `python3 -m py_compile src/gui/main.py` 通过。
+  - `python3 -m py_compile src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py` 通过。
+  - `colcon build --packages-select dexbot_bottom_layer` 通过。
+  - 已用最小探针验证：在完整 sourced shell 中 `Node(...).create_client(MoveJoints, ...)` 成功；未 sourced 但只靠旧 bootstrap 的场景下可稳定复现 typesupport 动态库缺失。
+  - 尚未完成用户侧完整重启 GUI 进程后的端到端 service 调用复验。
 - Unverified items:
-  - 尚未完成用户驱动下的完整 tofu workflow 真机闭环验证（handle_approach → auto-start tofu_perception → prepare → cut_round → vertical_cut）。
-  - GUI 已修复导入路径，但尚未继续验证后续 CAN / 设备通信层是否还有运行时问题。
+  - 需要用户完整重启 GUI 进程后确认 `arm_execute` / `refresh_state` 是否已恢复正常。
+  - `Publisher already registered for provided node name` 的重复 node 创建问题尚未修复。
 - Files changed:
+  - `src/gui/main.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py`
+- Next steps:
+  - 让用户在控制器节点已启动的前提下重新完整启动 GUI，验证 `MoveJoints` / `GetRobotState` client 是否恢复。
+  - 若主链路恢复，则继续排查 `RosServiceBridge` 的重复创建与 node name 冲突，消除 rosout 重复 publisher 告警。
+
+## 2026-06-07 16:40 CST
+
+- Objective: 修复豆腐横切结束后的回撤链路，恢复 legacy 的“先清刀再回 wait/prepare”行为。
+- Work completed:
+  1. 对照 legacy `cuttofo_xcore` 的 `knife_cut_action_server._return_to_prepare_waypoints()`，确认当前 CutTofo 已有等价的 inverse-step 回撤几何。
+  2. 将 `tofu_cut_round_params.yaml` 中 `round_1.return.skip_return_anchor` 与 `round_2.return.skip_return_anchor` 改为 `false`，恢复切后 cartesian return。
+  3. 在 `cut_round_path.py` 中抽出 `return_to_prepare_offsets()`，让回撤偏移可直接复用并用于诊断。
+  4. 在 `tofu_cut_round_workflow.py` 中补充 return 分支日志，打印 cut end pose、offset、extra offset、return target，便于现场判断是否先清刀后再 MoveJ。
+  5. 完成 `cuttofo_skill_common` 与 `cuttofo_skill_tofu_cut_round` 定向构建验证。
+- Business logic impact:
+  - 豆腐横切第 1/2 轮结束后的控制顺序恢复为：切完停左侧末端 -> 先按 inverse-step + extra offset 做右移清刀 -> 再 MoveJ 到 wait pose -> 后续由下一次 prepare 回到 prepare 位。
+- Problems encountered:
+  1. 当前配置曾因 `setFcCoor(world)` 网络错误把 `skip_return_anchor` 临时设为 `true`，导致整段安全回撤被跳过。
+  2. 现场仅凭机械臂运动观察，很难区分“直接回 wait”还是“先做过短回撤再回 wait”。
+- Resolution:
+  - 恢复 return 分支并补足日志可观测性；若后续 RT return 再触发同类网络错误，后手方案是切换到已有 `use_nrt_cartesian`，而不是再次跳过回撤。
+- Verification:
+  - `python3 -m py_compile` 覆盖相关 Python 文件通过。
+  - `colcon build --base-paths ... --packages-select cuttofo_skill_common cuttofo_skill_tofu_cut_round --symlink-install` 通过。
+- Unverified items:
+  - 尚未完成真机验证，仍需确认 RT cartesian return 在现场是否稳定。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round/config/tofu_cut_round_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common/cuttofo_skill_common/trajectory/cut_round_path.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_cut_round/cuttofo_skill_tofu_cut_round/tofu_cut_round_workflow.py`
+- Next steps:
+  - 真机单阶段执行 `prepare:first_cut -> cut_round:round_1`，确认先右移清刀再回 wait pose。
+  - 若 RT return 失败，切到 `return.use_nrt_cartesian: true` 继续验证，而不是回退到 `skip_return_anchor: true`。
+
+## 2026-06-07 17:10 CST
+
+- Objective: 将豆腐阶段 7 竖切逻辑完整迁移到当前 CutTofo vertical-cut skill，对齐 legacy `phase7_third_cut`。
+- Work completed:
+  1. 梳理 current orchestrator -> `/tofu_vertical_cut/execute` -> `tofu_vertical_cut_workflow.execute_vertical_cut()` 的调用链，确认无需改 action 契约与阶段编排。
+  2. 对照 legacy `knife_cut_action_server._execute_phase7_cut()`，将当前 vertical-cut workflow 收紧为四段：`seg1 upper cuts -> mid_push -> seg2 lower cuts + last retract -> tail_push`。
+  3. 保留 `build_vertical_cut_waypoints()` 负责基础 `cut -> retract -> next_anchor` 骨架，把中段推刀与尾推继续留在 workflow 层显式下发 RT motion。
+  4. 将默认 profile 参数切回 legacy phase7 语义：`force_rt_position: true`、`cycles: 11`、`cut_move: 0.058`、`step_z: -0.005`、`push_lift_speed`、`mid_push_speed`、`push_tail_speed`、`tail_move_cut_speed` 等。
+  5. 在 workflow 中补充阶段日志，方便现场区分 seg1 / mid_push / seg2 / tail_push 的执行进度。
+  6. 完成 `cuttofo_skill_tofu_vertical_cut` 定向语法检查与构建验证。
+- Business logic impact:
+  - 豆腐阶段 7 竖切不再维护一套“近似 phase7”的新逻辑，而是正式回到 legacy 语义：上半段竖切、中段推刀、下半段竖切+末次 retract、尾推，且默认全程走 RT Cartesian position 模式。
+- Problems encountered:
+  1. 当前 vertical-cut 配置字段名与 legacy 存在漂移，容易造成现场调参时“名字相近但语义不一致”。
+  2. 原 workflow 的中段/尾推拆分方式与 legacy 不完全一致，存在维护第二套 phase7 语义的风险。
+- Resolution:
+  - 收紧 workflow 段落顺序并统一默认配置命名/数值，直接以 legacy phase7 为准。
+- Verification:
+  - `python3 -m py_compile` 检查 `tofu_vertical_cut_workflow.py`、`tofu_vertical_cut_config.py`、`tofu_vertical_cut_node.py` 通过。
+  - `colcon build --base-paths ... --packages-select cuttofo_skill_tofu_vertical_cut --symlink-install` 通过。
+- Unverified items:
+  - 尚未做真机竖切验证，仍需确认 mid push 与 tail push 的现场效果与 legacy 一致。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut/cuttofo_skill_tofu_vertical_cut/tofu_vertical_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_vertical_cut/config/tofu_vertical_cut_params.yaml`
+- Next steps:
+  - 真机手动执行 `prepare:after_rotation_1 -> vertical_cut:default`，确认阶段 7 的四段动作与 legacy 一致。
+  - 若现场仍出现 phase7 行为偏差，优先比较 legacy `_execute_phase7_cut()` 的段落顺序与当前参数，而不是先改 orchestrator。
+
+## 2026-06-07 17:35 CST
+
+- Objective: 迁移 phase6 独立视觉参数覆盖能力，让第三次放刀前的感知参数改为 perception config 驱动而不是 orchestrator 硬编码。
+- Work completed:
+  1. 在 `tofu_perception_params.yaml` 中新增顶层 `phase6_vision` 配置区，语义对齐 legacy `cutting.phase6_vision`，并注明“未指定字段回退到默认 `tofu_perception_node.ros__parameters`”。
+  2. 新增 `tofu_perception_config.py`，集中读取 perception YAML，并提供 `runtime_override("phase6")`，负责默认参数合并与可运行时下发字段过滤。
+  3. 改造 `workflow_runner.py` 的 `_begin_perception_override()`，移除 `vision_override == "phase6"` 的硬编码参数列表，改为从 perception config 读取 override 后组装 `SetParameters` 请求。
+  4. 将 `tofu_workflow_no_approach_params.yaml` 的第三次放刀 prepare 步骤补齐 `vision_override: phase6`，与默认 workflow 保持一致。
+  5. 完成 `python3 -m py_compile` 与 `colcon build --base-paths ... --packages-select cuttofo_skill_tofu_perception cuttofo_orchestrator --symlink-install` 验证。
+- Business logic impact:
+  - phase6/第三次放刀前的视觉参数切换仍通过 orchestrator 的 `APPLY_PARAMS -> SetParameters(/tofu_perception_node)` 时序执行，但 override 数据源已从 Python 常量迁回 perception YAML。
+  - phase1/phase2 继续使用默认 `tofu_perception_node.ros__parameters`；只有 `vision_override: phase6` 的 prepare 步骤会切到独立 phase6 视觉参数集合。
+- Problems encountered:
+  1. 当前 CutTofo 已有 phase6 override 语义，但来源分散在 orchestrator Python 内，现场调参不可见。
+  2. `tofu_perception_params.yaml` 原先没有 phase6 独立参数区，也没有显式 fallback 语义。
+- Resolution:
+  - 把 phase6 参数维护入口收口到 perception config，并在 orchestrator 侧只保留“读取配置并下发”的职责。
+- Verification:
+  - `python3 -m py_compile` 覆盖 `workflow_runner.py` 与 `tofu_perception_config.py` 通过。
+  - `colcon build --base-paths /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo --packages-select cuttofo_skill_tofu_perception cuttofo_orchestrator --symlink-install` 通过。
+- Unverified items:
+  - 尚未在真机/运行中的 ROS graph 上确认 phase6 prepare 前 `SetParameters` 的实际下发值与 `tofu_perception_node` 当前参数状态完全一致。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/config/tofu_perception_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/cuttofo_skill_tofu_perception/tofu_perception_config.py`
   - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_runner.py`
-  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_config.py`
-  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/tofu_task_orchestrator.py`
-  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_params.yaml`
   - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_no_approach_params.yaml`
-  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/skills_bringup.launch.py`
-  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute.launch.py`
+- Next steps:
+  - 启动节点栈后执行 phase6 对应的 `prepare:after_rotation_1`，确认日志里显示 config-driven `vision_override='phase6'(... params)`。
+  - 用 `ros2 param get /tofu_perception_node ...` 或日志确认 phase6 的 OBB 百分位与 depth/median 等参数已切换。
+
+- Follow-up:
+  - 复查 legacy `phase6_prepare` 后，确认 phase6 不只是视觉过滤参数不同，prepare 目标点偏移 `offset_a` / `vertical_offset` 也应一并切换；当前已将这两个字段补入 phase6 override，由 `tofu_perception_node` 运行时更新并驱动 `tcp_target`。
+  - 真机全流程启动时发现 `tofu_perception_params.yaml` 被 ROS 2 当作 `--params-file` 直接加载，因此顶层不能混入 `phase6_vision` 这类非节点参数；现已将 override 拆到独立 `tofu_perception_overrides.yaml`，恢复 launch 可解析性。
+
+## 2026-06-07 18:05 CST
+
+- Objective: 把豆腐 phase6 prepare 的本地目标补偿与 perception 几何生成职责拆开，避免 prepare 再次重算 `tcp_target`。
+- Work completed:
+  1. 对照 legacy `cutting.phase2_prepare` / `phase6_prepare` 与当前 `tofu_prepare_workflow.py`，确认 `offset_a` / `vertical_offset` 本质上属于 perception 侧 `tcp_target` 生成参数，而不是 prepare 内部二次重建目标点的依据。
+  2. 清理 `tofu_prepare_workflow.py` 中基于 `top_corners` 调 `compute_tcp_target_from_corners()` 的分支，统一改为直接消费 `vision_tracker.wait_valid()` 返回的 `tofu.tcp_target`。
+  3. 保留 cucumber 现有 along-axis + `target_offset_m` 补偿链路，同时在 `tofu_prepare_vision_offset.py` 新增 `apply_tofu_prepare_target_offsets()`，让 tofu profile 也能在 prepare 内追加 profile-local 固定平移。
+  4. 将 `tofu_prepare_params.yaml` 中 tofu profile 的 prepare-local 补偿收口为 `target_offset_m`，并去掉容易与 perception 语义混淆的 `offset_a` / `vertical_offset` / `offset_x` prepare 字段。
+  5. 对 `tofu_prepare_workflow.py`、`tofu_prepare_vision_offset.py` 进行 `python3 -m py_compile` 验证，并对相关 diff 执行 `git diff --check`。
+- Business logic impact:
+  - perception 继续独占“根据 corners/OBB 生成原始 `tcp_target`”职责，包括 phase6 的 `offset_a` / `vertical_offset` override。
+  - prepare 不再重算 perception 几何，只允许在拿到原始 `tcp_target` 后按 profile 的 `target_offset_m` 做本地控制补偿。
+  - 这样 phase6 若还需额外 prepare 偏移，后续只需调 `after_rotation_1.target_offset_m`，不会再污染 perception 或可视化输出。
+- Problems encountered:
+  1. 当前 prepare 曾同时存在两套目标来源：一套来自 perception 发布的 `tcp_target`，另一套来自 prepare 内 `top_corners + offset_*` 重算，容易造成 phase6 调参时职责边界混乱。
+  2. `tofu_prepare_params.yaml` 里曾混有 `offset_a` / `vertical_offset` / `offset_x` 这类名字，它们与 perception 节点的同名字段语义接近但作用层级不同，后续维护风险很高。
+- Resolution:
+  - 删除 prepare 内二次重算分支，统一以 perception 发布值为基线；prepare-local 额外补偿一律改走 `target_offset_m`。
+- Verification:
+  - `python3 -m py_compile src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_workflow.py src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_vision_offset.py` 通过。
+  - `git diff --check -- src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_workflow.py src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_vision_offset.py src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/config/tofu_prepare_params.yaml` 通过。
+- Unverified items:
+  - 尚未在真机上确认 `after_rotation_1.target_offset_m` 是否需要填写非零值，以及该补偿是否足以覆盖现场 phase6 prepare 的剩余误差。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_vision_offset.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/config/tofu_prepare_params.yaml`
+- Next steps:
+  - 真机跑到 `prepare:after_rotation_1`，先确认 phase6 perception override 生效，再观察是否还存在仅属于 prepare 的固定偏差。
+  - 若存在，再直接填写 `after_rotation_1.target_offset_m`，避免重新引入 prepare 内 `compute_tcp_target_from_corners()` 一类双轨逻辑。
+
+## 2026-06-07 14:35 CST
+
+- Objective: 清理 cucumber 工作区的环境卫生问题，切断旧 tofu 工作区污染，并把运行时 SDK / 模型路径收敛到当前工作区。
+- Work completed:
+  1. 清理 `~/.bashrc` 中 FishROS 初始化块，删除对 `/home/tbl/Project/tofu/dexbot_ros2_ws/install/setup.bash` 的自动 overlay，只保留 `/opt/ros/humble/setup.bash`。
+  2. 在 `dexbot_bottom_layer/ws_paths.py` 新增 `linkerbot_sdk_src_dir()`，作为 linkerbot SDK 源码目录的统一解析入口。
+  3. 收紧 `lbot_api.py` 的 `.so` fallback 搜索逻辑，移除从任意 `build/` / `install/` 推导其他工作区源码树的兜底行为，仅保留当前工作区 `ws_paths.lbot_python_dir()`。
+  4. 将 `src/gui/main.py`、`dexbot_toolbox/gui/arm_hand_gui.py`、`cuttofo_skill_common/arm/xcore_sdk_paths.py`、`CutTofo/ros/xcore_phase1_paths.py`、`CutTofo/ros/xcore_follow_tcp_chain_node_movej.py` 统一改为复用 `dexbot_bottom_layer.ws_paths` 解析当前工作区内的 linkerbot / xCore SDK 路径。
+  5. 将 `sam3_detector_node.py` 的 `model_path` 默认值改为当前工作区内的 `~/Project/cucumber/dexbot_ros2_ws/models/sam3`，并支持 `DEXBOT_SAM3_MODEL_PATH` 显式覆盖。
+  6. 将 `cuttofu_vision/config/vision_params.yaml`、`cuttofo_skill_tofu_perception/config/tofu_vision_params.yaml`、`dexbot_bottom_layer/config/perception_params.yaml` 中的 SAM3 模型路径从 `/home/tbl/Project/models/sam3...` 改为当前 cucumber 工作区路径。
+  7. 顺手清理 GUI 文档/服务中的旧工作区引用：修正 `src/gui/README.md` 与 `src/gui/web/dexbot-web.service` 中残留的 `/home/tbl/Project/tofu/dexbot_ros2_ws`。
+  8. 在纯净 ROS 环境下重新构建 `dexbot_bottom_layer`、`dexbot_middle_layer`、`dexbot_toolbox` 以及 CutTofo skills / orchestrator / vision 相关包，刷新 install/setup 产物。
+- Business logic impact: 无主业务逻辑变更；此次修改只影响运行环境与资源解析策略。业务上的含义是：cucumber 工作区恢复为默认不依赖外部 tofu 工作区的自足运行形态。
+- Problems encountered:
+  1. 直接在当前污染 shell 中重编译时，colcon 会把旧 tofu underlay 链进新的 install/setup 产物，导致即使 `~/.bashrc` 已清理，`source install/setup.bash` 仍继续把 tofu 路径注回环境。
+  2. CutTofo skills / orchestrator / vision 这些包不是根工作区自动发现构建，必须继续走 `CutTofo/scripts/build_skills.sh` 与 `build_cuttofo.sh` 的 `--paths` 显式构建链。
+- Resolution:
+  - 改为在 `env -i` 的纯净 shell 中，只 source `/opt/ros/humble/setup.bash` 后执行重编译，确保新的 install/setup 不再记录 tofu underlay。
+  - 对 skills 相关包继续使用仓内已有的显式构建脚本，而不是依赖根级 `--packages-select`。
+- Verification:
+  - `env -i ... bash --rcfile ~/.bashrc -ic 'source install/setup.bash && ...'` 检查环境变量后，`AMENT_PREFIX_PATH`、`COLCON_PREFIX_PATH`、`CMAKE_PREFIX_PATH`、`PYTHONPATH`、`LD_LIBRARY_PATH` 已不再包含 `/home/tbl/Project/tofu/dexbot_ros2_ws`。
+  - `python3` 验证 `dexbot_bottom_layer.__file__`、`linkerbot_sdk_src_dir()`、`xcore_sdk_root()`、`lbot_api.LibraryLoader.get_library_path()` 均命中 cucumber 工作区路径；`liblbot_api.so` 当前从 `cucumber/build/.../liblbot_api.so` 加载，不再来自 tofu。
+  - `rg -n "/home/tbl/Project/tofu/dexbot_ros2_ws|/home/tbl/Project/models/sam3" src ~/.bashrc` 已无运行时相关残留；仅剩少量已同步修正的 GUI 文档/服务引用。
+  - 纯净环境重建通过：`dexbot_bottom_layer`、`dexbot_middle_layer`、`dexbot_toolbox`、CutTofo skills、`cuttofu_vision`、`cuttofo_orchestrator`。
+- Unverified items:
+  - 尚未在真机上重新验证 `skills_bringup` / `tofu_perception.launch.py` / `prepare` / `cut_round`，因此还不能确认此前 `setFcCoor(world)` 网络错误是否已因环境收口而消失。
+  - 当前默认 SAM3 模型路径已改为工作区内 `models/sam3`；若本地实际模型尚未放入该目录，则运行前仍需显式提供 `DEXBOT_SAM3_MODEL_PATH` 或补齐仓内模型目录。
+- Files changed:
+  - `/home/tbl/.bashrc`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/ws_paths.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_api.py`
+  - `src/dexbot_middle_layer/dexbot_middle_layer/sam3_detector_node.py`
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/sam3_detector.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_vision/config/vision_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/config/tofu_vision_params.yaml`
+  - `src/dexbot_bottom_layer/config/perception_params.yaml`
+  - `src/gui/main.py`
+  - `src/dexbot_toolbox/dexbot_toolbox/gui/arm_hand_gui.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common/cuttofo_skill_common/arm/xcore_sdk_paths.py`
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_phase1_paths.py`
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py`
+  - `src/gui/README.md`
+  - `src/gui/web/dexbot-web.service`
+- Next steps:
+  - 在新终端中只执行 `source /opt/ros/humble/setup.bash` 和 `source /home/tbl/Project/cucumber/dexbot_ros2_ws/install/setup.bash`，再跑真机链路复验。
+  - 优先复测 `skills_bringup`、`tofu_perception.launch.py`、`ExecuteTofuPrepare`、`ExecuteTofuCutRound`，观察 `setFcCoor(world)` 是否仍报连接错误。
+  - 若用户坚持“资源自足”包含模型文件本体，则下一步需要决定是否将 `models/sam3` 正式 vendoring 到仓内，或改成统一的外部模型配置入口。
+
+## 2026-06-07 12:43 CST
+
+- Objective: 收敛 CutTofo 豆腐视觉几何职责边界，消除 prepare/visualizer/tracker 对 perception 已发布 tofu 几何的重复计算与重复参数面。
+- Work completed:
+  1. `tofu_prepare_workflow.py` 改为在 `use_vision=true` 时直接消费 perception 发布的 `tofu.tcp_target`，不再从 `top_corners` 本地重算 tofu TCP。
+  2. `VisionGeometryTracker` 去掉 `offset_a`、`vertical_offset`、`offset_x` 的本地几何所有权，`configure()` 仅保留非几何等待/筛选配置；当消息缺失 `tcp_target` 时不再本地补算而是视为无效输入。
+  3. `task_visualizer_node.py` 去掉从 corners fallback 重算 TCP 的逻辑，改为缺失 perception TCP 时仅告警并跳过 TCP/edge 相关 marker。
+  4. `capture_tofu_sauce_target.py` 中的 `VisionGeometryTracker` 构造移除 tofu 视觉 offset 注入，保持 sauce pour 仅基于豆腐几何派生任务目标。
+  5. `tofu_prepare_node.py`、`tofu_prepare_config.py`、`tofu_prepare_params.yaml` 删除 prepare 侧 `vision_offset_a`、`vision_vertical_offset`、`vision_offset_x` 及相关 profile 覆盖，视觉几何参数收敛到 perception 配置。
+  6. `ExecuteTofuPrepare.action` 删除 `offset_a`、`vertical_offset` 字段，prepare action 不再暴露豆腐视觉几何覆盖入口。
+  7. 清理 `vision_geometry_tracker.py` 中已失效的几何 helper import，并同步修正文档 `启动指令.md` 中旧 prepare action 示例，移除已删除字段。
+  8. 重新构建并通过验证以下包：`cuttofo_skill_interfaces`、`cuttofo_skill_tofu_prepare`、`cuttofo_skill_tofu_perception`、`cuttofo_task_visualizer`、`cuttofo_skill_sauce_pour`。
+- Business logic impact: 豆腐主链路进一步固化为“通用/独立 vision 输出 -> `tofu_perception_node` 负责 tofu 视觉几何 -> prepare / visualizer / sauce-pour 等下游只消费感知结果或派生任务几何”；prepare 不再是第二个 tofu TCP 几何计算器。
+- Problems encountered:
+  1. prepare、shared tracker、task visualizer 之间长期存在“消费 perception 输出后再次从 corners 重算 tofu TCP”的职责外泄。
+  2. prepare 配置与 action 接口仍保留一套重复的视觉 offset 参数，造成视觉几何来源分裂。
+  3. 文档和少量调用示例仍引用旧 action 字段。
+- Resolution:
+  - 将 tofu 视觉 TCP/edge/corners 的所有权统一收敛到 perception 发布契约；下游只读取，不再重算。
+  - 删除 prepare 侧重复视觉 offset 参数和 action 字段，并同步修正文档示例。
+- Verification:
+  - `bash src/dexbot_middle_layer/CutTofo/scripts/build_skills.sh --paths src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_task_visualizer src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_sauce_pour`
+  - 构建结果：5 个受影响包全部通过。
+  - 静态搜索确认 prepare 路径与 task visualizer 路径已不再持有旧的 tofu TCP fallback 入口。
+- Unverified items:
+  - 尚未做真机/RViz 运行验证，仍需确认 perception 发布的 `tcp_target` 与 prepare / visualizer 实际消费结果完全一致。
+  - 尚未继续处理旧 `cuttofo_xcore` 路径中的同类 prepare 重算模式；当前仅完成 CutTofo skills 主链路收敛。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common/cuttofo_skill_common/perception/vision_geometry_tracker.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_workflow.py`
   - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_node.py`
   - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_config.py`
   - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/config/tofu_prepare_params.yaml`
-  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/**`
   - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_task_visualizer/cuttofo_task_visualizer/task_visualizer_node.py`
-  - `src/gui/main.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_sauce_pour/cuttofo_skill_sauce_pour/capture_tofu_sauce_target.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_interfaces/action/ExecuteTofuPrepare.action`
+  - `src/dexbot_middle_layer/CutTofo/启动指令.md`
 - Next steps:
-  - 继续真机验证完整 tofu workflow，重点观察 auto-start tofu_perception、phase6 override、prepare/cut 对 dedicated tofu perception 的消费是否稳定。
+  - 启动 perception + prepare + visualizer 真机链路，确认下游显示/执行与 perception 发布的 `tcp_target` 完全一致。
+  - 如需继续收敛历史路径，再处理 `cuttofo_xcore` 中 prepare 侧同类重算与重复参数问题。
   - 若 GUI 手控继续报错，顺着本地 SDK 继续排查运行时依赖和 CAN/设备层通信。
 
 ## 2026-06-07 09:20 CST
@@ -261,3 +456,175 @@
   - 让用户按修正后的 `image_topic` 重新编译并重启完整链路，验证 SAM3 检测、tofu_state、marker 是否恢复。
   - 若恢复后角点仍不理想，继续拆分“参数收口效果”和“双重 constrained_obb 计算影响”两个因素。
   - 根据真机结果，决定是否顺手清理静态 `cargo truck` 默认 prompt，避免启动阶段的类别抖动。
+
+## 2026-06-07 14:35 CST
+
+- Objective: 彻底清理 cucumber 工作区的环境卫生，确保运行时不再依赖外部工作区或硬编码绝对路径，并修复 GUI 直接运行引导。
+- Work completed:
+  1. 移除 `~/.bashrc` 中 tofu 工作区自动 source，改为按需在当前 shell 手动 source cucumber workspace。
+  2. 在 `dexbot_bottom_layer/ws_paths.py` 中新增 `linkerbot_sdk_src_dir()` 共享辅助函数。
+  3. 将 `lbot_api.py` 中的 `.so` fallback 搜索逻辑大幅收紧，只保留通过 `dexbot_bottom_layer.ws_paths` 的显式路径，移除广泛扫描 `build/install` 祖先目录导致意外加载 tofu 工作区 `.so` 的漏洞。
+  4. 统一 GUI、toolbox、xCore 路径辅助函数，全部改为引用 `dexbot_bottom_layer.ws_paths` 中的 `find_ws_root()`、`xcore_sdk_root()`、`linkerbot_sdk_src_dir()`，移除各处独立实现的重复查找逻辑。
+  5. 清理所有 SAM3 模型路径配置，将外部 `/home/tbl/Project/models/sam3` 改为 cucumber 本地 `~/Project/cucumber/dexbot_ros2_ws/models/sam3`，同时新增 `DEXBOT_SAM3_MODEL_PATH` 环境变量显式覆盖路径。
+  6. 修复 `src/gui/main.py` 直接运行引导，在导入 `dexbot_bottom_layer.ws_paths` 之前先用 `pathlib.Path` 自举将本地 `src/gui`、`src/dexbot_bottom_layer`、`src/` 加入 `sys.path`，保证 `python3 main.py` 在未 source ROS 环境时也能正常启动。
+  7. 修正 `src/gui/web/dexbot-web.service` 与 `src/gui/README.md` 中残留的 tofu 工作区路径，统一改为 cucumber 工作区。
+  8. 清理 `cuttofu_phase2.launch.py` 与 `viz_display.launch.py` 中的硬编码左臂标定 fallback 路径 `/home/tbl/Project/dexbot_ros2_ws/...`，改为 `find_ws_root() + "src/config/calib_left/..."`。
+  9. 清理 `src/config1/calibration_result.yaml` 与 `src/config1/calibration_result_samples.json` 中残留的异地机器工作区路径 `/home/yishui/Yiping/dexbot_ros2_ws`，改为 cucumber 工作区本地路径。
+  10. 清理 `src/gui/services/logger.py` 文档注释中的 tofu 工作区引用。
+  11. 在干净 shell（`env -i` + 仅 `/opt/ros/humble/setup.bash` + cucumber `install/setup.bash`）中重新编译 `dexbot_bottom_layer`、`dexbot_middle_layer`、`dexbot_toolbox` 和全部 CutTofo 包，重新生成 `install/setup.bash` 使其不再链接 tofu 工作区。
+  12. 验证干净 shell 环境变量 `AMENT_PREFIX_PATH`、`COLCON_PREFIX_PATH`、`CMAKE_PREFIX_PATH`、`PYTHONPATH`、`LD_LIBRARY_PATH` 不再包含 tofu 工作区路径。
+  13. 验证 Python import `dexbot_bottom_layer.ws_paths` 与 `liblbot_api.so` 加载均指向 cucumber 本地路径，无 tofu 残留。
+  14. 验证 GUI `main.py` 直接 `python3 main.py` 能正常完成全部导入（未启动 Tk 主循环，仅做导入链路验证）。
+- Business logic impact: 无，纯环境卫生清理。
+- Problems encountered:
+  1. 初次在干净 shell 验证环境时，发现 `install/setup.bash` 仍带 tofu underlay 前缀链，根因是之前构建时 shell 已 source 过 tofu 工作区。
+  2. GUI `main.py` 在直接源码树执行时，导入 `dexbot_bottom_layer.ws_paths` 失败，需要在导入前自举将工作区 `src/` 加入 `sys.path`。
+  3. `cuttofu_phase2.launch.py` 与 `viz_display.launch.py` 中左臂标定文件 fallback 仍有硬编码绝对路径 `/home/tbl/Project/dexbot_ros2_ws/src/config/calib_left/...`。
+  4. `src/config1/` 下校准元数据残留异地机器路径 `/home/yishui/Yiping/dexbot_ros2_ws/...`。
+- Resolution:
+  - 清空当前 shell 的 tofu underlay，在 `env -i` 纯净环境下重新编译 cucumber 工作区。
+  - 在 `src/gui/main.py` 最开头加入 `_bootstrap_workspace_sources()` 自举，先把本地 `src/gui`、`src/dexbot_bottom_layer`、`src/` 加入 `sys.path` 再导入 `dexbot_bottom_layer.ws_paths`。
+  - 将两个 launch 文件的左臂标定 fallback 改为 `find_ws_root() + "src/config/calib_left/calibration_result_left.yaml"`。
+  - 将 `src/config1/` 元数据路径改为 cucumber 本地等效路径。
+- Verification:
+  - 在干净 shell 执行 `source /opt/ros/humble/setup.bash && source install/setup.bash`，环境变量不再包含 tofu 路径。
+  - Python 导入 `dexbot_bottom_layer.ws_paths` 与加载 `liblbot_api.so` 均指向 cucumber 本地路径。
+  - `python3 -c 'import runpy; runpy.run_path("src/gui/main.py", run_name="__not_main__"); print("main.py import ok")'` 成功输出 `main.py import ok`。
+  - `python3 -m py_compile` 对 `main.py`、`cuttofu_phase2.launch.py`、`viz_display.launch.py` 无语法错误。
+  - CutTofo 包重编译成功（13 个包，0 错误）。
+- Unverified items:
+  - GUI `python3 main.py` 启动完整 Tk 主循环（当前仅验证导入链路）。
+  - 真机启动 `skills_bringup`、`tofu_perception.launch.py`、`ExecuteTofuPrepare`、`ExecuteTofuCutRound` 验证 `setFcCoor(world)` 连接错误是否随环境清理而消失。
+  - SAM3 模型文件实际位置（若 `~/Project/cucumber/dexbot_ros2_ws/models/sam3` 不存在，需放置模型文件或设置 `DEXBOT_SAM3_MODEL_PATH`）。
+- Files changed:
+  - `~/.bashrc`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/ws_paths.py`
+  - `src/dexbot_bottom_layer/dexbot_bottom_layer/lbot_catch/arm_api/Python/lbot/lbot_api.py`
+  - `src/dexbot_middle_layer/dexbot_middle_layer/sam3_detector_node.py`
+  - `src/dexbot_middle_layer/dexbot_middle_layer/vision/pipeline/sam3_detector.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_vision/config/vision_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/config/tofu_vision_params.yaml`
+  - `src/dexbot_bottom_layer/config/perception_params.yaml`
+  - `src/gui/main.py`
+  - `src/gui/web/dexbot-web.service`
+  - `src/gui/README.md`
+  - `src/gui/services/logger.py`
+  - `src/dexbot_toolbox/dexbot_toolbox/gui/arm_hand_gui.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common/cuttofo_skill_common/arm/xcore_sdk_paths.py`
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_phase1_paths.py`
+  - `src/dexbot_middle_layer/CutTofo/ros/xcore_follow_tcp_chain_node_movej.py`
+  - `src/cuttofo_xcore/launch/cuttofu_phase2.launch.py`
+  - `src/cuttofo_xcore/launch/viz_display.launch.py`
+  - `src/config1/calibration_result.yaml`
+  - `src/config1/calibration_result_samples.json`
+## 2026-06-08 当前 CST
+
+- Objective: 全流程切豆腐验证通过，准备将拔刀工作流集成到切豆腐前面。
+- Work completed:
+  1. 创建 prepare target_offset_m 标定脚本 `calibrate_prepare_target_offset.py`，支持 `step1`（横切）/ `step2`（竖切）双阶段标定。
+  2. 创建标定使用文档 `prepare_target_offset_calibration_usage.md`，明确输出为最终推荐值而非增量值。
+  3. 在标定脚本中新增 perception override 逻辑：`step2` 标定前自动向 `tofu_perception_node` 下发 `phase6_vision` 覆盖参数（OBB 过滤、prompt 切换为 ridged_tofu 等），保证竖切放刀阶段感知参数与 orchestrator workflow 一致。
+  4. 经检查确认标定脚本的偏置计算公式正确：`final_offset = initial_offset + (after_flange_pos - before_flange_pos)`。
+  5. 用户实机验证豆腐全流程（prepare → cut_round → vertical_cut）运行稳定无问题。
+- Business logic impact: 新增标定工具与文档，不改变现有豆腐主流程；拔刀工作流集成是下一步。
+- Problems encountered:
+  1. 标定脚本首次运行时不会自动加载 perception override，导致 step2 竖切放刀时感知参数与 orchestrator workflow 不一致。
+- Resolution:
+  1. 通过复用 `tofu_perception_config.runtime_override("phase6")` 和 `SetParameters` 服务调用的方式，在标定脚本中补充了与 orchestrator 等价的 override 下发逻辑。
+- Verification:
+  - `python3 -m py_compile calibrate_prepare_target_offset.py` 通过。
+  - 数学验证：`final = initial + (after - before)` 在纯平移假设下正确。
+- Unverified items:
+  - 标定脚本的 perception override 尚未真机验证。
+  - 拔刀工作流集成尚未开始。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/scripts/calibrate_prepare_target_offset.py`（新建）
+  - `src/dexbot_middle_layer/CutTofo/scripts/prepare_target_offset_calibration_usage.md`（新建）
+- Next steps:
+  - 将拔刀工作流集成到切豆腐流程前面。
+
+- Objective: 收口豆腐无拔刀工作流的启动职责边界，让 workflow 成为单入口完整装配点，并整理现场可直接执行的测试指令。
+- Work completed:
+  1. 将 `cuttofu_vision/launch/vision_bringup.launch.py` 收紧为纯 vision 入口，只保留 RealSense、SAM3、pose_estimator、legacy relay、`tofu_state_node`、相机画面，不再内部启动 `task_visualizer`。
+  2. 将 `cuttofo_skill_tofu_perception/launch/tofu_perception.launch.py` 收紧为纯 perception 入口，只启动 `tofu_perception_node`，移除其中对 vision、RViz、marker-only visualizer 的嵌套启动职责。
+  3. 重组 `cuttofo_orchestrator/launch/tofu_skills_bringup_no_approach.launch.py`，改为显式装配 `vision + tofu_perception + task_visualizer + tofu_prepare + tofu_cut_round + tofu_vertical_cut`，不再通过 perception launch 间接带起上游和可视化。
+  4. 更新 `cuttofo_orchestrator/launch/tofu_workflow_execute_no_approach.launch.py` 说明，使其语义明确为“一键装配完整节点栈，并可选自动执行 orchestrator”。
+  5. 回退 `tofu_prepare_node.py` 与 `tofu_prepare_workflow.py` 中此前加入的 `use_vision` 自动猜测逻辑，恢复为只按 action goal 显式字段执行，避免 skill server 越权替调用方决定视觉模式。
+  6. 更新 `启动指令.md`，只保留两套现场入口：一套一键完整 workflow，一套 `run_orchestrator:=false` 的完整节点栈 + 手动 action 单阶段测试，并在 prepare 示例中显式加入 `use_vision: true`。
+  7. 对上述改动执行 `python3 -m py_compile` 语法检查，并重新构建 `cuttofu_vision`、`cuttofo_skill_tofu_perception`、`cuttofo_task_visualizer`、`cuttofo_skill_tofu_prepare`、`cuttofo_orchestrator`，构建通过。
+- Business logic impact:
+  - 豆腐链路职责边界重新收口为：`vision_bringup` 只管上游视觉与相机画面，`tofu_perception.launch.py` 只管几何感知，`task_visualizer.launch.py` 只管可视化，`tofu_workflow_execute_no_approach.launch.py` / `tofu_skills_bringup_no_approach.launch.py` 作为唯一的整栈装配层。
+  - `tofu_prepare` 的视觉使用权重新回到 orchestrator / 手动 action 调用方手中，prepare skill 不再依据 profile 和零位姿隐式改写调用语义。
+- Problems encountered:
+  1. 之前的中间态改动把 `tofu_perception.launch.py` 变成了 vision/RViz 的嵌套装配点，破坏了“感知节点只做感知”的职责边界。
+  2. `tofu_prepare` 内部存在两层 `use_vision` fallback，会在调用方未显式给出 manual pose 时偷偷切回视觉模式，和当前架构目标冲突。
+- Resolution:
+  - 通过拆分 launch ownership、回退 prepare fallback、把完整装配显式上提到 orchestrator bringup，恢复单一职责边界。
+- Verification:
+  - `python3 -m py_compile` 已覆盖 6 个改动 Python/launch 文件，语法通过。
+  - `colcon build --base-paths ... --packages-select cuttofu_vision cuttofo_skill_tofu_perception cuttofo_task_visualizer cuttofo_skill_tofu_prepare cuttofo_orchestrator --symlink-install` 通过，5 个包全部成功构建。
+- Unverified items:
+  - 尚未做真机级别的整栈启动验证，尚未确认 `run_orchestrator:=false` 下是否稳定同时出现相机画面、`tofu_perception_node`、`task_visualizer_node`、`rviz2` 与下游 skill servers。
+  - 尚未再次执行手动 `prepare` action 验证当前日志是否明确显示 `use_vision=True` 并顺利进入 `waiting_tofu` / `computing_ik`。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_vision/launch/vision_bringup.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/launch/tofu_perception.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_skills_bringup_no_approach.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute_no_approach.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_node.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/cuttofo_skill_tofu_prepare/tofu_prepare_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/启动指令.md`
+- Next steps:
+  - 在新终端中只 source ROS base + cucumber install，执行 `ros2 launch cuttofo_orchestrator tofu_workflow_execute_no_approach.launch.py run_orchestrator:=false`，确认完整节点栈是否按预期一次性拉起。
+  - 手动发送 `prepare` action（显式 `use_vision: true`）验证视觉感知与 IK 链路。
+  - 若整栈启动稳定，再执行默认 workflow 入口确认无拔刀全流程可直接复测。
+
+## 2026-06-08 CST
+
+- Objective: 将拔刀（handle_approach）工作流集成到切豆腐流程前面，实现一键启动拔刀+切豆腐全流程。
+- Work completed:
+  1. 通过 plan mode 规划了集成方案：修改 `tofu_workflow_execute.launch.py` 引入 vision_bringup + task_visualizer + TimerAction，修改 `workflow_runner.py` 扩展 PREFLIGHT 检查。
+  2. 修改 `tofu_workflow_execute.launch.py`：
+     - 引入 `vision_bringup`（`cuttofu_vision`，`tofu_vision_params.yaml`，`enable_tofu_state:=false`）
+     - 引入 `task_visualizer`（`cuttofo_task_visualizer`，连线 `/cuttofu/perception/tofu_state`、`/cuttofu/perception/task_visualization`）
+     - orchestrator Node 包装 `TimerAction`（默认 2s），让 skill servers + vision 先就绪
+     - 新增 5 个 launch arguments：`show_camera_display`、`rs_color_profile`、`rs_depth_profile`、`depth_qos_reliable`、`orchestrator_startup_delay_sec`
+  3. 修改 `workflow_runner.py`：`_tick_preflight()` 中的 `skill_servers` 从硬编码 4 个改为 `self._clients`，动态收集 steps 中引用的所有 skill servers（含 `cut_round`、`vertical_cut`）。
+  4. 补充 `启动指令.md`：以 `---` 分割追加带拔刀全流程的一键启动（section 1）与手动 goal 测试（section 2）。
+- Business logic impact:
+  - 带拔刀变体现在是真正的一键启动：`ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py` 即可拉起 vision + skill servers + task_visualizer + orchestrator，自动执行 handle_approach → 切豆腐全流程。
+  - PREFLIGHT 现在会检查 workflow 步骤中实际使用的所有 action servers（含 cut_round、vertical_cut），而非之前的 4 个硬编码子集。
+  - 无拔刀变体（`tofu_workflow_execute_no_approach.launch.py`）不受影响。
+- Problems encountered:
+  - Write 工具在大段内容写入时发生参数丢失（`file_path`/`content` 缺失），需要分批次写入。记录为 feedback memory。
+  - Session 因上下文超限制被截断，需恢复时从 plan 文件继续。
+- Resolution:
+  - plan 分 3 批写入（Write + 2 次 Edit append）
+  - 实现时用 Edit 而非 Write 逐段修改
+- Verification:
+  - `python3 -m py_compile` 两个修改文件均通过
+  - `ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py --show-args` 确认 8 个声明的参数 + 子 launch 继承参数正确显示
+- Unverified items:
+  - 尚未做真机一键启动验证
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute.launch.py`（修改）
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_runner.py`（修改）
+  - `src/dexbot_middle_layer/CutTofo/启动指令.md`（追记）
+- Next steps:
+  - 真机验证：`ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py` 一键启动拔刀→切豆腐全流程。
+  - 若 handle_approach PREFLIGHT 超时，适当增大 `orchestrator_startup_delay_sec`。
+  - 若 vision/perception 启动顺序问题，根据现场日志逐层排查。
+
+## 2026-06-08 CST — Debug: 真机启动报错修复
+
+- Objective: 用户启动 `ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py run_orchestrator:=false`，修复 3 个运行时问题。
+- Work completed:
+  1. **移除 cucumber_hold 残留**：从 `skills_bringup.launch.py` 删除 `cucumber_hold_server` include。cucumber_hold_node 持续发布 "cucumber" 到 `/cuttofu/vision/text_prompt`，与 handle_approach 的 "wooden cleaver handle" 互相覆盖，导致 SAM3 提示词错误。
+  2. **修复相机无画面**：`tofu_workflow_execute.launch.py` 中 `show_camera_display` 默认值从 `"false"` 改为 `"true"`，与 vision_bringup 自身默认值一致。
+  3. **修复 RealSense 分辨率**：`rs_color_profile` 从 `1280,720,30` 改为 `424x240x15`，`rs_depth_profile` 从 `1280,720,30` 改为 `640x480x15`，匹配 vision_bringup 默认值。
+  4. **确认 cucumber_hold 是独立工作流**：cucumber 有自己的 `cucumber_skills_bringup.launch.py` 和 `cucumber_workflow_execute.launch.py`，与豆腐工作流完全独立。豆腐 `skills_bringup.launch.py` 不应包含 cucumber_hold。
+- Problems encountered:
+  - **colcon 无法发现 CutTofo 包**：`colcon list` 只找到 11 个包，`src/dexbot_middle_layer/CutTofo/` 下 17 个包全部缺失。`build/` 目录有 `COLCON_IGNORE` 标记。绕行方案：项目使用 `--symlink-install` + egg-link 指向 build 目录，手动同步 Python 源码到 build 目录即可生效；launch 文件是 symlink 链（install → build → source），编辑源文件直接生效。
+- Files changed:
+  - `skills_bringup.launch.py`：移除 cucumber_hold_server include
+  - `tofu_workflow_execute.launch.py`：修复 show_camera_display、rs_color_profile、rs_depth_profile 默认值

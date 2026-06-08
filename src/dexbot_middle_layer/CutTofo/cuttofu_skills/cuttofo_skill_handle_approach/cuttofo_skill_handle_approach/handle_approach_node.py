@@ -40,6 +40,10 @@ class HandleApproachNode(Node):
         self.declare_parameter("hand_can_interface_type", defaults["hand_can_interface_type"])
         self.declare_parameter("hand_o6_side", defaults["hand_o6_side"])
         self.declare_parameter("hand_o6_settle_sec", defaults["hand_o6_settle_sec"])
+        self.declare_parameter("hand_o6_torque", defaults["hand_o6_torque"])
+        self.declare_parameter(
+            "hand_o6_preshape_torque", defaults["hand_o6_preshape_torque"]
+        )
         self.declare_parameter(
             "perception_subscribe_enable", defaults["perception_subscribe_enable"]
         )
@@ -87,6 +91,7 @@ class HandleApproachNode(Node):
             hand_can_interface_type=str(self.get_parameter("hand_can_interface_type").value),
             hand_o6_side=str(self.get_parameter("hand_o6_side").value),
             hand_o6_settle_sec=float(self.get_parameter("hand_o6_settle_sec").value),
+            hand_o6_torque=float(self.get_parameter("hand_o6_torque").value),
             logger=self.get_logger(),
         )
 
@@ -172,6 +177,9 @@ class HandleApproachNode(Node):
                 perception_text_prompt=str(self.get_parameter("perception_text_prompt").value),
                 prompt_settle_sec=float(self.get_parameter("prompt_settle_sec").value),
                 executor=self._executor,
+                hand_o6_preshape_torque=float(
+                    self.get_parameter("hand_o6_preshape_torque").value
+                ),
                 publish_phase1_complete=self._publish_phase1_complete,
             )
         except Exception as exc:

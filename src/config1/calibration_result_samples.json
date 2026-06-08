@@ -3,7 +3,7 @@
   "saved_at": "2026-04-21T10:58:24",
   "sample_count": 15,
   "tcp_pose_coord_mode": "base",
-  "xcore_sdk_root": "/home/yishui/Yiping/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12",
+  "xcore_sdk_root": "/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12",
   "records": [
     {
       "sample_idx": 1,

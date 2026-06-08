@@ -3,7 +3,7 @@ active_arm: right
 arms:
   right:
     namespace: /arm_r
-    tcp_offset: [0.01089, 0.12506, 0.25620]
+    tcp_offset: [0.01908, 0.14928, 0.17532]
     urdf:
       path: dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
       base_link: AR5-5_07R-W4C1C1_base

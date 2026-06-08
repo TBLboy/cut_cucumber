@@ -59,6 +59,8 @@ import subprocess
 import sys
 from datetime import timedelta
 
+from dexbot_bottom_layer.ws_paths import linkerbot_sdk_src_dir, xcore_sdk_root
+
 from dexbot_bottom_layer.lbot_catch.arm_api.Python.lbot.lbot_api import (
     LbotArm,
     LbotEuler,
@@ -88,37 +90,27 @@ def _bottom_layer_root_from_follow_node() -> str:
 
 
 def _resolve_bundled_xcore_sdk_root() -> str:
-    return os.path.join(
-        _bottom_layer_root_from_follow_node(), "xcoresdk_python-v0.5.1.ar_12"
-    )
+    return xcore_sdk_root()
 
 
 def resolve_linkerbot_sdk_src(
     xcore_sdk_root: str = "", linkerbot_sdk_src_param: str = ""
 ) -> str:
-    """解析 linkerbot ``src`` 目录；优先参数/环境变量，再与 ``xcore_sdk_root`` 同级的 bottom_layer。"""
-    candidates: List[str] = []
+    """解析 linkerbot ``src`` 目录；优先参数/环境变量，再回退当前工作区 bundled 路径。"""
     for raw in (
         linkerbot_sdk_src_param.strip(),
         os.environ.get("DEXBOT_LINKERBOT_SDK_SRC", "").strip(),
     ):
-        if raw:
-            candidates.append(os.path.abspath(raw))
+        if raw and os.path.isdir(raw):
+            return os.path.abspath(raw)
     xc = xcore_sdk_root.strip()
     if xc:
-        bl = os.path.dirname(os.path.normpath(xc))
-        candidates.append(
-            os.path.join(bl, "linkerbot-python-sdk", "src")
+        candidate = os.path.join(
+            os.path.dirname(os.path.normpath(xc)), "linkerbot-python-sdk", "src"
         )
-    candidates.append(
-        os.path.join(
-            _bottom_layer_root_from_follow_node(), "linkerbot-python-sdk", "src"
-        )
-    )
-    for path in candidates:
-        if os.path.isdir(path):
-            return os.path.abspath(path)
-    return os.path.abspath(candidates[-1])
+        if os.path.isdir(candidate):
+            return os.path.abspath(candidate)
+    return os.path.abspath(linkerbot_sdk_src_dir())
 
 
 _BUNDLED_XCORE_SDK_ROOT = os.path.abspath(_resolve_bundled_xcore_sdk_root())

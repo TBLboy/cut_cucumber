@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import time
 import traceback
@@ -34,6 +35,7 @@ from cuttofo_skill_interfaces.action import (
 from cuttofo_skill_common.config.loader import get_arm_config
 from cuttofo_skill_interfaces.srv import ResumeTofuCutRound
 from cuttofo_skill_tofu_cut_round.tofu_cut_round_workflow import profile_round_index
+from cuttofo_skill_tofu_perception.tofu_perception_config import runtime_override as tofu_perception_runtime_override
 from dexbot_interfaces_low.srv import EnableArm
 
 if TYPE_CHECKING:
@@ -82,7 +84,11 @@ class TofuWorkflowRunner:
         self._server_deadline = 0.0
         self._cut_round: dict[str, Any] = {}
         self._param_applied = False
+        self._wait_before_pending = False
         self._action_cb_group = ReentrantCallbackGroup()
+        self._tofu_perception_start_requested = False
+        self._tofu_perception_start_requested_at = 0.0
+        self._tofu_perception_lock_feedback_seen = False
         self._tofu_perception_proc: subprocess.Popen | None = None
         self._tofu_perception_started = False
         self._tofu_perception_start_deadline = 0.0
@@ -201,8 +207,36 @@ class TofuWorkflowRunner:
     def _advance_step(self) -> None:
         self._step_index += 1
         self._param_applied = False
+        self._wait_before_pending = False
         self._param_future = None
         self._phase = _Phase.STEP_BEGIN
+
+    def _begin_operator_wait(self, step: dict, profile: str) -> bool:
+        wait_key = str(step.get("wait_profile", profile) or profile)
+        wait_cfg = dict(self._node._operator_wait.get(wait_key, {}))
+        wait_cfg.setdefault("wait_for_enter", True)
+        if step.get("wait_message"):
+            wait_cfg["message"] = str(step["wait_message"])
+        elif "message" not in wait_cfg:
+            wait_cfg["message"] = (
+                f"[orchestrator] Next: {str(step.get('skill', ''))}:{profile} — adjust tofu, then continue... "
+            )
+        if step.get("wait_continue_file"):
+            wait_cfg["wait_continue_file"] = str(step["wait_continue_file"])
+        continue_file, err = operator_wait_begin(self._node, wait_key, wait_cfg)
+        if err:
+            self._fail(f"Operator wait setup failed: {err}")
+            return False
+        if continue_file is None:
+            self._phase = _Phase.APPLY_PARAMS
+        else:
+            self._operator_continue_file = continue_file
+            self._operator_wait_key = wait_key
+            self._operator_wait_cfg = wait_cfg
+            self._operator_wait_started = time.time()
+            self._operator_hint_at = self._operator_wait_started
+            self._phase = _Phase.WAIT_OPERATOR
+        return True
 
     def _tick(self) -> None:
         from cuttofo_orchestrator.tofu_task_orchestrator import g_exit_requested
@@ -233,12 +267,7 @@ class TofuWorkflowRunner:
             self._tick_cut_round()
 
     def _tick_preflight(self) -> None:
-        skill_servers = {
-            "handle_approach": self._clients["handle_approach"],
-            "prepare": self._clients["prepare"],
-            "pick_place": self._clients["pick_place"],
-            "sauce_pour": self._clients["sauce_pour"],
-        }
+        skill_servers = self._clients
         need: list[tuple[str, ActionClient]] = []
         for step in self._steps:
             skill = str(step.get("skill", ""))
@@ -294,31 +323,16 @@ class TofuWorkflowRunner:
         self._node.get_logger().info(f"Workflow step: {kind} profile={profile}")
 
         if bool(step.get("wait_before", False)):
-            wait_key = str(step.get("wait_profile", profile) or profile)
-            wait_cfg = dict(self._node._operator_wait.get(wait_key, {}))
-            wait_cfg.setdefault("wait_for_enter", True)
-            if step.get("wait_message"):
-                wait_cfg["message"] = str(step["wait_message"])
-            elif "message" not in wait_cfg:
-                wait_cfg["message"] = (
-                    f"[orchestrator] Next: {kind}:{profile} — adjust tofu, then continue... "
-                )
-            if step.get("wait_continue_file"):
-                wait_cfg["wait_continue_file"] = str(step["wait_continue_file"])
-            continue_file, err = operator_wait_begin(self._node, wait_key, wait_cfg)
-            if err:
-                self._fail(f"Operator wait setup failed: {err}")
-                return
-            if continue_file is None:
+            class_filter = str(step.get("tofu_state_class_filter", "")).strip()
+            vision_override = str(step.get("vision_override", "")).strip()
+            if bool(step.get("apply_params_before_wait", False)) and (
+                class_filter or vision_override
+            ):
+                self._wait_before_pending = True
                 self._phase = _Phase.APPLY_PARAMS
-            else:
-                self._operator_continue_file = continue_file
-                self._operator_wait_key = wait_key
-                self._operator_wait_cfg = wait_cfg
-                self._operator_wait_started = time.time()
-                self._operator_hint_at = self._operator_wait_started
-                self._phase = _Phase.WAIT_OPERATOR
-            return
+                return
+            if self._begin_operator_wait(step, profile):
+                return
 
         self._phase = _Phase.APPLY_PARAMS
 
@@ -392,6 +406,12 @@ class TofuWorkflowRunner:
             self._param_future = None
             self._param_applied = True
 
+        if self._wait_before_pending:
+            self._wait_before_pending = False
+            if self._begin_operator_wait(step, str(step.get("profile", ""))):
+                return
+            return
+
         settle_s = float(step.get("settle_before_sec", 0.0) or 0.0)
         if settle_s > 0.0:
             kind = str(step.get("skill", ""))
@@ -410,7 +430,7 @@ class TofuWorkflowRunner:
             self._begin_simple_action(step)
 
     def _should_auto_start_tofu_perception(self) -> bool:
-        if self._tofu_perception_started:
+        if self._tofu_perception_started or self._tofu_perception_start_requested:
             return False
         return bool(self._node.get_parameter("tofu_perception_auto_start").value)
 
@@ -423,6 +443,8 @@ class TofuWorkflowRunner:
     def _begin_start_tofu_perception(self) -> None:
         if self._tofu_perception_started:
             self._advance_step()
+            return
+        if self._tofu_perception_start_requested and self._phase != _Phase.START_TOFU_PERCEPTION:
             return
 
         service_name = self._tofu_perception_service_name()
@@ -447,10 +469,17 @@ class TofuWorkflowRunner:
         cmd = ["ros2", "launch", package, launch_file, *launch_args]
         env = os.environ.copy()
         env.setdefault("PYTHONUNBUFFERED", "1")
+        trigger = "after handle lock" if self._tofu_perception_lock_feedback_seen else "after handle_approach"
+        self._tofu_perception_start_requested = True
+        self._tofu_perception_start_requested_at = time.time()
         self._node.get_logger().info(
-            "Starting dedicated tofu perception after handle_approach: " + " ".join(cmd)
+            "Starting dedicated tofu perception " + trigger + ": " + " ".join(cmd)
         )
-        self._tofu_perception_proc = subprocess.Popen(cmd, env=env)
+        self._tofu_perception_proc = subprocess.Popen(
+            cmd,
+            env=env,
+            start_new_session=True,
+        )
         self._tofu_perception_start_deadline = time.time() + float(
             self._node.get_parameter("tofu_perception_startup_timeout_sec").value
         )
@@ -470,8 +499,16 @@ class TofuWorkflowRunner:
 
         if self._tofu_perception_client.service_is_ready():
             self._tofu_perception_started = True
-            self._node.get_logger().info("Dedicated tofu perception is ready")
-            self._advance_step()
+            elapsed = 0.0
+            if self._tofu_perception_start_requested_at > 0.0:
+                elapsed = max(0.0, time.time() - self._tofu_perception_start_requested_at)
+            self._node.get_logger().info(
+                f"Dedicated tofu perception is ready ({elapsed:.2f}s after start request)"
+            )
+            if self._result_future is None and self._goal_handle is None:
+                self._advance_step()
+            else:
+                self._phase = _Phase.ACTION_WAIT_RESULT
             return
 
         if time.time() >= self._tofu_perception_start_deadline:
@@ -486,14 +523,24 @@ class TofuWorkflowRunner:
             return
         if proc.poll() is not None:
             return
-        self._node.get_logger().info("Stopping dedicated tofu perception subprocess")
-        proc.terminate()
+        self._node.get_logger().info("Stopping dedicated tofu perception subprocess group")
+        try:
+            pgid = os.getpgid(proc.pid)
+        except ProcessLookupError:
+            return
+        try:
+            os.killpg(pgid, signal.SIGTERM)
+        except ProcessLookupError:
+            return
         deadline = time.time() + 5.0
         while time.time() < deadline:
             if proc.poll() is not None:
                 return
             time.sleep(0.1)
-        proc.kill()
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except ProcessLookupError:
+            return
 
     def _begin_perception_override(
         self,
@@ -503,6 +550,22 @@ class TofuWorkflowRunner:
     ) -> None:
         from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
         from rcl_interfaces.srv import SetParameters
+
+        def _parameter_value(value):
+            msg = ParameterValue()
+            if isinstance(value, bool):
+                msg.type = ParameterType.PARAMETER_BOOL
+                msg.bool_value = value
+            elif isinstance(value, int) and not isinstance(value, bool):
+                msg.type = ParameterType.PARAMETER_INTEGER
+                msg.integer_value = int(value)
+            elif isinstance(value, float):
+                msg.type = ParameterType.PARAMETER_DOUBLE
+                msg.double_value = float(value)
+            else:
+                msg.type = ParameterType.PARAMETER_STRING
+                msg.string_value = str(value)
+            return msg
 
         node_name = str(self._node.get_parameter("tofu_perception_node_name").value).strip()
         if not node_name.startswith("/"):
@@ -523,72 +586,25 @@ class TofuWorkflowRunner:
         if class_filter:
             param = Parameter()
             param.name = "class_filter"
-            param.value = ParameterValue(
-                type=ParameterType.PARAMETER_STRING,
-                string_value=str(class_filter),
-            )
+            param.value = _parameter_value(str(class_filter))
             params.append(param)
             labels.append(f"class_filter={class_filter!r}")
 
         if vision_override:
-            if vision_override == "phase6":
-                params.extend(
-                    [
-                        Parameter(
-                            name="prompt",
-                            value=ParameterValue(
-                                type=ParameterType.PARAMETER_STRING,
-                                string_value="ridged_tofu",
-                            ),
-                        ),
-                        Parameter(
-                            name="obb_top_y_percentile",
-                            value=ParameterValue(
-                                type=ParameterType.PARAMETER_DOUBLE,
-                                double_value=90.0,
-                            ),
-                        ),
-                        Parameter(
-                            name="obb_bounds_u_percentile_low",
-                            value=ParameterValue(
-                                type=ParameterType.PARAMETER_DOUBLE,
-                                double_value=100.0,
-                            ),
-                        ),
-                        Parameter(
-                            name="obb_bounds_u_percentile_high",
-                            value=ParameterValue(
-                                type=ParameterType.PARAMETER_DOUBLE,
-                                double_value=10.0,
-                            ),
-                        ),
-                        Parameter(
-                            name="obb_bounds_v_percentile_low",
-                            value=ParameterValue(
-                                type=ParameterType.PARAMETER_DOUBLE,
-                                double_value=0.0,
-                            ),
-                        ),
-                        Parameter(
-                            name="obb_bounds_v_percentile_high",
-                            value=ParameterValue(
-                                type=ParameterType.PARAMETER_DOUBLE,
-                                double_value=90.0,
-                            ),
-                        ),
-                        Parameter(
-                            name="corner_mode",
-                            value=ParameterValue(
-                                type=ParameterType.PARAMETER_STRING,
-                                string_value="constrained_obb",
-                            ),
-                        ),
-                    ]
-                )
-                labels.append(f"vision_override={vision_override!r}")
-            else:
+            try:
+                override_params = tofu_perception_runtime_override(vision_override)
+            except KeyError:
                 self._node.get_logger().warn(
                     f"Unknown vision_override={vision_override!r}, skipping"
+                )
+            else:
+                for name, value in override_params.items():
+                    param = Parameter()
+                    param.name = str(name)
+                    param.value = _parameter_value(value)
+                    params.append(param)
+                labels.append(
+                    f"vision_override={vision_override!r}({len(override_params)} params)"
                 )
 
         if not params:
@@ -709,9 +725,19 @@ class TofuWorkflowRunner:
         if self._send_future is None:
 
             def _feedback_cb(feedback_msg):
+                fb = feedback_msg.feedback
+                if (
+                    self._pending_client_key == "handle_approach"
+                    and fb.current_stage == "handle_locked"
+                    and self._should_auto_start_tofu_perception()
+                ):
+                    self._tofu_perception_lock_feedback_seen = True
+                    self._node.get_logger().info(
+                        "handle_approach locked handle; starting tofu perception in parallel"
+                    )
+                    self._begin_start_tofu_perception()
                 if not self._node._feedback_enabled():
                     return
-                fb = feedback_msg.feedback
                 self._node.get_logger().info(
                     f"{self._action_label} feedback stage={fb.current_stage} "
                     f"progress={fb.progress:.2f}"

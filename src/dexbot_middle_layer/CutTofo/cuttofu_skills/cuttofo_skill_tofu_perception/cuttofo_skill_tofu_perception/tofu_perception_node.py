@@ -134,11 +134,11 @@ class TofuPerceptionNode(Node):
     def __init__(self):
         super().__init__("tofu_perception_node")
 
-        self.declare_parameter("prompt", "ridged_tofu")
+        self.declare_parameter("prompt", "ridged_tofu_block")
         self.declare_parameter("burst_duration_sec", 5.0)
         self.declare_parameter("burst_interval_sec", 0.1)
         self.declare_parameter("heartbeat_interval_sec", 5.0)
-        self.declare_parameter("class_filter", "ridged_tofu")
+        self.declare_parameter("class_filter", "ridged_tofu_block")
         self.declare_parameter("arm_side", "right")
         self.declare_parameter("offset_a", -0.02)
         self.declare_parameter("vertical_offset", 0.023)
@@ -192,6 +192,9 @@ class TofuPerceptionNode(Node):
         self.declare_parameter("obb_bounds_u_percentile_high", 90.0)
         self.declare_parameter("obb_bounds_v_percentile_low", 25.0)
         self.declare_parameter("obb_bounds_v_percentile_high", 100.0)
+        self.declare_parameter("enable_fixed_tofu_dims", False)
+        self.declare_parameter("fixed_tofu_long_side", 0.0)
+        self.declare_parameter("fixed_tofu_short_side", 0.0)
 
         self._prompt_val = self.get_parameter("prompt").value
         self._class_filter = self.get_parameter("class_filter").value
@@ -264,6 +267,15 @@ class TofuPerceptionNode(Node):
         )
         self._obb_bounds_v_percentile_high = float(
             self.get_parameter("obb_bounds_v_percentile_high").value
+        )
+        self._enable_fixed_tofu_dims = bool(
+            self.get_parameter("enable_fixed_tofu_dims").value
+        )
+        self._fixed_tofu_long_side = float(
+            self.get_parameter("fixed_tofu_long_side").value
+        )
+        self._fixed_tofu_short_side = float(
+            self.get_parameter("fixed_tofu_short_side").value
         )
 
         calib_path = str(self.get_parameter("calibration_file").value).strip()
@@ -460,6 +472,12 @@ class TofuPerceptionNode(Node):
                     updates["_obb_bounds_v_percentile_low"] = float(value)
                 elif name == "obb_bounds_v_percentile_high":
                     updates["_obb_bounds_v_percentile_high"] = float(value)
+                elif name == "enable_fixed_tofu_dims":
+                    updates["_enable_fixed_tofu_dims"] = bool(value)
+                elif name == "fixed_tofu_long_side":
+                    updates["_fixed_tofu_long_side"] = float(value)
+                elif name == "fixed_tofu_short_side":
+                    updates["_fixed_tofu_short_side"] = float(value)
                 else:
                     return SetParametersResult(
                         successful=False,
@@ -635,6 +653,9 @@ class TofuPerceptionNode(Node):
                 obb_bounds_u_percentile_high=self._obb_bounds_u_percentile_high,
                 obb_bounds_v_percentile_low=self._obb_bounds_v_percentile_low,
                 obb_bounds_v_percentile_high=self._obb_bounds_v_percentile_high,
+                enable_fixed_dims=self._enable_fixed_tofu_dims,
+                fixed_long_side=self._fixed_tofu_long_side,
+                fixed_short_side=self._fixed_tofu_short_side,
             )
         except Exception as exc:
             self._process_fail_count += 1

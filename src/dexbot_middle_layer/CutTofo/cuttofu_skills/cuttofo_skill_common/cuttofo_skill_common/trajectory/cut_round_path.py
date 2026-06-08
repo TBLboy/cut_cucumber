@@ -47,7 +47,7 @@ def build_cut_cycle_waypoints(anchor_mat: list[float], cut_cfg: dict, use_impeda
     return [matrix16_to_pose(m) for m in waypoints16], cfg
 
 
-def return_to_prepare_waypoints(anchor_mat: list[float], return_cfg: dict, cut_cfg: dict) -> list:
+def return_to_prepare_offsets(return_cfg: dict, cut_cfg: dict) -> tuple[float, float, float]:
     source_key = str(return_cfg.get("source", return_cfg.get("source_phase", "cut")))
     if source_key not in ("cut", "same_profile"):
         raise ValueError(
@@ -59,6 +59,11 @@ def return_to_prepare_waypoints(anchor_mat: list[float], return_cfg: dict, cut_c
     dy = -float(cycles - 1) * float(source.get("step_y", 0.0))
     dz = -float(cycles - 1) * float(source.get("step_z", 0.0))
     dz += float(return_cfg.get("return_extra_offset_m", 0.0))
+    return dx, dy, dz
+
+
+def return_to_prepare_waypoints(anchor_mat: list[float], return_cfg: dict, cut_cfg: dict) -> list:
+    dx, dy, dz = return_to_prepare_offsets(return_cfg, cut_cfg)
     target = list(anchor_mat)
     target[3] += dx
     target[7] += dy

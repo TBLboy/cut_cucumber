@@ -7,13 +7,13 @@
 tofu_perception_node:
   ros__parameters:
     # ── Vision prompt burst-publish ──
-    prompt: ridged_tofu
+    prompt: ridged_tofu_block
     burst_duration_sec: 5.0
     burst_interval_sec: 0.1
     heartbeat_interval_sec: 5.0
 
     # ── Class filter ──
-    class_filter: ridged_tofu
+    class_filter: ridged_tofu_block
 
     # ── Arm side ──
     arm_side: right
@@ -25,8 +25,8 @@ tofu_perception_node:
     jump_threshold: 0.05
 
     # ── TCP offset params ──
-    offset_a: -0.02
-    vertical_offset: 0.023
+    offset_a: -0.03
+    vertical_offset: 0.033
 
     # ── Health state machine ──
     valid_timeout: 2.0
@@ -78,3 +78,6 @@ tofu_perception_node:
     obb_bounds_u_percentile_high: 98.0
     obb_bounds_v_percentile_low: 2.0
     obb_bounds_v_percentile_high: 98.0
+    enable_fixed_tofu_dims: true
+    fixed_tofu_long_side: 0.136
+    fixed_tofu_short_side: 0.056

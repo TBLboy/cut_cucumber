@@ -33,6 +33,8 @@ from pathlib import Path
 from typing import Literal
 from scipy.spatial.transform import Rotation as R
 
+from dexbot_bottom_layer.ws_paths import find_ws_root as find_dexbot_ws_root, linkerbot_sdk_src_dir, xcore_sdk_root
+
 try:
     import tkinter as tk
     from tkinter import messagebox, ttk
@@ -41,26 +43,14 @@ except Exception as exc:  # pragma: no cover
 
 
 def _find_ws_root(start: Path) -> Path | None:
-    """从当前文件向上找工作空间根（包含 src/ 且有 dexbot_bottom_layer 包）。"""
-    p = start.resolve()
-    for _ in range(10):
-        src = p / "src"
-        if src.is_dir() and (src / "dexbot_bottom_layer").exists():
-            return p
-        p = p.parent
-    return None
+    del start
+    root = Path(find_dexbot_ws_root())
+    return root if root.is_dir() else None
 
 
 def _ensure_linkerbot_on_syspath(ws_root: Path) -> None:
-    """将仓库内 linkerbot-python-sdk/src 加入 sys.path。"""
-    sdk_src = (
-        ws_root
-        / "src"
-        / "dexbot_bottom_layer"
-        / "dexbot_bottom_layer"
-        / "linkerbot-python-sdk"
-        / "src"
-    )
+    del ws_root
+    sdk_src = Path(linkerbot_sdk_src_dir())
     if sdk_src.is_dir():
         s = str(sdk_src)
         if s not in sys.path:
@@ -68,14 +58,8 @@ def _ensure_linkerbot_on_syspath(ws_root: Path) -> None:
 
 
 def _ensure_xcoresdk_on_syspath(ws_root: Path) -> Path:
-    """将仓库内 xCoreSDK_python 的 Release 路径加入 sys.path。"""
-    root = (
-        ws_root
-        / "src"
-        / "dexbot_bottom_layer"
-        / "dexbot_bottom_layer"
-        / "xcoresdk_python-v0.5.1.ar_12"
-    )
+    del ws_root
+    root = Path(xcore_sdk_root())
     release = root / "Release"
     linux_dir = release / "linux"
     pyi_dir = linux_dir / "xCoreSDK_python"

@@ -52,6 +52,8 @@ def workflow_defaults() -> dict:
         "hand_can_interface_type": str(robot.get("hand_can_interface_type", "socketcan")),
         "hand_o6_side": str(robot.get("hand_o6_side", "left")),
         "hand_o6_settle_sec": float(robot.get("hand_o6_settle_sec", 0.45)),
+        "hand_o6_torque": float(robot.get("hand_o6_torque", 100.0)),
+        "hand_o6_preshape_torque": float(robot.get("hand_o6_preshape_torque", 5.0)),
         "perception_subscribe_enable": bool(perception.get("subscribe_enable", False)),
         "publish_text_prompt_on_start": bool(
             perception.get("publish_text_prompt_on_start", True)
@@ -70,7 +72,7 @@ def workflow_defaults() -> dict:
             perception.get("camera_info_topic", "/camera/camera/color/camera_info")
         ),
         "perception_text_prompt": str(
-            perception.get("text_prompt", "wooden cleaver handle")
+            perception.get("text_prompt", "knife")
         ),
         "prompt_settle_sec": float(perception.get("prompt_settle_sec", 0.35)),
         "wait_for_sam_subscriber_sec": float(
@@ -79,7 +81,7 @@ def workflow_defaults() -> dict:
         "handle_class_keywords": str(
             perception.get(
                 "handle_class_keywords",
-                "wooden cleaver handle,handle,cleaver handle",
+                "knife,handle,knife handle",
             )
         ),
         "handle_min_confidence": float(perception.get("handle_min_confidence", 0.20)),
@@ -113,6 +115,17 @@ def geometry_from_profile(profile: dict, defaults: dict) -> ApproachGeometryPara
             else None
         ),
         post_grasp_tcp_plus_y_m=float(profile.get("post_grasp_tcp_plus_y_m", 0.35)),
+        pre_grasp_o6_enable=bool(profile.get("pre_grasp_o6_enable", True)),
+        pre_grasp_o6_degrees_csv=str(
+            profile.get("pre_grasp_o6_degrees_csv", "100,70,100,100,100,100")
+        ),
+        pre_grasp_joint_preplace_enable=bool(profile.get("pre_grasp_joint_preplace_enable", True)),
+        pre_grasp_joint_preplace_rad_csv=str(
+            profile.get(
+                "pre_grasp_joint_preplace_rad_csv",
+                ApproachGeometryParams.pre_grasp_joint_preplace_rad_csv,
+            )
+        ),
         hand_o6_close_degrees_csv=str(
             profile.get("hand_o6_close_degrees_csv", "0,70,0,0,0,0")
         ),

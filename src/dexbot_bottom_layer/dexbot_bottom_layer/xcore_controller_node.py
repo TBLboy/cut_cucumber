@@ -75,16 +75,13 @@ def _resolve_xcore_local_ip(configured: str, robot_ip: str, logger) -> str:
     detected = _detect_src_ip_for_robot(robot_ip)
     if configured and not _ipv4_assigned_on_host(configured):
         logger.warning(
-            "xcore_local_ip=%r is not assigned on this host; using %r for RT/UDP "
-            "(robot_ip=%r). Set DEXBOT_LOCAL_IP or launch xcore_local_ip:=<your NIC IP>.",
-            configured,
-            detected or "SDK auto-detect",
-            robot_ip,
+            f"xcore_local_ip={configured!r} is not assigned on this host; "
+            f"using {(detected or 'SDK auto-detect')!r} for RT/UDP "
+            f"(robot_ip={robot_ip!r}). Set DEXBOT_LOCAL_IP or launch "
+            "xcore_local_ip:=<your NIC IP>."
         )
     elif not configured and detected:
-        logger.info(
-            "xcore_local_ip auto from route to %r: %r", robot_ip, detected
-        )
+        logger.info(f"xcore_local_ip auto from route to {robot_ip!r}: {detected!r}")
     return detected
 import numpy as np
 import rclpy

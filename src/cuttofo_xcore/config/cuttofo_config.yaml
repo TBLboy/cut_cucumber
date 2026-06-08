@@ -57,7 +57,7 @@ arms:
     - 0.0
     coord_comment: X→(前) Y↓(下) Z←(左)
 vision:
-  class_filter: ridged_tofu
+  class_filter: ridged_tofu_block
   # tofu top-corner detector: aabb (stable legacy) or pca_constrained (rotated tofu experimental)
   corner_mode: aabb
   calibration_file_right: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_right.yaml

@@ -16,7 +16,7 @@ from cuttofo_skill_common.perception import (
     VisionGeometryTracker,
 )
 from cuttofo_skill_interfaces.action import ExecuteTofuPrepare
-from cuttofo_skill_tofu_prepare.tofu_prepare_config import get_prepare_profile, workflow_defaults
+from cuttofo_skill_tofu_prepare.tofu_prepare_config import workflow_defaults
 from cuttofo_skill_tofu_prepare.tofu_prepare_workflow import execute_prepare
 
 
@@ -47,15 +47,8 @@ class TofuPrepareNode(Node):
             str(vision_geom.get("fallback_objects_topic", OBJECTS_WITH_POSE_TOPIC)),
         )
         self.declare_parameter(
-            "vision_class_filter", str(vision_geom.get("class_filter", "ridged_tofu"))
+            "vision_class_filter", str(vision_geom.get("class_filter", "ridged_tofu_block"))
         )
-        self.declare_parameter(
-            "vision_offset_a", float(vision_geom.get("offset_a", 0.03))
-        )
-        self.declare_parameter(
-            "vision_vertical_offset", float(vision_geom.get("vertical_offset", 0.03))
-        )
-        self.declare_parameter("vision_offset_x", float(vision_geom.get("offset_x", 0.0)))
         self.declare_parameter(
             "vision_buffer_size", int(vision_geom.get("buffer_size", 30))
         )
@@ -83,9 +76,6 @@ class TofuPrepareNode(Node):
             ).strip()
             or None,
             class_filter=str(self.get_parameter("vision_class_filter").value),
-            offset_a=float(self.get_parameter("vision_offset_a").value),
-            vertical_offset=float(self.get_parameter("vision_vertical_offset").value),
-            offset_x=float(self.get_parameter("vision_offset_x").value),
             buffer_size=int(self.get_parameter("vision_buffer_size").value),
             jump_threshold=float(self.get_parameter("vision_jump_threshold").value),
             min_buffer_frames=int(self.get_parameter("vision_min_buffer_frames").value),
@@ -109,7 +99,6 @@ class TofuPrepareNode(Node):
                 f"Prepare goal accepted profile={profile_name} use_vision={bool(req.use_vision)} "
                 f"timeout_s={float(req.timeout_s):.1f}"
             )
-            use_vision = bool(req.use_vision)
 
             def feedback_cb(stage, progress, joints):
                 feedback.current_stage = stage

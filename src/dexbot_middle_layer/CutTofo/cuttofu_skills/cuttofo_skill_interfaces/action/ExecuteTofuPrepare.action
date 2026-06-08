@@ -2,8 +2,6 @@ string profile
 bool use_vision
 geometry_msgs/Pose manual_target_pose
 float64 plane_angle_deg
-float64 offset_a
-float64 vertical_offset
 bool edge_align
 float64 timeout_s
 int32 candidate_count

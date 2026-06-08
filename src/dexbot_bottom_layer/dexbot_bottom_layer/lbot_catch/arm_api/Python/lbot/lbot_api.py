@@ -264,24 +264,6 @@ class LibraryLoader:
             seen.add(p)
             dirs.append(p)
 
-        here = os.path.dirname(os.path.abspath(__file__))
-        for marker in (os.sep + "install" + os.sep, os.sep + "build" + os.sep):
-            if marker in here:
-                ws_root = here.split(marker, 1)[0]
-                for base in (ws_root, os.path.join(ws_root, "dexbot_ros2_ws")):
-                    for sub in ("src", "build"):
-                        _add(
-                            os.path.join(
-                                base,
-                                sub,
-                                "dexbot_bottom_layer",
-                                "dexbot_bottom_layer",
-                                "lbot_catch",
-                                "arm_api",
-                                "Python",
-                                "lbot",
-                            )
-                        )
         try:
             from dexbot_bottom_layer.ws_paths import lbot_python_dir
 

@@ -91,6 +91,7 @@ def execute_handle_approach(
     perception_text_prompt: str = "",
     prompt_settle_sec: float = 0.35,
     executor: Phase1RobotExecutor,
+    hand_o6_preshape_torque: float = 5.0,
     publish_phase1_complete: Callable[[bool], None] | None = None,
 ):
     from cuttofo_skill_interfaces.action import ExecuteHandleApproach
@@ -117,6 +118,23 @@ def execute_handle_approach(
     if not executor.connect():
         return _fail(result, "connecting", "robot connect failed", 3402)
 
+    if geom.pre_grasp_o6_enable:
+        feedback_cb("pre_grasp_hand_preshape", 0.04)
+        if cancel_check():
+            return _fail(result, "cancelled", "cancelled before pre-grasp hand preshape", 3410)
+        if not executor.set_o6_pose(
+            geom.pre_grasp_o6_degrees_csv,
+            torque=hand_o6_preshape_torque,
+        ):
+            return _fail(result, "pre_grasp_hand", "O6 preshape failed", 3408)
+
+    if geom.pre_grasp_joint_preplace_enable:
+        feedback_cb("pre_grasp_joint_preplace", 0.06)
+        if cancel_check():
+            return _fail(result, "cancelled", "cancelled before pre-grasp joint preplace", 3410)
+        if not executor.move_abs_joints_rad(geom.pre_grasp_joint_preplace_rad_csv):
+            return _fail(result, "pre_grasp_joint_preplace", "MoveAbsJ pre-grasp preplace failed", 3407)
+
     try:
         feedback_cb("locking", 0.08)
         handle_xyz: Optional[Tuple[float, float, float]] = None
@@ -131,7 +149,7 @@ def execute_handle_approach(
             prompt = (perception_text_prompt or "").strip()
             if not prompt:
                 kw = str(defaults.get("handle_class_keywords", "")).split(",")
-                prompt = (kw[0].strip() if kw else "") or "wooden cleaver handle"
+                prompt = (kw[0].strip() if kw else "") or "wooden cleaver knife"
             if vision_prompt is not None:
                 feedback_cb("vision_prompt", 0.06)
                 if cancel_check():
@@ -165,8 +183,8 @@ def execute_handle_approach(
         node.get_logger().info(
             f"handle center ({xh:.4f}, {yh:.4f}, {zh:.4f}) profile={profile_name}"
         )
+        feedback_cb("handle_locked", 0.12)
 
-        feedback_cb("read_tcp", 0.12)
         tcp_pos, tcp_quat = executor.read_tcp_pose()
         if tcp_pos is None or tcp_quat is None:
             return _fail(result, "read_tcp", "cannot read current TCP from robot", 3406)

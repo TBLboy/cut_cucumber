@@ -45,7 +45,8 @@ def execute_vertical_cut(goal, node, feedback_cb):
 
     prefer_impedance = bool(phase_cfg.get("prefer_rt_impedance", True))
     fallback = bool(phase_cfg.get("fallback_to_rt_position", True))
-    use_impedance = prefer_impedance
+    force_rt_position = bool(phase_cfg.get("force_rt_position", False))
+    use_impedance = False if force_rt_position else prefer_impedance
 
     flange_pos, flange_eul = arm.get_flange_pose()
     if flange_pos is None or flange_eul is None:
@@ -56,28 +57,44 @@ def execute_vertical_cut(goal, node, feedback_cb):
         float(flange_eul[0]), float(flange_eul[1]), float(flange_eul[2]),
     ])
     cycles = max(1, int(phase_cfg.get("cycles", 1)))
-    mid_ci = cycles // 2
+    upper_cut_count = max(1, cycles // 2)
+    lower_cut_count = cycles - upper_cut_count
+    upper_last_ci = upper_cut_count - 1
+    mid_ci = upper_last_ci
     last_ci = cycles - 1
     cut_move_m = float(phase_cfg.get("cut_move", 0.05))
     step_z_m = float(phase_cfg.get("step_z", -0.005))
     push_forward_z = float(phase_cfg.get("push_forward_z", 0.01))
-    push_forward_speed = float(phase_cfg.get("push_forward_speed", 0.01))
+    mid_push_speed = float(phase_cfg.get("mid_push_speed", 0.01))
     push_backward_z = float(phase_cfg.get("push_backward_z", -0.01))
-    push_backward_speed = float(phase_cfg.get("push_backward_speed", 0.01))
     push_tail_z = float(phase_cfg.get("push_tail_z", -0.01))
     push_tail_speed = float(phase_cfg.get("push_tail_speed", 0.01))
     push_lift_y = float(phase_cfg.get("push_lift_y", 0.005))
+    push_lift_speed = float(phase_cfg.get("push_lift_speed", 0.05))
+    tail_move_cut_speed = float(
+        phase_cfg.get("tail_move_cut_speed", phase_cfg.get("max_linear_velocity", 0.05))
+    )
+    tail_push_drop_m = max(0.0, cut_move_m - push_lift_y)
 
     rt_params = rt_motion_params(phase_cfg, use_impedance)
     waypoints = [matrix16_to_pose(m) for m in build_vertical_cut_waypoints(anchor_mat, phase_cfg)]
     mid_anchor_mat = list(anchor_mat)
     mid_anchor_mat[11] = float(anchor_mat[11]) + mid_ci * step_z_m
 
+    node.get_logger().info(
+        f"[{profile_name}] vertical phase7: cycles={cycles} upper={upper_cut_count} lower={lower_cut_count} "
+        f"cut_move={cut_move_m:.4f} step_z={step_z_m:.4f} force_rt_position={force_rt_position}"
+    )
+    node.get_logger().info(
+        f"[{profile_name}] vertical speeds: cut={rt_params['max_linear_velocity']:.3f} lift={push_lift_speed:.3f} "
+        f"mid_push={mid_push_speed:.3f} tail_push={push_tail_speed:.3f} tail_move_cut={tail_move_cut_speed:.3f}"
+    )
+
     start_time = time.time()
     executed_count = 0
 
     def _move_segment(wps, override_velocity=None, label="", stage_on_fail="rt_path"):
-        nonlocal use_impedance, executed_count
+        nonlocal use_impedance, executed_count, rt_params
         v = override_velocity if override_velocity is not None else rt_params["max_linear_velocity"]
         if not wps:
             return True, ""
@@ -92,9 +109,9 @@ def execute_vertical_cut(goal, node, feedback_cb):
             stiffness=rt_params["stiffness"],
             timeout_s=service_timeout_s,
         )
-        if use_impedance and fallback and (resp is None or not resp.success):
+        if use_impedance and fallback and not force_rt_position and (resp is None or not resp.success):
             use_impedance = False
-            rt_params.update(rt_motion_params(phase_cfg, use_impedance))
+            rt_params = rt_motion_params(phase_cfg, use_impedance)
             resp = arm.move_rt_cartesian_path(
                 wps,
                 duration_s=rt_params["duration_s"],
@@ -115,16 +132,20 @@ def execute_vertical_cut(goal, node, feedback_cb):
     def _fail_stage(stage, msg):
         return _fail(result, stage, msg, profile_name)
 
-    feedback_cb("seg_pre_mid", 0.2, 0, len(waypoints))
-    mid_cut_idx = mid_ci * 3
-    ok, msg = _move_segment(waypoints[: mid_cut_idx + 1], label="seg1", stage_on_fail="seg_pre_mid")
+    feedback_cb("seg1", 0.2, 0, len(waypoints))
+    upper_cut_end_idx = upper_last_ci * 3
+    ok, msg = _move_segment(
+        waypoints[: upper_cut_end_idx + 1],
+        label=f"seg1 upper 1-{upper_cut_count}",
+        stage_on_fail="seg1",
+    )
     if not ok:
-        return _fail_stage("seg_pre_mid", msg)
+        return _fail_stage("seg1", msg)
 
     if cycles > 1:
         feedback_cb("mid_push", 0.4, executed_count, len(waypoints))
         cur_pos, cur_eul = arm.get_flange_pose()
-        if cur_pos is None:
+        if cur_pos is None or cur_eul is None:
             return _fail_stage("mid_push", "failed_to_read_pose_before_mid_push")
         cur_mat = pose6_to_matrix16([
             float(cur_pos[0]), float(cur_pos[1]), float(cur_pos[2]),
@@ -136,55 +157,87 @@ def execute_vertical_cut(goal, node, feedback_cb):
         push_fwd[11] += push_forward_z
         push_back = list(lift_mat)
         push_back[11] += push_backward_z
-        for wps, spd, lbl in (
-            ([matrix16_to_pose(lift_mat)], push_forward_speed, "lift"),
-            ([matrix16_to_pose(push_fwd)], push_forward_speed, "push-forward"),
-            ([matrix16_to_pose(lift_mat)], push_forward_speed, "push-forward-return"),
-            ([matrix16_to_pose(push_back)], push_backward_speed, "push-backward"),
-            ([matrix16_to_pose(lift_mat)], push_backward_speed, "push-backward-return"),
-            ([matrix16_to_pose(cur_mat)], push_forward_speed, "drop-back"),
-        ):
-            ok, msg = _move_segment(wps, override_velocity=spd, label=lbl, stage_on_fail="mid_push")
-            if not ok:
-                return _fail_stage("mid_push", msg)
 
-    feedback_cb("seg_post_mid", 0.6, executed_count, len(waypoints))
-    mid_retract_idx = mid_ci * 3 + 1
+        ok, msg = _move_segment(
+            [matrix16_to_pose(lift_mat)],
+            override_velocity=push_lift_speed,
+            label="mid-push lift",
+            stage_on_fail="mid_push",
+        )
+        if not ok:
+            return _fail_stage("mid_push", msg)
+
+        ok, msg = _move_segment(
+            [
+                matrix16_to_pose(push_fwd),
+                matrix16_to_pose(lift_mat),
+                matrix16_to_pose(push_back),
+                matrix16_to_pose(lift_mat),
+            ],
+            override_velocity=mid_push_speed,
+            label="mid-push fwd+ret+bwd+ret",
+            stage_on_fail="mid_push",
+        )
+        if not ok:
+            return _fail_stage("mid_push", msg)
+
+        mid_retract_idx = upper_last_ci * 3 + 1
+        ok, msg = _move_segment(
+            waypoints[mid_retract_idx: mid_retract_idx + 1],
+            override_velocity=push_lift_speed,
+            label="mid-push re-rise",
+            stage_on_fail="mid_push",
+        )
+        if not ok:
+            return _fail_stage("mid_push", msg)
+
+        next_anchor_idx = upper_last_ci * 3 + 2
+        ok, msg = _move_segment(
+            waypoints[next_anchor_idx: next_anchor_idx + 1],
+            override_velocity=tail_move_cut_speed,
+            label="mid-push step",
+            stage_on_fail="mid_push",
+        )
+        if not ok:
+            return _fail_stage("mid_push", msg)
+
+    feedback_cb("seg2", 0.6, executed_count, len(waypoints))
+    lower_start_idx = upper_last_ci * 3 + 3
     last_cut_idx = last_ci * 3
-    ok, msg = _move_segment(
-        waypoints[mid_retract_idx : last_cut_idx + 1],
-        label="seg2",
-        stage_on_fail="seg_post_mid",
-    )
-    if not ok:
-        return _fail_stage("seg_post_mid", msg)
-
     last_retract_idx = last_ci * 3 + 1
+    lower_wps = list(waypoints[lower_start_idx: last_cut_idx + 1])
+    lower_wps.extend(waypoints[last_retract_idx: last_retract_idx + 1])
     ok, msg = _move_segment(
-        waypoints[last_retract_idx : last_retract_idx + 1],
-        label="seg3",
-        stage_on_fail="seg_last_retract",
+        lower_wps,
+        label=f"seg2 lower {upper_cut_count + 1}-{cycles}+retract",
+        stage_on_fail="seg2",
     )
     if not ok:
-        return _fail_stage("seg_last_retract", msg)
+        return _fail_stage("seg2", msg)
 
     if cycles > 1:
         feedback_cb("tail_push", 0.8, executed_count, len(waypoints))
-        mid_cut_mat = list(mid_anchor_mat)
-        mid_cut_mat[7] -= cut_move_m
-        tail_lift = list(mid_cut_mat)
-        tail_lift[7] += push_lift_y
-        tail_push = list(tail_lift)
-        tail_push[11] += push_tail_z
+        node.get_logger().info(
+            f"[{profile_name}] tail push anchor_z={float(mid_anchor_mat[11]):.4f} push_tail_z={push_tail_z:.4f}"
+        )
+        tail_push_anchor_mat = list(mid_anchor_mat)
+        tail_push_anchor_mat[7] -= tail_push_drop_m
+        tail_push_mat = list(tail_push_anchor_mat)
+        tail_push_mat[11] += push_tail_z
+
         for wps, spd, lbl in (
-            ([matrix16_to_pose(mid_anchor_mat)], None, "tail-move-to-mid"),
-            ([matrix16_to_pose(mid_cut_mat)], None, "tail-cut"),
-            ([matrix16_to_pose(tail_lift)], push_tail_speed, "tail-lift"),
-            ([matrix16_to_pose(tail_push)], push_tail_speed, "push-tail"),
-            ([matrix16_to_pose(tail_lift)], push_tail_speed, "tail-return-to-lift"),
-            ([matrix16_to_pose(mid_anchor_mat)], None, "tail-retract"),
+            ([matrix16_to_pose(mid_anchor_mat)], tail_move_cut_speed, "tail-move-to-mid"),
+            ([matrix16_to_pose(tail_push_anchor_mat)], tail_move_cut_speed, "tail-move-to-push-height"),
+            ([matrix16_to_pose(tail_push_mat)], push_tail_speed, "tail-push"),
+            ([matrix16_to_pose(tail_push_anchor_mat)], push_tail_speed, "tail-push-ret"),
+            ([matrix16_to_pose(mid_anchor_mat)], tail_move_cut_speed, "tail-final-retract"),
         ):
-            ok, msg = _move_segment(wps, override_velocity=spd, label=lbl, stage_on_fail="tail_push")
+            ok, msg = _move_segment(
+                wps,
+                override_velocity=spd,
+                label=lbl,
+                stage_on_fail="tail_push",
+            )
             if not ok:
                 return _fail_stage("tail_push", msg)
 

@@ -154,8 +154,8 @@ class TaskVisualizerNode(Node):
         if has_tcp:
             tcp = np.array(gf[22:25], dtype=float)
         else:
-            from cuttofo_skill_common.geometry.tofu_geometry import compute_tcp_target_from_corners
-            tcp = compute_tcp_target_from_corners(top_corners)
+            self.get_logger().warn("Tofu object missing precomputed tcp_target; skipping TCP marker")
+            tcp = None
 
         # Edge direction: prefer rich gf[25:28], fallback to principal_axis.
         if len(gf) >= 28:
@@ -216,29 +216,30 @@ class TaskVisualizerNode(Node):
             markers.markers.append(ml)
 
         # ── TCP target point (magenta sphere, matches xcore) ───────
-        m_tcp = Marker()
-        m_tcp.header = Header(stamp=stamp, frame_id=frame)
-        m_tcp.ns = "tcp_target"; m_tcp.id = mid; mid += 1
-        m_tcp.type = Marker.SPHERE; m_tcp.action = Marker.ADD
-        m_tcp.pose.position = _point(*tcp)
-        m_tcp.scale = _scale(0.018, 0.018, 0.018)  # matches xcore
-        m_tcp.color = dim(_TCP_COLOR)
-        m_tcp.lifetime = Duration(sec=int(self._lifetime_s), nanosec=0)
-        markers.markers.append(m_tcp)
+        if tcp is not None:
+            m_tcp = Marker()
+            m_tcp.header = Header(stamp=stamp, frame_id=frame)
+            m_tcp.ns = "tcp_target"; m_tcp.id = mid; mid += 1
+            m_tcp.type = Marker.SPHERE; m_tcp.action = Marker.ADD
+            m_tcp.pose.position = _point(*tcp)
+            m_tcp.scale = _scale(0.018, 0.018, 0.018)  # matches xcore
+            m_tcp.color = dim(_TCP_COLOR)
+            m_tcp.lifetime = Duration(sec=int(self._lifetime_s), nanosec=0)
+            markers.markers.append(m_tcp)
 
-        m_tcpl = Marker()
-        m_tcpl.header = Header(stamp=stamp, frame_id=frame)
-        m_tcpl.ns = "tcp_label"; m_tcpl.id = mid; mid += 1
-        m_tcpl.type = Marker.TEXT_VIEW_FACING; m_tcpl.action = Marker.ADD
-        m_tcpl.pose.position = _point(tcp[0], tcp[1] + 0.02, tcp[2])
-        m_tcpl.scale = _scale(0.0, 0.0, 0.015)
-        m_tcpl.color = dim(_TCP_COLOR)
-        m_tcpl.text = "TCP" if not is_stale else "TCP (stale)"
-        m_tcpl.lifetime = Duration(sec=int(self._lifetime_s), nanosec=0)
-        markers.markers.append(m_tcpl)
+            m_tcpl = Marker()
+            m_tcpl.header = Header(stamp=stamp, frame_id=frame)
+            m_tcpl.ns = "tcp_label"; m_tcpl.id = mid; mid += 1
+            m_tcpl.type = Marker.TEXT_VIEW_FACING; m_tcpl.action = Marker.ADD
+            m_tcpl.pose.position = _point(tcp[0], tcp[1] + 0.02, tcp[2])
+            m_tcpl.scale = _scale(0.0, 0.0, 0.015)
+            m_tcpl.color = dim(_TCP_COLOR)
+            m_tcpl.text = "TCP" if not is_stale else "TCP (stale)"
+            m_tcpl.lifetime = Duration(sec=int(self._lifetime_s), nanosec=0)
+            markers.markers.append(m_tcpl)
 
         # ── edge direction / knife spine (arrow from TCP, aligned with xcore) ──
-        if has_edge:
+        if has_edge and tcp is not None:
             knife_length = float(self.get_parameter("knife_length").value
                                  if self.has_parameter("knife_length") else 0.12)
             edge_end = tcp + edge_dir * knife_length
@@ -478,14 +479,14 @@ class TaskVisualizerNode(Node):
             return False
         if len(gf) >= 30 and int(gf[29]) == 2:
             return True
-        # tofu_perception LOST: class_id=ridged_tofu (or tofu) with empty gf
+        # tofu_perception LOST: class_id=ridged_tofu_block / ridged_tofu / tofu with empty gf
         return len(gf) == 0 and bool(obj.class_id)
 
     @staticmethod
     def _is_tofu(obj, gf) -> bool:
         if TaskVisualizerNode._is_cucumber(obj, gf):
             return False
-        if obj.class_id in ("tofu", "ridged_tofu"):
+        if obj.class_id in ("tofu", "ridged_tofu", "ridged_tofu_block"):
             return True
         # Rich tofu layout (32 elements from tofu_perception_node)
         return len(gf) >= 22

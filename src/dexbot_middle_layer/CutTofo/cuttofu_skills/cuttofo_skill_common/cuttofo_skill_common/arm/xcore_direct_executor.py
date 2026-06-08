@@ -82,6 +82,7 @@ class XcoreDirectExecutor:
         hand_can_interface_type: str = "socketcan",
         hand_o6_side: str = "left",
         hand_o6_settle_sec: float = 0.45,
+        hand_o6_torque: float = 100.0,
         logger=None,
     ) -> None:
         self._log = logger
@@ -108,6 +109,7 @@ class XcoreDirectExecutor:
         self._hand_can_if_type = hand_can_interface_type.strip()
         self._hand_o6_side = hand_o6_side.strip().lower()
         self._hand_o6_settle = max(0.0, float(hand_o6_settle_sec))
+        self._hand_o6_torque = float(hand_o6_torque)
         self._lock = threading.Lock()
         self._robot: Optional[XCoreLbotRobot] = None
         self._o6_hand = None
@@ -972,7 +974,7 @@ class XcoreDirectExecutor:
             self._error(f"O6 connect failed: {exc}")
             return False
 
-    def close_o6(self, degrees_csv: str) -> bool:
+    def set_o6_pose(self, degrees_csv: str, torque: float | None = None) -> bool:
         if not self._hand_o6_enable:
             return True
         parts = [p.strip() for p in str(degrees_csv or "").split(",") if p.strip()]
@@ -984,17 +986,23 @@ class XcoreDirectExecutor:
         except ValueError:
             self._error("O6 degrees not numeric")
             return False
+        target_torque = self._hand_o6_torque if torque is None else float(torque)
         with self._lock:
             if not self._ensure_o6():
                 return False
             try:
+                if hasattr(self._o6_hand, "torque"):
+                    self._o6_hand.torque.set_torques([target_torque] * 6)
                 self._o6_hand.angle.set_angles(vals)
                 if self._hand_o6_settle > 0.0:
                     time.sleep(self._hand_o6_settle)
                 return True
             except Exception as exc:
-                self._error(f"O6 set_angles failed: {exc}")
+                self._error(f"O6 grasp command failed: {exc}")
                 return False
+
+    def close_o6(self, degrees_csv: str) -> bool:
+        return self.set_o6_pose(degrees_csv)
 
     def move_abs_joints_rad(self, joints_rad_csv: str) -> bool:
         joints = self._parse_joints_rad(joints_rad_csv)

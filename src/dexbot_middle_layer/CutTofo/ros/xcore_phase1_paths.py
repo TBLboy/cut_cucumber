@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import os
 import sys
-from typing import List, Optional
+from typing import Optional
+
+from dexbot_bottom_layer.ws_paths import bottom_layer_package_dir, linkerbot_sdk_src_dir, xcore_sdk_root
 
 _ROS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -20,35 +22,30 @@ def ros_dir_as_source(node_dir: str) -> str:
 
 
 def bottom_layer_root() -> str:
-    src_ros = ros_dir_as_source(_ROS_DIR)
-    return os.path.abspath(
-        os.path.join(src_ros, "../../../dexbot_bottom_layer/dexbot_bottom_layer")
-    )
+    return bottom_layer_package_dir()
 
 
 def default_xcore_sdk_root() -> str:
-    return os.path.join(bottom_layer_root(), "xcoresdk_python-v0.5.1.ar_12")
+    return xcore_sdk_root()
 
 
 def resolve_linkerbot_sdk_src(
     xcore_sdk_root: str = "", linkerbot_sdk_src_param: str = ""
 ) -> str:
-    candidates: List[str] = []
     for raw in (
         linkerbot_sdk_src_param.strip(),
         os.environ.get("DEXBOT_LINKERBOT_SDK_SRC", "").strip(),
     ):
-        if raw:
-            candidates.append(os.path.abspath(raw))
+        if raw and os.path.isdir(raw):
+            return os.path.abspath(raw)
     xc = xcore_sdk_root.strip()
     if xc:
-        bl = os.path.dirname(os.path.normpath(xc))
-        candidates.append(os.path.join(bl, "linkerbot-python-sdk", "src"))
-    candidates.append(os.path.join(bottom_layer_root(), "linkerbot-python-sdk", "src"))
-    for path in candidates:
-        if os.path.isdir(path):
-            return os.path.abspath(path)
-    return os.path.abspath(candidates[-1])
+        candidate = os.path.join(
+            os.path.dirname(os.path.normpath(xc)), "linkerbot-python-sdk", "src"
+        )
+        if os.path.isdir(candidate):
+            return os.path.abspath(candidate)
+    return os.path.abspath(linkerbot_sdk_src_dir())
 
 
 def ensure_linkerbot_sdk_on_path(sdk_src: Optional[str] = None) -> str:

@@ -33,6 +33,7 @@ Author: Dexbot Team
 Date: 2026-02
 """
 
+import os
 import threading
 import time
 import numpy as np
@@ -55,6 +56,13 @@ ORBBEC_COLOR_IMAGE_TOPIC = "/camera/color/image_raw"
 REALSENSE_COLOR_IMAGE_TOPIC = "/camera/camera/color/image_raw"
 
 
+def _default_sam3_model_path() -> str:
+    env_path = os.environ.get("DEXBOT_SAM3_MODEL_PATH", "").strip()
+    if env_path:
+        return env_path
+    return os.path.expanduser("~/Project/models/sam3")
+
+
 class SAM3DetectorNode(Node):
     """
     ROS2 node for SAM3-based image segmentation.
@@ -67,7 +75,7 @@ class SAM3DetectorNode(Node):
         super().__init__("sam3_detector_node")
 
         # Declare parameters
-        self.declare_parameter("model_path", "/home/tbl/Project/models/sam3")
+        self.declare_parameter("model_path", _default_sam3_model_path())
         # 与旧版 launch（image_topic）兼容；非空时等同 color_image_topic
         self.declare_parameter("image_topic", "")
         self.declare_parameter("detection_threshold", 0.5)

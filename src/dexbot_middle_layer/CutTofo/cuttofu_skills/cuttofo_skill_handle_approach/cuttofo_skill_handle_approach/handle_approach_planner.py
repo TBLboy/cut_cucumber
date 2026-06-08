@@ -26,6 +26,13 @@ class ApproachGeometryParams:
     verify_movej: bool = True
     prefer_joint_ik: bool | None = None
     post_grasp_tcp_plus_y_m: float = 0.35
+    pre_grasp_o6_enable: bool = True
+    pre_grasp_o6_degrees_csv: str = "100,70,100,100,100,100"
+    pre_grasp_joint_preplace_enable: bool = True
+    pre_grasp_joint_preplace_rad_csv: str = (
+        "-0.22213919337152588,0.33632828380015317,0,1.3820335193641196,"
+        "3.0757748110405787,0.26847204443678657,-0.1158356829832069"
+    )
     hand_o6_close_degrees_csv: str = "0,70,0,0,0,0"
     post_grasp_joint_home_rad_csv: str = (
         "0.6771874035628581,1.457569969100333,-1.8302559944183567,"

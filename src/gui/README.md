@@ -5,7 +5,7 @@
 ### 1. 启动 ROS2 节点（终端 1）
 
 ```bash
-cd ~/Project/tofu/dexbot_ros2_ws
+cd /home/tbl/Project/cucumber/dexbot_ros2_ws
 source install/setup.bash
 ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
     arm_r_robot_ip:=192.168.2.161 \
@@ -15,7 +15,7 @@ ros2 launch dexbot_bringup dual_xcore_controllers.launch.py \
 ### 2. 启动 GUI（终端 2）
 
 ```bash
-cd ~/Project/tofu/dexbot_ros2_ws
+cd /home/tbl/Project/cucumber/dexbot_ros2_ws
 source install/setup.bash
 python3 src/gui/main.py
 ```
@@ -49,7 +49,7 @@ Both modes share the same service layer (`services/`).
 ### Tkinter GUI (local)
 
 ```bash
-cd /home/tbl/Project/tofu/dexbot_ros2_ws
+cd /home/tbl/Project/cucumber/dexbot_ros2_ws
 source install/setup.bash
 python src/gui/main.py
 ```
@@ -71,7 +71,7 @@ pip install fastapi uvicorn aiofiles
 Development (no nginx):
 
 ```bash
-cd /home/tbl/Project/tofu/dexbot_ros2_ws/src/gui/web
+cd /home/tbl/Project/cucumber/dexbot_ros2_ws/src/gui/web
 uvicorn server:app --host 0.0.0.0 --port 80 --workers 1
 ```
 

@@ -91,9 +91,6 @@ class CaptureNode(Node):
         self._tracker = VisionGeometryTracker(
             self,
             class_filter=args.class_filter,
-            offset_a=0.03,  # 不影响上表面中心计算，仅用于 tcp_target
-            vertical_offset=0.03,
-            offset_x=0.0,
             buffer_size=30,
             jump_threshold=0.05,
             min_buffer_frames=5,

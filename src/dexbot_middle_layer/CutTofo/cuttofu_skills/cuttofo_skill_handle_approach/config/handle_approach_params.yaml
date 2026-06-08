@@ -16,22 +16,24 @@ robot:
   accel_scale: 0.3  # 原来为0.15
   ik_pos_tol_m: 0.012
   hand_o6_enable: true
-  hand_can_interface: can1
+  hand_can_interface: can0
   hand_can_interface_type: socketcan
   hand_o6_side: right
   hand_o6_settle_sec: 0.45
+  hand_o6_torque: 100.0
+  hand_o6_preshape_torque: 5.0
 
 perception:
   subscribe_enable: false  # 关闭感知订阅，使用手动设置的handle_objects_topic
-  publish_text_prompt_on_start: true
+  publish_text_prompt_on_start: false
   startup_prompt_delay_sec: 1.0
   handle_objects_topic: /cuttofu/perception/objects_with_pose
   depth_topic: /camera/camera/aligned_depth_to_color/image_raw
   camera_info_topic: /camera/camera/color/camera_info
-  text_prompt: "wooden cleaver handle"
+  text_prompt: "knife"
   prompt_settle_sec: 0.35
   wait_for_sam_subscriber_sec: 3.0
-  handle_class_keywords: "wooden cleaver handle,handle,cleaver handle"
+  handle_class_keywords: "wooden cleaver knife,knife,handle,knife handle"
   handle_min_confidence: 0.20
   depth_scale: 1.0
   calibration_file: ""
@@ -46,9 +48,9 @@ profiles:
     z_before_handle_m: 0.03   #相对刀把中心z坐标左移的距离
     y_step_after_z_m: 0.10   #上移后再下移的距离
     z_clearance_above_table_m: 0.05
-    target_x_compensation_m: -0.03  #目标中心x坐标上的偏移补偿
-    target_y_compensation_m: 0.0   #目标中心y坐标上的偏移补偿
-    target_z_compensation_m: 0.01  #目标中心z坐标上的偏移补偿
+    target_x_compensation_m: -0.02  #目标中心x坐标上的偏移补偿
+    target_y_compensation_m: -0.01   #目标中心y坐标上的偏移补偿
+    target_z_compensation_m: 0.0  #目标中心z坐标上的偏移补偿
     sequence_inter_sleep_sec: 0.05
     # 与 xcore_follow_tcp_chain_node_movej 对齐：大步长笛卡尔插值 + MoveJ 校验 + 右臂 IK 优先
     cartesian_interp_enabled: true
@@ -56,6 +58,12 @@ profiles:
     cartesian_interp_max_steps: 48
     verify_movej: true
     # prefer_joint_ik 省略 = auto_by_arm（右臂 true，左臂 false）
+    pre_grasp_o6_enable: true
+    pre_grasp_o6_degrees_csv: "100,70,100,100,100,100"
+    pre_grasp_joint_preplace_enable: true
+    pre_grasp_joint_preplace_rad_csv: >-
+      -0.22213919337152588,0.33632828380015317,0,1.3820335193641196,
+      3.0757748110405787,0.26847204443678657,-0.1158356829832069
     post_grasp_tcp_plus_y_m: 0.35    #抓握o6手后拔刀的距离
     hand_o6_close_degrees_csv: "0,70,0,0,0,0"    #o6手闭合的角度
     post_grasp_joint_home_rad_csv: >-

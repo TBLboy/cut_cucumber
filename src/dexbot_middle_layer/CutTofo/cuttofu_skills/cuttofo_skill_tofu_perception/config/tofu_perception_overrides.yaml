@@ -1,0 +1,41 @@
+# Phase6 tofu perception override.
+# Applied before the third placement / after_rotation_1 prepare.
+# Unspecified fields fall back to tofu_perception_node.ros__parameters in tofu_perception_params.yaml.
+
+phase6_vision:
+  prompt: ridged_tofu_block
+  offset_a: 0.005
+  vertical_offset: 0.03
+  corner_mode: constrained_obb
+  valid_timeout: 2.0
+  buffer_size: 15
+  jump_threshold: 0.05
+  min_buffer_frames: 3
+  y_filter_percentile: 80.0
+  x_percentile_low: 0.01
+  x_percentile_high: 99.9
+  z_percentile_low: 0.01
+  z_percentile_high: 99.9
+  top_y_percentile: 99.9
+  mask_erode_px: 5
+  obb_margin: 0.005
+  obb_angle_step_deg: 0.5
+  obb_voxel_size: 0.002
+  obb_sor_nb_neighbors: 20
+  obb_sor_std_ratio: 1.0
+  obb_ror_radius: 0.01
+  obb_ror_nb_points: 8
+  obb_dbscan_eps: 0.01
+  obb_dbscan_min_points: 10
+  obb_depth_decimate_factor: 1
+  obb_depth_spatial_filter_d: 5
+  obb_depth_spatial_sigma_color: 20.0
+  obb_depth_spatial_sigma_space: 20.0
+  obb_depth_hole_fill_kernel: 3
+  obb_depth_median_frames: 5
+  obb_bounds_top_keep_ratio: 0.9
+  obb_top_y_percentile: 90.0
+  obb_bounds_u_percentile_low: 100.0
+  obb_bounds_u_percentile_high: 10.0
+  obb_bounds_v_percentile_low: 0.0
+  obb_bounds_v_percentile_high: 90.0

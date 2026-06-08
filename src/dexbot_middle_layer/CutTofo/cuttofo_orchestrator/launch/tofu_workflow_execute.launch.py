@@ -1,19 +1,24 @@
-"""Full CutTofo workflow: all skill servers + optional legacy tofu_state + orchestrator.
+"""Full CutTofo workflow: vision + skill servers + orchestrator — one-shot handle_approach → tofu cutting.
 
-Normal use (two terminals):
-  T1: ros2 launch cuttofu_vision vision_bringup.launch.py ...
-  T2: ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py
+One-shot (default):
+  ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py
 
-Segment debug (same T1 vision, T2 without orchestrator):
+Segment debug (vision + skill servers, no orchestrator):
   ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py run_orchestrator:=false
-  # equivalent to skills_bringup.launch.py
+  # equivalent to vision_bringup + skills_bringup + task_visualizer
 """
 
 import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, EmitEvent, IncludeLaunchDescription, RegisterEventHandler
+from launch.actions import (
+    DeclareLaunchArgument,
+    EmitEvent,
+    IncludeLaunchDescription,
+    RegisterEventHandler,
+    TimerAction,
+)
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
@@ -27,6 +32,12 @@ def generate_launch_description():
     skills_bringup_launch = os.path.join(
         share("cuttofo_orchestrator"), "launch", "skills_bringup.launch.py"
     )
+    vision_bringup_launch = os.path.join(
+        share("cuttofu_vision"), "launch", "vision_bringup.launch.py"
+    )
+    task_visualizer_launch = os.path.join(
+        share("cuttofo_task_visualizer"), "launch", "task_visualizer.launch.py"
+    )
     perception_launch = os.path.join(
         share("cuttofo_skill_tofu_perception"), "launch", "tofu_perception.launch.py"
     )
@@ -34,8 +45,9 @@ def generate_launch_description():
     run_orchestrator = LaunchConfiguration("run_orchestrator")
     include_tofu_state = LaunchConfiguration("include_tofu_state")
     include_tofu_perception = LaunchConfiguration("include_tofu_perception")
+    orchestrator_startup_delay_sec = LaunchConfiguration("orchestrator_startup_delay_sec")
 
-    orchestrator = Node(
+    orchestrator_node = Node(
         package="cuttofo_orchestrator",
         executable="tofu_task_orchestrator",
         name="tofu_task_orchestrator",
@@ -44,9 +56,15 @@ def generate_launch_description():
         condition=IfCondition(run_orchestrator),
     )
 
+    orchestrator = TimerAction(
+        period=orchestrator_startup_delay_sec,
+        actions=[orchestrator_node],
+        condition=IfCondition(run_orchestrator),
+    )
+
     shutdown_on_orchestrator_exit = RegisterEventHandler(
         OnProcessExit(
-            target_action=orchestrator,
+            target_action=orchestrator_node,
             on_exit=[EmitEvent(event=Shutdown(reason="tofu workflow orchestration finished"))],
         ),
         condition=IfCondition(run_orchestrator),
@@ -71,12 +89,34 @@ def generate_launch_description():
         condition=IfCondition(include_tofu_perception),
     )
 
+    vision_bringup = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(vision_bringup_launch),
+        launch_arguments={
+            "tofu_config_name": "tofu_vision_params.yaml",
+            "show_camera_display": LaunchConfiguration("show_camera_display"),
+            "rs_color_profile": LaunchConfiguration("rs_color_profile"),
+            "rs_depth_profile": LaunchConfiguration("rs_depth_profile"),
+            "depth_qos_reliable": LaunchConfiguration("depth_qos_reliable"),
+            "enable_tofu_state": "false",
+        }.items(),
+    )
+
+    task_visualizer = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(task_visualizer_launch),
+        launch_arguments={
+            "state_topic": "/cuttofu/perception/tofu_state",
+            "marker_topic": "/cuttofu/perception/task_visualization",
+            "enable_realsense": "false",
+            "enable_joint_gui": "false",
+        }.items(),
+    )
+
     return LaunchDescription(
         [
             DeclareLaunchArgument(
                 "run_orchestrator",
                 default_value="true",
-                description="false = only skill servers (same as skills_bringup.launch.py).",
+                description="false = only skill servers + vision (same as vision_bringup + skills_bringup + task_visualizer).",
             ),
             DeclareLaunchArgument(
                 "include_tofu_state",
@@ -88,11 +128,38 @@ def generate_launch_description():
                 default_value="false",
                 description="Start dedicated tofu_perception_node immediately; keep false for the normal one-click tofu flow.",
             ),
+            DeclareLaunchArgument(
+                "show_camera_display",
+                default_value="true",
+                description="Show RealSense camera display windows.",
+            ),
+            DeclareLaunchArgument(
+                "rs_color_profile",
+                default_value="424x240x15",
+                description="RealSense color stream profile: W,H,FPS.",
+            ),
+            DeclareLaunchArgument(
+                "rs_depth_profile",
+                default_value="640x480x15",
+                description="RealSense depth stream profile: W,H,FPS.",
+            ),
+            DeclareLaunchArgument(
+                "depth_qos_reliable",
+                default_value="false",
+                description="Use RELIABLE QoS for depth subscriber (default BEST_EFFORT).",
+            ),
+            DeclareLaunchArgument(
+                "orchestrator_startup_delay_sec",
+                default_value="2.0",
+                description="Delay before starting the orchestrator, giving skill servers and vision time to come up.",
+            ),
+            vision_bringup,
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(skills_bringup_launch),
             ),
             tofu_state_node,
             tofu_perception,
+            task_visualizer,
             orchestrator,
             shutdown_on_orchestrator_exit,
         ]

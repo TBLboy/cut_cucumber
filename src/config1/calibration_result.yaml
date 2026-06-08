@@ -37,7 +37,7 @@ calibration_info:
   rot_rmse_deg: 41.45485103378524
   euler_convention: RPY (ZYX intrinsic)
   tcp_pose_coord_mode: base
-  xcore_sdk_root: /home/yishui/Yiping/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12
+  xcore_sdk_root: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_bottom_layer/dexbot_bottom_layer/xcoresdk_python-v0.5.1.ar_12
 coordinate_convention:
   base:
     x: forward(+)
