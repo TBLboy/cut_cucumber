@@ -1,18 +1,32 @@
-rt_settle_delay_s: 1.0
+rt_settle_delay_s: 0.0
 service_timeout_s: 120.0
-default_profile: default
+default_profile: round_2
 
 profiles:
-  default:
+  round_2:
+    cut:
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      cycles: 8
+      cut_direction: flange_z
+      cut_move: 0.06
+      step_x: 0.0
+      step_y: 0.0
+      step_z: -0.01625
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.04
+      max_acceleration: 0.25
+      max_angular_velocity: 0.4
     hook_lift:
-      hook_motion_mode: translate_plus_tilt
-      hook_target_plane_angle_deg: 140.0
-      hook_lift_clearance_m: 0.03
+      mode: tilt_then_translate
+      hook_target_plane_angle_deg: 170.0
       hook_dx_m: 0.0
       hook_dy_m: 0.03
       lift_dz_m: 0.0
-      hook_waypoint_count: 2
-      hook_motion_segments: 1
+      orientation_waypoint_count: 3
+      lift_waypoint_count: 2
     motion:
       prefer_rt_impedance: false
       fallback_to_rt_position: true
@@ -23,3 +37,44 @@ profiles:
       max_linear_velocity: 0.03
       max_acceleration: 0.2
       max_angular_velocity: 0.35
+    human_wait:
+      wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
+      wait_joint_speed: 0.3
+
+  default:
+    cut:
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      cycles: 8
+      cut_direction: flange_z
+      cut_move: 0.06
+      step_x: 0.0
+      step_y: 0.0
+      step_z: -0.01625
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.04
+      max_acceleration: 0.25
+      max_angular_velocity: 0.4
+    hook_lift:
+      mode: tilt_then_translate
+      hook_target_plane_angle_deg: 170.0
+      hook_dx_m: 0.0
+      hook_dy_m: 0.03
+      lift_dz_m: 0.0
+      orientation_waypoint_count: 3
+      lift_waypoint_count: 2
+    motion:
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      force_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.03
+      max_acceleration: 0.2
+      max_angular_velocity: 0.35
+    human_wait:
+      wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
+      wait_joint_speed: 0.3

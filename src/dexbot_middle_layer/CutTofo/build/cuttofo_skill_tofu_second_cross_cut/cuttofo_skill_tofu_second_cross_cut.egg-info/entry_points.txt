@@ -1,0 +1,4 @@
+[console_scripts]
+debug_hook_lift = cuttofo_skill_tofu_second_cross_cut.debug_hook_lift:main
+tofu_second_cross_cut_node = cuttofo_skill_tofu_second_cross_cut.tofu_second_cross_cut_node:main
+

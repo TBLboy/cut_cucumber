@@ -55,8 +55,8 @@
   5. 左臂目标在右臂到达容器上方并静止后，再由右臂目标 TCP 通过双臂坐标转换派生。
   6. 每个定位阶段单独保留 offset 微调参数。
   7. 动作默认单段执行，但 skill 框架需预留两段/多段扩展。
-  8. hook_lift 阶段保留两种模式：默认 `translate_only`，增强模式 `translate_plus_tilt`。
-  9. hook_lift 的主参数先收敛为 `hook_pitch_delta_deg` 与 `hook_lift_clearance_m`。
+  8. hook_lift 阶段保留两种模式：默认 `translate_plus_tilt`，保留 `translate_only` 作为对照调试模式。
+  9. hook_lift 的主姿态参数已收敛为 `hook_target_plane_angle_deg`，其语义与 `prepare.plane_angle_deg` 完全一致：右臂法兰 `+Z` 与 base `XZ` 平面的线面夹角。
   10. `translate_plus_tilt` 优先通过短 RT waypoint 复合段实现，不单独引入复杂连续曲线规划。
   11. transfer 阶段默认采用 RT 笛卡尔平移，且右臂在运条过程中保持刀姿不变。
   12. 到达容器上方后，第一版由右臂静止、左臂单独完成拨落动作。
@@ -65,7 +65,7 @@
   15. 左臂候选姿态当前明确只约束左臂法兰坐标系姿态，手型默认直接使用 O6，不把手型是否绑定候选作为开放问题。
   16. 第二次横切整轮结束、右臂回到等待位后，检测对象切回豆腐，并同时恢复 / override Phase6 视觉参数；后续业务链与现有老流程完全一致。
 - Remaining options:
-  1. `hook_pitch_delta_deg` 第一版默认标定为 +5 还是 +10 度更合适。
+  1. `hook_target_plane_angle_deg` 第一版默认标定为 `140 / 145 / 150` 哪个更合适。
   2. `translate_plus_tilt` 是采用 2 个 waypoint 还是 3 个 waypoint 更容易把豆腐条稳定带出。
   3. 左臂实际拨动轨迹的方向、形状和分段方式仍待拖动实验确认。
 - Current status: Open

@@ -1,0 +1,30 @@
+[0.400s] Invoking command in '/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut': PYTHONPATH=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/build --no-deps symlink_data
+[0.517s] running develop
+[0.597s] running egg_info
+[0.597s] creating cuttofo_skill_tofu_second_cross_cut.egg-info
+[0.597s] writing cuttofo_skill_tofu_second_cross_cut.egg-info/PKG-INFO
+[0.597s] writing dependency_links to cuttofo_skill_tofu_second_cross_cut.egg-info/dependency_links.txt
+[0.598s] writing entry points to cuttofo_skill_tofu_second_cross_cut.egg-info/entry_points.txt
+[0.598s] writing requirements to cuttofo_skill_tofu_second_cross_cut.egg-info/requires.txt
+[0.598s] writing top-level names to cuttofo_skill_tofu_second_cross_cut.egg-info/top_level.txt
+[0.598s] writing manifest file 'cuttofo_skill_tofu_second_cross_cut.egg-info/SOURCES.txt'
+[0.598s] reading manifest file 'cuttofo_skill_tofu_second_cross_cut.egg-info/SOURCES.txt'
+[0.599s] writing manifest file 'cuttofo_skill_tofu_second_cross_cut.egg-info/SOURCES.txt'
+[0.599s] running build_ext
+[0.599s] Creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/python3.10/site-packages/cuttofo-skill-tofu-second-cross-cut.egg-link (link to .)
+[0.599s] Installing debug_hook_lift script to /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/cuttofo_skill_tofu_second_cross_cut
+[0.600s] Installing tofu_second_cross_cut_node script to /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/cuttofo_skill_tofu_second_cross_cut
+[0.600s] 
+[0.600s] Installed /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut
+[0.600s] running symlink_data
+[0.600s] creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index
+[0.600s] creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index/resource_index
+[0.600s] creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index/resource_index/packages
+[0.600s] symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/resource/cuttofo_skill_tofu_second_cross_cut -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index/resource_index/packages
+[0.600s] symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/package.xml -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut
+[0.600s] creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/launch
+[0.600s] symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/launch/debug_hook_lift.launch.py -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/launch
+[0.600s] symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/launch/tofu_second_cross_cut_server.launch.py -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/launch
+[0.600s] creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/config
+[0.600s] symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/config
+[0.612s] Invoked command in '/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut' returned '0': PYTHONPATH=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/build --no-deps symlink_data

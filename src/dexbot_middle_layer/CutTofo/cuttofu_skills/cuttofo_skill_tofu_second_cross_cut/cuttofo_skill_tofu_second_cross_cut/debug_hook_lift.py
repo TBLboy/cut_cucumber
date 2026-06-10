@@ -17,36 +17,63 @@ from cuttofo_skill_common.trajectory.cut_round_path import flange_matrix_from_ar
 from cuttofo_skill_common.trajectory.cut_trajectory import matrix16_to_pose, pose6_to_matrix16
 
 
+DEBUG_CONFIG = {
+    "arm_side": "right",
+    "mode": "tilt_then_translate",
+    "hook_dx_m": 0.0,
+    "hook_dy_m": 0.03,
+    "lift_dz_m": 0.0,
+    "hook_target_plane_angle_deg": 170.0,
+    "orientation_waypoint_count": 3,
+    "lift_waypoint_count": 2,
+    "duration_s": 0.0,
+    "speed_scale": 1.0,
+    "max_linear_velocity": 0.03,
+    "max_acceleration": 0.2,
+    "max_angular_velocity": 0.35,
+    "use_impedance": False,
+    "stiffness": [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0],
+    "rt_settle_delay_s": 1.0,
+    "service_timeout_s": 120.0,
+    "dry_run": False,
+}
+
+
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Standalone right-arm hook-lift debug entrypoint for tofu strip pickup"
     )
-    parser.add_argument("--arm-side", default="right", choices=["right", "left"])
+    parser.add_argument("--arm-side", default=DEBUG_CONFIG["arm_side"], choices=["right", "left"])
     parser.add_argument(
         "--mode",
-        default="translate_plus_tilt",
-        choices=["translate_only", "translate_plus_tilt"],
+        default=DEBUG_CONFIG["mode"],
+        choices=["translate_only", "translate_plus_tilt", "tilt_then_translate"],
     )
-    parser.add_argument("--hook-dx-m", type=float, default=0.0)
-    parser.add_argument("--hook-dy-m", type=float, default=0.03)
-    parser.add_argument("--lift-dz-m", type=float, default=0.0)
+    parser.add_argument("--hook-dx-m", type=float, default=DEBUG_CONFIG["hook_dx_m"])
+    parser.add_argument("--hook-dy-m", type=float, default=DEBUG_CONFIG["hook_dy_m"])
+    parser.add_argument("--lift-dz-m", type=float, default=DEBUG_CONFIG["lift_dz_m"])
     parser.add_argument(
         "--hook-target-plane-angle-deg",
         type=float,
-        default=150.0,
+        default=DEBUG_CONFIG["hook_target_plane_angle_deg"],
         help="Absolute plane angle using the same semantics as tofu_prepare.plane_angle_deg",
     )
-    parser.add_argument("--hook-waypoint-count", type=int, default=2)
-    parser.add_argument("--duration-s", type=float, default=0.0)
-    parser.add_argument("--speed-scale", type=float, default=1.0)
-    parser.add_argument("--max-linear-velocity", type=float, default=0.03)
-    parser.add_argument("--max-acceleration", type=float, default=0.2)
-    parser.add_argument("--max-angular-velocity", type=float, default=0.35)
-    parser.add_argument("--use-impedance", action="store_true")
-    parser.add_argument("--stiffness", default="3000,3000,3000,300,300,300")
-    parser.add_argument("--rt-settle-delay-s", type=float, default=1.0)
-    parser.add_argument("--service-timeout-s", type=float, default=120.0)
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--orientation-waypoint-count",
+        type=int,
+        default=DEBUG_CONFIG["orientation_waypoint_count"],
+    )
+    parser.add_argument("--lift-waypoint-count", type=int, default=DEBUG_CONFIG["lift_waypoint_count"])
+    parser.add_argument("--duration-s", type=float, default=DEBUG_CONFIG["duration_s"])
+    parser.add_argument("--speed-scale", type=float, default=DEBUG_CONFIG["speed_scale"])
+    parser.add_argument("--max-linear-velocity", type=float, default=DEBUG_CONFIG["max_linear_velocity"])
+    parser.add_argument("--max-acceleration", type=float, default=DEBUG_CONFIG["max_acceleration"])
+    parser.add_argument("--max-angular-velocity", type=float, default=DEBUG_CONFIG["max_angular_velocity"])
+    parser.add_argument("--use-impedance", action="store_true", default=DEBUG_CONFIG["use_impedance"])
+    parser.add_argument("--stiffness", default=",".join(str(v) for v in DEBUG_CONFIG["stiffness"]))
+    parser.add_argument("--rt-settle-delay-s", type=float, default=DEBUG_CONFIG["rt_settle_delay_s"])
+    parser.add_argument("--service-timeout-s", type=float, default=DEBUG_CONFIG["service_timeout_s"])
+    parser.add_argument("--dry-run", action="store_true", default=DEBUG_CONFIG["dry_run"])
     return parser.parse_args(argv)
 
 
@@ -80,8 +107,38 @@ def _plane_angle_from_anchor(anchor_mat: list[float], edge_dir: np.ndarray) -> f
     return math.degrees(math.atan2(sin_alpha, cos_alpha))
 
 
+def _build_pose_waypoint(
+    pos: np.ndarray,
+    plane_angle_deg: float,
+    edge_dir: np.ndarray,
+) -> tuple[object, dict[str, float]]:
+    rot = build_rotation_with_edge_dir(plane_angle_deg, edge_dir)
+    euler = rotation_to_euler(rot)
+    pose6 = [
+        float(pos[0]),
+        float(pos[1]),
+        float(pos[2]),
+        float(euler[0]),
+        float(euler[1]),
+        float(euler[2]),
+    ]
+    return (
+        matrix16_to_pose(pose6_to_matrix16(pose6)),
+        {
+            "x": pose6[0],
+            "y": pose6[1],
+            "z": pose6[2],
+            "rx_deg": math.degrees(pose6[3]),
+            "ry_deg": math.degrees(pose6[4]),
+            "rz_deg": math.degrees(pose6[5]),
+            "plane_angle_deg": plane_angle_deg,
+        },
+    )
+
+
 def _build_hook_lift_waypoints(anchor_mat: list[float], args: argparse.Namespace) -> tuple[list, list[dict[str, float]], float, float]:
-    count = max(1, int(args.hook_waypoint_count))
+    orient_count = max(1, int(args.orientation_waypoint_count))
+    lift_count = max(1, int(args.lift_waypoint_count))
     start_pos = np.array([float(anchor_mat[3]), float(anchor_mat[7]), float(anchor_mat[11])], dtype=float)
     edge_dir = _current_edge_dir(anchor_mat)
     start_plane_angle_deg = _plane_angle_from_anchor(anchor_mat, edge_dir)
@@ -89,39 +146,38 @@ def _build_hook_lift_waypoints(anchor_mat: list[float], args: argparse.Namespace
 
     waypoints = []
     waypoint_logs: list[dict[str, float]] = []
-    for idx in range(1, count + 1):
-        frac = idx / count
+
+    if args.mode == "translate_only":
+        for idx in range(1, lift_count + 1):
+            frac = idx / lift_count
+            pos = start_pos.copy()
+            pos[0] += float(args.hook_dx_m) * frac
+            pos[1] += float(args.hook_dy_m) * frac
+            pos[2] += float(args.lift_dz_m) * frac
+            waypoint, waypoint_log = _build_pose_waypoint(pos, start_plane_angle_deg, edge_dir)
+            waypoints.append(waypoint)
+            waypoint_log["phase"] = "lift"
+            waypoint_logs.append(waypoint_log)
+        return waypoints, waypoint_logs, start_plane_angle_deg, target_plane_angle_deg
+
+    for idx in range(1, orient_count + 1):
+        frac = idx / orient_count
+        plane_angle_deg = start_plane_angle_deg + (target_plane_angle_deg - start_plane_angle_deg) * frac
+        waypoint, waypoint_log = _build_pose_waypoint(start_pos, plane_angle_deg, edge_dir)
+        waypoints.append(waypoint)
+        waypoint_log["phase"] = "orient"
+        waypoint_logs.append(waypoint_log)
+
+    for idx in range(1, lift_count + 1):
+        frac = idx / lift_count
         pos = start_pos.copy()
         pos[0] += float(args.hook_dx_m) * frac
         pos[1] += float(args.hook_dy_m) * frac
         pos[2] += float(args.lift_dz_m) * frac
-
-        plane_angle_deg = start_plane_angle_deg
-        if args.mode == "translate_plus_tilt":
-            plane_angle_deg = start_plane_angle_deg + (target_plane_angle_deg - start_plane_angle_deg) * frac
-
-        rot = build_rotation_with_edge_dir(plane_angle_deg, edge_dir)
-        euler = rotation_to_euler(rot)
-        pose6 = [
-            float(pos[0]),
-            float(pos[1]),
-            float(pos[2]),
-            float(euler[0]),
-            float(euler[1]),
-            float(euler[2]),
-        ]
-        waypoints.append(matrix16_to_pose(pose6_to_matrix16(pose6)))
-        waypoint_logs.append(
-            {
-                "x": pose6[0],
-                "y": pose6[1],
-                "z": pose6[2],
-                "rx_deg": math.degrees(pose6[3]),
-                "ry_deg": math.degrees(pose6[4]),
-                "rz_deg": math.degrees(pose6[5]),
-                "plane_angle_deg": plane_angle_deg,
-            }
-        )
+        waypoint, waypoint_log = _build_pose_waypoint(pos, target_plane_angle_deg, edge_dir)
+        waypoints.append(waypoint)
+        waypoint_log["phase"] = "lift"
+        waypoint_logs.append(waypoint_log)
 
     return waypoints, waypoint_logs, start_plane_angle_deg, target_plane_angle_deg
 
@@ -136,21 +192,22 @@ class DebugHookLiftNode(Node):
         arm = XcoreArmAdapter(self, namespace=arm_cfg["namespace"], arm_side=arm_cfg["side"])
 
         self.get_logger().info(
-            "hook_lift start mode=%s dx=%.4f dy=%.4f dz=%.4f target_plane_angle_deg=%.2f count=%d"
+            "hook_lift start mode=%s dx=%.4f dy=%.4f dz=%.4f target_plane_angle_deg=%.2f orient_count=%d lift_count=%d"
             % (
                 self._args.mode,
                 self._args.hook_dx_m,
                 self._args.hook_dy_m,
                 self._args.lift_dz_m,
                 self._args.hook_target_plane_angle_deg,
-                self._args.hook_waypoint_count,
+                self._args.orientation_waypoint_count,
+                self._args.lift_waypoint_count,
             )
         )
 
         if not arm.connect():
             self.get_logger().error("Failed to connect to xCore services")
             return 1
-        if not arm.enable_arm(True):
+        if not self._args.dry_run and not arm.enable_arm(True):
             self.get_logger().error("Failed to enable arm")
             return 1
         if self._args.rt_settle_delay_s > 0:
@@ -163,15 +220,22 @@ class DebugHookLiftNode(Node):
 
         waypoints, waypoint_logs, start_plane_angle_deg, target_plane_angle_deg = _build_hook_lift_waypoints(anchor, self._args)
         self.get_logger().info(
-            "hook_lift plane_angle current=%.2f target=%.2f mode=%s"
-            % (start_plane_angle_deg, target_plane_angle_deg, self._args.mode)
+            "hook_lift plane_angle current=%.2f target=%.2f mode=%s orient_count=%d lift_count=%d"
+            % (
+                start_plane_angle_deg,
+                target_plane_angle_deg,
+                self._args.mode,
+                self._args.orientation_waypoint_count,
+                self._args.lift_waypoint_count,
+            )
         )
         for idx, waypoint_log in enumerate(waypoint_logs, start=1):
             self.get_logger().info(
-                "hook_lift waypoint[%d/%d] pos=(%.4f, %.4f, %.4f) rpy_deg=(%.2f, %.2f, %.2f) plane_angle_deg=%.2f"
+                "hook_lift waypoint[%d/%d] phase=%s pos=(%.4f, %.4f, %.4f) rpy_deg=(%.2f, %.2f, %.2f) plane_angle_deg=%.2f"
                 % (
                     idx,
                     len(waypoint_logs),
+                    waypoint_log["phase"],
                     waypoint_log["x"],
                     waypoint_log["y"],
                     waypoint_log["z"],

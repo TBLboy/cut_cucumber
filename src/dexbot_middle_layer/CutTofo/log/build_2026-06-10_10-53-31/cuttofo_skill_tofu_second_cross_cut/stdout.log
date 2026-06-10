@@ -1,0 +1,28 @@
+running develop
+running egg_info
+creating cuttofo_skill_tofu_second_cross_cut.egg-info
+writing cuttofo_skill_tofu_second_cross_cut.egg-info/PKG-INFO
+writing dependency_links to cuttofo_skill_tofu_second_cross_cut.egg-info/dependency_links.txt
+writing entry points to cuttofo_skill_tofu_second_cross_cut.egg-info/entry_points.txt
+writing requirements to cuttofo_skill_tofu_second_cross_cut.egg-info/requires.txt
+writing top-level names to cuttofo_skill_tofu_second_cross_cut.egg-info/top_level.txt
+writing manifest file 'cuttofo_skill_tofu_second_cross_cut.egg-info/SOURCES.txt'
+reading manifest file 'cuttofo_skill_tofu_second_cross_cut.egg-info/SOURCES.txt'
+writing manifest file 'cuttofo_skill_tofu_second_cross_cut.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/python3.10/site-packages/cuttofo-skill-tofu-second-cross-cut.egg-link (link to .)
+Installing debug_hook_lift script to /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/cuttofo_skill_tofu_second_cross_cut
+Installing tofu_second_cross_cut_node script to /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/lib/cuttofo_skill_tofu_second_cross_cut
+
+Installed /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut
+running symlink_data
+creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index
+creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index/resource_index
+creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index/resource_index/packages
+symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/resource/cuttofo_skill_tofu_second_cross_cut -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/ament_index/resource_index/packages
+symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/package.xml -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut
+creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/launch
+symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/launch/debug_hook_lift.launch.py -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/launch
+symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/launch/tofu_second_cross_cut_server.launch.py -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/launch
+creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/config
+symbolically linking /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml -> /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/config

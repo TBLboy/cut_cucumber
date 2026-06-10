@@ -1,5 +1,396 @@
 # Progress Log
 
+## 2026-06-10 CST
+
+- Objective: 继续压缩 `second_cross_cut` 第二次横切中的轮次边界顿挫，尝试消除“回到下一个切割点后再重新起动作”的重复上下电体感。
+- Work completed:
+  1. 复查 `tofu_second_cross_cut_workflow.py` 后确认，上一版虽然已把单轮内部的 `cut_down + hook_lift + return_next_anchor` 合并，但仍然是“每轮一次 RT 请求”，轮次边界仍可能触发控制器重新起步。
+  2. 将执行模型进一步改为“整个 `round_2` 全轮次共用一次 `move_rt_cartesian_path(...)` 请求”。
+  3. 在进入执行前预构建所有 cycle 的 waypoint：
+     - `cut_down`
+     - `hook_lift`
+     - `return_next_anchor`（最后一轮除外）
+  4. 将所有轮次轨迹拼接为单个 `all_waypoints`，只执行一次 `_run_rt(...)`。
+  5. 同步修正 `feedback_cb` 的 waypoint 总数统计，改为基于 `len(all_waypoints)`，避免沿用旧的按轮次粗估计数。
+  6. 完成静态验证：
+     - `python3 -m py_compile cuttofo_skill_tofu_second_cross_cut/.../tofu_second_cross_cut_workflow.py` 通过
+     - `colcon build --paths cuttofo_skills/cuttofo_skill_tofu_second_cross_cut --symlink-install` 通过
+     - root install 环境下 `ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2_no_approach.launch.py --show-args` 通过
+- Business logic impact:
+  - `second_cross_cut` 已从“按轮分段请求控制器”改成“整段第二次横切一次性下发连续轨迹”，当前目标是最大化保留 `hook_lift -> return_next_anchor -> 下一刀` 之间的连续性。
+  - 这次优化不改变第二次横切的业务步骤顺序，只改变底层 RT 轨迹下发的分段方式。
+- Problems encountered:
+  1. 第一轮连续性优化后，用户实测仍观察到：一次横切下去、挑上来、回到下一个切割点之后，会再出现一次类似上下电/重新起步感，然后才继续下一次斜切。
+- Resolution:
+  - 将轮次边界从“多次 RT 请求”进一步压缩为“单次 RT 请求”，优先排除 workflow 层分段调用造成的控制切换感。
+- Verification:
+  - `tofu_second_cross_cut_workflow.py` 语法通过 `py_compile`。
+  - `cuttofo_skill_tofu_second_cross_cut` 重新 `--symlink-install` 构建通过。
+  - v2 no-approach workflow 的 launch 解析仍通过。
+- Unverified items:
+  - 该改动是否已经在真机上彻底消除轮次边界的重复上下电/顿挫感，尚未收到新的硬件反馈。
+  - 若仍存在残余现象，则更可能来自 `/arm_r/robot/move_rt_cartesian_path` 底层控制实现，而非当前 workflow 的路径分段。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 直接用 `tofu_workflow_execute_v2_no_approach.launch.py` 做真机复测，重点观察轮次边界是否还会出现重复上下电/重新起步感。
+  - 若现象仍在，下一步应下沉排查 `move_rt_cartesian_path` 服务端或控制器内部是否在长路径内部仍存在模式切换。
+
+## 2026-06-10 CST
+
+- Objective: 在保留 v2 第二次横切调试链路的前提下，补一条临时 no-approach 入口，便于只测切豆腐而先跳过拔刀。
+- Work completed:
+  1. 新增 `tofu_workflow_v2_no_approach_params.yaml`，以现有 no-approach workflow 为骨架，并把第二次横切替换为 `second_cross_cut:round_2`。
+  2. 新增 `tofu_skills_bringup_v2_no_approach.launch.py`，在无 `handle_approach` 的 skill 栈中显式拉起 `prepare`、`cut_round`、`second_cross_cut`、`vertical_cut` 及视觉相关节点。
+  3. 新增 `tofu_workflow_execute_v2_no_approach.launch.py`，将 orchestrator 指向新的 `tofu_workflow_v2_no_approach_params.yaml`。
+  4. 在根工作空间对 `cuttofo_orchestrator` 重新执行 `colcon build --paths ... --symlink-install`，让新增 launch/config 进入 root install。
+  5. 完成静态验证：
+     - `python3 -m py_compile` 通过
+     - `ros2 launch cuttofo_orchestrator tofu_skills_bringup_v2_no_approach.launch.py --show-args` 通过
+     - `ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2_no_approach.launch.py --show-args` 通过
+- Business logic impact:
+  - 现场测试现在可以直接绕过 `handle_approach`，专注验证 `prepare -> round_1 -> second_cross_cut -> vertical_cut` 这条切豆腐链路。
+  - 老的 no-approach workflow 与老的带拔刀 workflow 均未被替换，新旧入口可并行对照。
+- Problems encountered:
+  1. 新增 launch 文件刚写入源码时，root install 侧还不可见，第一次 `ros2 launch ... --show-args` 报 share 目录下找不到文件。
+- Resolution:
+  - 对 `cuttofo_orchestrator` 重新做 root workspace 的 `--symlink-install` 构建，补齐新 launch 文件在 install/share 下的可见性。
+- Verification:
+  - `python3 -m py_compile` 新增 v2 no-approach launch 文件通过。
+  - root install 环境下 `tofu_skills_bringup_v2_no_approach.launch.py --show-args` 通过。
+  - root install 环境下 `tofu_workflow_execute_v2_no_approach.launch.py --show-args` 通过。
+- Unverified items:
+  - `tofu_workflow_v2_no_approach` 尚未做真机端到端联调。
+  - `second_cross_cut` 最小闭环的物理效果仍需继续现场验证。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_no_approach_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_skills_bringup_v2_no_approach.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute_v2_no_approach.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+  - `src/dexbot_middle_layer/CutTofo/启动指令.md`
+- Next steps:
+  - 用 `tofu_workflow_execute_v2_no_approach.launch.py` 做真机联调，优先观察第二次横切最小闭环是否连续稳定。
+  - 等切豆腐链路稳定后，再把 `handle_approach` 接回 v2 调试入口。
+
+## 2026-06-10 CST
+
+- Objective: 在保持现有豆腐 workflow 不受影响的前提下，接入第二次横切新 skill，并新增一条专用于持续调试的新 workflow v2。
+- Work completed:
+  1. 将 `cuttofo_skill_tofu_second_cross_cut` 从占位包升级为正式 action server，挂载 `/tofu_second_cross_cut/execute`。
+  2. 在 `tofu_second_cross_cut_workflow.py` 中实现第一版最小闭环：`cut_down -> hook_lift -> return_next_anchor`。
+  3. 复用现有 `cut_round` 几何生成逻辑与当前 `debug_hook_lift` 的两阶段 RT 轨迹构造，避免重新发明第二次横切切割几何。
+  4. 在 orchestrator 中新增 `second_cross_cut` skill 类型，补齐 action name 默认值、参数声明、ActionClient 注册与 profile-only goal 构造。
+  5. 新增 `tofu_workflow_v2_params.yaml`，仅把标准豆腐 workflow 的第二次横切从 `cut_round:round_2` 替换成 `second_cross_cut:round_2`。
+  6. 新增 `skills_bringup_v2.launch.py` 与 `tofu_workflow_execute_v2.launch.py`，让新 workflow 与老 workflow 并行存在，不污染现有启动入口。
+  7. 补齐 `tofu_second_cross_cut_params.yaml` 的 workflow profile 结构，使其能直接驱动 `cut` / `hook_lift` / `motion` / `human_wait`。
+  8. 将 `cuttofo_skill_tofu_second_cross_cut` 加入 `scripts/build_cuttofo.sh`，打通根工作空间完整构建链。
+  9. 完成静态验证：
+     - `python3 -m py_compile` 通过
+     - workflow YAML 与 second_cross_cut YAML 解析通过
+     - `colcon build --paths cuttofo_orchestrator cuttofu_skills/cuttofo_skill_tofu_second_cross_cut --symlink-install` 通过
+     - 根工作空间 `build_cuttofo.sh` 完整构建通过
+     - root install 环境下 `ros2 launch cuttofo_orchestrator skills_bringup_v2.launch.py --show-args` 通过
+     - root install 环境下 `ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2.launch.py --show-args` 通过
+- Business logic impact:
+  - 第二次横切“人工拨条”替换工作已从单脚本原子动作调试，推进到 workflow 级联调阶段。
+  - 新增了一条独立的 `tofu_workflow_v2` 调试路径，可在不影响老 workflow 展示的前提下持续迭代第二次横切自动化逻辑。
+- Problems encountered:
+  1. 子工作空间 `CutTofo/install/setup.bash` 的 `AMENT_PREFIX_PATH` 只覆盖局部包，无法单独解析 `cuttofu_vision`、`cuttofo_skill_handle_approach` 等完整依赖链。
+  2. 根工作空间 install 初始未包含本轮新增的 v2 launch 文件，因此最开始 `ros2 launch ... --show-args` 无法在完整环境下通过。
+  3. 根工作空间 `colcon build --packages-select ...` 仍无法直接发现 `CutTofo` 子目录下这些包，当前可用路径仍是进入 `src/dexbot_middle_layer/CutTofo` 后用 `--paths` 显式构建。
+- Resolution:
+  - 先在 `CutTofo` 子工作空间内完成最小闭环实现与静态验证，保证业务逻辑和局部构建链路先成立。
+  - 将 launch / workflow v2 入口并行新增，而不是改写现有标准 workflow，确保可随时回退对照。
+  - 把 `cuttofo_skill_tofu_second_cross_cut` 纳入 `build_cuttofo.sh`，再回到根工作空间做完整 install 重建，补齐 root install 侧 launch 可见性。
+- Verification:
+  - `python3 -m py_compile` 新增 orchestrator / second_cross_cut / v2 launch 文件通过。
+  - `yaml.safe_load` 成功解析 `tofu_workflow_params.yaml` 与 `tofu_workflow_v2_params.yaml`。
+  - `colcon build --paths cuttofo_orchestrator cuttofu_skills/cuttofo_skill_tofu_second_cross_cut --symlink-install` 通过。
+  - `ros2 launch ... --show-args` 在完整根工作空间环境下尚未通过，当前失败原因已定位为 install / 环境装配问题，而非 Python 语法或 YAML 结构问题。
+- Unverified items:
+  - `tofu_workflow_execute_v2.launch.py` 尚未在完整根工作空间 install 环境中成功展示参数。
+  - `second_cross_cut` 最小闭环尚未做真机端到端联调。
+  - `cut_down` 目前只显式下发单刀切入段，后续是否需要补充更完整的 round 内部轨迹细化仍需结合真机效果判断。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/tofu_task_orchestrator.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_runner.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/skills_bringup_v2.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute_v2.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/**`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 在根工作空间环境下把新增 v2 launch 文件纳入 install，再复验 `ros2 launch ... --show-args`。
+  - 在 `tofu_workflow_v2` 上做真机端到端联调，优先验证 `second_cross_cut` 最小闭环。
+  - 根据真机效果继续补全 `transfer_to_drop_zone -> left_scrape_drop -> 双臂并行回位`。
+
+## 2026-06-10 CST
+
+- Objective: 为第二次横切新分支搭建独立 skill 包，并把首个原子动作 `hook_lift` 调试到可独立真机执行。
+- Work completed:
+  1. 新建 `cuttofo_skill_tofu_second_cross_cut` 包骨架，并注册到公共 skill 配置加载链路。
+  2. 在包内落地独立调试入口 `debug_hook_lift`，用于从“已切到底”的现场姿态直接执行挑条复合动作。
+  3. 修复 ROS service 调试脚本的执行模型：为节点挂载 `MultiThreadedExecutor` 并后台 spin，解决 `enable_arm(True)` 超时问题。
+  4. 验证脚本控制路径为 ROS 控制节点而非本地 SDK 直连，当前通过 `/arm_r/robot/*` 服务完成使能、读位姿和 RT 笛卡尔路径执行。
+  5. 将 hook-lift 姿态参数语义改为与 `prepare` 完全一致的绝对刀面倾角语义：
+     - 移除 `hook_pitch_delta_deg`
+     - 改为 `hook_target_plane_angle_deg`
+     - 用 `build_rotation_with_edge_dir(...)` 按当前 edge_dir 重建姿态
+  6. 将调试脚本全部可调参数集中到文件开头 `DEBUG_CONFIG`，便于现场直接改值。
+  7. 完成首轮 dry-run 与真机执行验证，确认 waypoint 生成、日志打印与 `move_rt_cartesian_path` 执行链路均可跑通。
+  8. 排查“源码已改 150 度但运行仍是 140 度”的原因，确认是普通 install 拷贝过期；已切换为 `colcon build --symlink-install` 重建。
+- Business logic impact:
+  - 第二次横切“人工拨条”新分支已进入原子动作实调阶段。
+  - 第一块关键动作 `hook_lift` 已从概念讨论进入可独立执行状态，后续可继续在同包内追加 `transfer -> scrape -> return`。
+- Problems encountered:
+  1. ROS 异步 service future 无执行器处理，导致 `enable_arm(True)` 超时。
+  2. 初版姿态参数使用欧拉角增量，不符合 `prepare.plane_angle_deg` 的业务语义。
+  3. 普通 `colcon build` 安装副本导致 `ros2 run` 未读取最新源码参数。
+- Resolution:
+  - 通过后台 spin 的 `MultiThreadedExecutor` 修复 future 处理问题。
+  - 用绝对 `plane_angle_deg` 语义替代欧拉角增量语义。
+  - 改为 `--symlink-install`，让现场改源码参数后可直接反映到运行时。
+- Verification:
+  - `python3 -m compileall` / `py_compile` 多次通过。
+  - `colcon list` 能识别新包。
+  - `colcon build` 与后续 `colcon build --symlink-install` 均通过。
+  - `debug_hook_lift --dry-run` 可打印 waypoint。
+  - 真机执行返回 `hook_lift execution complete`。
+- Unverified items:
+  - `hook_target_plane_angle_deg=150` 在切条物理效果上是否优于 `140/145` 仍需继续真机比较。
+  - base `+Y` 是否就是最优挑条主平移方向仍需结合现场效果确认。
+  - `hook_waypoint_count=2` 和 `3` 的平顺性与带条稳定性仍待比较。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common/cuttofo_skill_common/config/skill_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/**`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 直接复验 `DEBUG_CONFIG["hook_target_plane_angle_deg"] = 150.0` 是否已体现在运行日志中。
+  - 继续做 hook-lift 参数收敛，再进入下一原子动作。
+
+## 2026-06-09 CST
+
+- Objective: 重新聚焦 CutTofo 的工作目标，从“流程能跑通”推进到“尽量减少人工介入”，优先解决第二次斜切后人工拨掉豆腐条的问题。
+- Work completed:
+  1. 重新梳理当前豆腐 workflow 的 3 个人工介入点：第一次斜切后人工旋转案板、第二次斜切后人工拨条、竖切前再次人工旋转豆腐。
+  2. 明确新的阶段目标不是单点修 bug，而是强化整个切豆腐 workflow 的端到端效果，尽量由机械臂 + 灵巧手自主完成全链路。
+  3. 确定当前第一优先级是消除第 2 个介入点，即让机器人在第二次斜切后自主处理豆腐条条残料。
+  4. 初步判断该任务本质更接近“接触式清料 / 拨料” manipulation 子任务，而不是沿用现有 cut_round 语义继续切刀；后续设计重点应放在顺应接触、安全拨离和不破坏已成形锯齿面。
+- Business logic impact:
+  - CutTofo 的优化目标从“能完成切割流程”升级为“尽量减少 operator intervention”。
+  - 后续 skill 设计会围绕新的自动化缺口展开，而不是默认保留 operator wait。
+- Problems encountered:
+  1. 当前 operator 介入步骤虽然让主流程可运行，但它们掩盖了真实自动化瓶颈，尤其是第二次斜切后的残料处理。
+  2. “拨条”步骤同时受接触几何、残料状态和主块保护约束，不能简单复用现有 prepare / cut_round 的动作假设。
+- Resolution:
+  - 先把“自主拨条”定义为当前阶段的主优化目标，并记录为后续 skill 设计入口。
+  - 后续优先做最小真机实验，验证机械臂 + 灵巧手是否能稳定完成拨离动作，再决定放入哪个 workflow 节点。
+- Verification:
+  - 已与用户对齐新的端到端目标、人工介入清单和当前第一优先级。
+- Unverified items:
+  - 尚未确定拨条动作由哪只手执行、使用刀还是手指接触、是否需要新增视觉确认。
+  - 尚未决定该步骤最终作为独立 skill 还是临时插入现有 workflow。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 定义“拨条”动作的成功标准与几何约束。
+  - 调研现有执行器与 skill 是否有足够能力支撑顺应性清料动作。
+  - 设计最小实验链路，优先做单阶段真机验证。
+
+
+- Objective: 为 CutTofo 项目初始化 `.project-log` 工程记录。
+- Work completed: 创建了完整的 `.project-log/` 目录结构和初始化文件，包括：
+  - `requirements.md` — 项目目标、需求、约束
+  - `business-logic/main.md` — 三条主路径（豆腐、黄瓜、抓料倒酱）
+  - `business-logic/graph.md` — 节点图和映射
+  - `business-logic/nodes.md` — 每个动作节点的状态定义
+  - `business-logic/edges.md` — 每个执行链的详细描述
+  - `business-logic/open-questions.md` — 4 个待明确问题
+  - `business-logic/decision-records.md` — 4 个架构决策记录
+  - `business-logic/constraints.md` — 系统、硬件、软件约束
+  - `hardware/sdk-mapping.md` — 硬件和 SDK 映射
+  - `config/config-schema.md` — 配置参数 schema
+  - `architecture/software-architecture.md` — 系统架构概述
+  - `debugging/known-issues.md` — 已知问题记录
+  - `progress.md` — 初始进度记录
+  - `current-session.md` — 当前会话状态
+- Business logic impact: 初始化业务逻辑记录（与现有实现对齐）。
+- Problems encountered: 无。
+- Resolution: N/A。
+- Verification: 文件已创建并通过审查。
+- Unverified items: 无。
+- Files changed: 全部 `.project-log/` 文件。
+- Next steps: 根据用户需要继续优化工作。
+
+## 2026-06-06 20:50 Local Time
+
+- Objective: 深入梳理豆腐切割业务流程，重点分析视觉检测管线。
+- Work completed:
+  1. 完整阅读 orchestrator 工作流编排器（workflow_runner.py、tofu_workflow_params.yaml）
+  2. 完整阅读 prepare 技能（tofu_prepare_workflow.py、tofu_prepare_node.py、tofu_prepare_params.yaml）
+  3. 完整阅读 cut_round 技能（tofu_cut_round_workflow.py、tofu_cut_round_node.py、tofu_cut_round_params.yaml）
+  4. 完整阅读视觉管线（pose_estimator_node.py、vision_params.yaml、vision_bringup.launch.py）
+  5. 完整阅读视觉跟踪器（vision_geometry_tracker.py、prepare_vision_state.py）
+  6. 完整阅读几何计算（tofu_geometry.py、cut_round_path.py）
+  7. 深入分析 PCA OBB 核心算法（vision_utils.py 中 get_pose_from_mask）
+  8. 深入分析 `corner_mode: aabb` 导致的顶面角点丢失旋转信息问题
+- Business logic impact: 无（仅在代码阅读分析层面）。
+- Problems encountered:
+  - 当前 `corner_mode: aabb`（vision_params.yaml）导致 geometric_features[8:19] 中的顶面角点是 Base 系轴对齐矩形，不包含豆腐旋转信息。
+  - 结果是 `compute_edge_dir()` 始终回退到 `[1,0,0]`（base_X），`edge_align: true` 无法真正对齐棱边。
+- Resolution: 待后续讨论优化方案。
+- Verification: 代码逻辑追踪确认，与 `vision_params.yaml` 配置一致。
+- Unverified items: 无。
+- Files changed: 无代码改动。
+- Next steps: 与用户讨论视觉检测管线优化方向（aabb → pca_constrained 或其他方案）。
+
+## 2026-06-06 21:30 Local Time
+
+- Objective: 修复 workspace 中所有老旧硬编码路径，完成完整编译验证。
+- Work completed:
+  1. 清理 workspace 所有编译产物（src/build/, src/install/, src/log/）
+
+- Objective: 在保留 v2 第二次横切调试链路的前提下，补一条临时 no-approach 入口，便于只测切豆腐而先跳过拔刀。
+- Work completed:
+  1. 新增 `tofu_workflow_v2_no_approach_params.yaml`，以现有 no-approach workflow 为骨架，并把第二次横切替换为 `second_cross_cut:round_2`。
+  2. 新增 `tofu_skills_bringup_v2_no_approach.launch.py`，在无 `handle_approach` 的 skill 栈中显式拉起 `prepare`、`cut_round`、`second_cross_cut`、`vertical_cut` 及视觉相关节点。
+  3. 新增 `tofu_workflow_execute_v2_no_approach.launch.py`，将 orchestrator 指向新的 `tofu_workflow_v2_no_approach_params.yaml`。
+  4. 在根工作空间对 `cuttofo_orchestrator` 重新执行 `colcon build --paths ... --symlink-install`，让新增 launch/config 进入 root install。
+  5. 完成静态验证：
+     - `python3 -m py_compile` 通过
+     - `ros2 launch cuttofo_orchestrator tofu_skills_bringup_v2_no_approach.launch.py --show-args` 通过
+     - `ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2_no_approach.launch.py --show-args` 通过
+- Business logic impact:
+  - 现场测试现在可以直接绕过 `handle_approach`，专注验证 `prepare -> round_1 -> second_cross_cut -> vertical_cut` 这条切豆腐链路。
+  - 老的 no-approach workflow 与老的带拔刀 workflow 均未被替换，新旧入口可并行对照。
+- Problems encountered:
+  1. 新增 launch 文件刚写入源码时，root install 侧还不可见，第一次 `ros2 launch ... --show-args` 报 share 目录下找不到文件。
+- Resolution:
+  - 对 `cuttofo_orchestrator` 重新做 root workspace 的 `--symlink-install` 构建，补齐新 launch 文件在 install/share 下的可见性。
+- Verification:
+  - `python3 -m py_compile` 新增 v2 no-approach launch 文件通过。
+  - root install 环境下 `tofu_skills_bringup_v2_no_approach.launch.py --show-args` 通过。
+  - root install 环境下 `tofu_workflow_execute_v2_no_approach.launch.py --show-args` 通过。
+- Unverified items:
+  - `tofu_workflow_v2_no_approach` 尚未做真机端到端联调。
+  - `second_cross_cut` 最小闭环的物理效果仍需继续现场验证。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_no_approach_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_skills_bringup_v2_no_approach.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute_v2_no_approach.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+  - `src/dexbot_middle_layer/CutTofo/启动指令.md`
+- Next steps:
+  - 用 `tofu_workflow_execute_v2_no_approach.launch.py` 做真机联调，优先观察第二次横切最小闭环是否连续稳定。
+  - 等切豆腐链路稳定后，再把 `handle_approach` 接回 v2 调试入口。
+
+## 2026-06-10 CST
+
+- Objective: 在保持现有豆腐 workflow 不受影响的前提下，接入第二次横切新 skill，并新增一条专用于持续调试的新 workflow v2。
+- Work completed:
+  1. 将 `cuttofo_skill_tofu_second_cross_cut` 从占位包升级为正式 action server，挂载 `/tofu_second_cross_cut/execute`。
+  2. 在 `tofu_second_cross_cut_workflow.py` 中实现第一版最小闭环：`cut_down -> hook_lift -> return_next_anchor`。
+  3. 复用现有 `cut_round` 几何生成逻辑与当前 `debug_hook_lift` 的两阶段 RT 轨迹构造，避免重新发明第二次横切切割几何。
+  4. 在 orchestrator 中新增 `second_cross_cut` skill 类型，补齐 action name 默认值、参数声明、ActionClient 注册与 profile-only goal 构造。
+  5. 新增 `tofu_workflow_v2_params.yaml`，仅把标准豆腐 workflow 的第二次横切从 `cut_round:round_2` 替换成 `second_cross_cut:round_2`。
+  6. 新增 `skills_bringup_v2.launch.py` 与 `tofu_workflow_execute_v2.launch.py`，让新 workflow 与老 workflow 并行存在，不污染现有启动入口。
+  7. 补齐 `tofu_second_cross_cut_params.yaml` 的 workflow profile 结构，使其能直接驱动 `cut` / `hook_lift` / `motion` / `human_wait`。
+  8. 将 `cuttofo_skill_tofu_second_cross_cut` 加入 `scripts/build_cuttofo.sh`，打通根工作空间完整构建链。
+  9. 完成静态验证：
+     - `python3 -m py_compile` 通过
+     - workflow YAML 与 second_cross_cut YAML 解析通过
+     - `colcon build --paths cuttofo_orchestrator cuttofu_skills/cuttofo_skill_tofu_second_cross_cut --symlink-install` 通过
+     - 根工作空间 `build_cuttofo.sh` 完整构建通过
+     - root install 环境下 `ros2 launch cuttofo_orchestrator skills_bringup_v2.launch.py --show-args` 通过
+     - root install 环境下 `ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2.launch.py --show-args` 通过
+- Business logic impact:
+  - 第二次横切“人工拨条”替换工作已从单脚本原子动作调试，推进到 workflow 级联调阶段。
+  - 新增了一条独立的 `tofu_workflow_v2` 调试路径，可在不影响老 workflow 展示的前提下持续迭代第二次横切自动化逻辑。
+- Problems encountered:
+  1. 子工作空间 `CutTofo/install/setup.bash` 的 `AMENT_PREFIX_PATH` 只覆盖局部包，无法单独解析 `cuttofu_vision`、`cuttofo_skill_handle_approach` 等完整依赖链。
+  2. 根工作空间 install 初始未包含本轮新增的 v2 launch 文件，因此最开始 `ros2 launch ... --show-args` 无法在完整环境下通过。
+  3. 根工作空间 `colcon build --packages-select ...` 仍无法直接发现 `CutTofo` 子目录下这些包，当前可用路径仍是进入 `src/dexbot_middle_layer/CutTofo` 后用 `--paths` 显式构建。
+- Resolution:
+  - 先在 `CutTofo` 子工作空间内完成最小闭环实现与静态验证，保证业务逻辑和局部构建链路先成立。
+  - 将 launch / workflow v2 入口并行新增，而不是改写现有标准 workflow，确保可随时回退对照。
+  - 把 `cuttofo_skill_tofu_second_cross_cut` 纳入 `build_cuttofo.sh`，再回到根工作空间做完整 install 重建，补齐 root install 侧 launch 可见性。
+- Verification:
+  - `python3 -m py_compile` 新增 orchestrator / second_cross_cut / v2 launch 文件通过。
+  - `yaml.safe_load` 成功解析 `tofu_workflow_params.yaml` 与 `tofu_workflow_v2_params.yaml`。
+  - `colcon build --paths cuttofo_orchestrator cuttofu_skills/cuttofo_skill_tofu_second_cross_cut --symlink-install` 通过。
+  - `ros2 launch ... --show-args` 在完整根工作空间环境下尚未通过，当前失败原因已定位为 install / 环境装配问题，而非 Python 语法或 YAML 结构问题。
+- Unverified items:
+  - `tofu_workflow_execute_v2.launch.py` 尚未在完整根工作空间 install 环境中成功展示参数。
+  - `second_cross_cut` 最小闭环尚未做真机端到端联调。
+  - `cut_down` 目前只显式下发单刀切入段，后续是否需要补充更完整的 round 内部轨迹细化仍需结合真机效果判断。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/tofu_task_orchestrator.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_runner.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/skills_bringup_v2.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute_v2.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/**`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 在根工作空间环境下把新增 v2 launch 文件纳入 install，再复验 `ros2 launch ... --show-args`。
+  - 在 `tofu_workflow_v2` 上做真机端到端联调，优先验证 `second_cross_cut` 最小闭环。
+  - 根据真机效果继续补全 `transfer_to_drop_zone -> left_scrape_drop -> 双臂并行回位`。
+
+## 2026-06-10 CST
+
+- Objective: 为第二次横切新分支搭建独立 skill 包，并把首个原子动作 `hook_lift` 调试到可独立真机执行。
+- Work completed:
+  1. 新建 `cuttofo_skill_tofu_second_cross_cut` 包骨架，并注册到公共 skill 配置加载链路。
+  2. 在包内落地独立调试入口 `debug_hook_lift`，用于从“已切到底”的现场姿态直接执行挑条复合动作。
+  3. 修复 ROS service 调试脚本的执行模型：为节点挂载 `MultiThreadedExecutor` 并后台 spin，解决 `enable_arm(True)` 超时问题。
+  4. 验证脚本控制路径为 ROS 控制节点而非本地 SDK 直连，当前通过 `/arm_r/robot/*` 服务完成使能、读位姿和 RT 笛卡尔路径执行。
+  5. 将 hook-lift 姿态参数语义改为与 `prepare` 完全一致的绝对刀面倾角语义：
+     - 移除 `hook_pitch_delta_deg`
+     - 改为 `hook_target_plane_angle_deg`
+     - 用 `build_rotation_with_edge_dir(...)` 按当前 edge_dir 重建姿态
+  6. 将调试脚本全部可调参数集中到文件开头 `DEBUG_CONFIG`，便于现场直接改值。
+  7. 完成首轮 dry-run 与真机执行验证，确认 waypoint 生成、日志打印与 `move_rt_cartesian_path` 执行链路均可跑通。
+  8. 排查“源码已改 150 度但运行仍是 140 度”的原因，确认是普通 install 拷贝过期；已切换为 `colcon build --symlink-install` 重建。
+- Business logic impact:
+  - 第二次横切“人工拨条”新分支已进入原子动作实调阶段。
+  - 第一块关键动作 `hook_lift` 已从概念讨论进入可独立执行状态，后续可继续在同包内追加 `transfer -> scrape -> return`。
+- Problems encountered:
+  1. ROS 异步 service future 无执行器处理，导致 `enable_arm(True)` 超时。
+  2. 初版姿态参数使用欧拉角增量，不符合 `prepare.plane_angle_deg` 的业务语义。
+  3. 普通 `colcon build` 安装副本导致 `ros2 run` 未读取最新源码参数。
+- Resolution:
+  - 通过后台 spin 的 `MultiThreadedExecutor` 修复 future 处理问题。
+  - 用绝对 `plane_angle_deg` 语义替代欧拉角增量语义。
+  - 改为 `--symlink-install`，让现场改源码参数后可直接反映到运行时。
+- Verification:
+  - `python3 -m compileall` / `py_compile` 多次通过。
+  - `colcon list` 能识别新包。
+  - `colcon build` 与后续 `colcon build --symlink-install` 均通过。
+  - `debug_hook_lift --dry-run` 可打印 waypoint。
+  - 真机执行返回 `hook_lift execution complete`。
+- Unverified items:
+  - `hook_target_plane_angle_deg=150` 在切条物理效果上是否优于 `140/145` 仍需继续真机比较。
+  - base `+Y` 是否就是最优挑条主平移方向仍需结合现场效果确认。
+  - `hook_waypoint_count=2` 和 `3` 的平顺性与带条稳定性仍待比较。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_common/cuttofo_skill_common/config/skill_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/**`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 直接复验 `DEBUG_CONFIG["hook_target_plane_angle_deg"] = 150.0` 是否已体现在运行日志中。
+  - 继续做 hook-lift 参数收敛，再进入下一原子动作。
+
 ## 2026-06-09 CST
 
 - Objective: 重新聚焦 CutTofo 的工作目标，从“流程能跑通”推进到“尽量减少人工介入”，优先解决第二次斜切后人工拨掉豆腐条的问题。

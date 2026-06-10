@@ -1,0 +1,3 @@
+[console_scripts]
+tofu_task_orchestrator = cuttofo_orchestrator.tofu_task_orchestrator:main
+

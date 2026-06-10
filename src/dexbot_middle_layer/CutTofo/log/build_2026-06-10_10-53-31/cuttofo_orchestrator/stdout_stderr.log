@@ -1,0 +1,15 @@
+running develop
+running egg_info
+writing cuttofo_orchestrator.egg-info/PKG-INFO
+writing dependency_links to cuttofo_orchestrator.egg-info/dependency_links.txt
+writing entry points to cuttofo_orchestrator.egg-info/entry_points.txt
+writing requirements to cuttofo_orchestrator.egg-info/requires.txt
+writing top-level names to cuttofo_orchestrator.egg-info/top_level.txt
+reading manifest file 'cuttofo_orchestrator.egg-info/SOURCES.txt'
+writing manifest file 'cuttofo_orchestrator.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_orchestrator/lib/python3.10/site-packages/cuttofo-orchestrator.egg-link (link to .)
+Installing tofu_task_orchestrator script to /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_orchestrator/lib/cuttofo_orchestrator
+
+Installed /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator
+running symlink_data

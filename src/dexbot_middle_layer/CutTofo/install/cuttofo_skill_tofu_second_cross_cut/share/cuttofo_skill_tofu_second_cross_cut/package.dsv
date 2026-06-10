@@ -1,0 +1,9 @@
+source;share/cuttofo_skill_tofu_second_cross_cut/hook/pythonpath.ps1
+source;share/cuttofo_skill_tofu_second_cross_cut/hook/pythonpath.dsv
+source;share/cuttofo_skill_tofu_second_cross_cut/hook/pythonpath.sh
+source;share/cuttofo_skill_tofu_second_cross_cut/hook/ament_prefix_path.ps1
+source;share/cuttofo_skill_tofu_second_cross_cut/hook/ament_prefix_path.dsv
+source;share/cuttofo_skill_tofu_second_cross_cut/hook/ament_prefix_path.sh
+source;../../build/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/hook/pythonpath_develop.ps1
+source;../../build/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/hook/pythonpath_develop.dsv
+source;../../build/cuttofo_skill_tofu_second_cross_cut/share/cuttofo_skill_tofu_second_cross_cut/hook/pythonpath_develop.sh

@@ -38,6 +38,9 @@ def workflow_defaults() -> dict:
         "handle_approach_lock_timeout_s": float(cfg.get("handle_approach_lock_timeout_s", 30.0)),
         "prepare_action_name": str(cfg.get("prepare_action_name", "/tofu_prepare/execute")),
         "cut_round_action_name": str(cfg.get("cut_round_action_name", "/tofu_cut_round/execute")),
+        "second_cross_cut_action_name": str(
+            cfg.get("second_cross_cut_action_name", "/tofu_second_cross_cut/execute")
+        ),
         "vertical_cut_action_name": str(
             cfg.get("vertical_cut_action_name", "/tofu_vertical_cut/execute")
         ),

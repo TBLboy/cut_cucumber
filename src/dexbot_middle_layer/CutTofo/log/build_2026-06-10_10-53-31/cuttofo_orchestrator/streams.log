@@ -1,0 +1,17 @@
+[0.403s] Invoking command in '/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator': PYTHONPATH=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_orchestrator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator/build --no-deps symlink_data
+[0.524s] running develop
+[0.603s] running egg_info
+[0.603s] writing cuttofo_orchestrator.egg-info/PKG-INFO
+[0.603s] writing dependency_links to cuttofo_orchestrator.egg-info/dependency_links.txt
+[0.603s] writing entry points to cuttofo_orchestrator.egg-info/entry_points.txt
+[0.603s] writing requirements to cuttofo_orchestrator.egg-info/requires.txt
+[0.603s] writing top-level names to cuttofo_orchestrator.egg-info/top_level.txt
+[0.604s] reading manifest file 'cuttofo_orchestrator.egg-info/SOURCES.txt'
+[0.604s] writing manifest file 'cuttofo_orchestrator.egg-info/SOURCES.txt'
+[0.605s] running build_ext
+[0.605s] Creating /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_orchestrator/lib/python3.10/site-packages/cuttofo-orchestrator.egg-link (link to .)
+[0.605s] Installing tofu_task_orchestrator script to /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_orchestrator/lib/cuttofo_orchestrator
+[0.605s] 
+[0.605s] Installed /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator
+[0.605s] running symlink_data
+[0.620s] Invoked command in '/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator' returned '0': PYTHONPATH=/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_orchestrator/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/build/cuttofo_orchestrator/build --no-deps symlink_data

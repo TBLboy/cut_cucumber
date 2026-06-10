@@ -41,6 +41,9 @@ class TofuTaskOrchestrator(Node):
         )
         self.declare_parameter("prepare_action_name", defaults["prepare_action_name"])
         self.declare_parameter("cut_round_action_name", defaults["cut_round_action_name"])
+        self.declare_parameter(
+            "second_cross_cut_action_name", defaults["second_cross_cut_action_name"]
+        )
         self.declare_parameter("vertical_cut_action_name", defaults["vertical_cut_action_name"])
         self.declare_parameter(
             "cut_round_resume_service_name", defaults["cut_round_resume_service_name"]

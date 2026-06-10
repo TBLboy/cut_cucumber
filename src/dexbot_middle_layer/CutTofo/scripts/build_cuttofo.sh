@@ -12,6 +12,7 @@ colcon build --paths \
   "$SKILLS/cuttofo_skill_common" \
   "$SKILLS/cuttofo_skill_tofu_prepare" \
   "$SKILLS/cuttofo_skill_tofu_cut_round" \
+  "$SKILLS/cuttofo_skill_tofu_second_cross_cut" \
   "$SKILLS/cuttofo_skill_tofu_vertical_cut" \
   "$SKILLS/cuttofo_skill_handle_approach" \
   "$SKILLS/cuttofo_skill_cucumber_hold" \

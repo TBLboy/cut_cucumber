@@ -129,6 +129,12 @@ class TofuWorkflowRunner:
                 str(node.get_parameter("cut_round_action_name").value),
                 callback_group=group,
             ),
+            "second_cross_cut": ActionClient(
+                node,
+                ExecuteTofuCutRound,
+                str(node.get_parameter("second_cross_cut_action_name").value),
+                callback_group=group,
+            ),
             "vertical_cut": ActionClient(
                 node,
                 ExecuteTofuVerticalCut,
@@ -670,6 +676,10 @@ class TofuWorkflowRunner:
                 if timeout is not None
                 else float(self._node.get_parameter("vision_timeout_s").value)
             )
+            return goal
+        if kind == "second_cross_cut":
+            goal = ExecuteTofuCutRound.Goal()
+            goal.profile = profile
             return goal
         if kind == "vertical_cut":
             goal = ExecuteTofuVerticalCut.Goal()
