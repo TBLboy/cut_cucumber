@@ -5,7 +5,7 @@ default_profile: round_1
 profiles:
   round_1:
     cut:
-      prefer_rt_impedance: true
+      prefer_rt_impedance: false
       fallback_to_rt_position: true
       stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
       cycles: 8    #切割次数
@@ -16,9 +16,9 @@ profiles:
       step_z: -0.01625  #每刀移动距离
       duration_s: 0.0
       speed_scale: 1.0
-      max_linear_velocity: 0.057
-      max_acceleration: 0.35
-      max_angular_velocity: 0.5
+      max_linear_velocity: 0.04
+      max_acceleration: 0.25
+      max_angular_velocity: 0.4
     return:
       skip_return_anchor: false   # 先按 legacy 逻辑做 cartesian 清刀，再去 wait_joints
       source: cut
@@ -40,7 +40,7 @@ profiles:
 
   round_2:
     cut:
-      prefer_rt_impedance: true
+      prefer_rt_impedance: false
       fallback_to_rt_position: true
       stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
       cycles: 8  #切割次数

@@ -1,6 +1,35 @@
 # Progress Log
 
-## 2026-06-06 19:44 Local Time
+## 2026-06-09 CST
+
+- Objective: 重新聚焦 CutTofo 的工作目标，从“流程能跑通”推进到“尽量减少人工介入”，优先解决第二次斜切后人工拨掉豆腐条的问题。
+- Work completed:
+  1. 重新梳理当前豆腐 workflow 的 3 个人工介入点：第一次斜切后人工旋转案板、第二次斜切后人工拨条、竖切前再次人工旋转豆腐。
+  2. 明确新的阶段目标不是单点修 bug，而是强化整个切豆腐 workflow 的端到端效果，尽量由机械臂 + 灵巧手自主完成全链路。
+  3. 确定当前第一优先级是消除第 2 个介入点，即让机器人在第二次斜切后自主处理豆腐条条残料。
+  4. 初步判断该任务本质更接近“接触式清料 / 拨料” manipulation 子任务，而不是沿用现有 cut_round 语义继续切刀；后续设计重点应放在顺应接触、安全拨离和不破坏已成形锯齿面。
+- Business logic impact:
+  - CutTofo 的优化目标从“能完成切割流程”升级为“尽量减少 operator intervention”。
+  - 后续 skill 设计会围绕新的自动化缺口展开，而不是默认保留 operator wait。
+- Problems encountered:
+  1. 当前 operator 介入步骤虽然让主流程可运行，但它们掩盖了真实自动化瓶颈，尤其是第二次斜切后的残料处理。
+  2. “拨条”步骤同时受接触几何、残料状态和主块保护约束，不能简单复用现有 prepare / cut_round 的动作假设。
+- Resolution:
+  - 先把“自主拨条”定义为当前阶段的主优化目标，并记录为后续 skill 设计入口。
+  - 后续优先做最小真机实验，验证机械臂 + 灵巧手是否能稳定完成拨离动作，再决定放入哪个 workflow 节点。
+- Verification:
+  - 已与用户对齐新的端到端目标、人工介入清单和当前第一优先级。
+- Unverified items:
+  - 尚未确定拨条动作由哪只手执行、使用刀还是手指接触、是否需要新增视觉确认。
+  - 尚未决定该步骤最终作为独立 skill 还是临时插入现有 workflow。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 定义“拨条”动作的成功标准与几何约束。
+  - 调研现有执行器与 skill 是否有足够能力支撑顺应性清料动作。
+  - 设计最小实验链路，优先做单阶段真机验证。
+
 
 - Objective: 为 CutTofo 项目初始化 `.project-log` 工程记录。
 - Work completed: 创建了完整的 `.project-log/` 目录结构和初始化文件，包括：

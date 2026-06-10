@@ -23,6 +23,7 @@ _SKILL_SOURCE_DIRS = {
     "cuttofo_skill_common": os.path.join(_SKILLS_ROOT, "cuttofo_skill_common"),
     "cuttofo_skill_tofu_prepare": os.path.join(_SKILLS_ROOT, "cuttofo_skill_tofu_prepare"),
     "cuttofo_skill_tofu_cut_round": os.path.join(_SKILLS_ROOT, "cuttofo_skill_tofu_cut_round"),
+    "cuttofo_skill_tofu_second_cross_cut": os.path.join(_SKILLS_ROOT, "cuttofo_skill_tofu_second_cross_cut"),
     "cuttofo_skill_tofu_vertical_cut": os.path.join(_SKILLS_ROOT, "cuttofo_skill_tofu_vertical_cut"),
     "cuttofo_skill_handle_approach": os.path.join(_SKILLS_ROOT, "cuttofo_skill_handle_approach"),
     "cuttofo_skill_cucumber_hold": os.path.join(_SKILLS_ROOT, "cuttofo_skill_cucumber_hold"),

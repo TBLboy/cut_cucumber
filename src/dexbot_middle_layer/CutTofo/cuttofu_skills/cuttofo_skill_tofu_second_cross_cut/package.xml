@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>cuttofo_skill_tofu_second_cross_cut</name>
+  <version>0.1.0</version>
+  <description>Second-cross-cut skill scaffold and standalone hook-lift debug entrypoint.</description>
+  <maintainer email="2271600191@qq.com">kim</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>dexbot_interfaces_low</depend>
+  <depend>cuttofo_skill_common</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

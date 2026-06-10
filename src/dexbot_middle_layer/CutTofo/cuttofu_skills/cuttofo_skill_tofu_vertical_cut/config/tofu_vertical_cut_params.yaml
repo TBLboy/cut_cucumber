@@ -10,9 +10,9 @@ profiles:
     stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
     cycles: 12
     cut_direction: base_y
-    cut_move: 0.06
+    cut_move: 0.065
     step_z: -0.005
-    push_lift_y: 0.019
+    push_lift_y: 0.020
     push_lift_speed: 0.05
     push_forward_z: 0.02
     mid_push_speed: 0.015

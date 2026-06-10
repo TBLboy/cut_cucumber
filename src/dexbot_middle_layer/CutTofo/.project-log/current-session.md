@@ -2,16 +2,16 @@
 
 ## Last Updated
 
-- 2026-06-08 CST
+- 2026-06-09 CST
 
 ## Current Objective
 
-- 将拔刀（handle approach）工作流集成到切豆腐流程前面的收尾：启动指令文档已补充。
+- 优化切豆腐端到端自动化效果，逐步减少人工介入；当前优先消除“第二次斜切后人工拨掉豆腐条”的步骤。
 
 ## Current Business Logic Position
 
-- Main path: `tofu_workflow_params.yaml` orchestrator -> `handle_approach:default` -> `prepare:first_cut` -> `cut_round:round_1` -> `prepare:first_cut` -> `cut_round:round_2` -> `prepare:after_rotation_1` -> `vertical_cut:default`
-- Current node: 已完成规划与实现，等待真机验证一键运行
+- Main path: `tofu_workflow_params.yaml` orchestrator -> `handle_approach:default` -> `prepare:first_cut` -> `cut_round:round_1` -> `operator rotate board` -> `prepare:first_cut` -> `cut_round:round_2` -> `operator remove tofu strips` -> `operator rotate tofu upright` -> `prepare:after_rotation_1` -> `vertical_cut:default`
+- Current node: 开始把“人工拨条”从 operator step 变成机器人自主动作，作为减少人工介入的第一优先级。
 - Active branch: `cut_to_fo_featrue`
 
 ## Completed This Session
@@ -51,10 +51,17 @@
 - 三个运行时 bug（SAM3 提示词冲突、无相机画面、分辨率不匹配）已修复。
 - 所有改动已同步到运行时路径，等待真机验证。
 - 无拔刀变体不受影响。
+- 新的优化方向已明确：当前不是继续单点修 bug，而是提升整个切豆腐 workflow 的端到端自治度。
+- 当前人工介入点共 3 个：
+  1. 第一次斜切后人工旋转豆腐所在案板。
+  2. 第二次斜切后人工拨掉切下来的豆腐条。
+  3. 再次人工旋转豆腐，准备竖切。
+- 当前首要目标是消除第 2 个介入点，让机械臂 + 灵巧手在第二次斜切后自主处理豆腐条。
+- 初步分析：该动作本质不是再切一刀，而是“接触式清料 / 拨料”子任务；它比 cut_round 更接近一个带顺应性的 manipulation skill，重点在于避免把已成形的锯齿面压坏，同时把条状残料稳定拨离主块。
 
 ## Next Steps
 
-- 真机验证：`ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py` 一键启动拔刀 → 切豆腐全流程。
-- 若 handle_approach PREFLIGHT 超时，考虑增大 `orchestrator_startup_delay_sec`。
-- 若 vision/perception 启动顺序有问题，按现场日志逐层排查。
-- 排查 colcon 包发现机制为何失效（build 目录有 COLCON_IGNORE 标记）。
+- 为“第二次斜切后自主拨条”定义动作目标：拨条方向、接触区域、允许残留、与主块最小安全间距。
+- 梳理现有 skill 中可复用的执行能力：右臂持刀 / 左臂灵巧手、RT/NRT 笛卡尔动作、阻抗/位置控制、视觉重定位。
+- 明确该步骤应落在现有 orchestrator 中的新 skill，还是先作为 `prepare` / `vertical_cut` 前的过渡步骤验证。
+- 真机先做最小实验：单独验证“拨条”动作是否能稳定移除切条且不破坏锯齿面。

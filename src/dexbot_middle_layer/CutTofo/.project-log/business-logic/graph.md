@@ -16,8 +16,17 @@ A -> S -> T
 ## Branches
 
 ```text
-暂无活跃分支。
+第二次横切新分支（规划中）:
+D -> U -> V -> W -> X -> I
 ```
+
+- 分支约束：容器检测插入在第一次横切完成、用户下发继续指令且豆腐位置已送入 IK 之后；若容器检测成功则切入新分支，若失败则 fallback 到现有老版本第二次横切逻辑。
+- 分支约束：新第二次横切分支执行期间持续检测容器位置；每次右臂朝容器区移动都基于最新容器检测结果执行。
+- TCP 约束：右臂该阶段工作 TCP = 刀刃中心；左臂该阶段工作 TCP = 灵巧手手指操作点。
+- 控制约束：默认按单段动作组织每个阶段，但 graph 对应的各 edge 允许未来细化为两段或多段执行。
+- 控制约束：一次拨落完成后，左臂退回准备位与右臂返回 next anchor 同步进行，作为同一收尾阶段完成。
+- 返回约束：W -> X 的目标位姿必须复用现有第二次横切 cycle 的 next anchor 语义，即“回刀后按既有步进规则平移一次”得到的下一刀起始位姿。
+- 分支收尾：第二次横切整轮结束后切回豆腐检测并恢复 / override Phase6 视觉参数，后续业务链与现有老流程完全一致。
 
 ## Archived
 
@@ -45,6 +54,10 @@ A -> S -> T
 | R | cucumber_hold | /cucumber_hold/execute | release |
 | S | pick_place | /pick_place/execute | default |
 | T | sauce_pour | /sauce_pour/execute | default |
+| U | second_cross_cut | /tofu_second_cross_cut/execute | round_2 |
+| V | second_cross_cut | /tofu_second_cross_cut/execute | round_2 |
+| W | second_cross_cut | /tofu_second_cross_cut/execute | round_2 |
+| X | second_cross_cut | /tofu_second_cross_cut/execute | round_2 |
 
 ## Notes
 

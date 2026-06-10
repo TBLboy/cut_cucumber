@@ -6,7 +6,7 @@ ros2 run dexbot_middle_layer sam3_detector_node --ros-args \
   -p image_topic:=/camera/camera/color/image_raw \
   -p auto_detect:=true \
   -p detection_rate:=5.0 \
-  -p text_prompt:=tofu 
+  -p text_prompt:=ridged_tofu 
 
 # 启动姿态估计节点
 ros2 run dexbot_middle_layer pose_estimator_node --ros-args \

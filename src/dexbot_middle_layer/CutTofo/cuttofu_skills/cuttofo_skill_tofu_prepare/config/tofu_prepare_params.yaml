@@ -36,7 +36,7 @@ profiles:
     class_filter: ridged_tofu_block
     vision_settle_before_acquire_sec: 1.5
     # 右臂 base 固定平移 [+X前 +Y上 +Z右]；只作用于 prepare 控制目标，不改 perception 原始输出。
-    target_offset_m: [0.00, 0.09295, 0.0000]
+    target_offset_m: [0.00, 0.09295, -0.0020]
     plane_angle_deg: 90.0
     edge_align: true
     joint_speed: 0.3
