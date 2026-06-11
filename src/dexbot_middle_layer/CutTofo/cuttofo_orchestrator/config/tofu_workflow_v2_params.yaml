@@ -27,18 +27,20 @@ tofu_perception_launch_args:
   - enable_task_visualizer:=false
 
 steps:
-  - {skill: handle_approach, profile: default, use_perception: true}
-  - {skill: prepare, profile: first_cut}
-  - {skill: cut_round, profile: round_1, round_index: 1}
-  - skill: prepare
-    profile: first_cut
+  - {id: handle_approach_default, skill: handle_approach, profile: default, use_perception: true}
+  - {id: prepare_first_cut, skill: prepare, profile: first_cut}
+  - {id: cut_round_1, skill: cut_round, profile: round_1, round_index: 1}
+  - id: prepare_second_cut
+    skill: prepare
+    profile: second_cut
     wait_before: true
     wait_profile: phase_after_round_1
     wait_message: "[阶段2-v2] 第1轮切完，请旋转豆腐后按回车继续第二次横切调试流程... "
     settle_before_sec: 2.0
     vision_timeout_s: 15.0
-  - {skill: second_cross_cut, profile: round_2, round_index: 2}
-  - skill: prepare
+  - {id: second_cross_cut_round_2, skill: second_cross_cut, profile: round_2, round_index: 2}
+  - id: prepare_after_rotation_1
+    skill: prepare
     profile: after_rotation_1
     wait_before: true
     apply_params_before_wait: true
@@ -47,11 +49,41 @@ steps:
     wait_message: "[阶段3] 第2轮切完，请旋转豆腐后按回车进行竖切... "
     settle_before_sec: 2.0
     vision_timeout_s: 15.0
-  - skill: vertical_cut
+  - id: vertical_cut_default
+    skill: vertical_cut
     profile: default
     wait_before: true
     wait_profile: phase_before_vertical_cut
     wait_message: "[阶段3] 竖直放刀完成，请确认后按回车开始竖切... "
+
+default_entry_point: full
+entry_points:
+  full:
+    description: 完整 v2 工作流入口，从 handle_approach 开始。
+    start_step_id: handle_approach_default
+    requires_confirmation: false
+  no_approach:
+    description: 跳过 handle_approach，直接从第一次横切 prepare 开始。
+    start_step_id: prepare_first_cut
+    requires_confirmation: true
+    operator_prompt: "[workflow_entry:no_approach] 请先确认右臂已处于第一次横切可直接开始的安全起始位，再继续... "
+  second_cut_prepare:
+    description: 跳过第一次横切，直接进入第二次横切 prepare。
+    start_step_id: prepare_second_cut
+    requires_confirmation: true
+    operator_prompt: "[workflow_entry:second_cut_prepare] 请先确认第一次横切与人工旋转已完成，现场状态已满足第二次横切 prepare 的前置条件，再继续... "
+    skip_initial_wait_before: true
+  second_cross_cut:
+    description: 直接进入第二次横切执行段。
+    start_step_id: second_cross_cut_round_2
+    requires_confirmation: true
+    operator_prompt: "[workflow_entry:second_cross_cut] 请先确认右臂已完成第二次横切 prepare，现场状态允许直接开始 second_cross_cut，再继续... "
+  vertical_cut_prepare:
+    description: 跳过前序横切，直接进入竖切前 prepare。
+    start_step_id: prepare_after_rotation_1
+    requires_confirmation: true
+    operator_prompt: "[workflow_entry:vertical_cut_prepare] 请先确认豆腐已完成横切并已旋转到竖切前姿态，再继续... "
+    skip_initial_wait_before: true
 
 operator_wait:
   round_1:

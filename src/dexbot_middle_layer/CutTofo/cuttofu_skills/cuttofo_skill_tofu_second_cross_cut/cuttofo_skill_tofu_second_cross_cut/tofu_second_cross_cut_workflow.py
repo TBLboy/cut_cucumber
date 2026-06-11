@@ -3,15 +3,34 @@ from __future__ import annotations
 import time
 from typing import Callable
 
+import numpy as np
+from scipy.spatial.transform import Rotation as R
+
 from cuttofo_skill_common.arm.xcore_arm_adapter import XcoreArmAdapter
+from cuttofo_skill_common.arm.xcore_direct_executor import XcoreDirectExecutor
 from cuttofo_skill_common.config.loader import get_arm_config
 from cuttofo_skill_common.errors import ErrorModule, build_biz_error, format_error_msg
+from cuttofo_skill_common.geometry.tofu_geometry import build_rotation_with_edge_dir, rotation_to_euler
 from cuttofo_skill_common.trajectory.cut_round_path import flange_matrix_from_arm
-from cuttofo_skill_common.trajectory.cut_trajectory import build_cut_waypoints, matrix16_to_pose
+from cuttofo_skill_common.trajectory.cut_trajectory import (
+    build_cut_waypoints,
+    matrix16_to_pose,
+    pose6_to_matrix16,
+)
 from cuttofo_skill_interfaces.action import ExecuteTofuCutRound
-from cuttofo_skill_tofu_second_cross_cut.debug_hook_lift import _build_hook_lift_waypoints, _parse_stiffness
-from cuttofo_skill_tofu_second_cross_cut.tofu_second_cross_cut_config import get_second_cross_cut_profile
+from cuttofo_skill_tofu_second_cross_cut.debug_hook_lift import _build_hook_lift_waypoints, _current_edge_dir
+from cuttofo_skill_tofu_second_cross_cut.hook_lift_solver import build_hook_lift_solver
+from cuttofo_skill_tofu_second_cross_cut.left_handoff_pose import (
+    left_handoff_ros_move_pose_from_selection,
+    select_left_handoff_target,
+)
+from cuttofo_skill_tofu_second_cross_cut.tofu_second_cross_cut_config import (
+    get_second_cross_cut_profile,
+)
 
+# 源码调试：True 时右臂在「transfer 到容器 + reorient 调姿」末点停住，跳过 return_next_anchor /
+# 后续轮次 / 左臂 handoff / wait_joints，便于现场观察容器上方停位。不进入 YAML。
+_DEBUG_STOP_AFTER_TRANSFER = True
 
 def _fail(result, stage: str, detail: str, profile: str = ""):
     desc = build_biz_error(ErrorModule.TOFU_CUT_ROUND, stage, detail, profile=profile)
@@ -93,6 +112,213 @@ def _next_anchor_waypoints(base_anchor: list[float], cut_cfg: dict, cycle_index:
     return [matrix16_to_pose(target)]
 
 
+def _prepare_container_tracking(node, profile_name: str, vision_cfg: dict) -> bool:
+    if not bool(vision_cfg.get("enable_container_tracking", True)):
+        return True
+    prompt = str(vision_cfg.get("container_detection_prompt", "non-plastic ceramic bowl")).strip()
+    settle_sec = float(vision_cfg.get("prompt_settle_sec", 0.35))
+    ok = node.begin_container_tracking(prompt=prompt, settle_sec=settle_sec)
+    state = node.get_container_pose_state()
+    node.get_logger().info(
+        "[%s] container tracking prepared prompt=%r msgs=%d matches=%d cached=%s"
+        % (
+            profile_name,
+            prompt,
+            int(state.get("message_count", 0)),
+            int(state.get("match_count", 0)),
+            state.get("cached_pose"),
+        )
+    )
+    return ok
+
+
+def _wait_for_container_ready(
+    node,
+    profile_name: str,
+    vision_cfg: dict,
+    should_stop: Callable[[], bool],
+) -> bool:
+    if not bool(vision_cfg.get("enable_container_tracking", True)):
+        return True
+    timeout_sec = max(0.0, float(vision_cfg.get("ready_timeout_sec", 3.0)))
+    poll_sec = max(0.01, float(vision_cfg.get("ready_poll_interval_sec", 0.05)))
+    deadline = time.monotonic() + timeout_sec
+    while True:
+        if should_stop():
+            return False
+        state = node.get_container_pose_state()
+        cached_pose = state.get("cached_pose")
+        if int(state.get("match_count", 0)) > 0 and cached_pose is not None:
+            node.get_logger().info(
+                "[%s] container ready msgs=%d matches=%d cached=%s class=%r"
+                % (
+                    profile_name,
+                    int(state.get("message_count", 0)),
+                    int(state.get("match_count", 0)),
+                    cached_pose,
+                    state.get("last_class_id", ""),
+                )
+            )
+            return True
+        if time.monotonic() >= deadline:
+            node.get_logger().warn(
+                "[%s] container ready timeout msgs=%d matches=%d cached=%s class=%r"
+                % (
+                    profile_name,
+                    int(state.get("message_count", 0)),
+                    int(state.get("match_count", 0)),
+                    cached_pose,
+                    state.get("last_class_id", ""),
+                )
+            )
+            return False
+        time.sleep(poll_sec)
+
+
+def _restore_detection_prompt(node, profile_name: str, vision_cfg: dict) -> None:
+    if not bool(vision_cfg.get("enable_container_tracking", True)):
+        return
+    prompt = str(vision_cfg.get("restore_prompt", "ridged_tofu_block")).strip()
+    if not prompt:
+        return
+    ok = node.restore_tracking_prompt(prompt)
+    if ok:
+        node.get_logger().info("[%s] restored perception prompt to %r" % (profile_name, prompt))
+    else:
+        node.get_logger().warn("[%s] failed to restore perception prompt to %r" % (profile_name, prompt))
+
+
+def _mat16_rot_and_pos(mat16: list[float]) -> tuple[np.ndarray, np.ndarray]:
+    rot = np.array(
+        [
+            [float(mat16[0]), float(mat16[1]), float(mat16[2])],
+            [float(mat16[4]), float(mat16[5]), float(mat16[6])],
+            [float(mat16[8]), float(mat16[9]), float(mat16[10])],
+        ],
+        dtype=float,
+    )
+    pos = np.array([float(mat16[3]), float(mat16[7]), float(mat16[11])], dtype=float)
+    return rot, pos
+
+
+def _build_left_handoff_executor(node, left_handoff_cfg: dict) -> XcoreDirectExecutor:
+    robot_ip = str(left_handoff_cfg.get("robot_ip", "192.168.2.160")).strip()
+    if not robot_ip:
+        raise ValueError("left_handoff.robot_ip is empty")
+    return XcoreDirectExecutor(
+        robot_ip=robot_ip,
+        arm_type="left",
+        xcore_sdk_root=str(left_handoff_cfg.get("xcore_sdk_root", "")).strip(),
+        xcore_local_ip=str(left_handoff_cfg.get("xcore_local_ip", "")).strip(),
+        xcore_robot_class=str(left_handoff_cfg.get("xcore_robot_class", "")).strip(),
+        linkerbot_sdk_src=str(left_handoff_cfg.get("linkerbot_sdk_src", "")).strip(),
+        tool_frame_name="cut_tofo_tcp",
+        tool_offset_x=float(left_handoff_cfg.get("tcp_offset", [0.0, 0.0, 0.0])[0]),
+        tool_offset_y=float(left_handoff_cfg.get("tcp_offset", [0.0, 0.0, 0.0])[1]),
+        tool_offset_z=float(left_handoff_cfg.get("tcp_offset", [0.0, 0.0, 0.0])[2]),
+        tool_offset_roll=0.0,
+        tool_offset_pitch=0.0,
+        tool_offset_yaw=0.0,
+        use_tool0_only=False,
+        vel_scale=float(left_handoff_cfg.get("move_speed", 0.12)),
+        accel_scale=float(left_handoff_cfg.get("move_speed", 0.12)),
+        ik_pos_tol_m=float(left_handoff_cfg.get("ik_pos_tol_m", 0.012)),
+        logger=node.get_logger(),
+    )
+
+
+def _pose_from_flange_rot_and_pos(flange_pos: np.ndarray, flange_rot: np.ndarray):
+    euler = rotation_to_euler(flange_rot)
+    pose6 = [
+        float(flange_pos[0]), float(flange_pos[1]), float(flange_pos[2]),
+        float(euler[0]), float(euler[1]), float(euler[2]),
+    ]
+    return matrix16_to_pose(pose6_to_matrix16(pose6))
+
+
+def _transfer_waypoints(
+    hook_end_mat: list[float],
+    container_target_tcp: tuple[float, float, float],
+    transfer_cfg: dict,
+    tcp_offset: np.ndarray,
+) -> list:
+    flange_rot, flange_pos = _mat16_rot_and_pos(hook_end_mat)
+    start_tcp = flange_pos + flange_rot @ tcp_offset
+    target_tcp = np.asarray(container_target_tcp, dtype=float)
+    count = max(1, int(transfer_cfg.get("waypoint_count", 2)))
+    waypoints = []
+    for idx in range(1, count + 1):
+        frac = idx / count
+        tcp_pos = start_tcp + (target_tcp - start_tcp) * frac
+        flange_target = tcp_pos - flange_rot @ tcp_offset
+        waypoints.append(_pose_from_flange_rot_and_pos(flange_target, flange_rot))
+    return waypoints
+
+
+def _flange_pos_from_pose(pose) -> np.ndarray:
+    return np.array(
+        [
+            float(pose.position.x),
+            float(pose.position.y),
+            float(pose.position.z),
+        ],
+        dtype=float,
+    )
+
+
+def _build_transfer_reorient_waypoints(
+    transfer_waypoints: list,
+    *,
+    fallback_flange_pos: np.ndarray,
+    transfer_end_tcp: np.ndarray,
+    tcp_offset: np.ndarray,
+    edge_dir: np.ndarray,
+    start_angle_deg: float,
+    end_angle_deg: float,
+    waypoint_count: int,
+    frame: str,
+) -> list:
+    reorient_count = max(1, int(waypoint_count))
+    waypoints = []
+    if frame == "flange":
+        if transfer_waypoints:
+            fixed_flange_pos = _flange_pos_from_pose(transfer_waypoints[-1])
+        else:
+            fixed_flange_pos = np.asarray(fallback_flange_pos, dtype=float)
+        for idx in range(1, reorient_count + 1):
+            frac = idx / reorient_count
+            plane_angle_deg = start_angle_deg + (end_angle_deg - start_angle_deg) * frac
+            target_rot = build_rotation_with_edge_dir(plane_angle_deg, edge_dir)
+            waypoints.append(_pose_from_flange_rot_and_pos(fixed_flange_pos, target_rot))
+        return waypoints
+
+    transfer_end_tcp_arr = np.asarray(transfer_end_tcp, dtype=float)
+    for idx in range(1, reorient_count + 1):
+        frac = idx / reorient_count
+        plane_angle_deg = start_angle_deg + (end_angle_deg - start_angle_deg) * frac
+        target_rot = build_rotation_with_edge_dir(plane_angle_deg, edge_dir)
+        flange_pos = transfer_end_tcp_arr - target_rot @ tcp_offset
+        waypoints.append(_pose_from_flange_rot_and_pos(flange_pos, target_rot))
+    return waypoints
+
+
+def _left_handoff_pose(
+    left_handoff_executor: XcoreDirectExecutor,
+    right_tcp_in_right_base: np.ndarray,
+    right_target_flange_rot: np.ndarray,
+    left_handoff_cfg: dict,
+):
+    handoff_point_in_right_base, selection = select_left_handoff_target(
+        left_handoff_executor,
+        right_tcp_in_right_base,
+        right_target_flange_rot,
+        left_handoff_cfg,
+        label_prefix=str(left_handoff_cfg.get("label", "left_handoff")),
+    )
+    target_pose6 = left_handoff_ros_move_pose_from_selection(selection, left_handoff_cfg)
+    return handoff_point_in_right_base, selection, matrix16_to_pose(pose6_to_matrix16(target_pose6))
+
+
 def execute_second_cross_cut(
     goal,
     node,
@@ -106,6 +332,9 @@ def execute_second_cross_cut(
     cut_cfg = dict(profile.get("cut", {}))
     hook_cfg = dict(profile.get("hook_lift", {}))
     motion_cfg = dict(profile.get("motion", {}))
+    vision_cfg = dict(profile.get("vision", {}))
+    transfer_cfg = dict(profile.get("transfer", {}))
+    left_handoff_cfg = dict(profile.get("left_handoff", {}))
     human_wait = dict(profile.get("human_wait", {}))
     cycles = max(1, int(cut_cfg.get("cycles", 1)))
     settle_delay_s = float(node.get_parameter("rt_settle_delay_s").value)
@@ -114,89 +343,425 @@ def execute_second_cross_cut(
     def _should_stop() -> bool:
         return bool(stop_event is not None and stop_event())
 
-    if _should_stop():
-        return _fail(result, "init", "interrupted before init", profile_name)
-
-    feedback_cb("init", 0.05, 0, cycles * 3, False, 2)
-    arm_cfg = get_arm_config()
-    arm = XcoreArmAdapter(node, namespace=arm_cfg["namespace"], arm_side=arm_cfg["side"])
-    if not arm.connect():
-        return _fail(result, "init", "Failed to connect to xCore services", profile_name)
-    if not arm.enable_arm(True):
-        return _fail(result, "enable_arm", "Failed to enable arm", profile_name)
-
-    if settle_delay_s > 0:
-        time.sleep(settle_delay_s)
-
-    base_anchor = flange_matrix_from_arm(arm)
-    if base_anchor is None:
-        return _fail(result, "init", "failed_to_read_flange_pose", profile_name)
-
-    executed = 0
-    last_msg = ""
-
-    class HookArgs:
-        mode = str(hook_cfg.get("mode", hook_cfg.get("hook_motion_mode", "tilt_then_translate")))
-        hook_dx_m = float(hook_cfg.get("hook_dx_m", 0.0))
-        hook_dy_m = float(hook_cfg.get("hook_dy_m", hook_cfg.get("hook_lift_clearance_m", 0.03)))
-        lift_dz_m = float(hook_cfg.get("lift_dz_m", 0.0))
-        hook_target_plane_angle_deg = float(hook_cfg.get("hook_target_plane_angle_deg", 160.0))
-        orientation_waypoint_count = int(hook_cfg.get("orientation_waypoint_count", 2))
-        lift_waypoint_count = int(hook_cfg.get("lift_waypoint_count", 2))
-
-    hook_args = HookArgs()
-    all_waypoints = []
-
-    for cycle_index in range(cycles):
+    try:
         if _should_stop():
-            return _fail(result, "cycle", f"interrupted_before_cycle_{cycle_index + 1}", profile_name)
+            return _fail(result, "init", "interrupted before init", profile_name)
 
-        cycle_anchor = _cycle_anchor(base_anchor, cut_cfg, cycle_index)
+        feedback_cb("vision_switch", 0.02, 0, cycles * 4, False, 2)
+        if not _prepare_container_tracking(node, profile_name, vision_cfg):
+            return _fail(result, "vision_switch", "failed_to_publish_container_prompt", profile_name)
+        if not _wait_for_container_ready(node, profile_name, vision_cfg, _should_stop):
+            if _should_stop():
+                return _fail(result, "vision_switch", "interrupted_while_waiting_container_ready", profile_name)
+            return _fail(result, "vision_switch", "container_not_ready_before_cycle_1", profile_name)
+
+        feedback_cb("init", 0.05, 0, cycles * 4, False, 2)
+        arm_cfg = get_arm_config()
+        arm = XcoreArmAdapter(node, namespace=arm_cfg["namespace"], arm_side=arm_cfg["side"])
+        left_arm_cfg = get_arm_config("left")
+        left_arm = None
+        left_handoff_executor = None
+        if bool(left_handoff_cfg.get("enabled", False)):
+            left_arm = XcoreArmAdapter(
+                node,
+                namespace=left_arm_cfg["namespace"],
+                arm_side=left_arm_cfg["side"],
+            )
+            left_handoff_executor = _build_left_handoff_executor(node, left_handoff_cfg)
+        if not arm.connect():
+            return _fail(result, "init", "Failed to connect to xCore services", profile_name)
+        if not arm.enable_arm(True):
+            return _fail(result, "enable_arm", "Failed to enable arm", profile_name)
+        if left_arm is not None:
+            if not left_arm.connect():
+                return _fail(result, "left_handoff", "Failed to connect left arm xCore services", profile_name)
+            if not left_arm.enable_arm(True):
+                return _fail(result, "left_handoff", "Failed to enable left arm", profile_name)
+            if left_handoff_executor is None or not left_handoff_executor.connect():
+                return _fail(result, "left_handoff", "Failed to connect left handoff IK executor", profile_name)
+
+        if settle_delay_s > 0:
+            time.sleep(settle_delay_s)
+
+        base_anchor = flange_matrix_from_arm(arm)
+        if base_anchor is None:
+            return _fail(result, "init", "failed_to_read_flange_pose", profile_name)
+
+        tcp_offset = np.array(arm_cfg.get("tcp_offset", [0.0, 0.0, 0.0]), dtype=float)
+        transfer_offset = list(transfer_cfg.get("container_tcp_offset", [0.0, 0.0, 0.0]))
+
+        executed = 0
+        last_msg = ""
+
+        pre_lift_cfg = dict(hook_cfg.get("pre_lift_neg_base_x", {}))
+
+        class HookArgs:
+            arm_side = arm_cfg["side"]
+            mode = str(hook_cfg.get("mode", hook_cfg.get("hook_motion_mode", "tilt_then_translate")))
+            hook_dx_m = float(hook_cfg.get("hook_dx_m", 0.0))
+            hook_dy_m = float(hook_cfg.get("hook_dy_m", hook_cfg.get("hook_lift_clearance_m", 0.03)))
+            lift_dz_m = float(hook_cfg.get("lift_dz_m", 0.0))
+            hook_target_plane_angle_deg = float(hook_cfg.get("hook_target_plane_angle_deg", 160.0))
+            orientation_waypoint_count = int(hook_cfg.get("orientation_waypoint_count", 2))
+            lift_waypoint_count = int(hook_cfg.get("lift_waypoint_count", 2))
+            transfer_end_plane_angle_deg = float(hook_cfg.get("transfer_end_plane_angle_deg", 160.0))
+            pre_lift_neg_base_x_enabled = bool(pre_lift_cfg.get("enabled", False))
+            pre_lift_neg_base_x_distance_m = float(pre_lift_cfg.get("distance_m", 0.0))
+            pre_lift_neg_base_x_waypoint_count = int(pre_lift_cfg.get("waypoint_count", 2))
+
+        hook_args = HookArgs()
+        if hook_args.pre_lift_neg_base_x_enabled and hook_args.pre_lift_neg_base_x_distance_m <= 0.0:
+            return _fail(
+                result,
+                "hook_lift",
+                "pre_lift_neg_base_x.enabled=true requires distance_m > 0",
+                profile_name,
+            )
         node.get_logger().info(
-            "[%s] cycle %d/%d anchor=(%.4f, %.4f, %.4f)"
-            % (profile_name, cycle_index + 1, cycles, cycle_anchor[3], cycle_anchor[7], cycle_anchor[11])
+            "[%s] hook_lift mode=%s pre_lift_neg_base_x=%s distance_m=%.4f waypoint_count=%d "
+            "target_plane_angle_deg=%.2f hook_dy_m=%.4f"
+            % (
+                profile_name,
+                hook_args.mode,
+                hook_args.pre_lift_neg_base_x_enabled,
+                hook_args.pre_lift_neg_base_x_distance_m,
+                hook_args.pre_lift_neg_base_x_waypoint_count,
+                hook_args.hook_target_plane_angle_deg,
+                hook_args.hook_dy_m,
+            )
+        )
+        hook_safety_margin_deg = float(hook_cfg.get("safety_margin_deg", 15.0))
+        hook_rollout_steps = int(hook_cfg.get("rollout_steps", 15))
+        solve_hook_lift = build_hook_lift_solver(
+            arm_cfg,
+            safety_margin_deg=hook_safety_margin_deg,
+            rollout_steps=hook_rollout_steps,
+        )
+        all_waypoints = []
+        transfer_target_pose = None
+
+        for cycle_index in range(cycles):
+            if _should_stop():
+                return _fail(result, "cycle", f"interrupted_before_cycle_{cycle_index + 1}", profile_name)
+
+            cycle_anchor = _cycle_anchor(base_anchor, cut_cfg, cycle_index)
+            node.get_logger().info(
+                "[%s] cycle %d/%d anchor=(%.4f, %.4f, %.4f)"
+                % (profile_name, cycle_index + 1, cycles, cycle_anchor[3], cycle_anchor[7], cycle_anchor[11])
+            )
+
+            cut_matrices, cut_waypoints = _single_cycle_cut_waypoints(cycle_anchor, cut_cfg)
+            cut_end_anchor = cut_matrices[0]
+            hook_waypoints, _, _, _ = _build_hook_lift_waypoints(cut_end_anchor, hook_args)
+            hook_check = solve_hook_lift(hook_waypoints, arm.get_joints())
+            if not hook_check["success"]:
+                node.get_logger().error(
+                    "[%s] hook_lift IK failed cycle %d, returning to wait position before exit"
+                    % (profile_name, cycle_index + 1)
+                )
+                wait_joints = human_wait.get("wait_joint_positions")
+                if wait_joints is not None:
+                    try:
+                        wait_joints = list(wait_joints)
+                        wait_speed = float(human_wait.get("wait_joint_speed", 0.3))
+                        arm.move_to_joints(wait_joints, speed=wait_speed)
+                    except Exception as exc:
+                        node.get_logger().error(
+                            "[%s] failed to return to wait position: %s" % (profile_name, exc)
+                        )
+                return _fail(
+                    result,
+                    "hook_lift",
+                    f"hook_lift_ik_failed_cycle_{cycle_index + 1}: {hook_check['message']}",
+                    profile_name,
+                )
+            node.get_logger().info(
+                "[%s] cycle %d/%d hook IK verified min_margin_deg=%.2f safety_margin_deg=%.2f"
+                % (
+                    profile_name,
+                    cycle_index + 1,
+                    cycles,
+                    float(hook_check["min_margin_deg"]),
+                    hook_safety_margin_deg,
+                )
+            )
+            for detail in hook_check["waypoint_details"]:
+                node.get_logger().info(
+                    "[%s] hook waypoint[%d] pos_err_mm=%.3f rot_err_deg=%.4f min_margin_deg=%.2f"
+                    % (
+                        profile_name,
+                        int(detail["index"]),
+                        float(detail["pos_err_mm"]),
+                        float(detail["rot_err_deg"]),
+                        float(detail["min_margin_deg"]),
+                    )
+                )
+            hook_end_anchor = cut_end_anchor
+            if hook_waypoints:
+                hook_quat = R.from_quat(
+                    [
+                        float(hook_waypoints[-1].orientation.x),
+                        float(hook_waypoints[-1].orientation.y),
+                        float(hook_waypoints[-1].orientation.z),
+                        float(hook_waypoints[-1].orientation.w),
+                    ]
+                )
+                hook_euler = hook_quat.as_euler("xyz")
+                hook_end_anchor = pose6_to_matrix16(
+                    [
+                        float(hook_waypoints[-1].position.x),
+                        float(hook_waypoints[-1].position.y),
+                        float(hook_waypoints[-1].position.z),
+                        float(hook_euler[0]),
+                        float(hook_euler[1]),
+                        float(hook_euler[2]),
+                    ]
+                )
+
+            container_target, target_source = node.get_container_target(transfer_offset)
+            if container_target is None:
+                return _fail(
+                    result,
+                    "transfer_to_container",
+                    f"container_target_missing_cycle_{cycle_index + 1}",
+                    profile_name,
+                )
+            transfer_waypoints = _transfer_waypoints(
+                hook_end_anchor,
+                container_target,
+                transfer_cfg,
+                tcp_offset,
+            )
+            edge_dir = _current_edge_dir(hook_end_anchor)
+            transfer_end_tcp = np.asarray(container_target, dtype=float)
+            start_angle = float(hook_args.hook_target_plane_angle_deg)
+            end_angle = float(hook_args.transfer_end_plane_angle_deg)
+            transfer_reorient_frame = str(hook_cfg.get("transfer_reorient_frame", "flange")).strip().lower()
+            if transfer_reorient_frame not in ("flange", "tcp"):
+                return _fail(
+                    result,
+                    "transfer_reorient",
+                    f"invalid transfer_reorient_frame '{transfer_reorient_frame}', expected: flange | tcp",
+                    profile_name,
+                )
+            reorient_count = max(1, int(hook_cfg.get("orientation_waypoint_count", 3)))
+            _, hook_flange_pos = _mat16_rot_and_pos(hook_end_anchor)
+            node.get_logger().info(
+                "[%s] cycle %d/%d reorient frame=%s start=%.2f end=%.2f count=%d"
+                % (
+                    profile_name,
+                    cycle_index + 1,
+                    cycles,
+                    transfer_reorient_frame,
+                    start_angle,
+                    end_angle,
+                    reorient_count,
+                )
+            )
+            transfer_waypoints.extend(
+                _build_transfer_reorient_waypoints(
+                    transfer_waypoints,
+                    fallback_flange_pos=hook_flange_pos,
+                    transfer_end_tcp=transfer_end_tcp,
+                    tcp_offset=tcp_offset,
+                    edge_dir=edge_dir,
+                    start_angle_deg=start_angle,
+                    end_angle_deg=end_angle,
+                    waypoint_count=reorient_count,
+                    frame=transfer_reorient_frame,
+                )
+            )
+            transfer_target_pose = transfer_waypoints[-1] if transfer_waypoints else None
+            right_target_flange_rot, _ = _mat16_rot_and_pos(hook_end_anchor)
+            right_tcp_target = np.asarray(container_target, dtype=float)
+            if transfer_target_pose is not None:
+                right_target_flange_rot = R.from_quat(
+                    [
+                        float(transfer_target_pose.orientation.x),
+                        float(transfer_target_pose.orientation.y),
+                        float(transfer_target_pose.orientation.z),
+                        float(transfer_target_pose.orientation.w),
+                    ]
+                ).as_matrix()
+                right_tcp_target = np.array(
+                    [
+                        float(transfer_target_pose.position.x),
+                        float(transfer_target_pose.position.y),
+                        float(transfer_target_pose.position.z),
+                    ],
+                    dtype=float,
+                ) + right_target_flange_rot @ tcp_offset
+            left_target_pose = None
+            left_handoff_selection = None
+            handoff_point_right = None
+            if (
+                left_arm is not None
+                and transfer_target_pose is not None
+                and not _DEBUG_STOP_AFTER_TRANSFER
+            ):
+                try:
+                    handoff_point_right, left_handoff_selection, left_target_pose = _left_handoff_pose(
+                        left_handoff_executor,
+                        right_tcp_target,
+                        right_target_flange_rot,
+                        left_handoff_cfg,
+                    )
+                except (FileNotFoundError, ValueError) as exc:
+                    return _fail(result, "left_handoff", str(exc), profile_name)
+            node.get_logger().info(
+                "[%s] cycle %d/%d transfer target source=%s tcp=(%.4f, %.4f, %.4f)"
+                % (
+                    profile_name,
+                    cycle_index + 1,
+                    cycles,
+                    target_source,
+                    float(container_target[0]),
+                    float(container_target[1]),
+                    float(container_target[2]),
+                )
+            )
+
+            all_waypoints.append(cut_waypoints[0])
+            all_waypoints.extend(hook_waypoints)
+            all_waypoints.extend(transfer_waypoints)
+            if _DEBUG_STOP_AFTER_TRANSFER:
+                break
+            if cycle_index + 1 < cycles:
+                all_waypoints.extend(_next_anchor_waypoints(base_anchor, cut_cfg, cycle_index))
+
+        feedback_cb("cut_down", 0.15, executed, len(all_waypoints), False, 2)
+        cycle_resp = _run_rt(arm, all_waypoints, motion_cfg, service_timeout_s)
+        if cycle_resp is None or not cycle_resp.success:
+            return _fail(result, "cycle", cycle_resp.message if cycle_resp else "cycle_timeout", profile_name)
+        executed += int(cycle_resp.executed_steps)
+        last_msg = cycle_resp.message or "cycle_ok"
+        if _DEBUG_STOP_AFTER_TRANSFER:
+            if transfer_target_pose is not None:
+                node.get_logger().warn(
+                    "[%s] debug stop-after-transfer: right arm held at transfer+reorient end "
+                    "flange=(%.4f, %.4f, %.4f) quat=(%.6f, %.6f, %.6f, %.6f)"
+                    % (
+                        profile_name,
+                        float(transfer_target_pose.position.x),
+                        float(transfer_target_pose.position.y),
+                        float(transfer_target_pose.position.z),
+                        float(transfer_target_pose.orientation.x),
+                        float(transfer_target_pose.orientation.y),
+                        float(transfer_target_pose.orientation.z),
+                        float(transfer_target_pose.orientation.w),
+                    )
+                )
+            else:
+                node.get_logger().warn(
+                    "[%s] debug stop-after-transfer: right arm held at transfer+reorient end (pose unavailable)"
+                    % profile_name
+                )
+            result.success = True
+            result.message = "debug_stop_after_transfer: right arm held at container transfer+reorient end"
+            result.error_code = 0
+            result.error_tag = ""
+            result.stage_path = "tofu_second_cross_cut:debug_stop_after_transfer"
+            result.executed_waypoints = executed
+            result.elapsed_s = 0.0
+            return result
+
+        state = node.get_container_pose_state()
+        node.get_logger().info(
+            "[%s] container state latest=%s cached=%s stamp_ns=%d msgs=%d matches=%d class=%r"
+            % (
+                profile_name,
+                state.get("latest_pose"),
+                state.get("cached_pose"),
+                int(state.get("latest_stamp_ns", 0)),
+                int(state.get("message_count", 0)),
+                int(state.get("match_count", 0)),
+                state.get("last_class_id", ""),
+            )
         )
 
-        cut_matrices, cut_waypoints = _single_cycle_cut_waypoints(cycle_anchor, cut_cfg)
-        cut_end_anchor = cut_matrices[0]
-        hook_waypoints, _, _, _ = _build_hook_lift_waypoints(cut_end_anchor, hook_args)
+        if left_arm is not None and left_target_pose is not None and left_handoff_selection is not None:
+            feedback_cb("left_handoff", 0.93, executed, len(all_waypoints), False, 2)
+            left_tcp_goal = np.asarray(left_handoff_selection.tcp_target, dtype=float)
+            left_flange_target = np.asarray(left_handoff_selection.flange_target, dtype=float)
+            right_flange_offset = np.asarray(
+                left_handoff_cfg.get("right_flange_target_offset", [0.0, 0.0, 0.0]),
+                dtype=float,
+            )
+            node.get_logger().info(
+                "[%s] left handoff target candidate=%s right_tcp=(%.4f, %.4f, %.4f) right_flange_offset=(%.4f, %.4f, %.4f) handoff_right=(%.4f, %.4f, %.4f) left_tcp=(%.4f, %.4f, %.4f) left_flange=(%.4f, %.4f, %.4f) flange_quat=(%.6f, %.6f, %.6f, %.6f) diag=%s"
+                % (
+                    profile_name,
+                    left_handoff_selection.candidate.label,
+                    float(right_tcp_target[0]),
+                    float(right_tcp_target[1]),
+                    float(right_tcp_target[2]),
+                    float(right_flange_offset[0]),
+                    float(right_flange_offset[1]),
+                    float(right_flange_offset[2]),
+                    float(handoff_point_right[0]),
+                    float(handoff_point_right[1]),
+                    float(handoff_point_right[2]),
+                    float(left_tcp_goal[0]),
+                    float(left_tcp_goal[1]),
+                    float(left_tcp_goal[2]),
+                    float(left_flange_target[0]),
+                    float(left_flange_target[1]),
+                    float(left_flange_target[2]),
+                    float(left_handoff_selection.flange_quat_xyzw[0]),
+                    float(left_handoff_selection.flange_quat_xyzw[1]),
+                    float(left_handoff_selection.flange_quat_xyzw[2]),
+                    float(left_handoff_selection.flange_quat_xyzw[3]),
+                    left_handoff_selection.diag,
+                )
+            )
+            left_move_speed = float(left_handoff_cfg.get("move_speed", 0.12))
+            left_timeout_s = float(left_handoff_cfg.get("timeout_s", 120.0))
+            left_label = str(left_handoff_cfg.get("label", f"left_handoff:{profile_name}"))
+            if not left_arm.move_cartesian(
+                left_target_pose,
+                speed=left_move_speed,
+                use_orientation=True,
+                label=left_label,
+                timeout_s=left_timeout_s,
+                target_is_flange=True,
+            ):
+                return _fail(result, "left_handoff", "left_arm_move_cartesian_failed", profile_name)
 
-        all_waypoints.append(cut_waypoints[0])
-        all_waypoints.extend(hook_waypoints)
-        if cycle_index + 1 < cycles:
-            all_waypoints.extend(_next_anchor_waypoints(base_anchor, cut_cfg, cycle_index))
+        joints = human_wait.get("wait_joint_positions")
+        if joints is not None:
+            joints = list(joints)
+            feedback_cb("wait_joints", 0.95, executed, len(all_waypoints), False, 2)
+            wait_speed = float(human_wait.get("wait_joint_speed", 0.3))
+            if not arm.move_to_joints(joints, speed=wait_speed):
+                return _fail(result, "wait_joints", "move_to_wait_joint_pose_failed", profile_name)
 
-    feedback_cb("cut_down", 0.15, executed, len(all_waypoints), False, 2)
-    cycle_resp = _run_rt(arm, all_waypoints, motion_cfg, service_timeout_s)
-    if cycle_resp is None or not cycle_resp.success:
-        return _fail(result, "cycle", cycle_resp.message if cycle_resp else "cycle_timeout", profile_name)
-    executed += int(cycle_resp.executed_steps)
-    last_msg = cycle_resp.message or "cycle_ok"
-
-    joints = human_wait.get("wait_joint_positions")
-    if joints is not None:
-        joints = list(joints)
-        feedback_cb("wait_joints", 0.95, executed, len(all_waypoints), False, 2)
-        wait_speed = float(human_wait.get("wait_joint_speed", 0.3))
-        if not arm.move_to_joints(joints, speed=wait_speed):
-            return _fail(result, "wait_joints", "move_to_wait_joint_pose_failed", profile_name)
-
-    result.success = True
-    result.message = last_msg or "Success"
-    result.error_code = 0
-    result.error_tag = ""
-    result.stage_path = "tofu_second_cross_cut:done"
-    result.executed_waypoints = executed
-    result.elapsed_s = 0.0
-    return result
+        result.success = True
+        result.message = last_msg or "Success"
+        result.error_code = 0
+        result.error_tag = ""
+        result.stage_path = "tofu_second_cross_cut:done"
+        result.executed_waypoints = executed
+        result.elapsed_s = 0.0
+        return result
+    finally:
+        if left_handoff_executor is not None:
+            left_handoff_executor.disconnect()
+        _restore_detection_prompt(node, profile_name, vision_cfg)
 
 
 def workflow_summary() -> dict:
     return {
         "stages": [
+            "vision_switch",
             "cut_down",
             "hook_lift",
+            "transfer_to_container",
             "return_to_next_cut_anchor",
         ],
-        "implemented": ["action_server_minimal_loop", "hook_lift_debug_entrypoint"],
+        "implemented": [
+            "action_server_minimal_loop",
+            "hook_lift_debug_entrypoint",
+            "container_prompt_switch_and_pose_cache",
+            "container_transfer_consumer",
+        ],
     }

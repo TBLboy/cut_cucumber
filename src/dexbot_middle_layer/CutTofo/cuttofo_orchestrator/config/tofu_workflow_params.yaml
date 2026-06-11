@@ -31,9 +31,9 @@ steps:
   - {skill: handle_approach, profile: default, use_perception: true}
   - {skill: prepare, profile: first_cut}
   - {skill: cut_round, profile: round_1, round_index: 1}
-  # 阶段 2：转豆腐后横切第 2 轮（斜切预备 first_cut，与阶段 1 相同）
+  # 阶段 2：转豆腐后横切第 2 轮（斜切预备 second_cut，允许与阶段 1 独立调 offset）
   - skill: prepare
-    profile: first_cut
+    profile: second_cut
     wait_before: true
     wait_profile: phase_after_round_1
     wait_message: "[阶段2] 第1轮切完，请旋转豆腐后按回车继续横切第2轮... "

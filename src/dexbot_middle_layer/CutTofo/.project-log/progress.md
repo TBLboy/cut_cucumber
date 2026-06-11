@@ -1,5 +1,717 @@
 # Progress Log
 
+## 2026-06-11 CST (left handoff — 根因定位：构建产物过期 + from_euler bug 确认)
+
+- Type: debug | fix
+- Status: complete
+- Importance: critical
+- Objective: 用户运行 debug_left_handoff 后左手仍不到示教点位，排查根因。
+
+**根因：构建产物 (build/lib/**/*.py) 是旧版代码，未随源码更新。**
+
+| 文件 | 构建产物 (旧) | 源码 (新) |
+|------|-------------|----------|
+| debug_left_handoff.py | `R.from_quat(tcp_quat)` — 用 TCP 四元数 | `R.from_euler("xyz", flange_eul)` — 用法兰欧拉角 |
+| debug_left_handoff.py | 不调用 `get_flange_pose()` | 调用 `get_flange_pose()` |
+| capture_left_handoff_flange_pose.py | `R.from_quat(tcp_quat)` | `R.from_euler("xyz", flange_eul)` |
+| capture_left_handoff_flange_pose.py | `derive_right_flange_target_offset_sample` (deprecated) | `derive_right_flange_target_offset_absolute` |
+| capture_left_handoff_flange_pose.py | 存储 TCP quat 为 flange_quat | 存储正确的 flange quat |
+
+- **原因：** egg-link 模式 + colcon build 未刷新 build/lib/ 下的 .py 文件。
+- **修复：** `colcon build` + 手动 `cp` 覆写 6 个关键 .py 文件。
+- **验证：** 构建产物中 `from_euler` 全部为 `from_euler("xyz", array)` ✓。
+
+**连带发现：标定数据 left_flange_pose_candidates.yaml 是用旧采集代码（TCP quat 当法兰旋转）采集的，6 组 derived_offset 完全不可信。**
+
+- **清理：**
+  - `right_flange_target_offset` → `[0.0, 0.0, 0.0]`
+  - `left_flange_pose_candidates.yaml` → 清空
+- **下一步：** 双臂到位后运行 `capture_left_handoff_flange_pose` 重采 5-6 组，复制 mean 到 params YAML，再跑 `debug_left_handoff` 验证。
+
+## 2026-06-11 CST (left handoff — 全链路数学公式审计，代码逻辑正确，待真机复验)
+
+- Type: audit | analysis
+- Status: complete
+- Importance: high
+- Reusable: yes
+- Objective: 用户反馈左臂 handoff "完全没达到想要的效果"，要求逐文件排查代码是否符合其业务思路。
+- Work completed:
+  1. **需求复述与确认**：
+     - 右臂 TCP = 刀尖中心点，左臂 TCP = 灵巧手中指指尖
+     - 右臂在容器中心保持不动；offset 定义在**右臂法兰坐标系**下（右法兰姿态 = 右 TCP 姿态）
+     - `handoff_point = right_tcp + R_right_flange @ offset` → T_lr → left_tcp_target
+     - 左臂 TCP 目标 + 候选法兰 quat（示教姿态）→ 反算 flange pose6 → FLANGE:: move_cartesian
+     - 标定：offset=0 名义目标 vs left_actual 偏差 → 反推全量 offset
+  2. **数学公式全链路验证（全部正确）**：
+     - `compute_left_handoff_tcp_target()`: `left_target = T_lr @ (right_tcp + R_flange @ offset)` ✓
+     - `derive_right_flange_target_offset_absolute()`: `offset = R_flange^T @ (T_rl @ left_actual - right_tcp)` ✓
+     - 可逆验证：offset_new 代回 compute_ → 恒等于 left_actual ✓
+     - `left_handoff_tcp_to_flange_pose6()`: `flange = tcp - R(quat) @ tcp_offset` ✓
+     - `_candidate_flange_target()`: 同公式计算目标法兰位置用于候选选择 ✓
+     - 基座变换 T_lr = [diag(1,-1,-1), [0,0,-0.20]] 自逆，方向正确 ✓
+  3. **控制器 FLANGE:: 链路验证（正确）**：
+     - `xcore_controller_node.py`: FLANGE:: 前缀 → `input_is_flange=True`
+     - `robot_controller_motion.py`: `ToolOffsetConfig.ENABLED and not input_is_flange` 时跳过
+     - 法兰坐标直送 SDK IK ✓
+  4. **采集链路 `capture_left_handoff_flange_pose.py`（公式正确）**：
+     - cfg_zero_offset → left_nominal = T_lr @ right_tcp ✓
+     - `derive_right_flange_target_offset_absolute()` → 全量 offset ✓
+     - 6 组样本均值 [0.306, -0.303, 0.115] 写入 candidates yaml ✓
+  5. **候选选择链路 `left_flange_pose_candidates.py`（正确）**：
+     - `precheck_tcp_fixed_orientation()`: flange quat → TCP quat → SDK IK ✓
+     - 最近邻选优：`distance(taught_flange, computed_flange)` ✓
+  6. **workflow 执行链路 `tofu_second_cross_cut_workflow.py`**：
+     - `_left_handoff_pose()` → `select_` → `ros_move_pose_from_selection` → `move_cartesian(FLANGE::)` ✓
+     - **CRITICAL**: `_DEBUG_STOP_AFTER_TRANSFER = True` → 第 586/613/624 行跳过 handoff，**workflow 内永远不执行**
+  7. **`debug_left_handoff.py`**：
+     - `from_euler("xyz", ...)` 参数顺序已修正，当前正确 ✓
+     - 此前崩溃原因是 `from_euler(np_array, "xyz")` 参数反了
+- Problems encountered:
+  1. **`_DEBUG_STOP_AFTER_TRANSFER = True`（CRITICAL）**：workflow 内 left handoff 被 guard block `not _DEBUG_STOP_AFTER_TRANSFER`（第 586 行）跳过目标计算，第 613 行 break + 第 624 行 return → 左臂运动代码（668-713 行）永不可达。**只能用 `debug_left_handoff.py` 测试。**
+  2. **`from_euler` 参数 bug（可能根因）**：此前 `R.from_euler(np_array, "xyz")` → 右法兰旋转矩阵错误 → offset 方向错误 → 左臂飞到错误位置 → 用户 "完全没达到效果"。已修复，未复验。
+  3. **标定数据分散 ~5-7cm**：6 组 left_actual_tcp_base 不收敛（X 0.180-0.231, Y 0.039-0.111, Z 0.242-0.291），示教可能非同刀点。
+  4. **无自动化 offset 回写**：采集脚本只写 candidates yaml，用户需手动复制 mean 到 params yaml。
+- Resolution:
+  - 所有数学公式与用户需求一致，**无需修改代码逻辑**。
+  - 改 `_DEBUG_STOP_AFTER_TRANSFER = False` 即可在 workflow 内执行 handoff。
+  - `from_euler` 已修复，真机复验后可确认是否到位。
+- Files audited:
+  - `left_handoff_pose.py` — 公式 ✓
+  - `left_handoff_transform.py` — 基座变换 ✓
+  - `left_flange_pose_candidates.py` — 候选选择 ✓
+  - `capture_left_handoff_flange_pose.py` — 标定 ✓
+  - `debug_left_handoff.py` — 独立调试 ✓
+  - `tofu_second_cross_cut_workflow.py` — 执行链路 ✓（debug flag 阻塞）
+  - `xcore_controller_node.py` — FLANGE:: 前缀处理 ✓
+  - `robot_controller_motion.py` — ToolOffsetConfig 跳过 ✓
+  - `xcore_direct_executor.py` — IK 预检 ✓
+- Next steps:
+  1. `colcon build --symlink-install --packages-select dexbot_bottom_layer cuttofo_skill_tofu_second_cross_cut` → 重启控制器
+  2. 真机 `debug_left_handoff` → 看 `err=XX.Xmm`（from_euler 修复后首次复验）
+  3. 若 err > 5mm → offset 清零重采 → 同刀点、只变姿态
+  4. 到位确认 → `_DEBUG_STOP_AFTER_TRANSFER = False` → 接完整 workflow
+
+## 2026-06-11 CST (left handoff — 全链路排查与运动语义修正，**问题未解决**)
+
+- Type: workflow | root-cause | fix | follow-up
+- Status: partial
+- Importance: high
+- Reusable: yes
+- Objective: 修复 `second_cross_cut` 左臂交接（right TCP + 右臂法兰系 offset → 左臂 TCP 目标 + 候选姿态），使 `debug_left_handoff` 真机到达拖动示教点。
+- Work completed:
+  1. **全链路语义对齐（用户确认的设计）**
+     - 右臂：刀刃 TCP 在容器中心作为锚点；`handoff_right = right_tcp + R_右法兰 @ offset`；经 `T_lr` 得左臂 TCP 目标。
+     - 左臂：候选只负责**姿态**（示教法兰 quat）；`left_handoff.tcp_offset` 为 skill 内唯一 TCP 定义。
+     - 运动：skill 内 **TCP → 法兰** 再下发；**不读** `src/config/tool_offset.yaml`。
+  2. **`left_handoff_pose.py`**
+     - `compute_left_handoff_tcp_target`：offset 在右臂法兰系。
+     - `derive_right_flange_target_offset_absolute`：绝对 offset 反解（替代旧残差公式）。
+     - `left_handoff_tcp_to_flange_pose6` / `left_handoff_ros_move_pose_from_selection`：仅用 `left_handoff.tcp_offset` 转法兰 pose6。
+  3. **采集 `capture_left_handoff_flange_pose.py`**
+     - 读右臂 `get_flange_pose()` 作 offset 旋转系；`left_target_tcp_base` 存零 offset 名义目标；绝对 offset 写入 yaml。
+     - 修复 ROS executor spin（此前会话）；修复 `R.from_euler("xyz", angles)` 参数顺序（曾导致 `debug_left_handoff` 崩溃）。
+  4. **运动下发（与右臂 hook_lift 同思路）**
+     - `XcoreArmAdapter.move_cartesian(..., target_is_flange=True)` → label 前缀 `FLANGE::`。
+     - `xcore_controller_node` + `robot_controller_motion.py`：`FLANGE::` 时跳过 `ToolOffsetConfig`，输入按 **flangeInBase** 执行。
+  5. **其它同分支改动**
+     - `_DEBUG_STOP_AFTER_TRANSFER = False`；hook_lift `pre_lift_neg_base_x` 可选分支；`transfer_reorient_frame: flange` 默认。
+     - `arms.yaml` 左臂 `tcp_offset` 与 `left_handoff.tcp_offset` 对齐。
+- Problems encountered:
+  1. **IK 预检 OK 但真机不到点**：根因是运动链坐标系混用（曾发 grasp/TCP/法兰混用；控制器 `tool_offset.yaml` 与 skill offset 不一致曾差 ~10–27 cm）。
+  2. **offset 采集旧数据**：yaml 中 6 组 `derived_offset` 按旧残差公式、且各组 `left_actual` 相差 ~4–5 cm（示教可能非同一刀点）。
+  3. **`debug_left_handoff` 运行时崩溃**：`R.from_euler(np_array, "xyz")` 参数反了 → 已改为 `R.from_euler("xyz", np_array)`。
+- Resolution:
+  - 运动语义与 FLANGE:: 通路：**代码已改，真机到达误差未复验**。
+  - 交接位置不准：**未解决**（用户确认暂停时仍不到示教点）。
+- Verification:
+  - `python3 -m py_compile` 相关模块通过。
+  - 用户曾跑通 IK 日志（`TCP err 0.0mm`）但反馈仍不到位；修复 `from_euler` 后 **未再跑完整真机闭环**。
+  - `err=XX.Xmm` 到达日志已加在 `debug_left_handoff`，尚未有有效读数。
+- Unverified items:
+  - `FLANGE::` 控制器改动是否已 `colcon build dexbot_bottom_layer` 并重启 dual controllers。
+  - 现有 `right_flange_target_offset: [0.306476, -0.302685, 0.114752]` 是否仍适用（建议重采绝对 offset）。
+  - 6 组候选是否满足「同刀点、只变姿态」。
+- Files changed (left handoff 相关):
+  - `cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/left_handoff_pose.py`
+  - `.../left_flange_pose_candidates.py`（既有）
+  - `.../capture_left_handoff_flange_pose.py`
+  - `.../debug_left_handoff.py`
+  - `.../tofu_second_cross_cut_workflow.py`
+  - `.../config/tofu_second_cross_cut_params.yaml`
+  - `.../config/left_flange_pose_candidates.yaml`（历史采集数据，可能需重采）
+  - `cuttofu_skills/cuttofo_skill_common/cuttofo_skill_common/arm/xcore_arm_adapter.py`
+  - `dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller_node.py`
+  - `dexbot_bottom_layer/dexbot_bottom_layer/xcore_controller/robot_controller_motion.py`
+  - `cuttofu_skills/cuttofo_skill_common/config/arms.yaml`
+- Next steps:
+  1. `colcon build --symlink-install --packages-select dexbot_bottom_layer cuttofo_skill_tofu_second_cross_cut cuttofo_skill_common` → 重启双臂控制器。
+  2. `ros2 run cuttofo_skill_tofu_second_cross_cut debug_left_handoff` → 看 `err=XX.Xmm` 与控制器日志 `[flangeInBase]`。
+  3. params 中 `right_flange_target_offset: [0,0,0]` 后重跑 `capture_left_handoff_flange_pose`，更新 mean 到 params。
+  4. 若 err 仍大：核对示教是否同刀点；必要时仅重采 offset、保留候选姿态。
+
+## 2026-06-11 CST (reorient frame)
+
+- Objective: transfer 到达容器上方后的 reorient（刀面微倾）段增加参考系可配置，允许在右臂法兰坐标系与 TCP 坐标系之间切换；默认改为法兰固定。
+- Work completed:
+  1. 在 `config/tofu_second_cross_cut_params.yaml` 的 `hook_lift:` 段新增 `transfer_reorient_frame: flange`，并附注释说明 `flange | tcp` 语义。
+  2. 在 `tofu_second_cross_cut_workflow.py` 中：
+     - 新增 `_flange_pos_from_pose(...)`，从 Pose waypoint 提取法兰位置。
+     - 新增 `_build_transfer_reorient_waypoints(...)`，统一构建 reorient 段 waypoint。
+     - `flange` 模式：固定 transfer 线性段末点法兰位置，仅插值 `plane_angle_deg` 改变 `target_rot`；transfer 为空时 fallback 到 hook_end 法兰位置。
+     - `tcp` 模式：保留原有行为，固定 `transfer_end_tcp`，反算 `flange_pos = tcp_pos - R @ tcp_offset`。
+     - `execute_second_cross_cut()` 读取 `transfer_reorient_frame`、非法值 fail fast，并打印 `reorient frame=... start=... end=... count=...` 日志。
+  3. 静态验证通过：`python3 -m py_compile`、`yaml.safe_load`、`colcon build --paths cuttofo_skill_tofu_second_cross_cut --symlink-install`。
+- Business logic impact:
+  - reorient 默认语义从“TCP 原点固定、法兰补偿移动”改为“法兰原点固定、TCP 随刀面倾角变化”。
+  - 若需保持旧行为，需在 YAML 显式设置 `transfer_reorient_frame: tcp`。
+  - 左臂 handoff 仍消费 reorient 末姿态；切换 frame 会改变最终 TCP 位置，属预期行为。
+- Unverified items:
+  - `flange` / `tcp` 两种模式在真机上的物理效果差异尚未对比。
+  - `transfer_end_plane_angle_deg` 在 `flange` 默认模式下是否更易让豆腐条滑落，待现场验证。
+- Files changed:
+  - `cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`
+  - `cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `.project-log/progress.md`
+  - `.project-log/current-session.md`
+- Next steps:
+  - 真机对比 `transfer_reorient_frame: flange`（默认）与 `tcp` 的停位与滑落效果。
+  - 可配合 `_DEBUG_STOP_AFTER_TRANSFER = True` 观察容器上方最终姿态差异。
+
+## 2026-06-11 CST (continued)
+
+- Objective: 右臂转运链扩充 —— transfer 到达容器中心上方后，新增一步刀面倾角微调（plane_angle: 170° → 160°），TCP 位置不动，模拟人拿刀到达容器上方后微倾让豆腐条滑落的动作。
+- Work completed:
+  1. 在 `config/tofu_second_cross_cut_params.yaml` 的 `hook_lift:` 段末尾添加 `transfer_end_plane_angle_deg: 160.0`，与 `hook_target_plane_angle_deg: 170.0` 放在一起便于对照。
+  2. 在工作流文件中：
+     - 新增 import: `_current_edge_dir` from `debug_hook_lift`，`build_rotation_with_edge_dir` / `rotation_to_euler` from `tofu_geometry`
+     - 定义缺失的 `_pose_from_flange_rot_and_pos(flange_pos, flange_rot)` helper（原本在 `_transfer_waypoints` 中被调用但未定义，依赖 `rotation_to_euler` + `pose6_to_matrix16` + `matrix16_to_pose`）
+     - 在 `HookArgs` 类中添加 `transfer_end_plane_angle_deg` 参数读取
+     - 在 transfer waypoints 之后追加 reorient waypoints：从当前 plane_angle 线性插值到 transfer_end_plane_angle_deg，TCP 位置保持 transfer 终点不变，核心公式 `flange_pos = tcp_pos - R(angle) @ tcp_offset`
+     - reorient waypoints 直接追加到 `transfer_waypoints` 列表，最终 `all_waypoints` 中的右臂轨迹自动包含 reorient 段
+  3. `py_compile` 与 `colcon build` 均通过。
+- Business logic impact:
+  - 右臂完整执行链变为：cut_down → hook_lift → transfer → reorient（新增）→ return_next_anchor
+  - reorient 段仅改变刀面倾角，TCP 位置不动；左臂交接计算使用 reorient 后的最终姿态
+- Files changed:
+  - `config/tofu_second_cross_cut_params.yaml`
+  - `cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `.project-log/progress.md`
+
+## 2026-06-11 CST
+
+- Objective: 修复 `capture_left_handoff_flange_pose` 采集脚本"无法读取右臂 TCP 姿态"的运行时问题。
+- Work completed:
+  1. 定位根因：`capture_left_handoff_flange_pose.py` 的 `main(...)` 直接创建节点后调用 `node.run()`，没有挂载 ROS executor 或 spin 线程；而 `XcoreArmAdapter` 的 `get_tcp_pose()` 内部走 `call_async()` + `_wait_node_future(...)`，依赖有执行线程持续 `spin` 才能完成异步 service future。对比 `debug_left_handoff.py` 已有 `MultiThreadedExecutor + spin thread` 模式。
+  2. 在 `capture_left_handoff_flange_pose.py` 的 `main(...)` 中补齐：创建 `MultiThreadedExecutor`，`executor.add_node(node)`，后台守护线程 `executor.spin()`，退出时 `executor.remove_node / shutdown / join`。
+  3. 完成 `py_compile` 与 `colcon build` 验证，用户真机运行确认通过。
+- Business logic impact:
+  - 采集脚本现在能正确读取右臂和左臂的 TCP/法兰位姿，`--once` 和交互模式均可正常采样。
+  - 这是采集脚本升级后的遗留运行时问题，纯粹是 ROS 异步 service 调用缺少 executor 驱动。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/capture_left_handoff_flange_pose.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 继续用采集脚本录入多组左臂候选法兰姿态 + offset 标定样本。
+  - 连续采多组后对比 `derived_right_flange_target_offset_mean` 是否符合现场直觉，再由你决定是否把均值写回 `left_handoff.right_flange_target_offset`。
+
+## 2026-06-10 CST
+
+- Objective: 升级 `capture_left_handoff_flange_pose`，使其在采集左臂候选法兰姿态时，同步记录每次交接样本反解出的 `right_flange_target_offset`，并在 skill-local 文件内直接维护多组样本均值。
+- Work completed:
+  1. 扩展 `left_handoff_transform.py`，补齐左右臂 base 间的点/向量双向变换 helper，使“左 base 下 TCP 误差 -> 右 base -> 右法兰坐标系 offset”这条反解链路在 second_cross_cut 包内闭合。
+  2. 在 `left_handoff_pose.py` 中新增 `derive_right_flange_target_offset_sample(...)`，统一实现：
+     - 读取当次无微调目标 `left_target_tcp_base`
+     - 读取左臂实际 TCP `left_actual_tcp_base`
+     - 先得到 `delta_left`
+     - 再转为 `delta_right_base`
+     - 最后用 `R_right^T @ delta_right_base` 反解出 `derived_right_flange_target_offset`
+     其语义严格保持为“右臂法兰坐标系下的偏移”。
+  3. 扩展 `left_flange_pose_candidates.py` 的 `LeftFlangePoseCandidate` 数据结构，使候选文件现在除 `flange_pos_base` / `flange_quat_xyzw` 外，还可携带：
+     - `left_target_tcp_base`
+     - `left_actual_tcp_base`
+     - `right_tcp_in_right_base`
+     - `right_flange_quat_xyzw`
+     - `derived_right_flange_target_offset`
+     同时保持旧格式兼容，正式候选选择逻辑仍只依赖 `flange_pos_base` 最近原则，不改变运行时排序准则。
+  4. 升级 `left_flange_pose_candidates.yaml` 顶层结构，新增：
+     - `right_flange_target_offset_samples`
+     - `derived_right_flange_target_offset_mean`
+     让候选姿态采集文件同时承担 offset 标定样本容器角色。
+  5. 重写 `capture_left_handoff_flange_pose.py`：
+     - 保留 `--list / --remove / --once / --label`
+     - 新增右臂/左臂 `XcoreArmAdapter` 接线读取当前 TCP
+     - 保留原始 `XCoreLbotRobot` 读取左臂当前法兰位姿
+     - 每次 Enter 采样时同时记录：
+       - 左臂法兰位姿与法兰位置
+       - 左臂目标 TCP
+       - 左臂实际 TCP
+       - 右臂当前 TCP
+       - 右臂当前法兰四元数
+       - 当次反解出的 `derived_right_flange_target_offset`
+     - 每次追加样本后立即重算并落盘 `derived_right_flange_target_offset_mean`
+     - 交互输出同步打印本次样本与当前均值，便于现场判断样本是否收敛。
+  6. 在 `tofu_second_cross_cut_config.py` 中新增 `left_handoff_offset_mean()` helper，便于后续从 skill-local 候选文件直接读取当前样本均值；这一步仍不自动回写主 `tofu_second_cross_cut_params.yaml`，保持 `right_flange_target_offset` 由人工确认后再填入运行配置。
+- Business logic impact:
+  - 现在一次采样不再只是采“姿态候选”，而是同时采“姿态候选 + offset 标定样本”。
+  - 候选选择依然使用 `flange_pos_base` 和目标法兰位置最近原则；新增字段主要服务标定和复盘，不干扰正式 workflow 选姿逻辑。
+  - offset 的最终语义已经明确收敛为右臂法兰坐标系下解释，避免把左 base 下误差直接误当成运行参数。
+- Unverified items:
+  - 还未做真机采样验证多组 `derived_right_flange_target_offset` 是否稳定收敛。
+  - 主运行配置 `left_handoff.right_flange_target_offset` 仍保持你之前要求的人工确认后再写入，不会由采集脚本自动覆盖。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/left_flange_pose_candidates.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/left_handoff_transform.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/left_handoff_pose.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/left_flange_pose_candidates.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/capture_left_handoff_flange_pose.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_config.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 先跑 `ros2 run cuttofo_skill_tofu_second_cross_cut capture_left_handoff_flange_pose --once --label test_pose` 检查单次采样字段与均值落盘是否正确。
+  - 连续采多组后，对比 `derived_right_flange_target_offset_mean` 是否符合现场直觉，再由你决定是否把均值写回 `left_handoff.right_flange_target_offset`。
+
+## 2026-06-10 CST
+
+- Objective: 将 `second_cross_cut` 左臂交接姿态从“复制右臂姿态”改为“左臂候选法兰姿态库选择”，并补齐 skill-local 候选库与采集脚本。
+- Work completed:
+  1. 在 `cuttofo_skill_tofu_second_cross_cut/config/` 下新增 `left_flange_pose_candidates.yaml`，把左臂交接候选姿态库严格收口在当前 skill 本地配置目录。
+  2. 在 `tofu_second_cross_cut_config.py` 中新增候选文件路径 helper，并把 `left_handoff` 扩展为候选库 / direct-executor / IK 容差等配置入口；旧的 `use_right_target_orientation` 语义停止使用。
+  3. 新增 `left_flange_pose_candidates.py`，复用 `sauce_pour` 模式完成：候选解析、`precheck_tcp_fixed_orientation(...)` 预检、基于 `tcp_offset` 反算目标法兰点、再按“候选记录法兰位置距离目标法兰位置最近”选优。
+  4. 新增 `left_handoff_pose.py`，把“右臂当前 TCP + 右法兰 offset -> 左臂 base 下目标 TCP 点 -> 候选姿态选择”链路集中封装，供正式 workflow 和独立调试脚本共用。
+  5. 重写 `tofu_second_cross_cut_workflow.py` 左臂交接分支：
+     - 增加左臂 `XcoreDirectExecutor` 仅用于候选 IK 预检
+     - 正式执行时仍保留 `XcoreArmAdapter.move_cartesian(...)`
+     - 日志输出改为 candidate label / quat / left flange target / diag
+     - 若所有候选都不可达，则直接失败，不再回退到复制右臂姿态
+  6. 重写 `debug_left_handoff.py`，使独立测试脚本与正式 workflow 完全复用同一套候选选择逻辑，不再残留旧的姿态复制路径。
+  7. 新增 `capture_left_handoff_flange_pose.py`，复用现有姿态采集交互模式，默认把左臂候选法兰姿态写入 `config/left_flange_pose_candidates.yaml`，并支持 `--list / --remove / --once / --label`。
+  8. 在 `setup.py` 中新增 `capture_left_handoff_flange_pose` console entry，便于现场直接 `ros2 run`。
+  9. 完成静态与构建验证：
+     - `python3 -m py_compile` 通过：`tofu_second_cross_cut_workflow.py`、`tofu_second_cross_cut_config.py`、`left_flange_pose_candidates.py`、`left_handoff_pose.py`、`debug_left_handoff.py`、`capture_left_handoff_flange_pose.py`
+     - `colcon build --base-paths src/dexbot_middle_layer/CutTofo --packages-select cuttofo_skill_tofu_second_cross_cut` 通过
+- Business logic impact:
+  - 左臂交接姿态现在已经对齐业务逻辑，来源是左臂候选法兰姿态库，而不是继续错误复用右臂姿态。
+  - 正式 workflow 与独立调试脚本现在共享同一套 handoff 目标点和候选姿态筛选逻辑，后续现场验证路径一致。
+  - `right_flange_target_offset` 仍保持你之前要求的留空/零值状态，等待你后续现场填写真实拨料 offset。
+- Unverified items:
+  - `left_flange_pose_candidates.yaml` 当前仍是空库，现场需要先通过新采集脚本录入候选姿态后，左臂交接动作才能进入真机验证。
+  - 还未做真机验证来确认候选姿态库中的最优姿态是否足够适合实际拨落动作与避障余量。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/left_flange_pose_candidates.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/left_flange_pose_candidates.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/left_handoff_pose.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/debug_left_handoff.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/capture_left_handoff_flange_pose.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/setup.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 先运行 `ros2 run cuttofo_skill_tofu_second_cross_cut capture_left_handoff_flange_pose --once --label ...` 录入左臂候选姿态。
+  - 再运行 `ros2 run cuttofo_skill_tofu_second_cross_cut debug_left_handoff --dry-run` 检查目标点、候选 label 和 left flange target 日志是否符合预期。
+  - 候选库确认后，再做真机 `debug_left_handoff` 与正式 `second_cross_cut` 联调。
+
+## 2026-06-10 CST
+
+- Objective: 将 `second_cross_cut` 的左右臂交接逻辑从“左臂去容器中心点”修正为“左臂去右臂当前 TCP 交接点”，并补一个只验证这段逻辑的独立测试脚本。
+- Work completed:
+  1. 将 `left_handoff` 的目标点语义从 `container_target` 改为右臂当前 TCP 在右臂 base 下的位置，再叠加交接 offset 后转换到左臂 base。
+  2. 将交接 offset 语义改为右臂法兰坐标系下的偏移：`handoff_point_right = right_tcp + R_right_flange @ right_flange_target_offset`，使 offset 能沿刀面定义，而不再绑定右臂 base 轴向。
+  3. 将右臂 base -> 左臂 base 的点变换逻辑内聚到 skill 包内部，新增 `left_handoff_transform.py`，并从 `config/calibration_result_left.yaml` 读取左右臂基座关系，不再依赖外部公共几何 helper。
+  4. 将左臂真实 TCP offset `[0.12296, -0.17450, -0.12458]` 写入 `tofu_second_cross_cut_params.yaml` 的 skill-local `left_handoff.tcp_offset`。
+  5. 新增独立调试脚本 `debug_left_handoff.py`：
+     - 读取右臂当前 TCP
+     - 按现有 `left_handoff` 配置换算左臂目标 TCP / 法兰目标
+     - 调用左臂 `move_cartesian(...)`
+     - 支持 `--dry-run`
+  6. 在 `setup.py` 中新增 `debug_left_handoff` console entry，便于现场直接 `ros2 run`。
+  7. 完成静态与构建验证：
+     - `python3 -m py_compile debug_left_handoff.py` 通过
+     - `colcon build --base-paths src/dexbot_middle_layer/CutTofo --packages-select cuttofo_skill_tofu_second_cross_cut` 通过
+- Business logic impact:
+  - 当前 `second_cross_cut` 与独立测试脚本已经统一采用“右臂当前 TCP 交接点 -> 左臂 base”这套目标点定义，不再错误地把左臂目标绑定到容器中心。
+  - 左臂目标姿态当前仍直接复用右臂交接时的法兰姿态，左臂自己的 TCP 仅通过 `tcp_offset` 做平移反算，还没有单独引入左臂独立姿态规划。
+  - `right_flange_target_offset` 现在仍可继续留空或保持零值，后续等你现场再填真实拨料 offset 即可。
+- Problems encountered:
+  1. 第一版 handoff 把左臂目标点错误绑定到了容器中心，这不符合“左臂去右臂刀上拨豆腐条”的物理语义。
+  2. 第一版 offset 语义放在右臂 base 坐标系下，不适合描述沿刀面的局部偏移。
+- Resolution:
+  - 统一改为“右臂当前 TCP + 右法兰坐标系 offset -> 左臂 base 点变换 -> 左臂 TCP/法兰目标反算”的链路，并把左右臂基座变换逻辑封装在 skill 内。
+- Verification:
+  - `debug_left_handoff.py` 通过 `py_compile`。
+  - `cuttofo_skill_tofu_second_cross_cut` 通过 `colcon build`。
+- Unverified items:
+  - 真机尚未验证当前左臂目标姿态是否足够适合实际拨料动作；目前只确认了目标点计算链路和命令链路打通。
+  - `right_flange_target_offset` 仍待现场填写真实值后进一步验证交接接触位置。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/left_handoff_transform.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/debug_left_handoff.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/setup.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 现场先用 `debug_left_handoff` 验证当前目标点和目标姿态是否能把左臂放到合适拨料位。
+  - 等你补入 `right_flange_target_offset` 后，再收敛最终交接接触点位置。
+
+## 2026-06-10 CST
+
+- Objective: 为 `tofu_workflow_v2` / `tofu_workflow_v2_no_approach` 增加稳定的”命名阶段入口”能力，使 workflow 可在启动时直接从指定业务阶段进入，而不再靠复制多份 YAML 变体或暴露裸 step 下标。
+
+- [2026-06-10 下午] **向后兼容性修复**: `workflow_config.resolve_workflow_entry()` 对缺少 `entry_points` 或 step `id` 的旧 YAML 不再崩溃，优雅降级为默认入口 (step 0)。4 个 YAML 全部通过校验。
+- [2026-06-10 下午] **感知自动启动补齐**: 无_approach YAML 的 `tofu_perception_auto_start` 从 `false` → `true`。所有 prepare-entry 入口在 runner tick 中自动启动 tofu_perception 并 resume 到 APPLY_PARAMS。
+- [2026-06-10 下午] colcon build 通过（需 `--base-paths src/dexbot_middle_layer/CutTofo`）
+- Work completed:
+  1. 复查当前 orchestrator 执行模型，确认现有 `workflow_runner.py` 本质是顺序 `steps + _step_index` 的 tick 状态机，因此最稳妥的实现不是重做 phase manager，而是在配置层引入 `workflow_entry -> step_id -> step_index` 的解析。
+  2. 在 `workflow_config.py` 中新增 `resolve_workflow_entry(...)`：
+     - 强制 `steps[].id` 非空且唯一
+     - 强制 `entry_points` 非空
+     - 在启动前完成 `workflow_entry` 合法性校验
+     - 统一返回 `start_step_id / start_step_index / requires_confirmation / operator_prompt / skip_initial_wait_before`
+  3. 在 `tofu_task_orchestrator.py` 中新增 `workflow_entry` 参数声明与入口解析，使 runner 只消费解析后的入口元信息，不再在执行层理解 YAML 别名。
+  4. 在 `workflow_runner.py` 中完成运行时接线：
+     - workflow 启动时从解析后的 `start_step_index` 起步，而不是固定从 0 开始
+     - preflight 只检查“本次入口之后仍会执行到”的 action server，避免中途入口还依赖前序无关 skill ready
+     - 对首个进入 step 单独支持入口专属 operator prompt
+     - 对 `prepare_second_cut` / `prepare_after_rotation_1` 这类中途入口，支持 `skip_initial_wait_before`，避免沿用“上一阶段刚执行完”的历史 wait 文案
+  5. 更新 `tofu_workflow_v2_params.yaml` 与 `tofu_workflow_v2_no_approach_params.yaml`：
+     - 为关键 steps 补入稳定 `id`
+     - 新增 `default_entry_point`
+     - 新增 `entry_points`，当前覆盖 `full / no_approach / second_cut_prepare / second_cross_cut / vertical_cut_prepare`
+  6. 更新 launch 接口：
+     - `tofu_workflow_execute_v2.launch.py` 新增 `workflow_entry` 参数，默认 `full`
+     - `tofu_workflow_execute_v2_no_approach.launch.py` 新增 `workflow_entry` 参数，默认 `no_approach`
+  7. 更新 `cuttofo_orchestrator/README.md`，补充命名入口用法与约束说明。
+- Business logic impact:
+  - 现在 v2 workflow 已具备“像旧版那样手动选择进入哪个阶段”的使用效果，但底层仍保持当前 orchestrator 的 `steps` 模型，没有引入第二套 phase 跳转状态机。
+  - 后续现场若已经人工把机械臂和豆腐摆到某个阶段，可直接通过 `workflow_entry:=second_cut_prepare` 或 `workflow_entry:=vertical_cut_prepare` 启动对应调试链路。
+- Problems encountered:
+  1. 旧框架的期望体验是“按业务阶段名启动”，而当前新框架原本只有固定顺序 `steps`，如果直接暴露数值下标会非常脆弱，且不符合现场操作心智。
+- Resolution:
+  - 通过“稳定 step id + 命名 entry_points + runner 首 step 特判”的方式把阶段入口能力收敛进现有编排框架内，避免复制旧 phase manager 设计。
+- Verification:
+  - 待执行：`python3 -m py_compile` 校验 orchestrator 相关 Python 文件。
+  - 待执行：`yaml.safe_load` 校验 v2 workflow YAML 新增 `entry_points` 结构。
+  - 待执行：root install 环境 `ros2 launch ... --show-args` 校验两个 launch 新增的 `workflow_entry` 参数。
+- Unverified items:
+  - 尚未做真机入口复测；当前只完成代码与配置接线，后续需要在现场验证 `workflow_entry:=second_cut_prepare` 是否能顺利直入第二次横切 prepare。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/tofu_task_orchestrator.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/cuttofo_orchestrator/workflow_runner.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_no_approach_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute_v2.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/launch/tofu_workflow_execute_v2_no_approach.launch.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/README.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 执行静态验证，确认新入口解析、launch 参数和 YAML 结构都无语法问题。
+  - 后续现场优先复测 `workflow_entry:=second_cut_prepare` 与 `workflow_entry:=vertical_cut_prepare` 两条直接入口。
+
+## 2026-06-10 CST
+
+- Objective: 在 `second_cross_cut` 中补齐“右臂转运到容器中心后，把目标点交给左臂，由左臂以自身 TCP 语义移动到该点”的第一版框架，并把左臂 TCP 参数严格收口在 skill 包本地配置里。
+- Work completed:
+  1. 复查 `XcoreArmAdapter` 的 TCP 语义后，确认左臂这一版不需要改公共 arm adapter，只需要沿用现有“TCP 姿态默认等于法兰姿态、TCP 原点通过 `tcp_offset` 平移定义”的逻辑即可。
+  2. 在 `tofu_second_cross_cut_params.yaml` 的 `profiles.round_2` 下新增包内 `left_handoff` 段，集中配置：
+     - `enabled`
+     - `tcp_offset`
+     - `use_right_target_orientation`
+     - `move_speed`
+     - `timeout_s`
+     - `label`
+  3. 在 `tofu_second_cross_cut_config.py` 中补齐 `left_handoff` 默认值展开逻辑，使这套左臂 TCP / handoff 参数只在 `second_cross_cut` skill 内可见，不外泄到 `cuttofo_skill_common/config/arms.yaml`。
+  4. 在 `tofu_second_cross_cut_workflow.py` 中新增左臂目标换算辅助：
+     - `_left_handoff_target(...)`
+     - `_left_handoff_pose(...)`
+     复用与右臂一致的 TCP->flange 反算语义：`flange = tcp - R @ tcp_offset`。
+  5. 在 workflow 初始化阶段接入左臂 adapter：
+     - 通过 `get_arm_config("left")` 只读取左臂 namespace / URDF / arm identity
+     - 当 `left_handoff.enabled=true` 时，建立左臂 `XcoreArmAdapter`，并完成 connect + enable
+  6. 在整条右臂 RT 轨迹执行完成后，新增左臂 handoff 动作：
+     - 右臂仍先连续执行 `cut + hook_lift + transfer + return_next_anchor`
+     - RT 结束后，以本轮 `container_target` 作为左臂 TCP 目标点
+     - 保持右臂转运终点姿态作为左臂目标姿态参考
+     - 使用左臂本地 `left_handoff.tcp_offset` 反算左臂法兰目标，并调用 `left_arm.move_cartesian(...)`
+  7. 为左臂 handoff 增加源码级日志，直接打印目标 TCP 与反算后的 flange 目标，便于后续现场填真实 offset 时校准。
+- Business logic impact:
+  - `second_cross_cut` 现在已经具备“右臂把豆腐条送到容器中心后，左臂按自己的 TCP 坐标系去同一点”的第一版控制框架。
+  - 左臂 TCP 偏移参数被严格限制在 `cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`，没有污染公共 arm config。
+  - 当前这一版仍聚焦在“右手转运完成 -> 左手 TCP 过去”，还没有继续扩展左手夹取/承接后的后续动作链。
+- Problems encountered:
+  1. 左臂 TCP 语义需要和右臂保持一致，但用户明确要求参数不能外泄到 shared/common config，因此不能直接把这批 handoff 参数并入 `arms.yaml`。
+- Resolution:
+  - 保留 `get_arm_config("left")` 只负责左臂基础身份信息；把 `second_cross_cut` 特有的左臂 TCP offset 与 handoff 速度/超时全部下沉到 skill 本地 profile。
+- Verification:
+  - `python3 -m py_compile tofu_second_cross_cut_workflow.py tofu_second_cross_cut_config.py` 通过。
+  - `colcon build --base-paths src/dexbot_middle_layer/CutTofo --packages-select cuttofo_skill_tofu_second_cross_cut` 通过。
+- Unverified items:
+  - 左臂 `tcp_offset` 目前仍是占位 `[0.0, 0.0, 0.0]`，需要后续按真机 TCP 定义填入真实值。
+  - 还没有做真机联调验证左臂移动到右臂交接点后的物理效果、避障余量和左右臂时序配合。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 现场先填入左臂真实 `left_handoff.tcp_offset`，验证左臂 TCP 是否准确到达右臂交接点。
+  - 若交接姿态需要与右臂脱钩，再把 `use_right_target_orientation` 从布尔开关扩展为独立的左臂目标姿态配置。
+
+- Work completed:
+  1. 复查 `tofu_second_cross_cut_node.py` 当前容器检测回调，确认逐帧中心点日志应直接挂在 `_objects_cb(...)` 的“有效 bowl 候选已筛出且 pose 非空”分支上，这样输出的就是后续会写入 `latest/cached` 的真实消费结果。
+  2. 保留源码级开关 `_DEBUG_LOG_CONTAINER_CENTER_EACH_FRAME = False`，并继续通过实例字段 `self._log_container_center_each_frame` 控制，默认关闭，不进入 YAML，避免现场参数面继续膨胀。
+  3. 在 `_objects_cb(...)` 中新增逐帧日志：当本帧成功通过 `class keywords + min_confidence + 非零 pose` 过滤后，打印
+     - `class`
+     - `confidence`
+     - `pos=(x, y, z)`
+     - `stamp_ns`
+  4. 该日志输出放在更新 `latest_container_pose / cached_container_pose` 之后，保证日志内容与当前 node 内部缓存状态一致。
+- Business logic impact:
+  - 现在只要把 `_DEBUG_LOG_CONTAINER_CENTER_EACH_FRAME` 改成 `True`，`second_cross_cut` 开始容器检测后，每一帧真正命中的 bowl 中心点都会被持续打印出来。
+  - 输出的不是原始 `objects_with_pose` 全量杂项，而是经过现有筛选逻辑过滤后的有效容器中心，因此更适合直接拿来对照后续 `container_tcp_offset` 和水平对位问题。
+- Problems encountered:
+  1. 之前虽然已有 `latest/cached` 缓存，但缺少逐帧可见性，现场只能看到某一时刻的最终目标点，难以判断“容器中心定义漂移”还是“offset 调错”。
+- Resolution:
+  - 将逐帧中心点调试能力直接下沉到 `TofuSecondCrossCutNode` 的容器订阅回调里，并保持为源码开关，方便快速开关而不污染运行配置。
+- Verification:
+  - 待执行：`python3 -m py_compile tofu_second_cross_cut_node.py`
+- Unverified items:
+  - 该日志当前只输出“成功筛出有效 bowl”的帧；若后续需要同时观察未命中帧，再单独补 no-match 调试输出，避免当前日志先被噪声淹没。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_node.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 执行 `py_compile` 确认 node 静态语法无误。
+  - 真机需要看逐帧中心点时，直接把 `_DEBUG_LOG_CONTAINER_CENTER_EACH_FRAME` 改为 `True` 后重启该 skill 即可。
+
+## 2026-06-10 CST
+
+- Objective: 在 `second_cross_cut` 中把容器检测结果真正接入右臂下游消费逻辑，使每次 `hook_lift` 后都能连续转运到容器中心，再回下一刀位。
+- Work completed:
+  1. 复查 `tofu_second_cross_cut_workflow.py` 当前执行链，确认要避免重复上下电，不能在 `hook_lift` 后额外发起独立控制请求，而必须把 `cut_down -> hook_lift -> transfer_to_container -> return_next_anchor` 一次性拼成同一条 RT 路径。
+  2. 在 `tofu_second_cross_cut_params.yaml` 的 `round_2/default` profile 下新增 `transfer` 段，集中配置：
+     - `container_tcp_offset`
+     - `waypoint_count`
+  3. 在 `tofu_second_cross_cut_config.py` 中补齐 `transfer` 默认值展开逻辑，使 workflow 后续可直接读取转运 offset 与 waypoint 数量。
+  4. 在 `tofu_second_cross_cut_node.py` 中新增 `get_container_target(offset_xyz)`：
+     - 优先读取 `latest_container_pose`
+     - 若 latest 缺失则回退 `cached_container_pose`
+     - 与 `container_tcp_offset` 相加后返回本轮 TCP 目标点，并标记来源是 `latest` 还是 `cached`
+  5. 在 `tofu_second_cross_cut_workflow.py` 中接入第一版下游消费：
+     - 每一轮 `hook_lift` 结束后只读取一次容器目标
+     - 保持 hook_lift 终点姿态不变
+     - 以刀刃中心 TCP 原点为平移对象，构造到 `container_center + offset` 的转运 waypoint
+     - 用 `flange = tcp - R @ tcp_offset` 反算整段法兰轨迹
+     - 将 `cut_down -> hook_lift -> transfer_to_container -> return_next_anchor` 全部拼进单次 `move_rt_cartesian_path(...)`
+  6. 为转运终点补入源码级调试钩子：
+     - 默认 `_DEBUG_STOP_AFTER_TRANSFER = False`
+     - 若手动改为 `True`，skill 会在到达容器中心点后直接结束，右臂停在容器中心位置
+     - 不再继续 `return_next_anchor` 和 wait joints
+  7. 将 `second_cross_cut` 的容器检测入口从“固定等待 prompt 切换”改成“等待首个有效 bowl 检测结果”后再进入第 1 轮：
+     - `tofu_second_cross_cut_workflow.py` 新增 `_wait_for_container_ready(...)`
+     - 仅当 `match_count > 0` 且 `cached_pose != None` 时，才允许从 `vision_switch` 进入 `init/cycle 1`
+     - `tofu_second_cross_cut_params.yaml` / `tofu_second_cross_cut_config.py` 新增 `vision.ready_timeout_sec` 和 `vision.ready_poll_interval_sec`
+     - 若等待超时，会在 `vision_switch` 阶段直接失败，并打印当前 `msgs / matches / cached / class_id`
+  8. 清理 `tofu_second_cross_cut_params.yaml` 的重复 profile：
+     - 删除重复的 `default` 参数区，仅保留 `profiles.round_2`
+     - 将现场正在调试的 `container_tcp_offset: [0.0, 0.16, 0.0]` 并入 `round_2.transfer`
+     - 避免后续继续出现“改了 default 但运行走的是 round_2”这类误调
+  9. 完成静态验证：
+     - `python3 -m py_compile tofu_second_cross_cut_workflow.py tofu_second_cross_cut_node.py tofu_second_cross_cut_config.py` 通过
+     - `python3` + `yaml.safe_load` 确认 `transfer.container_tcp_offset` 与 `transfer.waypoint_count` 解析通过
+- Business logic impact:
+  - `second_cross_cut` 已经不再只是记录容器位姿，而是开始真正消费容器中心结果，驱动右臂在每轮 `hook_lift` 后自动转运到容器区。
+  - 本轮实现仍严格保持“每轮入 transfer 前只读一次 latest/cached，运动过程中不重规划”的策略，以优先保证连续性和可控性。
+- Problems encountered:
+  1. 原先 workflow 只保留了 `cut_down -> hook_lift -> return_next_anchor` 最小链路，没有显式的 TCP 级容器转运段，也没有 offset 配置入口。
+- Resolution:
+  - 补齐 `transfer` 配置和 node 级目标读取接口，再在 workflow 内按 TCP 语义生成连续 RT waypoint，避免在控制器层面重新起步。
+- Verification:
+  - `tofu_second_cross_cut_workflow.py`、`tofu_second_cross_cut_node.py`、`tofu_second_cross_cut_config.py` 通过 `py_compile`。
+  - `tofu_second_cross_cut_params.yaml` 的 `transfer` 段通过 YAML 结构校验。
+- Unverified items:
+  - `container_tcp_offset` 当前仍是 `[0.0, 0.0, 0.0]` 占位值，实际落点仍需真机调参。
+  - 真机尚未验证 `hook_lift -> transfer_to_container -> return_next_anchor` 连续执行时，是否已经完全消除中间重复上下电/重新起步感。
+  - 真机尚未验证容器目标点高度是否足够安全，是否需要在 `container_tcp_offset.z` 中额外增加上方净空。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_node.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 真机先验证每轮 `hook_lift` 后右臂是否确实连续转运到容器区，再平滑回到下一刀位。
+  - 现场优先收敛 `transfer.container_tcp_offset`，确认刀刃中心 TCP 对容器中心的期望相对落点。
+  - 若现场发现容器上方高度不够安全，再优先通过 `container_tcp_offset.z` 做净空修正，而不是先改轨迹结构。
+
+## 2026-06-10 CST
+
+- Objective: 关闭 `tofu_perception_node` 启动后的持续 prompt heartbeat，避免第二次横切容器 prompt 被周期性覆盖回 `ridged_tofu_block`。
+- Work completed:
+  1. 根据真机日志复盘 prompt 时间线，确认 `second_cross_cut` 已经成功发布 `non-plastic ceramic bowl`，但约 5 秒后又被重写成 `ridged_tofu_block`。
+  2. 复查 `tofu_perception_node.py` 后确认，覆盖源头来自豆腐感知节点自身的 startup burst 结束后自动创建 heartbeat timer，并持续调用 `_publish_prompt_once()`。
+  3. 将 `tofu_perception_node.py` 改为：
+     - 启动阶段仍保留 burst publish
+     - burst 结束后只打日志，不再创建 heartbeat timer
+  4. 将 `tofu_perception_params.yaml` 的 `heartbeat_interval_sec` 默认值改为 `0.0`，和新的运行语义保持一致。
+  5. 已重新执行 `python3 -m py_compile tofu_perception_node.py`，静态编译通过。
+- Business logic impact:
+  - 豆腐感知节点现在只负责“开机时把默认豆腐 prompt 打上去几秒”，后续不会再持续抢写全局 `/cuttofu/vision/text_prompt`。
+  - 第二次横切期间由 `second_cross_cut` skill 发布的容器 prompt 将不再被豆腐感知 heartbeat 覆盖；等第二次横切结束后，再由 skill 自己显式恢复豆腐 prompt。
+- Problems encountered:
+  1. 第二次横切实测时，`sam3_detector_node` 先正确切到 `non-plastic ceramic bowl`，随后又自动回到 `ridged_tofu_block`，导致容器检测目标无法持续保持。
+- Resolution:
+  - 停掉 `tofu_perception_node` 的持续 heartbeat prompt，只保留启动 burst，消除和 `second_cross_cut` 的全局 prompt 抢写冲突。
+- Verification:
+  - `python3 -m py_compile tofu_perception_node.py` 通过
+  - 待补：真机复测确认 `second_cross_cut` 期间 `sam3_detector_node` 不再被重置回 `ridged_tofu_block`
+- Unverified items:
+  - 关闭 heartbeat 后，若后续某条 workflow 单独启动而没有其他 skill 显式恢复 prompt，是否仍满足现场默认行为，需要结合完整启动链再观察一次。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/cuttofo_skill_tofu_perception/tofu_perception_node.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_perception/config/tofu_perception_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 重新启动视觉链，确认启动时仍会 burst 发布豆腐 prompt，但 5 秒后不再继续周期性发 `ridged_tofu_block`。
+  - 再次执行到 `second_cross_cut`，观察 `non-plastic ceramic bowl` 是否能持续保持到横切结束。
+
+## 2026-06-10 CST
+
+- Objective: 在 `second_cross_cut` skill 内先落地容器视觉切换与位姿缓存逻辑，但暂不接入基于容器位姿的右臂运动消费。
+- Work completed:
+  1. 复查 `tofu_second_cross_cut_node.py`、`tofu_second_cross_cut_workflow.py` 和现有感知公共件后，确认当前最稳妥的接法是：由 `second_cross_cut` node 直接订阅 `/cuttofu/perception/objects_with_pose`，并复用公共 `VisionPromptClient` 发布 `/cuttofu/vision/text_prompt`。
+  2. 在 `tofu_second_cross_cut_params.yaml` 的 `round_2/default` profile 下新增 `vision` 段，集中收敛：
+     - `container_detection_prompt: non-plastic ceramic bowl`
+     - `restore_prompt: ridged_tofu_block`
+     - `objects_with_pose_topic`
+     - `container_class_keywords`
+     - `min_confidence`
+     - `prompt_settle_sec`
+  3. 在 `tofu_second_cross_cut_config.py` 中补齐 `vision` 默认值展开逻辑，使 node 参数声明与 YAML profile 保持一致。
+  4. 在 `tofu_second_cross_cut_node.py` 中新增容器视觉状态层：
+     - 订阅 `/cuttofu/perception/objects_with_pose`
+     - 按 `class_id` 关键词和最小置信度筛选容器候选
+     - 将有效容器中心保存为 `latest_container_pose`
+     - 同步维护 `cached_container_pose` 作为后续短时丢检 fallback 基础
+     - 暴露 `begin_container_tracking()` / `restore_tracking_prompt()` / `get_container_pose_state()` 给 workflow 调用
+  5. 在 `tofu_second_cross_cut_workflow.py` 中接入 skill 内视觉流程：
+     - 动作开始前切 prompt 到 `non-plastic ceramic bowl`
+     - 结束时无论成功/失败/取消统一恢复 `ridged_tofu_block`
+     - 当前阶段只记录容器 latest/cached state 日志，不把容器位姿用于任何右臂移动求解
+  6. 完成静态验证：
+     - `python3 -m py_compile tofu_second_cross_cut_node.py tofu_second_cross_cut_workflow.py tofu_second_cross_cut_config.py` 通过
+- Business logic impact:
+  - 容器检测提示词切换、位姿订阅、latest/cached 缓存现在已经真正下沉到 `second_cross_cut` skill 包内部，后续右臂每次去容器前都可以直接从 skill 内拿到“最新值 + 上次有效值”。
+  - 本轮改动仍严格停留在视觉层，没有开始写“检测到容器后右臂怎么移动”的消费逻辑，因此不会提前耦合 transfer 运动方案。
+- Problems encountered:
+  1. 现有 `tofu_second_cross_cut` 还没有任何 node 级感知状态，因此必须先在 action server node 自己挂容器 topic 订阅，不能只在 workflow 里临时读一次。
+- Resolution:
+  - 将容器 prompt 和 pose cache 能力收拢到 `TofuSecondCrossCutNode`，让 workflow 只负责在合适的时机调用开始/恢复接口，并读取缓存状态。
+- Verification:
+  - `tofu_second_cross_cut_node.py`、`tofu_second_cross_cut_workflow.py`、`tofu_second_cross_cut_config.py` 通过 `py_compile`。
+- Unverified items:
+  - 真实运行时 `objects_with_pose` 上容器 `class_id` 是否稳定落在当前 `container_class_keywords` 里，仍需现场 topic 回放或真机联调确认。
+  - prompt 切到 `non-plastic ceramic bowl` 后，SAM3/pose_estimator 的收敛时间是否只需当前 `prompt_settle_sec=0.35`，仍需实机观察。
+  - latest/cached pose 目前只做记录，尚未验证后续 transfer 阶段消费这两个状态时的业务效果。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_config.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_node.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 先在真机或 topic 回放下确认容器 prompt 切换后，`/cuttofu/perception/objects_with_pose` 能稳定产出 bowl 类别与中心点。
+  - 在确认视觉层稳定后，再单独接“右臂每次去容器前优先用 latest、否则 fallback cached”的运动消费逻辑。
+
+## 2026-06-10 CST
+
+- Objective: 将第二次斜切的 prepare 偏移参数从 `first_cut` 共用配置中拆分出来，使第 2 次斜切拥有独立 `target_offset_m` 可调入口。
+- Work completed:
+  1. 复查 `tofu_prepare_params.yaml` 与各 workflow 配置，确认当前第一、第二次斜切 prepare 都在复用 `profile: first_cut`，因此 `target_offset_m` 无法分开调。
+  2. 在 `cuttofo_skill_tofu_prepare/config/tofu_prepare_params.yaml` 中新增 `profiles.second_cut`，几何参数沿用 `first_cut`：
+     - `plane_angle_deg: 135.0`
+     - `edge_align: true`
+     - `joint_speed` / `candidate_count` / `preview_steps` 等求解参数与 `first_cut` 保持一致
+  3. 将第二次斜切独立偏移参数放入 `second_cut.target_offset_m`，作为后续专门给 round_2 prepare 调参的入口。
+  4. 将 4 条豆腐 workflow 中“第 2 次斜切前的 prepare step”全部从 `profile: first_cut` 切换为 `profile: second_cut`：
+     - `tofu_workflow_params.yaml`
+     - `tofu_workflow_no_approach_params.yaml`
+     - `tofu_workflow_v2_params.yaml`
+     - `tofu_workflow_v2_no_approach_params.yaml`
+  5. 完成静态验证：
+     - `yaml.safe_load` 成功解析 5 个相关 YAML 文件
+     - root install 环境下 `ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2_no_approach.launch.py --show-args` 通过
+- Business logic impact:
+  - 第一次斜切 prepare 与第二次斜切 prepare 现在已经解耦，后续你可以只改 `second_cut.target_offset_m`，不会再影响第一刀下刀定位。
+  - 这次改动只拆 profile 和 workflow 引用，不改变 prepare 求解逻辑本身。
+- Problems encountered:
+  1. 初始尝试把“第二次斜切独立 offset”直接追加到 `first_cut` 下作为额外字段，这种做法虽然满足“追加在原字段下边”，但 prepare 运行时并不会自动消费该自定义字段，不能真正形成独立 profile。
+- Resolution:
+  - 改为新增显式 `second_cut` profile，并让 workflow 在第二次斜切前真正引用 `profile: second_cut`，这样独立 offset 才会生效。
+- Verification:
+  - `tofu_prepare_params.yaml` 以及 4 个 workflow YAML 均完成静态解析校验。
+  - `tofu_workflow_execute_v2_no_approach.launch.py --show-args` 仍通过，说明 workflow 接线未破坏启动入口。
+- Unverified items:
+  - `second_cut.target_offset_m` 的当前数值是否已经达到最佳第二次斜切定位效果，仍需继续真机调参。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_prepare/config/tofu_prepare_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_no_approach_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/cuttofo_orchestrator/config/tofu_workflow_v2_no_approach_params.yaml`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 直接在真机上只调 `second_cut.target_offset_m`，收敛第二次斜切 prepare 的独立定位效果。
+  - 若后续第一次斜切也要继续细调，则分别维护 `first_cut.target_offset_m` 与 `second_cut.target_offset_m` 两组参数。
+
+## 2026-06-10 CST
+
+- Objective: 修正第二次横切 `hook_lift` 的转姿参照系，避免“固定法兰原点转姿”导致刀刃中心在豆腐内部扫弧、把豆腐条挂烂。
+- Work completed:
+  1. 复查 `debug_hook_lift.py` 后确认，当前姿态段的 waypoint 生成是“保持法兰位置不变，只改变姿态”，因此实际被固定的是法兰原点而不是刀刃中心 TCP。
+  2. 复用共享臂配置 `arms.yaml` 中的右臂 `tcp_offset`，将当前法兰姿态转换为当前刀刃中心 TCP 原点。
+  3. 将 `hook_lift` 的转姿段改为：保持 TCP 原点不变，只改变目标 plane angle；随后根据 `flange_pos = tcp_pos - R_target @ tcp_offset` 反算每个 waypoint 的法兰位置。
+  4. 将平移段也统一改为基于 TCP 轨迹构造，再反算对应法兰 waypoint，确保整段 `hook_lift` 都以刀刃中心 TCP 为操作对象。
+  5. 将同一套 TCP 中心化 waypoint 逻辑同步作用到：
+     - 独立调试入口 `debug_hook_lift.py`
+     - workflow 正式链路 `tofu_second_cross_cut_workflow.py`
+  6. 增强调试日志，单个 waypoint 同时打印 flange 与 tcp 坐标，便于现场直接观察“法兰在补偿移动、刀刃 TCP 保持稳定”的效果。
+  7. 完成静态验证：
+     - `python3 -m py_compile debug_hook_lift.py tofu_second_cross_cut_workflow.py` 通过
+     - `colcon build --paths cuttofo_skills/cuttofo_skill_tofu_second_cross_cut --symlink-install` 通过
+     - root install 环境下 `ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2_no_approach.launch.py --show-args` 通过
+- Business logic impact:
+  - `hook_lift` 的“先转姿再上挑”现在以刀刃中心 TCP 为真实约束对象，更符合现场业务语义：调整刀面倾角时，刀刃中心不应大幅偏离当前挂条位置。
+  - 该修改不改变动作分段顺序，但改变了每个姿态段 waypoint 的空间含义：从“法兰原地转姿”变为“法兰补偿移动以保持 TCP 原地转姿”。
+- Problems encountered:
+  1. 现场复测发现，虽然连续性问题已解决，但转姿阶段仍会因为法兰原地不动而让刀刃中心扫弧，导致豆腐条被挂烂。
+- Resolution:
+  - 将 `hook_lift` 的轨迹构造语义下沉到 TCP 层，再由 TCP 目标反算法兰轨迹，优先保证刀刃中心稳定。
+- Verification:
+  - 更新后的 `debug_hook_lift.py` 与 `tofu_second_cross_cut_workflow.py` 均通过 `py_compile`。
+  - `cuttofo_skill_tofu_second_cross_cut` 重新 `--symlink-install` 构建通过。
+  - `tofu_workflow_execute_v2_no_approach.launch.py --show-args` 仍通过，说明 workflow 入口未被破坏。
+- Unverified items:
+  - TCP 中心化后，真机上转姿阶段是否已经足够稳定、不会再把豆腐挂烂，仍需现场复验。
+  - 由于法兰会为保持 TCP 稳定而做补偿平移，仍需观察刀背/法兰附近几何是否引入新的碰擦风险。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/debug_hook_lift.py`
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/current-session.md`
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`
+- Next steps:
+  - 直接用 `tofu_workflow_execute_v2_no_approach.launch.py` 做真机复测，重点观察转姿阶段刀刃是否稳定、豆腐条是否还会被挂烂。
+  - 若刀刃已稳定，再继续微调 `hook_target_plane_angle_deg` 与上挑位移参数；若仍有残余问题，再细查 TCP 偏移标定值是否需要复核。
+
 ## 2026-06-10 CST
 
 - Objective: 继续压缩 `second_cross_cut` 第二次横切中的轮次边界顿挫，尝试消除“回到下一个切割点后再重新起动作”的重复上下电体感。
@@ -1035,7 +1747,116 @@
   - 若 handle_approach PREFLIGHT 超时，适当增大 `orchestrator_startup_delay_sec`。
   - 若 vision/perception 启动顺序问题，根据现场日志逐层排查。
 
-## 2026-06-08 CST — Debug: 真机启动报错修复
+## 2026-06-10 CST
+
+- Objective: 在 `second_cross_cut` 中落地 hook-lift 关节限位约束 IK 预验证器，并在上挑阶段执行前接入工作流，提前拦截 J7 等关节逼近极限的轨迹。
+- Work completed:
+  1. 新增 `hook_lift_solver.py`，把上挑求解器独立放进 `cuttofo_skill_tofu_second_cross_cut` 包内，保持“逻辑自足 + 配置自足”。
+  2. 求解器复用 `OfflineURDFKinematics + least_squares + make_safe_bounds`：
+     - 关节原始限位优先读取 `arms.yaml` 中的 `joint_limits_deg`
+     - 叠加 `hook_lift.safety_margin_deg`
+     - 逐个 hook waypoint 做带 bounds 的 IK
+  3. 增加段间 rollout 验证：
+     - 对相邻 hook waypoints 之间做姿态球面插值 + 位置线性插值
+     - 对每个中间采样点继续做 IK 检查
+     - 这样不只验证 waypoint 本身可达，也验证段间连续过渡时不会提前撞 joint safe bound
+  4. 在 `tofu_second_cross_cut_params.yaml` 的 `hook_lift` 段新增：
+     - `safety_margin_deg`
+     - `rollout_steps`
+  5. 在 `tofu_second_cross_cut_workflow.py` 中接线：
+     - 生成 `hook_waypoints` 后立即调用求解器
+     - 若验证失败，则在 `hook_lift` 阶段直接 fail，避免进入真机 RT 执行后才急停
+     - 若验证通过，则继续沿用现有单次 `move_rt_cartesian_path(...)` 连续执行，不改变原来的运动连续性
+     - 额外输出每个 hook waypoint 的 `pos_err_mm / rot_err_deg / min_margin_deg` 调试日志
+- Business logic impact:
+  - `second_cross_cut` 现在在真正上挑前，会先离线验证这段 hook-lift 轨迹是否始终满足安全关节裕度。
+  - 执行方式仍然是原来的单次 RT 笛卡尔路径调用，没有改成分段执行，也没有引入运动中停顿。
+  - 若某轮上挑的 orientation phase 会把 J7 顶到极限附近，现在会在动作发出前就失败并给出诊断，而不是等真机急停。
+- Problems encountered:
+  1. `Write` 在较大块写入时再次出现参数丢失，因此本次实现按“小块创建 + 小块追加”的方式完成，避免一次性大段写入。
+  2. 当前环境中 `apply_patch` 命令不可用，因此文件增量修改主要通过 `Edit` 和小块 shell append 完成。
+- Resolution:
+  - 按函数粒度分批写入 `hook_lift_solver.py`，再用 `Edit` 补全关键逻辑和 workflow 接线。
+- Verification:
+  - `python3 -m py_compile hook_lift_solver.py tofu_second_cross_cut_workflow.py tofu_second_cross_cut_config.py` 通过。
+  - `colcon build --base-paths src/dexbot_middle_layer/CutTofo --packages-select cuttofo_skill_tofu_second_cross_cut` 通过。
+- Unverified items:
+  - 尚未做真机 hook-lift 复测，当前还没有现场确认 `safety_margin_deg=15` 和 `rollout_steps=15` 是否已经足够覆盖 J7 风险边界。
+  - 当前求解器验证的是离线 IK 可达性与安全裕度，不直接控制 xCore 内部插补器；若后续仍出现执行侧极限贴边，需要再提高 rollout 密度或增加 hook waypoint 密度。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/hook_lift_solver.py`（新增）
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/cuttofo_skill_tofu_second_cross_cut/tofu_second_cross_cut_workflow.py`（修改）
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`（修改）
+- Next steps:
+  - 真机优先复测一次最容易触发 J7 逼近限位的上挑姿态，观察 workflow 是否在执行前正确拦截或通过。
+  - 若验证失败过于保守，先调 `hook_lift.safety_margin_deg`，再考虑减少 `hook_target_plane_angle_deg` 或增加 orientation waypoint 数量。
+  - 若真机仍在执行中出现贴边，再把 rollout 密度从 `15` 往上加，或把 hook 轨迹本身离散得更细。
+
+## 2026-06-10 CST
+
+- Objective: 修复 `second_cross_cut` 在容器检测正常、RT 轨迹仍持续执行时被工作流误判为 `cycle_timeout` 提前终止的问题。
+- Work completed:
+  1. 结合现场日志复盘，确认报错点不是 hook-lift IK，也不是容器检测失败，而是 `tofu_second_cross_cut_workflow.py` 在等待 `move_rt_cartesian_path` 返回时超时了。
+  2. 复查实现链路：
+     - `execute_second_cross_cut()` 最终把 `cut + hook + transfer + return_next_anchor` 全部拼成一次 RT 请求
+     - `XcoreArmAdapter.move_rt_cartesian_path()` 仅通过 `_wait_node_future(..., timeout_s)` 等待服务 future 完成
+     - 当前 `tofu_second_cross_cut_params.yaml` 的 `service_timeout_s` 只有 `120.0`
+  3. 对照日志判断这是“等待时间不够”而不是“服务已返回失败”：
+     - 任务是在 `restored perception prompt` 之后、orchestrator 立刻报 `cycle_timeout`
+     - 说明 action 还卡在等待 xCore RT 服务返回，而不是业务逻辑提前 `_fail`
+     - 容器检测日志一直在持续刷新，也说明 node 主线程还活着，只是本轮 RT 调用没在 120s 内结束
+  4. 将 `tofu_second_cross_cut_params.yaml` 中的 `service_timeout_s` 从 `120.0` 提高到 `300.0`，给整条 `cut_down -> hook_lift -> transfer -> next_anchor` 的单次 RT 轨迹更充足的等待窗口。
+- Business logic impact:
+  - `second_cross_cut` 仍保持单次 RT 连续执行，不改变轨迹结构。
+  - 现在 workflow 不会因为 120s 等待窗口过短，而把仍在正常执行的长轨迹误判为超时失败。
+- Problems encountered:
+  1. `second_cross_cut` 当前把多段动作拼成一条 RT 路径，时长天然比单轮 `cut_round` 更长；原先沿用 `120s` 超时窗口偏保守。
+- Resolution:
+  - 先把 skill 级 `service_timeout_s` 放宽到 `300s`，优先修正“误判超时”这一直接问题。
+- Verification:
+  - `python3 -m py_compile tofu_second_cross_cut_workflow.py tofu_second_cross_cut_node.py hook_lift_solver.py` 通过。
+  - `colcon build --base-paths src/dexbot_middle_layer/CutTofo --packages-select cuttofo_skill_tofu_second_cross_cut` 通过。
+- Unverified items:
+  - 还没做真机复测，尚未拿到新的 `cycle_resp.success / executed_steps / elapsed_s` 日志确认 300s 窗口已足够。
+  - `hand_eye_static_tf_publisher` 在整套 launch 被 orchestrator 主进程拉闸后重复 `rclpy.shutdown()` 的报错是关停阶段的次生噪声，不是这次 `second_cross_cut` 主失败根因。
+- Files changed:
+  - `src/dexbot_middle_layer/CutTofo/cuttofu_skills/cuttofo_skill_tofu_second_cross_cut/config/tofu_second_cross_cut_params.yaml`（修改）
+  - `src/dexbot_middle_layer/CutTofo/.project-log/progress.md`（追记）
+- Next steps:
+  - 真机立刻复测当前 `round_2`，重点看这次是否不再出现 `TCUT-CYCLE-TIMEOUT`。
+  - 若 300s 后仍超时，再把 RT 请求拆出更细的 elapsed 日志，确认究竟是 xCore 服务本身执行过慢，还是某段轨迹卡住未返回。
+
+
+## 2026-06-11 CST (left handoff — debug_left_handoff 真机测试成功)
+
+- Type: verification | calibration
+- Status: complete
+- Importance: critical
+- Objective: from_euler 修复 + 新采 offset 后，真机复验 debug_left_handoff 是否到位。
+- Work completed:
+  1. **标定量采成功**：使用修复后的采集脚本重采 5 组 offset 样本。
+     - 5 组 `derived_right_flange_target_offset` 均值 `[0.281105, -0.29242, 0.180583]`。
+     - 均值已写入 `tofu_second_cross_cut_params.yaml` 的 `right_flange_target_offset`。
+     - 用户在此基础上微调 X 值至 `0.286105`，最终运行值为 `[0.286105, -0.29242, 0.180583]`。
+  2. **debug_left_handoff 真机测试通过**：左臂成功到达右臂刀面示教点，交接动作到位。
+  3. **从均值到运行值的差异说明**：
+     - 均值 `0.281105`（5 组样本计算）→ 运行值 `0.286105`（+5mm 微调）。
+     - 用户手动微调 X 方向偏移量，推测是基于真机观察到的微小误差做了手动补偿。
+- Problems encountered: 无（本次测试流程顺利）。
+- Resolution: N/A。
+- Verification:
+  - `debug_left_handoff` 真机执行回显正常，左臂到达右臂刀面交接点。
+- Unverified items:
+  - 尚未关闭 `_DEBUG_STOP_AFTER_TRANSFER` 将左臂 handoff 接入完整 workflow。
+  - 候选姿态只记录了 5 组，「同刀点、只变姿态」的一致性仍可进一步改善。
+- Files changed:
+  - `config/tofu_second_cross_cut_params.yaml` — `right_flange_target_offset` 更新
+  - `config/left_flange_pose_candidates.yaml` — 5 组新采样本 + 均值
+- Next steps:
+  1. 确认左臂 handoff 到位稳定后 → `_DEBUG_STOP_AFTER_TRANSFER = False` → 接完整 workflow。
+  2. 若后续精度仍不够 → 按「同刀点、只变姿态」重新规范示教流程，再采一批 offset。
+  3. workflow 级联调：确认 transfer → reorient → left_handoff 全链路连续。
+
 
 - Objective: 用户启动 `ros2 launch cuttofo_orchestrator tofu_workflow_execute.launch.py run_orchestrator:=false`，修复 3 个运行时问题。
 - Work completed:
@@ -1048,3 +1869,41 @@
 - Files changed:
   - `skills_bringup.launch.py`：移除 cucumber_hold_server include
   - `tofu_workflow_execute.launch.py`：修复 show_camera_display、rs_color_profile、rs_depth_profile 默认值
+
+## 2026-06-11 CST (hook_lift IK failure investigation + full workspace rebuild)
+
+- Type: investigation | build
+- Status: partial
+- Importance: critical
+- Objective: 调查 hook_lift IK 失败原因（用户反映 Cursor 加入左手逻辑后开始失败）。
+- Work completed:
+  1. **git diff 分析 Cursor 修改**：确认 `tofu_second_cross_cut_workflow.py` 被大幅重写（850+ 行修改），执行模型从"单次 RT 路径"改为"per-cycle RT + transfer + reorient + left handoff + parallel return"。
+  2. **全量清理编译**：`rm -rf build/ install/ log/` → 发现工作空间包含两套包：
+     - `src/` 下 11 包（`dexbot_interfaces_low`、`dexbot_bottom_layer`、`dexbot_bringup` 等）
+     - `src/dexbot_middle_layer/CutTofo/` 下 19 包
+     - **需要两个 `--base-paths`**：`colcon build --base-paths src --base-paths src/dexbot_middle_layer/CutTofo`
+  3. **残留节点清理**：`/tofu_cut_round_node`、`/tofu_second_cross_cut_node`、`/camera/camera` 已清理。
+- Problems encountered:
+  1. CutTofo 包不在 `src/` 直接下，`colcon build` 默认不发现，需每次指定 `--base-paths`。
+  2. 最终方案：`colcon build --base-paths src --base-paths src/dexbot_middle_layer/CutTofo`，30 包一次性通过。
+- Unverified items:
+  - 尚未对比 git 前后版本的 hook_lift anchor/waypoint 生成逻辑，未确认 Cursor 修改是否意外影响 hook_lift IK。
+  - hook_lift IK 失败问题**仍未解决**，需要后续继续排查。
+- Next steps:
+  1. 对比 git 前后版本 `_cycle_anchor` / `_build_hook_lift_waypoints` 等 hook_lift 关键函数。
+  2. 若确认为 Cursor 修改引入的问题，回退或修复受影响代码段。
+  3. 若确认是纯 IK 极限问题，放宽 `safety_margin_deg` / `hook_dy_m` / `hook_target_plane_angle_deg`。
+
+## 2026-06-11 CST (hook_lift IK failure 恢复时右臂回位修复 + DEBUG_STOP 打开)
+
+- Type: fix | debug
+- Status: complete
+- Importance: medium
+- Objective: 修复 hook_lift IK 失败时右臂未回到等待位置的 bug；打开 transfer 后 debug 停位开关。
+- Work completed:
+  1. **右臂回位修复**：原代码在 IK 失败后用 `_run_rt(arm, [matrix16_to_pose(base_anchor)], ...)` 让右臂回到 base_anchor。但 base_anchor 是通过 `flange_matrix_from_arm(arm)` 在循环开始时捕获的当前位置，且所有 waypoint 是积累完才一次性 RT 执行（L619），所以 IK 检查时右臂**还没有动过**——`_run_rt` 到当前位置等于空操作。修复为用 `arm.move_to_joints(wait_joints, speed=wait_speed)` 走到 `human_wait.wait_joint_positions`（复用 L729 现有模式），同时移除 `except Exception: pass` 改用正确日志。
+  2. **DEBUG_STOP_AFTER_TRANSFER = True**：打开调试开关，右臂执行完第一轮 cut+hoook+transfer+reorient 后停在容器上方，便于观察停位精度。
+- Files changed:
+  - `tofu_second_cross_cut_workflow.py` L457-471：IK 失败回位改用 `arm.move_to_joints(human_wait)`
+  - `tofu_second_cross_cut_workflow.py` L33：`_DEBUG_STOP_AFTER_TRANSFER = False → True`
+- Rebuild: colcon build --base-paths src --base-paths src/dexbot_middle_layer/CutTofo --packages-select cuttofo_skill_tofu_second_cross_cut ✓

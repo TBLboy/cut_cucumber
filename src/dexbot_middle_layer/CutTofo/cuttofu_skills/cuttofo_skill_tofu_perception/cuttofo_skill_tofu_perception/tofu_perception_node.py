@@ -580,10 +580,9 @@ class TofuPerceptionNode(Node):
             return
         self._prompt_burst_timer.cancel()
         self._prompt_burst_timer = None
-        if self._heartbeat_interval > 0.0:
-            self._prompt_heartbeat_timer = self.create_timer(
-                self._heartbeat_interval, self._publish_prompt_once
-            )
+        self.get_logger().info(
+            "tofu_perception startup prompt burst finished; heartbeat prompt publishing disabled"
+        )
 
     def _process_frame(self, objects_msg: ObjectStateArray, depth_msg: Image) -> None:
         if self.K is None:

@@ -53,3 +53,17 @@
 - Impacted nodes: 全局。
 - Impacted edges: 全部。
 - Status: active
+
+### 2026-06-11 - Left Handoff: Skill TCP → Flange + FLANGE:: Move
+
+- Decision: 左臂交接在 skill 内用 `left_handoff.tcp_offset` 将 TCP 目标转为法兰 pose6，经 `move_cartesian(label=FLANGE::...)` 下发；控制器见 `FLANGE::` 时跳过 `ToolOffsetConfig`；**不读取** `src/config/tool_offset.yaml`。
+- Context: IK 预检通过但真机不到点；用户要求与右臂 hook_lift 一致的业务/控制分离。
+- Alternatives considered:
+  - 同步全局 `tool_offset.yaml` 与 skill offset：违背 skill 参数自足。
+  - 改用 direct executor 运动（sauce_pour 路径）：用户要求保留 ROS move + 候选选择架构。
+  - 直接发 TCP 给 move_cartesian：与控制器 grasp 语义冲突。
+- Reason: 规划在 TCP、执行在法兰，offset 单一来源；避免双重换算。
+- Evidence / Verification: 代码已落地；**真机到位未验证**（2026-06-11 会话结束时报未解决）。
+- Impacted nodes: second_cross_cut left_handoff
+- Impacted edges: transfer → left_handoff
+- Status: experimental（待真机 `err<5mm` 后改为 active）

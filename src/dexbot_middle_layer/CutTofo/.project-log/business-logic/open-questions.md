@@ -48,9 +48,9 @@
 - Question: 第二次横切后，机器人应如何自主移除挂在刀刃或留在豆腐表面的条状残料？
 - Why it matters: 这是当前切豆腐 workflow 中最直接、最高频的人工介入点，也是提升端到端自治度的第一优先级。
 - Current consensus:
-  1. 容器检测直接消费现有 vision 节点输出，不新增独立感知节点；容器中心由检测结果直接提供，并允许通过该阶段 offset 做微调；同时通过提示词切换完成豆腐/容器/豆腐的顺序检测。
-  2. 容器检测插入在第一次横切完成、用户下发继续指令且豆腐位置已送入 IK 之后；若容器检测失败，则 fallback 回现有老版本第二次横切逻辑。
-  3. 新第二次横切分支执行期间持续检测容器位置；右臂每次朝容器区移动都基于最新容器检测结果执行。
+  1. 容器检测直接消费现有 vision 节点输出，不新增独立感知节点；检测与提示词切换直接封装在 `second_cross_cut` skill 包内部：skill 启动时切到容器提示词，skill 结束时无论成功/失败/取消都切回豆腐提示词。
+  2. 容器检测插入在第二次横切 skill 内部；当第二次横切开始时，豆腐位姿已不再是本 skill 的主要感知对象，因此可以切换到容器提示词并直接读取容器中心。
+  3. 新第二次横切分支执行期间容器位置可持续检测，但每一轮只在生成该轮 `transfer_to_container` 轨迹前读取一次目标；优先基于 latest 容器结果执行，若某次未检测到新容器，则回退使用本轮 skill 内缓存的上一次有效容器位姿作为补充策略。
   4. 右臂该阶段工作 TCP 定义为刀刃中心。
   5. 左臂目标在右臂到达容器上方并静止后，再由右臂目标 TCP 通过双臂坐标转换派生。
   6. 每个定位阶段单独保留 offset 微调参数。
@@ -70,6 +70,15 @@
   3. 左臂实际拨动轨迹的方向、形状和分段方式仍待拖动实验确认。
 - Current status: Open
 - Answer: 容器检测时机、失败 fallback、持续跟踪、单一容器区位姿与并行回位链路已形成共识；当前主要剩余左臂拨动轨迹。
+
+### Q-20260611-001
+
+- Related node: second_cross_cut 左臂 handoff
+- Related edge: transfer → left_handoff
+- Question: 现有 `left_flange_pose_candidates.yaml` 与 `right_flange_target_offset` 是否在「同刀点、只变姿态」前提下有效？绝对 offset 重采后能否收敛到 <5 mm？
+- Why it matters: 6 组历史 `left_actual` 相差 ~4–5 cm，mean offset 可能无法代表单一接触点。
+- Current status: Open
+- Answer: 待 `debug_left_handoff` 在 FLANGE:: + from_euler 修复后给出 `err=XX.Xmm`，并决定是否重采。
 
 ## Resolved Questions
 

@@ -25,6 +25,8 @@ setup(
         "console_scripts": [
             "tofu_second_cross_cut_node = cuttofo_skill_tofu_second_cross_cut.tofu_second_cross_cut_node:main",
             "debug_hook_lift = cuttofo_skill_tofu_second_cross_cut.debug_hook_lift:main",
+            "debug_left_handoff = cuttofo_skill_tofu_second_cross_cut.debug_left_handoff:main",
+            "capture_left_handoff_flange_pose = cuttofo_skill_tofu_second_cross_cut.capture_left_handoff_flange_pose:main",
         ],
     },
 )

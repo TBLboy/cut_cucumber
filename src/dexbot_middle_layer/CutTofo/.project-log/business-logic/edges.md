@@ -171,17 +171,18 @@ from: D
 to: U
 path: branch
 status: draft
-method: 第二次横切完成后，右臂不沿原 45 度回撤，而是以刀刃中心为工作 TCP 执行抬刀/挑条动作，把豆腐条从切缝中带出；默认采用 translate_only，增强模式为 translate_plus_tilt
+method: 第二次横切完成后，右臂不沿原 45 度回撤，而是以刀刃中心为工作 TCP 执行抬刀/挑条动作，把豆腐条从切缝中带出；默认采用 translate_only，增强模式为 translate_plus_tilt；达到 clearance 后本轮动作直接衔接进入 transfer_to_container，而不是在 hook_lift 结束后额外发起独立控制请求
 execution_chain:
   - diagonal_cut: 完成第二次 45 度斜切并交汇
   - hook_lift: 默认按单段抬升/挑条方式脱离主体
   - if translate_plus_tilt: 通过短 RT waypoint 复合段同步完成上抬与姿态变平
+  - handoff_to_transfer: 将 hook_lift 终点作为本轮 transfer_to_container 的起点继续拼接 RT 轨迹
 inputs:
   - 第二次横切交汇切口
   - second_cross_cut profile
 outputs:
   - 豆腐条被带离切缝
-  - 达到 clearance 后可切换到 transfer 阶段
+  - 达到 clearance 后可直接衔接本轮 transfer 阶段
 parameters:
   - name: hook_motion_mode
     type: enum[translate_only, translate_plus_tilt]
@@ -219,7 +220,7 @@ error_handling:
 verification:
   - 日志确认进入 hook_lift stage
   - 刀未按原 45 度原路退回
-  - 达到 hook_lift_clearance_m 后再进入 transfer
+  - 达到 hook_lift_clearance_m 后直接衔接 transfer_to_container
 ```
 
 ### U -> V: second_cross_cut transfer_to_drop_zone
@@ -230,25 +231,21 @@ from: U
 to: V
 path: branch
 status: draft
-method: 右臂将挂条转运到桌面容器中心上方安全等待位；容器中心由现有 vision 节点输出直接提供；容器检测插入在第一次横切完成、用户下发继续指令且豆腐位置已送入 IK 之后，若检测成功则进入新分支，若检测失败则 fallback 到现有老版本第二次横切逻辑；整个新分支执行期间持续检测容器位置，右臂每次朝容器区移动都基于最新容器检测结果执行；第一版右臂在容器区只使用一个显式位姿，不额外拆分等待位与拨落位；转运过程采用 RT 笛卡尔平移，保持刀姿不变
+method: 每次 hook_lift 完成后，右臂将该轮挂条立即转运到桌面容器中心上方；容器检测与提示词切换直接封装在 `second_cross_cut` skill 包内部：该 skill 在第二次横切开始时覆盖提示词为容器，结束时统一切回豆腐提示词；容器位置可持续更新，但每一轮只在生成该轮转运轨迹前读取一次目标，优先使用 latest，若 latest 不可用则回退 skill 内 cached；转运过程采用 RT 笛卡尔平移，保持 TCP 姿态不变，本质上将右臂刀刃中心 TCP 原点移动到容器中心 + offset 后的目标点
 execution_chain:
-  - after_round1_continue: 第一次横切完成后等待用户继续指令
-  - send_tofu_pose_to_ik: 用户继续后先将豆腐位置送入 IK 求解
-  - switch_prompt_to_container: 紧接着切换视觉提示词到容器检测
-  - read_container_center: 直接消费现有 vision 节点输出的容器中心结果
-  - if_detect_fail_fallback_old_round2: 若容器未检测到，则回退到现有老版本第二次横切逻辑
   - keep_tracking_container: 新分支执行期间持续订阅最新容器检测结果
-  - apply_container_offset: 对当前容器中心施加右臂转运阶段 offset 微调
+  - read_latest_or_cached_once: 生成本轮 transfer 段前读取一次 latest/cached 容器中心
+  - apply_container_offset: 对本轮容器中心施加右臂转运阶段 offset 微调
+  - build_tcp_target: 以 hook_lift 结束时的 TCP 姿态为固定姿态，构造容器目标 TCP 原点
+  - convert_to_flange_waypoints: 通过 tcp_offset 反算 RT 笛卡尔轨迹中的法兰 waypoint
   - move_to_container_center: 平移到容器中心上方
   - hold_above_container: 在容器上方静止等待左臂
 inputs:
-  - 第一次横切完成后的 continue 信号
-  - 已送入 IK 的豆腐位置
-  - 现有 vision 节点输出的容器检测结果
+  - U 节点输出
+  - 现有 vision 节点输出的 latest/cached 容器检测结果
 outputs:
   - 右臂停在容器上方安全位
   - 右臂目标 TCP 可作为左臂目标转换基准
-  - 若检测失败则切回老版本 round_2 逻辑
 parameters:
   - name: container_detection_prompt
     type: string
@@ -258,6 +255,26 @@ parameters:
     source: existing vision node
   - name: container_tcp_offset
     type: vector3
+    source: tofu_second_cross_cut_params.yaml
+  - name: container_min_confidence
+    type: float
+    source: tofu_second_cross_cut_params.yaml
+  - name: prompt_settle_sec
+    type: float
+    source: tofu_second_cross_cut_params.yaml
+interfaces:
+  - /tofu_second_cross_cut/execute (Action)
+  - /cuttofu/vision/text_prompt
+  - /cuttofu/perception/objects_with_pose
+  - xCore SDK: move_rt_cartesian_path
+error_handling:
+  - 当前无 latest 且 cached 不存在：abort 或 fallback 到旧 round_2
+  - RT 转运段轨迹不可达或异常：abort
+verification:
+  - 日志确认进入 transfer_to_drop_zone stage
+  - 右臂稳定保持在容器上方
+  - 本轮 transfer 仅在入段前读取一次容器目标，运动中不重规划
+```
     source: tofu_second_cross_cut_params.yaml
   - name: transfer_keep_orientation
     type: bool

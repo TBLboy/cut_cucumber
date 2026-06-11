@@ -146,10 +146,10 @@ class XcoreArmAdapter:
 
     def get_tcp_pose(self) -> Tuple[Optional[np.ndarray], Optional[np.ndarray]]:
         """TCP position (m) and quaternion xyzw in base frame (translational tcp_offset only)."""
-        flange = self.get_flange_pose()
-        if flange is None:
+        flange_pos, eul = self.get_flange_pose()
+        if flange_pos is None or eul is None:
             return None, None
-        (fx, fy, fz), eul = flange
+        fx, fy, fz = flange_pos
         rot = R.from_euler("xyz", eul)
         tcp_pos = np.array([fx, fy, fz], dtype=float) + rot.apply(self._tcp_offset)
         return tcp_pos, rot.as_quat().astype(float)
@@ -244,6 +244,7 @@ class XcoreArmAdapter:
         use_orientation: bool = True,
         label: str = "cucumber_hold",
         timeout_s: float = 120.0,
+        target_is_flange: bool = False,
     ) -> bool:
         if not self._connected:
             return False
@@ -251,7 +252,10 @@ class XcoreArmAdapter:
         req.target_pose = target_pose
         req.speed = float(speed)
         req.use_orientation = bool(use_orientation)
-        req.label = str(label)
+        move_label = str(label)
+        if target_is_flange and not move_label.startswith("FLANGE::"):
+            move_label = f"FLANGE::{move_label}"
+        req.label = move_label
         req.z_floor = 0.0
         req.skip_validation = False
         future = self._move_cartesian_cli.call_async(req)

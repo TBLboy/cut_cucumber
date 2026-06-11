@@ -23,6 +23,57 @@ def workflow_steps() -> list[dict]:
     return [dict(step) for step in steps]
 
 
+def resolve_workflow_entry(name: str | None = None) -> dict:
+    cfg = _config()
+    steps = workflow_steps()
+    step_index_by_id: dict[str, int] = {}
+    for idx, step in enumerate(steps):
+        step_id = str(step.get("id", "")).strip()
+        if not step_id:
+            step_id = f"step_{idx}"
+        if step_id in step_index_by_id:
+            raise ValueError(f"duplicate workflow step id: {step_id!r}")
+        step_index_by_id[step_id] = idx
+
+    entry_points = cfg.get("entry_points")
+    if not isinstance(entry_points, dict) or not entry_points:
+        return {
+            "name": "default",
+            "description": "",
+            "start_step_id": next(iter(step_index_by_id)),
+            "start_step_index": 0,
+            "requires_confirmation": False,
+            "operator_prompt": "",
+            "skip_initial_wait_before": False,
+        }
+
+    default_name = str(cfg.get("default_entry_point", "full")).strip() or "full"
+    entry_name = str(name or default_name).strip() or default_name
+    if entry_name not in entry_points:
+        raise KeyError(
+            f"Unknown workflow entry {entry_name!r}, available: {sorted(entry_points)}"
+        )
+
+    entry_cfg = dict(entry_points[entry_name])
+    start_step_id = str(entry_cfg.get("start_step_id", "")).strip()
+    if not start_step_id:
+        raise ValueError(f"workflow entry {entry_name!r} missing start_step_id")
+    if start_step_id not in step_index_by_id:
+        raise KeyError(
+            f"workflow entry {entry_name!r} references unknown step id {start_step_id!r}"
+        )
+
+    return {
+        "name": entry_name,
+        "description": str(entry_cfg.get("description", "")).strip(),
+        "start_step_id": start_step_id,
+        "start_step_index": int(step_index_by_id[start_step_id]),
+        "requires_confirmation": bool(entry_cfg.get("requires_confirmation", False)),
+        "operator_prompt": str(entry_cfg.get("operator_prompt", "")).strip(),
+        "skip_initial_wait_before": bool(entry_cfg.get("skip_initial_wait_before", False)),
+    }
+
+
 def workflow_defaults() -> dict:
     cfg = _config()
     return {
@@ -83,5 +134,6 @@ def workflow_defaults() -> dict:
             )
         ],
         "pose_estimator_node_name": str(cfg.get("pose_estimator_node_name", "pose_estimator_node")),
+        "workflow_entry": str(cfg.get("default_entry_point", "full")).strip() or "full",
         "operator_wait": dict(cfg.get("operator_wait", {})),
     }

@@ -67,8 +67,37 @@ touch /tmp/cuttofo_phase_after_round1_continue
 
 豆腐 `round_1/round_2` 已 `skip_human_wait`：横切整轮结束后 Action 直接 success，**只在** `wait_before`（`phase_after_round_*`）转豆腐一次再进下一阶段。
 
-Manual resume without full workflow:
+## V2 Workflow Entry
+
+`tofu_workflow_v2` / `tofu_workflow_v2_no_approach` 现在支持在启动时用命名入口选择从哪个阶段进入，不再需要为了“跳过前置阶段”复制新的 steps 编排。
+
+典型用法：
 
 ```bash
-ros2 service call /tofu_cut_round/resume cuttofo_skill_interfaces/srv/ResumeTofuCutRound "{round_index: 1}"
+ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2.launch.py workflow_entry:=full
+ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2.launch.py workflow_entry:=second_cut_prepare
+ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2.launch.py workflow_entry:=second_cross_cut
+ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2.launch.py workflow_entry:=vertical_cut_prepare
 ```
+
+`tofu_workflow_execute_v2_no_approach.launch.py` 默认入口是 `workflow_entry:=no_approach`，也可以手动切到更后的阶段：
+
+```bash
+ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2_no_approach.launch.py workflow_entry:=no_approach
+ros2 launch cuttofo_orchestrator tofu_workflow_execute_v2_no_approach.launch.py workflow_entry:=second_cut_prepare
+```
+
+当前入口语义：
+
+- `full`：完整 v2 工作流，从 `handle_approach` 开始。
+- `no_approach`：跳过 `handle_approach`，从第一次横切 `prepare:first_cut` 开始。
+- `second_cut_prepare`：跳过第一次横切，直接进入第二次横切 `prepare:second_cut`。
+- `second_cross_cut`：直接进入第二次横切执行段。
+- `vertical_cut_prepare`：直接进入竖切前 `prepare:after_rotation_1`。
+
+注意：
+
+- 这只是“启动时选择入口”，不是运行中热跳阶段。
+- 从中途入口进入时，orchestrator 会先弹出该入口专属的人工确认提示，确认现场状态已经被人工摆到对应阶段后再继续。
+- `second_cut_prepare` / `vertical_cut_prepare` 这类入口会跳过该首 step 自带的历史阶段 wait 文案，避免把“从中途直接进入”误提示成“上一阶段刚执行完”。
+

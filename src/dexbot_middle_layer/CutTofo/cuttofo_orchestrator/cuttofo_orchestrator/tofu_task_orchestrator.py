@@ -7,7 +7,11 @@ import rclpy
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 
-from cuttofo_orchestrator.workflow_config import workflow_defaults, workflow_steps
+from cuttofo_orchestrator.workflow_config import (
+    resolve_workflow_entry,
+    workflow_defaults,
+    workflow_steps,
+)
 from cuttofo_orchestrator.workflow_runner import TofuWorkflowRunner
 from std_srvs.srv import Trigger
 
@@ -71,10 +75,14 @@ class TofuTaskOrchestrator(Node):
             "tofu_perception_launch_args", defaults["tofu_perception_launch_args"]
         )
         self.declare_parameter("pose_estimator_node_name", defaults["pose_estimator_node_name"])
+        self.declare_parameter("workflow_entry", defaults["workflow_entry"])
 
         self._steps = workflow_steps()
         self._operator_wait = defaults["operator_wait"]
         self._operator_continue_requested = False
+        self._workflow_entry = resolve_workflow_entry(
+            str(self.get_parameter("workflow_entry").value)
+        )
         self.create_service(
             Trigger,
             "/cuttofo_operator/continue",

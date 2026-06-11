@@ -10,7 +10,7 @@ tofu_perception_node:
     prompt: ridged_tofu_block
     burst_duration_sec: 5.0
     burst_interval_sec: 0.1
-    heartbeat_interval_sec: 5.0
+    heartbeat_interval_sec: 0.0
 
     # ── Class filter ──
     class_filter: ridged_tofu_block

@@ -4,6 +4,11 @@ arms:
   right:
     namespace: /arm_r
     tcp_offset: [0.01908, 0.14928, 0.17532]
+    # 关节限位 (度)，由用户直接定义，不再从 URDF 读取。
+    # 这是 firmware 实际限位，求解器会在此基础上叠加 safety_margin_deg。
+    joint_limits_deg:
+      lower: [-178.0, -120.0, -178.0, -60.0, -178.0, -55.0, -55.0]
+      upper: [ 178.0,  120.0,  178.0, 145.0,  178.0,  55.0,  55.0]
     urdf:
       path: dexbot_middle_layer/CutTofo/toolbox/ar5_07r_w4c1c1_description/urdf/AR5-5_07R-W4C1C1.urdf
       base_link: AR5-5_07R-W4C1C1_base
@@ -19,7 +24,12 @@ arms:
     q_home_deg: [0.0, -30.0, 0.0, 60.0, 0.0, 45.0, 0.0]
   left:
     namespace: /arm_l
-    tcp_offset: [0.0, 0.0, 0.0]
+    # 与 second_cross_cut left_handoff.tcp_offset 一致（left_handoff 真 TCP）
+    tcp_offset: [0.12296, -0.17450, -0.12458]
+    # 左臂关节限位 (度)，由用户直接定义。
+    joint_limits_deg:
+      lower: [-178.0, -120.0, -178.0, -60.0, -178.0, -55.0, -55.0]
+      upper: [ 178.0,  120.0,  178.0, 145.0,  178.0,  55.0,  55.0]
     urdf:
       path: dexbot_middle_layer/CutTofo/toolbox/ar5_07l_w4c1c1_description/urdf/AR5-5_07L-W4C1C1.urdf
       base_link: AR5-5_07L-W4C1C1_base

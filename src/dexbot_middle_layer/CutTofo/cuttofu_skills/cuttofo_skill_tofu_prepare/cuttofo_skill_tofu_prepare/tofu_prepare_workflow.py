@@ -139,7 +139,12 @@ def execute_prepare(goal, node: Node, vision_tracker: VisionGeometryTracker, fee
     )
     flange_target_pos = target_pos - target_R @ tcp_offset
     current_joints = arm.get_joints()
-    lower_raw, upper_raw = kin.joint_bounds()
+    joint_limits_cfg = arm_cfg.get("joint_limits_deg")
+    if isinstance(joint_limits_cfg, dict) and "lower" in joint_limits_cfg and "upper" in joint_limits_cfg:
+        lower_raw = np.deg2rad([float(v) for v in joint_limits_cfg["lower"]])
+        upper_raw = np.deg2rad([float(v) for v in joint_limits_cfg["upper"]])
+    else:
+        lower_raw, upper_raw = kin.joint_bounds()
     safety_rad = np.deg2rad(safety_margin_deg)
     try:
         lower_safe, upper_safe = make_safe_bounds(lower_raw, upper_raw, safety_rad)

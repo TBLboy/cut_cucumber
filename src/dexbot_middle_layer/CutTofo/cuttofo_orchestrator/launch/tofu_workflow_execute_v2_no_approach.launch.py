@@ -29,13 +29,14 @@ def generate_launch_description():
 
     run_orchestrator = LaunchConfiguration("run_orchestrator")
     include_tofu_state = LaunchConfiguration("include_tofu_state")
+    workflow_entry = LaunchConfiguration("workflow_entry")
 
     orchestrator = Node(
         package="cuttofo_orchestrator",
         executable="tofu_task_orchestrator",
         name="tofu_task_orchestrator",
         output="screen",
-        parameters=[{"mode": "tofu_workflow"}],
+        parameters=[{"mode": "tofu_workflow", "workflow_entry": workflow_entry}],
         condition=IfCondition(run_orchestrator),
     )
 
@@ -74,6 +75,11 @@ def generate_launch_description():
                 "orchestrator_startup_delay_sec",
                 default_value="2.0",
                 description="Wait before starting workflow v2 no-approach.",
+            ),
+            DeclareLaunchArgument(
+                "workflow_entry",
+                default_value="no_approach",
+                description="Named workflow entry: no_approach | second_cut_prepare | second_cross_cut | vertical_cut_prepare.",
             ),
             SetEnvironmentVariable(
                 name="CUTTOFO_WORKFLOW_CONFIG",

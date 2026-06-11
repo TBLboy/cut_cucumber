@@ -1,70 +1,62 @@
-rt_settle_delay_s: 0.0
-service_timeout_s: 120.0
-default_profile: round_2
+# second_cross_cut 全局默认
+rt_settle_delay_s: 0.0          # RT 路径下发前额外等待（秒），0 表示不等待
+service_timeout_s: 300.0        # xCore RT 服务超时（秒）
+default_profile: round_2        # 未指定 profile 时使用 round_2
 
 profiles:
   round_2:
+    # ── 下切 ──────────────────────────────────────────────────────────────
     cut:
       prefer_rt_impedance: false
       fallback_to_rt_position: true
       stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-      cycles: 8
-      cut_direction: flange_z
-      cut_move: 0.06
-      step_x: 0.0
-      step_y: 0.0
-      step_z: -0.01625
+      cycles: 8                   # 单轮切条数（8 条）
+      cut_direction: flange_z     # 下切方向：沿法兰 +Z（即刀身下压）
+      cut_move: 0.06              # 下切总行程（米）
+      step_x: 0.0                 # 每刀后 anchor 在 base X 的步进（米）
+      step_y: 0.0                 # 每刀后 anchor 在 base Y 的步进（米）
+      step_z: -0.01625            # 每刀后 anchor 在 base Z 的步进（米，负值=向下）
       duration_s: 0.0
       speed_scale: 1.0
       max_linear_velocity: 0.04
       max_acceleration: 0.25
       max_angular_velocity: 0.4
-    hook_lift:
-      mode: tilt_then_translate
-      hook_target_plane_angle_deg: 170.0
-      hook_dx_m: 0.0
-      hook_dy_m: 0.03
-      lift_dz_m: 0.0
-      orientation_waypoint_count: 3
-      lift_waypoint_count: 2
-    motion:
-      prefer_rt_impedance: false
-      fallback_to_rt_position: true
-      force_rt_position: true
-      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-      duration_s: 0.0
-      speed_scale: 1.0
-      max_linear_velocity: 0.03
-      max_acceleration: 0.2
-      max_angular_velocity: 0.35
-    human_wait:
-      wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
-      wait_joint_speed: 0.3
 
-  default:
-    cut:
-      prefer_rt_impedance: false
-      fallback_to_rt_position: true
-      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
-      cycles: 8
-      cut_direction: flange_z
-      cut_move: 0.06
-      step_x: 0.0
-      step_y: 0.0
-      step_z: -0.01625
-      duration_s: 0.0
-      speed_scale: 1.0
-      max_linear_velocity: 0.04
-      max_acceleration: 0.25
-      max_angular_velocity: 0.4
+    # ── 挑豆腐（hook_lift）────────────────────────────────────────────────
+    # 动作链（mode=tilt_then_translate）：
+    #   1. cut 已下切到底
+    #   2. orient：以 TCP 为约束旋转刀身（TCP 位置不变）
+    #   3. [可选] pre_lift_neg_base_x：沿右臂 base -X 侧移（姿态不变）
+    #   4. lift：保持目标刀面角，沿 base +Y 上挑
     hook_lift:
-      mode: tilt_then_translate
+      mode: tilt_then_translate     # tilt_then_translate | translate_only
+
+      # orient 段：转姿目标角（与 prepare.plane_angle_deg 同语义）
       hook_target_plane_angle_deg: 170.0
-      hook_dx_m: 0.0
-      hook_dy_m: 0.03
-      lift_dz_m: 0.0
-      orientation_waypoint_count: 3
-      lift_waypoint_count: 2
+      orientation_waypoint_count: 3 # orient 插值点数
+
+      # lift 段：转姿完成后的平移（右臂 base 坐标系，单位：米）
+      hook_dx_m: 0.0                # base X 附加平移（通常 0）
+      hook_dy_m: 0.08               # base +Y 上挑距离（主上挑量）
+      lift_dz_m: 0.0                # base Z 附加平移（通常 0）
+      lift_waypoint_count: 2        # lift 插值点数
+
+      # [可选分支] 上挑前先沿 base -X 侧移，便于脱钩/让位
+      pre_lift_neg_base_x:
+        enabled: true              # false=走老流（orient 后直接 lift）
+        distance_m: 0.05            # 侧移总量（base -X 方向，米）
+        waypoint_count: 2           # 侧移插值点数
+
+      # IK 预检
+      safety_margin_deg: 5.0        # 关节限位安全裕度（度）
+      rollout_steps: 15             # 相邻 waypoint 间 rollout 采样步数
+
+      # transfer 后 reorient（到达容器上方后的微倾）
+      transfer_end_plane_angle_deg: 160.0
+      # reorient 参考系: flange=法兰原点固定(默认), tcp=刀刃 TCP 原点固定
+      transfer_reorient_frame: flange
+
+    # ── 整段 RT 运动参数 ───────────────────────────────────────────────────
     motion:
       prefer_rt_impedance: false
       fallback_to_rt_position: true
@@ -75,6 +67,43 @@ profiles:
       max_linear_velocity: 0.03
       max_acceleration: 0.2
       max_angular_velocity: 0.35
+
+    # ── 容器视觉 ───────────────────────────────────────────────────────────
+    vision:
+      enable_container_tracking: true
+      container_detection_prompt: non-plastic ceramic bowl
+      restore_prompt: ridged_tofu_block
+      objects_with_pose_topic: /cuttofu/perception/objects_with_pose
+      container_class_keywords: non-plastic ceramic bowl,ceramic bowl,bowl
+      min_confidence: 0.20
+      prompt_settle_sec: 0.35       # 切换 prompt 后等待检测稳定的时间
+      ready_timeout_sec: 3.0
+      ready_poll_interval_sec: 0.05
+
+    # ── 转运到容器 ───────────────────────────────────────────────────────────
+    transfer:
+      # 容器中心 + 此 offset = 刀刃 TCP 目标（右臂 base 坐标系）
+      container_tcp_offset: [0.0, 0.13, 0.03]
+      waypoint_count: 2             # transfer 直线插值点数
+
+    # ── 左臂交接（可选）──────────────────────────────────────────────────────
+    left_handoff:
+      enabled: true
+      tcp_offset: [0.12296, -0.17450, -0.12458]   # 左臂 TCP 相对法兰偏移
+      right_flange_target_offset: [0.286105, -0.29242, 0.180583]  # 2026-06-11 重采5组均值
+      left_calibration_file: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_left.yaml
+      flange_pose_candidates_file: ""
+      robot_ip: "192.168.2.160"
+      xcore_sdk_root: ""
+      xcore_local_ip: ""
+      xcore_robot_class: ""
+      linkerbot_sdk_src: ""
+      ik_pos_tol_m: 0.012
+      move_speed: 0.12
+      timeout_s: 120.0
+      label: left_handoff_round_2
+
+    # ── 人工等待位 ───────────────────────────────────────────────────────────
     human_wait:
       wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
       wait_joint_speed: 0.3

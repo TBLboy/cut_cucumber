@@ -66,13 +66,15 @@ A -> S -> T -> N
 - hook_lift 阶段的两个主参数明确为：`hook_pitch_delta_deg`（或等价目标角度）与 `hook_lift_clearance_m`。
 - 右臂只有在达到 `hook_lift_clearance_m`、确认已完成脱离主体后，才切换到朝容器方向的 transfer 阶段；不把“脱离主体”和“转运到容器”混成一条长轨迹。
 - 若启用 `translate_plus_tilt`，业务上优先采用短 RT waypoint 复合段来同时实现上抬和平缓姿态变化，而不是先引入复杂连续曲线规划。
-- transfer 阶段当前确定采用 RT 笛卡尔平移到容器中心上方，移动过程中保持右臂刀姿不变，优先保证豆腐条在运条过程中不提前脱落。
-- 到达容器上方后，第一版不拆分“等待位”和“拨落位”两个右臂显式子位姿；右臂在容器上方静止后，左臂直接基于该同一位姿执行拨落。
-- 左臂用于拨落的候选姿态当前明确只约束左臂法兰坐标系姿态，本质上是人工采集左臂法兰候选姿势；手型默认直接使用 O6，不再把手型是否绑定在候选里作为开放问题。
-- 新第二次横切分支执行期间，容器位置保持持续检测；右臂每次朝容器区移动都基于最新检测到的容器位置结果执行，而不是只读取一次后整轮复用。
-- 左臂实际拨动轨迹暂保留为开放问题，后续通过人工拖动实验来确定最合适的拨动方向、路径形状和分段方式。
-- 一次拨落完成后，左臂回准备位与右臂回下一刀起点必须同步进行；不采用“先退左臂、再回右臂”或反过来的串行收尾。
-- 右臂返回目标不是本次挑条脱离点，而是严格复用现有第二次横切 cycle 中“回刀后再按既有步进规则平移一次”得到的下一刀起始位姿。
+- transfer 阶段当前确定采用 RT 笛卡尔平移到容器中心上方，移动过程中保持右臂刀姿不变，且语义上等价为“右臂 TCP 原点移动到容器中心 + offset 后的目标点”。
+- 第一版下游消费逻辑收敛为：每次 hook_lift 结束后，右臂立即执行 `transfer_to_container -> return_next_anchor`，再继续下一刀；不再等待整轮第二次横切结束后再统一转运。
+- `hook_lift -> transfer_to_container -> return_next_anchor` 必须并入同一条 RT 笛卡尔连续轨迹中一次性下发，不允许在转运到容器或返回下一刀位之间额外发起独立控制请求，避免重复上下电/重新起步感。
+- 容器位姿读取策略当前收敛为：每一轮在生成该轮 `transfer_to_container` 段之前只读取一次容器目标，优先使用 latest，若 latest 不可用则回退 cached；本轮后半段轨迹一旦生成即保持固定，不在运动过程中持续重规划追踪。
+- 新版 `tofu_workflow_v2` / `tofu_workflow_v2_no_approach` 当前新增“命名阶段入口”能力：workflow 启动时可通过 `workflow_entry` 直接选择从哪个业务阶段进入，而不再对外暴露脆弱的数字 step index。
+- 当前已定义的稳定入口包括：`full`、`no_approach`、`second_cut_prepare`、`second_cross_cut`、`vertical_cut_prepare`；它们统一通过 YAML `entry_points` 映射到带稳定 `id` 的 step。
+- 该能力首期只支持“启动时选入口”，不支持 workflow 运行中的热跳阶段；保持现有 tick 状态机与 action/wait/vision override 语义不变。
+- 若从中途入口进入，orchestrator 必须先给出该入口专属的人工确认提示，确认现场已被人工摆到对应阶段后，才允许继续执行后续 step。
+- 对于本身自带 `wait_before` 的首个进入 step（如 `prepare_second_cut`、`prepare_after_rotation_1`），中途入口应跳过其历史阶段 wait 文案，避免把“从中途直接进入”误提示成“上一阶段刚执行完”。
 
 ## Stable Assumptions
 

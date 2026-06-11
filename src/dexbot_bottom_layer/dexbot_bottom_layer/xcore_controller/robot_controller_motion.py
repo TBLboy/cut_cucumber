@@ -184,6 +184,7 @@ class RobotControllerMotionMixin:
         plan_only=False,
         plan_key=None,
         start_joints_override=None,
+        input_is_flange=False,
     ) -> bool:
         """通用笛卡尔运动：IK → 插值 → 时间参数化 → 验证 → StreamExecutor
 
@@ -237,8 +238,8 @@ class RobotControllerMotionMixin:
                 float(orientation[2]),
             )
 
-        # 工具偏移：将抓取工作点位姿反算为 TCP 位姿
-        if ToolOffsetConfig.ENABLED:
+        # 工具偏移：将抓取工作点位姿反算为 TCP 位姿（input_is_flange 时输入已是 flangeInBase，跳过）
+        if ToolOffsetConfig.ENABLED and not input_is_flange:
             if position_only:
                 current_rpy = None
                 curr_pose = self.get_current_pose(arm)

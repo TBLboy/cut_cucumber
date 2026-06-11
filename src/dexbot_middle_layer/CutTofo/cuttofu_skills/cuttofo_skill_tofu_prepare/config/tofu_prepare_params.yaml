@@ -30,6 +30,23 @@ profiles:
     arrival_timeout_s: 10.0
     use_vision: true
 
+  # 斜切：第二刀预备；与 first_cut 几何一致，但 target_offset_m 独立可调。
+  second_cut:
+    class_filter: ridged_tofu_block
+    # 右臂 base 固定平移 [+X前 +Y上 +Z右]；当前默认与 first_cut 相同，后续单独调参时只改这里。
+    target_offset_m: [0.000, 0.06114, 0.05441]
+    plane_angle_deg: 135.0
+    edge_align: true
+    joint_speed: 0.3
+    ik_retry_count: 20
+    candidate_count: 40
+    preview_steps: 15
+    cut_depth: 0.017
+    safety_margin_deg: 15.0
+    arrival_tolerance_deg: 2.0
+    arrival_timeout_s: 10.0
+    use_vision: true
+
   # 竖切：第一段轮转后的预备（workflow 第二阶段），刀刃竖直面（plane_angle_deg=90°）。
   # 视觉与 first_cut 一致（ridged_tofu）；仅 IK/刀位几何不同。
   after_rotation_1:

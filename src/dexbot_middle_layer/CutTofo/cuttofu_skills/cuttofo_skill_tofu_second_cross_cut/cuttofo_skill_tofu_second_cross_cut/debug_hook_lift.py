@@ -26,6 +26,9 @@ DEBUG_CONFIG = {
     "hook_target_plane_angle_deg": 170.0,
     "orientation_waypoint_count": 3,
     "lift_waypoint_count": 2,
+    "pre_lift_neg_base_x_enabled": False,
+    "pre_lift_neg_base_x_distance_m": 0.03,
+    "pre_lift_neg_base_x_waypoint_count": 2,
     "duration_s": 0.0,
     "speed_scale": 1.0,
     "max_linear_velocity": 0.03,
@@ -64,6 +67,24 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         default=DEBUG_CONFIG["orientation_waypoint_count"],
     )
     parser.add_argument("--lift-waypoint-count", type=int, default=DEBUG_CONFIG["lift_waypoint_count"])
+    parser.add_argument(
+        "--pre-lift-neg-base-x-enabled",
+        action="store_true",
+        default=DEBUG_CONFIG["pre_lift_neg_base_x_enabled"],
+        help="After orient, sidestep along right-arm base -X before vertical lift",
+    )
+    parser.add_argument(
+        "--pre-lift-neg-base-x-distance-m",
+        type=float,
+        default=DEBUG_CONFIG["pre_lift_neg_base_x_distance_m"],
+        help="Total sidestep distance along right-arm base -X (meters)",
+    )
+    parser.add_argument(
+        "--pre-lift-neg-base-x-waypoint-count",
+        type=int,
+        default=DEBUG_CONFIG["pre_lift_neg_base_x_waypoint_count"],
+        help="Interpolation waypoint count for the pre-lift sidestep segment",
+    )
     parser.add_argument("--duration-s", type=float, default=DEBUG_CONFIG["duration_s"])
     parser.add_argument("--speed-scale", type=float, default=DEBUG_CONFIG["speed_scale"])
     parser.add_argument("--max-linear-velocity", type=float, default=DEBUG_CONFIG["max_linear_velocity"])
@@ -108,16 +129,16 @@ def _plane_angle_from_anchor(anchor_mat: list[float], edge_dir: np.ndarray) -> f
 
 
 def _build_pose_waypoint(
-    pos: np.ndarray,
+    flange_pos: np.ndarray,
     plane_angle_deg: float,
     edge_dir: np.ndarray,
 ) -> tuple[object, dict[str, float]]:
     rot = build_rotation_with_edge_dir(plane_angle_deg, edge_dir)
     euler = rotation_to_euler(rot)
     pose6 = [
-        float(pos[0]),
-        float(pos[1]),
-        float(pos[2]),
+        float(flange_pos[0]),
+        float(flange_pos[1]),
+        float(flange_pos[2]),
         float(euler[0]),
         float(euler[1]),
         float(euler[2]),
@@ -139,10 +160,22 @@ def _build_pose_waypoint(
 def _build_hook_lift_waypoints(anchor_mat: list[float], args: argparse.Namespace) -> tuple[list, list[dict[str, float]], float, float]:
     orient_count = max(1, int(args.orientation_waypoint_count))
     lift_count = max(1, int(args.lift_waypoint_count))
-    start_pos = np.array([float(anchor_mat[3]), float(anchor_mat[7]), float(anchor_mat[11])], dtype=float)
+    arm_cfg = get_arm_config(getattr(args, "arm_side", None))
+    tcp_offset = np.array(arm_cfg.get("tcp_offset", [0.0, 0.0, 0.0]), dtype=float)
+    start_flange_pos = np.array([float(anchor_mat[3]), float(anchor_mat[7]), float(anchor_mat[11])], dtype=float)
+    start_rot = np.array([
+        [float(anchor_mat[0]), float(anchor_mat[1]), float(anchor_mat[2])],
+        [float(anchor_mat[4]), float(anchor_mat[5]), float(anchor_mat[6])],
+        [float(anchor_mat[8]), float(anchor_mat[9]), float(anchor_mat[10])],
+    ], dtype=float)
+    start_tcp_pos = start_flange_pos + start_rot @ tcp_offset
     edge_dir = _current_edge_dir(anchor_mat)
     start_plane_angle_deg = _plane_angle_from_anchor(anchor_mat, edge_dir)
     target_plane_angle_deg = float(args.hook_target_plane_angle_deg)
+
+    def _flange_pos_for_tcp(tcp_pos: np.ndarray, plane_angle_deg: float) -> np.ndarray:
+        target_rot = build_rotation_with_edge_dir(plane_angle_deg, edge_dir)
+        return tcp_pos - target_rot @ tcp_offset
 
     waypoints = []
     waypoint_logs: list[dict[str, float]] = []
@@ -150,11 +183,15 @@ def _build_hook_lift_waypoints(anchor_mat: list[float], args: argparse.Namespace
     if args.mode == "translate_only":
         for idx in range(1, lift_count + 1):
             frac = idx / lift_count
-            pos = start_pos.copy()
-            pos[0] += float(args.hook_dx_m) * frac
-            pos[1] += float(args.hook_dy_m) * frac
-            pos[2] += float(args.lift_dz_m) * frac
-            waypoint, waypoint_log = _build_pose_waypoint(pos, start_plane_angle_deg, edge_dir)
+            tcp_pos = start_tcp_pos.copy()
+            tcp_pos[0] += float(args.hook_dx_m) * frac
+            tcp_pos[1] += float(args.hook_dy_m) * frac
+            tcp_pos[2] += float(args.lift_dz_m) * frac
+            flange_pos = _flange_pos_for_tcp(tcp_pos, start_plane_angle_deg)
+            waypoint, waypoint_log = _build_pose_waypoint(flange_pos, start_plane_angle_deg, edge_dir)
+            waypoint_log["tcp_x"] = float(tcp_pos[0])
+            waypoint_log["tcp_y"] = float(tcp_pos[1])
+            waypoint_log["tcp_z"] = float(tcp_pos[2])
             waypoints.append(waypoint)
             waypoint_log["phase"] = "lift"
             waypoint_logs.append(waypoint_log)
@@ -163,18 +200,52 @@ def _build_hook_lift_waypoints(anchor_mat: list[float], args: argparse.Namespace
     for idx in range(1, orient_count + 1):
         frac = idx / orient_count
         plane_angle_deg = start_plane_angle_deg + (target_plane_angle_deg - start_plane_angle_deg) * frac
-        waypoint, waypoint_log = _build_pose_waypoint(start_pos, plane_angle_deg, edge_dir)
+        flange_pos = _flange_pos_for_tcp(start_tcp_pos, plane_angle_deg)
+        waypoint, waypoint_log = _build_pose_waypoint(flange_pos, plane_angle_deg, edge_dir)
+        waypoint_log["tcp_x"] = float(start_tcp_pos[0])
+        waypoint_log["tcp_y"] = float(start_tcp_pos[1])
+        waypoint_log["tcp_z"] = float(start_tcp_pos[2])
         waypoints.append(waypoint)
         waypoint_log["phase"] = "orient"
         waypoint_logs.append(waypoint_log)
 
+    orient_end_flange = _flange_pos_for_tcp(start_tcp_pos, target_plane_angle_deg)
+    lift_start_flange = orient_end_flange.copy()
+    pre_lift_enabled = bool(getattr(args, "pre_lift_neg_base_x_enabled", False))
+    pre_lift_distance_m = float(getattr(args, "pre_lift_neg_base_x_distance_m", 0.0))
+    pre_lift_count = max(1, int(getattr(args, "pre_lift_neg_base_x_waypoint_count", 2)))
+
+    if pre_lift_enabled:
+        if pre_lift_distance_m <= 0.0:
+            raise ValueError(
+                "pre_lift_neg_base_x enabled but distance_m <= 0; set a positive distance or disable the branch"
+            )
+        for idx in range(1, pre_lift_count + 1):
+            frac = idx / pre_lift_count
+            flange_pos = orient_end_flange + np.array([-pre_lift_distance_m * frac, 0.0, 0.0], dtype=float)
+            waypoint, waypoint_log = _build_pose_waypoint(flange_pos, target_plane_angle_deg, edge_dir)
+            tcp_pos = flange_pos + build_rotation_with_edge_dir(target_plane_angle_deg, edge_dir) @ tcp_offset
+            waypoint_log["tcp_x"] = float(tcp_pos[0])
+            waypoint_log["tcp_y"] = float(tcp_pos[1])
+            waypoint_log["tcp_z"] = float(tcp_pos[2])
+            waypoints.append(waypoint)
+            waypoint_log["phase"] = "pre_lift_sidestep"
+            waypoint_logs.append(waypoint_log)
+            lift_start_flange = flange_pos
+
+    target_rot = build_rotation_with_edge_dir(target_plane_angle_deg, edge_dir)
+    lift_start_tcp = lift_start_flange + target_rot @ tcp_offset
     for idx in range(1, lift_count + 1):
         frac = idx / lift_count
-        pos = start_pos.copy()
-        pos[0] += float(args.hook_dx_m) * frac
-        pos[1] += float(args.hook_dy_m) * frac
-        pos[2] += float(args.lift_dz_m) * frac
-        waypoint, waypoint_log = _build_pose_waypoint(pos, target_plane_angle_deg, edge_dir)
+        tcp_pos = lift_start_tcp.copy()
+        tcp_pos[0] += float(args.hook_dx_m) * frac
+        tcp_pos[1] += float(args.hook_dy_m) * frac
+        tcp_pos[2] += float(args.lift_dz_m) * frac
+        flange_pos = _flange_pos_for_tcp(tcp_pos, target_plane_angle_deg)
+        waypoint, waypoint_log = _build_pose_waypoint(flange_pos, target_plane_angle_deg, edge_dir)
+        waypoint_log["tcp_x"] = float(tcp_pos[0])
+        waypoint_log["tcp_y"] = float(tcp_pos[1])
+        waypoint_log["tcp_z"] = float(tcp_pos[2])
         waypoints.append(waypoint)
         waypoint_log["phase"] = "lift"
         waypoint_logs.append(waypoint_log)
@@ -192,7 +263,8 @@ class DebugHookLiftNode(Node):
         arm = XcoreArmAdapter(self, namespace=arm_cfg["namespace"], arm_side=arm_cfg["side"])
 
         self.get_logger().info(
-            "hook_lift start mode=%s dx=%.4f dy=%.4f dz=%.4f target_plane_angle_deg=%.2f orient_count=%d lift_count=%d"
+            "hook_lift start mode=%s dx=%.4f dy=%.4f dz=%.4f target_plane_angle_deg=%.2f "
+            "orient_count=%d lift_count=%d pre_lift_neg_base_x=%s distance_m=%.4f count=%d"
             % (
                 self._args.mode,
                 self._args.hook_dx_m,
@@ -201,6 +273,9 @@ class DebugHookLiftNode(Node):
                 self._args.hook_target_plane_angle_deg,
                 self._args.orientation_waypoint_count,
                 self._args.lift_waypoint_count,
+                self._args.pre_lift_neg_base_x_enabled,
+                self._args.pre_lift_neg_base_x_distance_m,
+                self._args.pre_lift_neg_base_x_waypoint_count,
             )
         )
 
@@ -231,7 +306,7 @@ class DebugHookLiftNode(Node):
         )
         for idx, waypoint_log in enumerate(waypoint_logs, start=1):
             self.get_logger().info(
-                "hook_lift waypoint[%d/%d] phase=%s pos=(%.4f, %.4f, %.4f) rpy_deg=(%.2f, %.2f, %.2f) plane_angle_deg=%.2f"
+                "hook_lift waypoint[%d/%d] phase=%s flange=(%.4f, %.4f, %.4f) tcp=(%.4f, %.4f, %.4f) rpy_deg=(%.2f, %.2f, %.2f) plane_angle_deg=%.2f"
                 % (
                     idx,
                     len(waypoint_logs),
@@ -239,6 +314,9 @@ class DebugHookLiftNode(Node):
                     waypoint_log["x"],
                     waypoint_log["y"],
                     waypoint_log["z"],
+                    waypoint_log["tcp_x"],
+                    waypoint_log["tcp_y"],
+                    waypoint_log["tcp_z"],
                     waypoint_log["rx_deg"],
                     waypoint_log["ry_deg"],
                     waypoint_log["rz_deg"],

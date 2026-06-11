@@ -16,7 +16,7 @@ cucumber_hold_action_name: /cucumber_hold/execute
 pick_place_action_name: /pick_place/execute
 sauce_pour_action_name: /sauce_pour/execute
 tofu_perception_node_name: tofu_perception_node
-tofu_perception_auto_start: false
+tofu_perception_auto_start: true
 tofu_perception_startup_timeout_sec: 20.0
 tofu_perception_launch_package: cuttofo_skill_tofu_perception
 tofu_perception_launch_file: tofu_perception.launch.py
@@ -26,9 +26,9 @@ steps:
   # 阶段 1：启动后自动执行（第一刀预备 → 横切第 1 轮）
   - {skill: prepare, profile: first_cut}
   - {skill: cut_round, profile: round_1, round_index: 1}
-  # 阶段 2：转豆腐后横切第 2 轮（与阶段 1 相同斜切预备 first_cut，不是 after_rotation_*）
+  # 阶段 2：转豆腐后横切第 2 轮（使用 second_cut 独立 prepare offset，不再复用 first_cut）
   - skill: prepare
-    profile: first_cut
+    profile: second_cut
     wait_before: true
     wait_profile: phase_after_round_1
     wait_message: "[阶段2] 第1轮切完，请旋转豆腐后按回车继续横切第2轮... "

@@ -1429,6 +1429,9 @@ class RobotControllerNode(Node):
                 response.message = f"motion service already active: {active_motion}"
                 return response
             req_label = request.label if request.label else ""
+            input_is_flange = req_label.startswith("FLANGE::")
+            if input_is_flange:
+                req_label = req_label[len("FLANGE::") :]
 
             if req_label == "PLAN_RESET":
                 self.controller.clear_planned_trajectories()
@@ -1492,10 +1495,12 @@ class RobotControllerNode(Node):
             if request.use_orientation:
                 self.get_logger().info(
                     f"Moving to cartesian: pos={position}, ori={orientation}"
+                    + (" [flangeInBase]" if input_is_flange else "")
                 )
             else:
                 self.get_logger().info(
                     f"Moving to cartesian: pos={position}, ori_hint={orientation}"
+                    + (" [flangeInBase]" if input_is_flange else "")
                 )
 
             plan_only = False
@@ -1535,12 +1540,13 @@ class RobotControllerNode(Node):
                     position_only=(not request.use_orientation),
                     vel_scale=vel,
                     accel_scale=acc,
-                    label=request.label if request.label else None,
+                    label=req_label if req_label else None,
                     z_floor=request.z_floor if request.z_floor != 0.0 else None,
                     skip_validation=request.skip_validation,
                     plan_only=plan_only,
                     plan_key=plan_key,
                     start_joints_override=self._plan_seed_joints if plan_only else None,
+                    input_is_flange=input_is_flange,
                 )
 
             try:
