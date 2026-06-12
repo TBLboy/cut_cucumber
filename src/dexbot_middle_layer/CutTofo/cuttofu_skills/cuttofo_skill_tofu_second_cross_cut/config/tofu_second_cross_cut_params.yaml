@@ -109,3 +109,16 @@ profiles:
       wait_joint_speed: 0.3
       left_wait_joint_positions: [0.3438298626428829, 0.49567350756638956, -0.20769418098732523, 1.2985249634837812, 0.12566370614359174, 0.0890117918517108, 0.19198621771937624]
       left_wait_joint_speed: 0.3
+
+    # ── 调试钩子（现场停位观察；触发后 action success 退出，须重新 launch 继续）──
+    # trigger_cycle 为 1-based，须 <= cut.cycles；仅在该轮次触发，其它轮正常执行。
+    debug_checkpoints:
+      after_cut_down:          # 右臂下切到底，尚未挑豆腐
+        enabled: false
+        trigger_cycle: 1
+      after_transfer:          # 右臂 transfer+reorient 结束，容器上方
+        enabled: false
+        trigger_cycle: 1
+      left_hand_on_knife:      # 左臂 handoff 到位后
+        enabled: false
+        trigger_cycle: 1

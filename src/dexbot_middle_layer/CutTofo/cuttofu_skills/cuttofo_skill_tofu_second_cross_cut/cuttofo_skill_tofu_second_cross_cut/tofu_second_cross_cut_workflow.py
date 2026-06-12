@@ -29,10 +29,8 @@ from cuttofo_skill_tofu_second_cross_cut.tofu_second_cross_cut_config import (
     get_second_cross_cut_profile,
 )
 
-# 源码调试：True 时右臂在「transfer 到容器 + reorient 调姿」末点停住，跳过 return_next_anchor /
-# 后续轮次 / 左臂 handoff / wait_joints，便于现场观察容器上方停位。不进入 YAML。
-_DEBUG_STOP_AFTER_TRANSFER = False
-_DEBUG_STOP_AT_LEFT_HAND_ON_KNIFE = True
+_DEBUG_CHECKPOINT_NAMES = ("after_cut_down", "after_transfer", "left_hand_on_knife")
+
 
 def _fail(result, stage: str, detail: str, profile: str = ""):
     desc = build_biz_error(ErrorModule.TOFU_CUT_ROUND, stage, detail, profile=profile)
@@ -41,6 +39,57 @@ def _fail(result, stage: str, detail: str, profile: str = ""):
     result.error_code = int(desc.code)
     result.error_tag = str(desc.tag)
     result.stage_path = str(desc.context.stage_path)
+    return result
+
+
+def _checkpoint_active(debug_cfg: dict, name: str, cycle_index: int) -> bool:
+    cp = dict(debug_cfg.get(name, {}))
+    if not bool(cp.get("enabled", False)):
+        return False
+    return (cycle_index + 1) == int(cp.get("trigger_cycle", 1))
+
+
+def _validate_debug_checkpoints(debug_cfg: dict, cycles: int) -> str | None:
+    for name in _DEBUG_CHECKPOINT_NAMES:
+        cp = dict(debug_cfg.get(name, {}))
+        if not bool(cp.get("enabled", False)):
+            continue
+        trigger = int(cp.get("trigger_cycle", 1))
+        if trigger < 1 or trigger > cycles:
+            return (
+                f"debug_checkpoints.{name}.trigger_cycle={trigger} out of range "
+                f"[1, {cycles}]"
+            )
+    return None
+
+
+def _split_cut_rt_enabled(debug_cfg: dict) -> bool:
+    return bool(dict(debug_cfg.get("after_cut_down", {})).get("enabled", False))
+
+
+def _return_checkpoint(
+    result,
+    *,
+    profile_name: str,
+    checkpoint_name: str,
+    cycle_index: int,
+    cycles: int,
+    executed: int,
+    message: str,
+    stage_path: str,
+    logger,
+):
+    logger.warn(
+        "[%s] debug checkpoint '%s' cycle %d/%d triggered"
+        % (profile_name, checkpoint_name, cycle_index + 1, cycles)
+    )
+    result.success = True
+    result.message = message
+    result.error_code = 0
+    result.error_tag = ""
+    result.stage_path = stage_path
+    result.executed_waypoints = executed
+    result.elapsed_s = 0.0
     return result
 
 
@@ -338,9 +387,11 @@ def execute_second_cross_cut(
     transfer_cfg = dict(profile.get("transfer", {}))
     left_handoff_cfg = dict(profile.get("left_handoff", {}))
     human_wait = dict(profile.get("human_wait", {}))
+    debug_cfg = dict(profile.get("debug_checkpoints", {}))
     cycles = max(1, int(cut_cfg.get("cycles", 1)))
     settle_delay_s = float(node.get_parameter("rt_settle_delay_s").value)
     service_timeout_s = float(node.get_parameter("service_timeout_s").value)
+    split_cut_rt = _split_cut_rt_enabled(debug_cfg)
 
     def _should_stop() -> bool:
         return bool(stop_event is not None and stop_event())
@@ -348,6 +399,10 @@ def execute_second_cross_cut(
     try:
         if _should_stop():
             return _fail(result, "init", "interrupted before init", profile_name)
+
+        debug_err = _validate_debug_checkpoints(debug_cfg, cycles)
+        if debug_err is not None:
+            return _fail(result, "config", debug_err, profile_name)
 
         feedback_cb("vision_switch", 0.02, 0, cycles * 4, False, 2)
 
@@ -570,52 +625,18 @@ def execute_second_cross_cut(
                 )
             )
             transfer_target_pose = transfer_waypoints[-1] if transfer_waypoints else None
-            right_target_flange_rot, _ = _mat16_rot_and_pos(hook_end_anchor)
-            right_tcp_target = np.asarray(container_target, dtype=float)
-            if transfer_target_pose is not None:
-                right_target_flange_rot = R.from_quat(
-                    [
-                        float(transfer_target_pose.orientation.x),
-                        float(transfer_target_pose.orientation.y),
-                        float(transfer_target_pose.orientation.z),
-                        float(transfer_target_pose.orientation.w),
-                    ]
-                ).as_matrix()
-                right_tcp_target = np.array(
-                    [
-                        float(transfer_target_pose.position.x),
-                        float(transfer_target_pose.position.y),
-                        float(transfer_target_pose.position.z),
-                    ],
-                    dtype=float,
-                ) + right_target_flange_rot @ tcp_offset
-            left_target_pose = None
-            left_handoff_selection = None
-            handoff_point_right = None
-            if (
-                left_arm is not None
-                and transfer_target_pose is not None
-                and not _DEBUG_STOP_AFTER_TRANSFER
-            ):
-                try:
-                    handoff_point_right, left_handoff_selection, left_target_pose = _left_handoff_pose(
-                        left_handoff_executor,
-                        right_tcp_target,
-                        right_target_flange_rot,
-                        left_handoff_cfg,
-                    )
-                except (FileNotFoundError, ValueError) as exc:
-                    return _fail(result, "left_handoff", str(exc), profile_name)
 
+            cut_wps = [cut_waypoints[0]]
+            hook_transfer_wps = list(hook_waypoints) + list(transfer_waypoints)
             cycle_plans.append({
                 "cycle_index": cycle_index,
-                "waypoints": [cut_waypoints[0]] + list(hook_waypoints) + list(transfer_waypoints),
+                "cut_waypoints": cut_wps,
+                "hook_transfer_waypoints": hook_transfer_wps,
+                "waypoints": cut_wps + hook_transfer_wps,
                 "container_target": container_target,
                 "target_source": target_source,
                 "transfer_target_pose": transfer_target_pose,
             })
-            if _DEBUG_STOP_AFTER_TRANSFER:
-                break
 
         state = node.get_container_pose_state()
 
@@ -627,15 +648,57 @@ def execute_second_cross_cut(
         for plan in cycle_plans:
             cycle_index = plan["cycle_index"]
             transfer_target_pose = plan["transfer_target_pose"]
+            total_wps = len(plan["waypoints"])
 
-            feedback_cb("cut_down", 0.15, executed, len(plan["waypoints"]), False, 2)
-            cycle_resp = _run_rt(arm, plan["waypoints"], motion_cfg, service_timeout_s)
-            if cycle_resp is None or not cycle_resp.success:
-                return _fail(result, "cycle", cycle_resp.message if cycle_resp else "cycle_timeout", profile_name)
-            executed += int(cycle_resp.executed_steps)
-            last_msg = cycle_resp.message or "cycle_ok"
+            feedback_cb("cut_down", 0.15, executed, total_wps, False, 2)
 
-            if _DEBUG_STOP_AFTER_TRANSFER:
+            if split_cut_rt:
+                cut_resp = _run_rt(arm, plan["cut_waypoints"], motion_cfg, service_timeout_s)
+                if cut_resp is None or not cut_resp.success:
+                    return _fail(
+                        result,
+                        "cycle",
+                        cut_resp.message if cut_resp else "cut_down_timeout",
+                        profile_name,
+                    )
+                executed += int(cut_resp.executed_steps)
+                last_msg = cut_resp.message or "cut_down_ok"
+
+                if _checkpoint_active(debug_cfg, "after_cut_down", cycle_index):
+                    return _return_checkpoint(
+                        result,
+                        profile_name=profile_name,
+                        checkpoint_name="after_cut_down",
+                        cycle_index=cycle_index,
+                        cycles=cycles,
+                        executed=executed,
+                        message="debug_after_cut_down: right arm held at cut end before hook_lift",
+                        stage_path="tofu_second_cross_cut:debug_after_cut_down",
+                        logger=node.get_logger(),
+                    )
+
+                hook_resp = _run_rt(
+                    arm, plan["hook_transfer_waypoints"], motion_cfg, service_timeout_s
+                )
+                if hook_resp is None or not hook_resp.success:
+                    return _fail(
+                        result,
+                        "cycle",
+                        hook_resp.message if hook_resp else "hook_transfer_timeout",
+                        profile_name,
+                    )
+                executed += int(hook_resp.executed_steps)
+                last_msg = hook_resp.message or "hook_transfer_ok"
+            else:
+                cycle_resp = _run_rt(arm, plan["waypoints"], motion_cfg, service_timeout_s)
+                if cycle_resp is None or not cycle_resp.success:
+                    return _fail(
+                        result, "cycle", cycle_resp.message if cycle_resp else "cycle_timeout", profile_name
+                    )
+                executed += int(cycle_resp.executed_steps)
+                last_msg = cycle_resp.message or "cycle_ok"
+
+            if _checkpoint_active(debug_cfg, "after_transfer", cycle_index):
                 if transfer_target_pose is not None:
                     node.get_logger().warn(
                         "[%s] debug stop-after-transfer: right arm held at transfer+reorient end "
@@ -656,14 +719,17 @@ def execute_second_cross_cut(
                         "[%s] debug stop-after-transfer: right arm held at transfer+reorient end (pose unavailable)"
                         % profile_name
                     )
-                result.success = True
-                result.message = "debug_stop_after_transfer: right arm held at container transfer+reorient end"
-                result.error_code = 0
-                result.error_tag = ""
-                result.stage_path = "tofu_second_cross_cut:debug_stop_after_transfer"
-                result.executed_waypoints = executed
-                result.elapsed_s = 0.0
-                return result
+                return _return_checkpoint(
+                    result,
+                    profile_name=profile_name,
+                    checkpoint_name="after_transfer",
+                    cycle_index=cycle_index,
+                    cycles=cycles,
+                    executed=executed,
+                    message="debug_stop_after_transfer: right arm held at container transfer+reorient end",
+                    stage_path="tofu_second_cross_cut:debug_stop_after_transfer",
+                    logger=node.get_logger(),
+                )
 
             if left_arm is not None:
                 right_tcp_pos, _right_tcp_quat = arm.get_tcp_pose()
@@ -682,7 +748,7 @@ def execute_second_cross_cut(
                 except (FileNotFoundError, ValueError) as exc:
                     return _fail(result, "left_handoff", str(exc), profile_name)
 
-                feedback_cb("left_handoff", 0.93, executed, len(plan["waypoints"]), False, 2)
+                feedback_cb("left_handoff", 0.93, executed, total_wps, False, 2)
                 left_tcp_goal = np.asarray(left_handoff_selection.tcp_target, dtype=float)
                 left_flange_target = np.asarray(left_handoff_selection.flange_target, dtype=float)
                 right_flange_offset = np.asarray(
@@ -747,24 +813,22 @@ def execute_second_cross_cut(
                 ):
                     return _fail(result, "left_handoff", "left_arm_move_cartesian_failed", profile_name)
                 
-                # Hook point: after left hand placed on knife
                 node.get_logger().info(
-                    "[%s] cycle %d: left hand placed on knife. Checkpoint reached."
+                    "[%s] cycle %d: left hand placed on knife."
                     % (profile_name, cycle_index + 1)
                 )
-                if _should_stop() or _DEBUG_STOP_AT_LEFT_HAND_ON_KNIFE:
-                    node.get_logger().warn(
-                        "[%s] cycle %d: interrupted at left_hand_on_knife checkpoint"
-                        % (profile_name, cycle_index + 1)
+                if _should_stop() or _checkpoint_active(debug_cfg, "left_hand_on_knife", cycle_index):
+                    return _return_checkpoint(
+                        result,
+                        profile_name=profile_name,
+                        checkpoint_name="left_hand_on_knife",
+                        cycle_index=cycle_index,
+                        cycles=cycles,
+                        executed=executed,
+                        message="checkpoint_left_hand_on_knife: right arm in container, left hand on knife",
+                        stage_path="tofu_second_cross_cut:left_hand_on_knife",
+                        logger=node.get_logger(),
                     )
-                    result.success = True
-                    result.message = "checkpoint_left_hand_on_knife: right arm in container, left hand on knife"
-                    result.error_code = 0
-                    result.error_tag = ""
-                    result.stage_path = "tofu_second_cross_cut:left_hand_on_knife"
-                    result.executed_waypoints = executed
-                    result.elapsed_s = 0.0
-                    return result
 
             is_last = (cycle_index + 1 >= cycles)
 
@@ -838,5 +902,6 @@ def workflow_summary() -> dict:
             "hook_lift_debug_entrypoint",
             "container_prompt_switch_and_pose_cache",
             "container_transfer_consumer",
+            "yaml_debug_checkpoints",
         ],
     }
