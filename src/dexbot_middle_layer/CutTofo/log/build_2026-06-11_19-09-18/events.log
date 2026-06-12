@@ -1,0 +1,23 @@
+[0.000000] (-) TimerEvent: {}
+[0.000270] (-) JobUnselected: {'identifier': 'ar5_07l_w4c1c1_description'}
+[0.000464] (-) JobUnselected: {'identifier': 'ar5_07r_w4c1c1_description'}
+[0.000511] (-) JobUnselected: {'identifier': 'ar5_dual_arm_bringup'}
+[0.000552] (-) JobUnselected: {'identifier': 'cuttofo_calibration'}
+[0.000594] (-) JobUnselected: {'identifier': 'cuttofo_orchestrator'}
+[0.000616] (-) JobUnselected: {'identifier': 'cuttofo_skill_common'}
+[0.000657] (-) JobUnselected: {'identifier': 'cuttofo_skill_cucumber_hold'}
+[0.000670] (-) JobUnselected: {'identifier': 'cuttofo_skill_handle_approach'}
+[0.000682] (-) JobUnselected: {'identifier': 'cuttofo_skill_interfaces'}
+[0.000694] (-) JobUnselected: {'identifier': 'cuttofo_skill_pick_place'}
+[0.000712] (-) JobUnselected: {'identifier': 'cuttofo_skill_sauce_pour'}
+[0.000728] (-) JobUnselected: {'identifier': 'cuttofo_skill_scene_visualization'}
+[0.000762] (-) JobUnselected: {'identifier': 'cuttofo_skill_tofu_cut_round'}
+[0.000775] (-) JobUnselected: {'identifier': 'cuttofo_skill_tofu_perception'}
+[0.000788] (-) JobUnselected: {'identifier': 'cuttofo_skill_tofu_prepare'}
+[0.000805] (-) JobUnselected: {'identifier': 'cuttofo_skill_tofu_vertical_cut'}
+[0.000841] (-) JobUnselected: {'identifier': 'cuttofo_task_visualizer'}
+[0.000854] (-) JobUnselected: {'identifier': 'cuttofu_vision'}
+[0.000868] (cuttofo_skill_tofu_second_cross_cut) JobQueued: {'identifier': 'cuttofo_skill_tofu_second_cross_cut', 'dependencies': OrderedDict([('cuttofo_skill_common', '/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_common'), ('cuttofo_skill_interfaces', '/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/install/cuttofo_skill_interfaces')])}
+[0.000906] (cuttofo_skill_tofu_second_cross_cut) JobStarted: {'identifier': 'cuttofo_skill_tofu_second_cross_cut'}
+[0.002963] (cuttofo_skill_tofu_second_cross_cut) JobEnded: {'identifier': 'cuttofo_skill_tofu_second_cross_cut', 'rc': 1}
+[0.013236] (-) EventReactorShutdown: {}

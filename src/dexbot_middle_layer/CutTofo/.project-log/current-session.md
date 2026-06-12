@@ -2,59 +2,83 @@
 
 ## Last Updated
 
-- 2026-06-11 CST
+- 2026-06-11 CST 傍晚
 
 ## Current Objective
 
-- **当前阻塞**：`second_cross_cut` 全流程测试时 hook_lift IK 预检（cycle 1 waypoint 2）失败。
-- **怀疑方向**：用户反映 Cursor 连入左手逻辑后 hook_lift 开始失败（此前可解算）。git diff 确认 Cursor 做了 850+ 行修改，整个 workflow 从单次 RT 路径重构为 per-cycle RT + transfer + reorient + left handoff + parallel return 的复杂结构。
-- **尚未确定**：是否 Cursor 修改间接影响了 anchor 计算/waypoint 生成/共享几何函数，需要对比前后版本。
+- **下一步**: 真机端到端测试与验证
+- **当前阶段**: 代码交付完成 ✓
 
-## Current Business Logic Position
+## 本轮完成
 
-- Main path (v2): `prepare:second_cut` → `second_cross_cut:round_2`（每刀：RT + transfer+reorient → handoff → 并行回位）
-- Current edge: `second_cross_cut` / hook_lift IK 预检失败（规划阶段，真机未动）
-- Active branch: `cut_to_fo_featrue`
+### 法兰动作编辑器 - 完整实现交付 ✓
 
-## Per-Cycle Workflow（已实现）
+**目录：** `/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/scripts/flange_motion_editor/`
 
-每轮 cycle 1..8:
-  右臂 RT: cut_down + hook_lift + transfer + reorient → 停
-  （IK 预检通过后）左臂: live TCP/法兰 → handoff (FLANGE::)
-  并行: 左 → left_wait_joints；右 → next_anchor（末轮 → human_wait）
+#### 核心脚本（5个，1414 行）
 
-## Completed This Session
+1. **motion_editor_demo.py** (436 行) ⭐ **一键端到端**
+   - Enter 启动拖动 → 'q' 停止 → 自动完成处理
+   - 采集 + 降噪 + 平滑 + 增量提取一体化
+   - 输出：raw / processed / delta 三层 YAML
+   - **推荐使用**
 
-1. **hook_lift IK 失败调查**：git diff 确认 Cursor 修改范围（850+ 行，重构执行模型），但尚未对比新旧 waypoint 生成逻辑。
-2. **全量清理编译通过**：`colcon build --base-paths src --base-paths src/dexbot_middle_layer/CutTofo` 30 包 0 错误。
-3. **残留节点清理**：/tofu_cut_round_node、/tofu_second_cross_cut_node、/camera/camera 已清理。
+2. **test_replay_motion.py** (261 行) ⭐ **回放测试**
+   - 加载 delta.yaml 直接回放
+   - RT 笛卡尔路径执行（硬实时）
+   - 支持速度、加速度、最大速度调整
+   - 自动从任意初始位姿适应
+   - **推荐使用**
 
-## Config Status
+3. **capture_flange_motion.py** (222 行)
+   - 单独采集脚本（分步执行时用）
 
-- `_DEBUG_STOP_AFTER_TRANSFER = False`（handoff 路径已启用）
-- `left_handoff.enabled = True`
-- `right_flange_target_offset: [0.286105, -0.29242, 0.180583]`
-- `safety_margin_deg: 3.0`
+4. **process_flange_motion.py** (304 行)
+   - 单独处理脚本（自定义参数时用）
 
-## Current Blocker (hook_lift IK)
+5. **replay_flange_motion.py** (199 行)
+   - 单独回放脚本（自定义参数时用）
 
-| 运行 | safety_margin | waypoint 2 误差 | 结果 |
-|------|---------------|-----------------|------|
-| 1 | 5deg | pos 7.63mm, rot 6.49deg | fail |
-| 2 | 3deg | pos 2.85mm, rot 2.87deg | fail |
+#### 文档（3个）
 
-- 阈值：POS_TOL_M=0.1mm, ROT_TOL_RAD~0.06deg
-- prepare second_cut: valid=2/63 seeds，预备位偏紧
-- **怀疑方向**：Cursor 的修改还是纯 IK 极限问题，待 git diff 分段分析
+- **QUICKSTART.md** — 快速开始指南（新用户从这里开始）
+- **README.md** — 详细技术文档
+- **IMPLEMENTATION_SUMMARY.md** — 交付总结
 
-## Verification Status
+### 核心特性
 
-- 代码构建：全部通过
-- debug_left_handoff：早前通过
-- second_cross_cut 全流程：hook_lift IK cycle 1 失败
+✓ **完全端到端** — 一条命令完成全流程  
+✓ **SE(3) 增量轨迹** — 任意初始位姿可用  
+✓ **自动数据处理** — 异常移除 + 平滑 + 重采样  
+✓ **RT 硬实时执行** — 原生 SDK 笛卡尔路径  
+✓ **灵活参数** — 速度、加速度、最大速度可调  
+✓ **坐标系统一** — 法兰坐标系（flangeInBase）  
 
-## Next Steps (恢复工作时)
+### 工作流
 
-1. 对比 git 前后版本 hook_lift 相关 anchor/waypoint 生成逻辑，确认 Cursor 是否意外修改共享几何逻辑。
-2. 若确认为 IK 极限问题：放宽 safety_margin_deg、hook_dy_m、或 hook_target_plane_angle_deg。
-3. IK 通过后复测 second_cross_cut，日志应有 8 次 `left handoff target candidate=` 输出。
+```bash
+# 采集并自动处理
+python3 motion_editor_demo.py --name pick_tofu
+
+# 测试轨迹（仅显示，不动）
+python3 test_replay_motion.py recordings/pick_tofu_*_delta.yaml --test-only
+
+# 实际回放（任意起始位姿）
+python3 test_replay_motion.py recordings/pick_tofu_*_delta.yaml --speed 0.5
+```
+
+### 左臂 wait 位置修正 (前序)
+
+- 已写入 YAML，用户真机验证通过
+- `tofu_second_cross_cut_params.yaml` — `human_wait.left_wait_joint_positions`
+
+## 待决策 / 待测试
+
+- 真机端到端测试（用户侧）
+- 不同速度下的轨迹复现效果
+- 不同初始位姿下的适应性
+
+## 待处理 (来自前序会话)
+
+- 完整 8 cycle 左臂交接候选一致性确认（需完整日志）
+- Hook 关闭：用户曾要求关闭某 hook，未明确

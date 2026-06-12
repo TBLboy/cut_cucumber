@@ -44,7 +44,7 @@ class TofuSecondCrossCutNode(Node):
         )
         self.declare_parameter(
             "container_detection_prompt",
-            str(vision_defaults.get("container_detection_prompt", "non-plastic ceramic bowl")),
+            str(vision_defaults.get("container_detection_prompt", "")),
         )
         self.declare_parameter(
             "restore_prompt",
@@ -58,7 +58,7 @@ class TofuSecondCrossCutNode(Node):
             "container_class_keywords",
             str(
                 vision_defaults.get(
-                    "container_class_keywords", "non-plastic ceramic bowl,ceramic bowl,bowl"
+                    "container_class_keywords", ""
                 )
             ),
         )

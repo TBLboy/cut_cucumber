@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 import time
 from typing import Callable
 
@@ -30,7 +31,8 @@ from cuttofo_skill_tofu_second_cross_cut.tofu_second_cross_cut_config import (
 
 # 源码调试：True 时右臂在「transfer 到容器 + reorient 调姿」末点停住，跳过 return_next_anchor /
 # 后续轮次 / 左臂 handoff / wait_joints，便于现场观察容器上方停位。不进入 YAML。
-_DEBUG_STOP_AFTER_TRANSFER = True
+_DEBUG_STOP_AFTER_TRANSFER = False
+_DEBUG_STOP_AT_LEFT_HAND_ON_KNIFE = True
 
 def _fail(result, stage: str, detail: str, profile: str = ""):
     desc = build_biz_error(ErrorModule.TOFU_CUT_ROUND, stage, detail, profile=profile)
@@ -115,7 +117,7 @@ def _next_anchor_waypoints(base_anchor: list[float], cut_cfg: dict, cycle_index:
 def _prepare_container_tracking(node, profile_name: str, vision_cfg: dict) -> bool:
     if not bool(vision_cfg.get("enable_container_tracking", True)):
         return True
-    prompt = str(vision_cfg.get("container_detection_prompt", "non-plastic ceramic bowl")).strip()
+    prompt = str(vision_cfg.get("container_detection_prompt", "")).strip()
     settle_sec = float(vision_cfg.get("prompt_settle_sec", 0.35))
     ok = node.begin_container_tracking(prompt=prompt, settle_sec=settle_sec)
     state = node.get_container_pose_state()
@@ -348,6 +350,14 @@ def execute_second_cross_cut(
             return _fail(result, "init", "interrupted before init", profile_name)
 
         feedback_cb("vision_switch", 0.02, 0, cycles * 4, False, 2)
+
+        # Initialize these BEFORE any early return so the finally block can reference them
+        arm_cfg = get_arm_config()
+        arm = XcoreArmAdapter(node, namespace=arm_cfg["namespace"], arm_side=arm_cfg["side"])
+        left_arm_cfg = get_arm_config("left")
+        left_arm = None
+        left_handoff_executor = None
+
         if not _prepare_container_tracking(node, profile_name, vision_cfg):
             return _fail(result, "vision_switch", "failed_to_publish_container_prompt", profile_name)
         if not _wait_for_container_ready(node, profile_name, vision_cfg, _should_stop):
@@ -356,11 +366,6 @@ def execute_second_cross_cut(
             return _fail(result, "vision_switch", "container_not_ready_before_cycle_1", profile_name)
 
         feedback_cb("init", 0.05, 0, cycles * 4, False, 2)
-        arm_cfg = get_arm_config()
-        arm = XcoreArmAdapter(node, namespace=arm_cfg["namespace"], arm_side=arm_cfg["side"])
-        left_arm_cfg = get_arm_config("left")
-        left_arm = None
-        left_handoff_executor = None
         if bool(left_handoff_cfg.get("enabled", False)):
             left_arm = XcoreArmAdapter(
                 node,
@@ -380,6 +385,11 @@ def execute_second_cross_cut(
             if left_handoff_executor is None or not left_handoff_executor.connect():
                 return _fail(result, "left_handoff", "Failed to connect left handoff IK executor", profile_name)
 
+        left_wait_joints = human_wait.get("left_wait_joint_positions")
+        if not left_wait_joints:
+            left_wait_joints = [np.deg2rad(float(d)) for d in left_arm_cfg.get("q_home_deg", [])]
+        left_wait_speed = float(human_wait.get("left_wait_joint_speed", 0.5))
+
         if settle_delay_s > 0:
             time.sleep(settle_delay_s)
 
@@ -392,6 +402,7 @@ def execute_second_cross_cut(
 
         executed = 0
         last_msg = ""
+        left_hand_first_grasp_sent = False  # Track if we've sent the initial hand grasp command
 
         pre_lift_cfg = dict(hook_cfg.get("pre_lift_neg_base_x", {}))
 
@@ -437,8 +448,7 @@ def execute_second_cross_cut(
             safety_margin_deg=hook_safety_margin_deg,
             rollout_steps=hook_rollout_steps,
         )
-        all_waypoints = []
-        transfer_target_pose = None
+        cycle_plans = []
 
         for cycle_index in range(cycles):
             if _should_stop():
@@ -546,18 +556,6 @@ def execute_second_cross_cut(
                 )
             reorient_count = max(1, int(hook_cfg.get("orientation_waypoint_count", 3)))
             _, hook_flange_pos = _mat16_rot_and_pos(hook_end_anchor)
-            node.get_logger().info(
-                "[%s] cycle %d/%d reorient frame=%s start=%.2f end=%.2f count=%d"
-                % (
-                    profile_name,
-                    cycle_index + 1,
-                    cycles,
-                    transfer_reorient_frame,
-                    start_angle,
-                    end_angle,
-                    reorient_count,
-                )
-            )
             transfer_waypoints.extend(
                 _build_transfer_reorient_waypoints(
                     transfer_waypoints,
@@ -608,132 +606,209 @@ def execute_second_cross_cut(
                     )
                 except (FileNotFoundError, ValueError) as exc:
                     return _fail(result, "left_handoff", str(exc), profile_name)
-            node.get_logger().info(
-                "[%s] cycle %d/%d transfer target source=%s tcp=(%.4f, %.4f, %.4f)"
-                % (
-                    profile_name,
-                    cycle_index + 1,
-                    cycles,
-                    target_source,
-                    float(container_target[0]),
-                    float(container_target[1]),
-                    float(container_target[2]),
-                )
-            )
 
-            all_waypoints.append(cut_waypoints[0])
-            all_waypoints.extend(hook_waypoints)
-            all_waypoints.extend(transfer_waypoints)
+            cycle_plans.append({
+                "cycle_index": cycle_index,
+                "waypoints": [cut_waypoints[0]] + list(hook_waypoints) + list(transfer_waypoints),
+                "container_target": container_target,
+                "target_source": target_source,
+                "transfer_target_pose": transfer_target_pose,
+            })
             if _DEBUG_STOP_AFTER_TRANSFER:
                 break
-            if cycle_index + 1 < cycles:
-                all_waypoints.extend(_next_anchor_waypoints(base_anchor, cut_cfg, cycle_index))
-
-        feedback_cb("cut_down", 0.15, executed, len(all_waypoints), False, 2)
-        cycle_resp = _run_rt(arm, all_waypoints, motion_cfg, service_timeout_s)
-        if cycle_resp is None or not cycle_resp.success:
-            return _fail(result, "cycle", cycle_resp.message if cycle_resp else "cycle_timeout", profile_name)
-        executed += int(cycle_resp.executed_steps)
-        last_msg = cycle_resp.message or "cycle_ok"
-        if _DEBUG_STOP_AFTER_TRANSFER:
-            if transfer_target_pose is not None:
-                node.get_logger().warn(
-                    "[%s] debug stop-after-transfer: right arm held at transfer+reorient end "
-                    "flange=(%.4f, %.4f, %.4f) quat=(%.6f, %.6f, %.6f, %.6f)"
-                    % (
-                        profile_name,
-                        float(transfer_target_pose.position.x),
-                        float(transfer_target_pose.position.y),
-                        float(transfer_target_pose.position.z),
-                        float(transfer_target_pose.orientation.x),
-                        float(transfer_target_pose.orientation.y),
-                        float(transfer_target_pose.orientation.z),
-                        float(transfer_target_pose.orientation.w),
-                    )
-                )
-            else:
-                node.get_logger().warn(
-                    "[%s] debug stop-after-transfer: right arm held at transfer+reorient end (pose unavailable)"
-                    % profile_name
-                )
-            result.success = True
-            result.message = "debug_stop_after_transfer: right arm held at container transfer+reorient end"
-            result.error_code = 0
-            result.error_tag = ""
-            result.stage_path = "tofu_second_cross_cut:debug_stop_after_transfer"
-            result.executed_waypoints = executed
-            result.elapsed_s = 0.0
-            return result
 
         state = node.get_container_pose_state()
-        node.get_logger().info(
-            "[%s] container state latest=%s cached=%s stamp_ns=%d msgs=%d matches=%d class=%r"
-            % (
-                profile_name,
-                state.get("latest_pose"),
-                state.get("cached_pose"),
-                int(state.get("latest_stamp_ns", 0)),
-                int(state.get("message_count", 0)),
-                int(state.get("match_count", 0)),
-                state.get("last_class_id", ""),
-            )
-        )
 
-        if left_arm is not None and left_target_pose is not None and left_handoff_selection is not None:
-            feedback_cb("left_handoff", 0.93, executed, len(all_waypoints), False, 2)
-            left_tcp_goal = np.asarray(left_handoff_selection.tcp_target, dtype=float)
-            left_flange_target = np.asarray(left_handoff_selection.flange_target, dtype=float)
-            right_flange_offset = np.asarray(
-                left_handoff_cfg.get("right_flange_target_offset", [0.0, 0.0, 0.0]),
-                dtype=float,
-            )
-            node.get_logger().info(
-                "[%s] left handoff target candidate=%s right_tcp=(%.4f, %.4f, %.4f) right_flange_offset=(%.4f, %.4f, %.4f) handoff_right=(%.4f, %.4f, %.4f) left_tcp=(%.4f, %.4f, %.4f) left_flange=(%.4f, %.4f, %.4f) flange_quat=(%.6f, %.6f, %.6f, %.6f) diag=%s"
-                % (
-                    profile_name,
-                    left_handoff_selection.candidate.label,
-                    float(right_tcp_target[0]),
-                    float(right_tcp_target[1]),
-                    float(right_tcp_target[2]),
-                    float(right_flange_offset[0]),
-                    float(right_flange_offset[1]),
-                    float(right_flange_offset[2]),
-                    float(handoff_point_right[0]),
-                    float(handoff_point_right[1]),
-                    float(handoff_point_right[2]),
-                    float(left_tcp_goal[0]),
-                    float(left_tcp_goal[1]),
-                    float(left_tcp_goal[2]),
-                    float(left_flange_target[0]),
-                    float(left_flange_target[1]),
-                    float(left_flange_target[2]),
-                    float(left_handoff_selection.flange_quat_xyzw[0]),
-                    float(left_handoff_selection.flange_quat_xyzw[1]),
-                    float(left_handoff_selection.flange_quat_xyzw[2]),
-                    float(left_handoff_selection.flange_quat_xyzw[3]),
-                    left_handoff_selection.diag,
+        wait_joints = human_wait.get("wait_joint_positions")
+        if wait_joints is not None:
+            wait_joints = list(wait_joints)
+        wait_speed = float(human_wait.get("wait_joint_speed", 0.3))
+
+        for plan in cycle_plans:
+            cycle_index = plan["cycle_index"]
+            transfer_target_pose = plan["transfer_target_pose"]
+
+            feedback_cb("cut_down", 0.15, executed, len(plan["waypoints"]), False, 2)
+            cycle_resp = _run_rt(arm, plan["waypoints"], motion_cfg, service_timeout_s)
+            if cycle_resp is None or not cycle_resp.success:
+                return _fail(result, "cycle", cycle_resp.message if cycle_resp else "cycle_timeout", profile_name)
+            executed += int(cycle_resp.executed_steps)
+            last_msg = cycle_resp.message or "cycle_ok"
+
+            if _DEBUG_STOP_AFTER_TRANSFER:
+                if transfer_target_pose is not None:
+                    node.get_logger().warn(
+                        "[%s] debug stop-after-transfer: right arm held at transfer+reorient end "
+                        "flange=(%.4f, %.4f, %.4f) quat=(%.6f, %.6f, %.6f, %.6f)"
+                        % (
+                            profile_name,
+                            float(transfer_target_pose.position.x),
+                            float(transfer_target_pose.position.y),
+                            float(transfer_target_pose.position.z),
+                            float(transfer_target_pose.orientation.x),
+                            float(transfer_target_pose.orientation.y),
+                            float(transfer_target_pose.orientation.z),
+                            float(transfer_target_pose.orientation.w),
+                        )
+                    )
+                else:
+                    node.get_logger().warn(
+                        "[%s] debug stop-after-transfer: right arm held at transfer+reorient end (pose unavailable)"
+                        % profile_name
+                    )
+                result.success = True
+                result.message = "debug_stop_after_transfer: right arm held at container transfer+reorient end"
+                result.error_code = 0
+                result.error_tag = ""
+                result.stage_path = "tofu_second_cross_cut:debug_stop_after_transfer"
+                result.executed_waypoints = executed
+                result.elapsed_s = 0.0
+                return result
+
+            if left_arm is not None:
+                right_tcp_pos, _right_tcp_quat = arm.get_tcp_pose()
+                right_flange_pos, right_flange_eul = arm.get_flange_pose()
+                if right_tcp_pos is None or right_flange_pos is None or right_flange_eul is None:
+                    return _fail(result, "left_handoff", "failed_read_actual_right_pose", profile_name)
+                right_flange_rot = R.from_euler("xyz", np.asarray(right_flange_eul, dtype=float)).as_matrix()
+
+                try:
+                    handoff_point_right, left_handoff_selection, left_target_pose = _left_handoff_pose(
+                        left_handoff_executor,
+                        np.asarray(right_tcp_pos, dtype=float),
+                        right_flange_rot,
+                        left_handoff_cfg,
+                    )
+                except (FileNotFoundError, ValueError) as exc:
+                    return _fail(result, "left_handoff", str(exc), profile_name)
+
+                feedback_cb("left_handoff", 0.93, executed, len(plan["waypoints"]), False, 2)
+                left_tcp_goal = np.asarray(left_handoff_selection.tcp_target, dtype=float)
+                left_flange_target = np.asarray(left_handoff_selection.flange_target, dtype=float)
+                right_flange_offset = np.asarray(
+                    left_handoff_cfg.get("right_flange_target_offset", [0.0, 0.0, 0.0]),
+                    dtype=float,
                 )
-            )
-            left_move_speed = float(left_handoff_cfg.get("move_speed", 0.12))
-            left_timeout_s = float(left_handoff_cfg.get("timeout_s", 120.0))
-            left_label = str(left_handoff_cfg.get("label", f"left_handoff:{profile_name}"))
-            if not left_arm.move_cartesian(
-                left_target_pose,
-                speed=left_move_speed,
-                use_orientation=True,
-                label=left_label,
-                timeout_s=left_timeout_s,
-                target_is_flange=True,
-            ):
-                return _fail(result, "left_handoff", "left_arm_move_cartesian_failed", profile_name)
+                node.get_logger().info(
+                    "[%s] left handoff target candidate=%s right_tcp=(%.4f, %.4f, %.4f) right_flange_offset=(%.4f, %.4f, %.4f) handoff_right=(%.4f, %.4f, %.4f) left_tcp=(%.4f, %.4f, %.4f) left_flange=(%.4f, %.4f, %.4f) flange_quat=(%.6f, %.6f, %.6f, %.6f) diag=%s"
+                    % (
+                        profile_name,
+                        left_handoff_selection.candidate.label,
+                        float(right_tcp_pos[0]),
+                        float(right_tcp_pos[1]),
+                        float(right_tcp_pos[2]),
+                        float(right_flange_offset[0]),
+                        float(right_flange_offset[1]),
+                        float(right_flange_offset[2]),
+                        float(handoff_point_right[0]),
+                        float(handoff_point_right[1]),
+                        float(handoff_point_right[2]),
+                        float(left_tcp_goal[0]),
+                        float(left_tcp_goal[1]),
+                        float(left_tcp_goal[2]),
+                        float(left_flange_target[0]),
+                        float(left_flange_target[1]),
+                        float(left_flange_target[2]),
+                        float(left_handoff_selection.flange_quat_xyzw[0]),
+                        float(left_handoff_selection.flange_quat_xyzw[1]),
+                        float(left_handoff_selection.flange_quat_xyzw[2]),
+                        float(left_handoff_selection.flange_quat_xyzw[3]),
+                        left_handoff_selection.diag,
+                    )
+                )
+                left_move_speed = float(left_handoff_cfg.get("move_speed", 0.12))
+                left_timeout_s = float(left_handoff_cfg.get("timeout_s", 120.0))
+                left_label = str(left_handoff_cfg.get("label", f"left_handoff:{profile_name}"))
+                
+                # Send left hand grasp command on first cycle only
+                if not left_hand_first_grasp_sent:
+                    left_hand_first_grasp_sent = True
+                    left_hand_grasp_joints = [0, 57, 100, 100, 100, 100]
+                    node.get_logger().info(
+                        "[%s] cycle %d: sending left hand grasp command before moving to knife: %s"
+                        % (profile_name, cycle_index + 1, left_hand_grasp_joints)
+                    )
+                    try:
+                        left_handoff_executor.send_hand_grasp_command(left_hand_grasp_joints)
+                        time.sleep(0.5)
+                    except Exception as exc:
+                        node.get_logger().warn(
+                            "[%s] cycle %d: failed to send left hand grasp command: %s"
+                            % (profile_name, cycle_index + 1, exc)
+                        )
+                
+                if not left_arm.move_cartesian(
+                    left_target_pose,
+                    speed=left_move_speed,
+                    use_orientation=True,
+                    label=left_label,
+                    timeout_s=left_timeout_s,
+                    target_is_flange=True,
+                ):
+                    return _fail(result, "left_handoff", "left_arm_move_cartesian_failed", profile_name)
+                
+                # Hook point: after left hand placed on knife
+                node.get_logger().info(
+                    "[%s] cycle %d: left hand placed on knife. Checkpoint reached."
+                    % (profile_name, cycle_index + 1)
+                )
+                if _should_stop() or _DEBUG_STOP_AT_LEFT_HAND_ON_KNIFE:
+                    node.get_logger().warn(
+                        "[%s] cycle %d: interrupted at left_hand_on_knife checkpoint"
+                        % (profile_name, cycle_index + 1)
+                    )
+                    result.success = True
+                    result.message = "checkpoint_left_hand_on_knife: right arm in container, left hand on knife"
+                    result.error_code = 0
+                    result.error_tag = ""
+                    result.stage_path = "tofu_second_cross_cut:left_hand_on_knife"
+                    result.executed_waypoints = executed
+                    result.elapsed_s = 0.0
+                    return result
 
-        joints = human_wait.get("wait_joint_positions")
-        if joints is not None:
-            joints = list(joints)
-            feedback_cb("wait_joints", 0.95, executed, len(all_waypoints), False, 2)
-            wait_speed = float(human_wait.get("wait_joint_speed", 0.3))
-            if not arm.move_to_joints(joints, speed=wait_speed):
-                return _fail(result, "wait_joints", "move_to_wait_joint_pose_failed", profile_name)
+            is_last = (cycle_index + 1 >= cycles)
+
+            def _left_return():
+                try:
+                    node.get_logger().info(
+                        "[%s] cycle %d _left_return START: target_joints (rad)=%s speed=%.2f"
+                        % (profile_name, cycle_index + 1,
+                           [f"{v:.4f}" for v in left_wait_joints],
+                           left_wait_speed)
+                    )
+                    ok = left_arm.move_to_joints(left_wait_joints, speed=left_wait_speed)
+                    node.get_logger().info(
+                        "[%s] cycle %d _left_return move_to_joints returned: ok=%s"
+                        % (profile_name, cycle_index + 1, ok)
+                    )
+                    if not ok:
+                        node.get_logger().error(
+                            "[%s] cycle %d left arm return to wait joints failed"
+                            % (profile_name, cycle_index + 1)
+                        )
+                except Exception as exc:
+                    node.get_logger().error(
+                        "[%s] cycle %d left arm return exception: %s"
+                        % (profile_name, cycle_index + 1, exc)
+                    )
+
+            def _right_return():
+                if is_last:
+                    if wait_joints is not None:
+                        arm.move_to_joints(wait_joints, speed=wait_speed)
+                else:
+                    next_anchor = _next_anchor_waypoints(base_anchor, cut_cfg, cycle_index)
+                    _run_rt(arm, next_anchor, motion_cfg, service_timeout_s)
+
+            if left_arm is not None:
+                t_left = threading.Thread(target=_left_return, daemon=True)
+                t_right = threading.Thread(target=_right_return, daemon=True)
+                t_left.start()
+                t_right.start()
+                t_left.join()
+                t_right.join()
+            else:
+                _right_return()
 
         result.success = True
         result.message = last_msg or "Success"

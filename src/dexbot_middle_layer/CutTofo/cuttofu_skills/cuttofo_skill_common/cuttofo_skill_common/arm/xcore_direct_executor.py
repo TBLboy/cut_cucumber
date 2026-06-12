@@ -1041,3 +1041,47 @@ class XcoreDirectExecutor:
             return [float(x) for x in parts]
         except ValueError:
             return None
+
+    def send_hand_grasp_command(self, joints: List[int]) -> bool:
+        """
+        Send grasp command to left hand (灵巧手).
+        
+        Args:
+            joints: List of 6 joint angles [j0, j1, j2, j3, j4, j5]
+                   Example: [0, 57, 100, 100, 100, 100]
+        
+        Returns:
+            True if command sent successfully, False otherwise
+        """
+        if self._hand_o6 is None:
+            self._error("O6 hand not initialized")
+            return False
+        
+        try:
+            if len(joints) != 6:
+                self._error(f"Expected 6 joint angles, got {len(joints)}")
+                return False
+            
+            # Convert to list of floats
+            angles = [float(j) for j in joints]
+            
+            self._info(f"Sending hand grasp command: {angles}")
+            
+            # Set torques to maximum for grasping
+            target_torque = 100.0
+            if hasattr(self._o6_hand, "torque"):
+                self._o6_hand.torque.set_torques([target_torque] * 6)
+            
+            # Send angle command
+            self._o6_hand.angle.set_angles(angles)
+            
+            # Wait for hand to settle
+            if self._hand_o6_settle > 0.0:
+                time.sleep(self._hand_o6_settle)
+            
+            self._info(f"Hand grasp command completed: {angles}")
+            return True
+            
+        except Exception as exc:
+            self._error(f"Failed to send hand grasp command: {exc}")
+            return False

@@ -1,5 +1,90 @@
 # Progress Log
 
+## 2026-06-11 CST (动作编辑器 — 可行性分析与设计)
+
+- Type: design | analysis
+- Status: analysis complete, pending implementation
+- Importance: high
+- Objective: 评估拖动录制 → 增量轨迹提取 → RT 回放的完整方案可行性。
+
+**需求概要：**
+- 手动拖动机械臂末端做出拟人复杂动作（拨、翻、抹等）
+- 脚本打开拖动+高频录制法兰/TCP 笛卡尔位姿
+- 从录制数据中减去初始位姿，提取空间增量轨迹（无时间戳）
+- RT 回放时：当前位姿 ⊕ 增量轨迹 → 绝对 waypoints → `move_rt_cartesian_path`
+- 输出 YAML，支持从不同初始姿态复现相同动作效果
+
+**可行性结论：完全可行，现有基础设施 ~60-70%。**
+
+已有能力：
+
+| 能力 | 文件 | 状态 |
+|------|------|------|
+| 拖动模式 enableDrag(cartesianSpace, freely) | `drag_hybrid_record.py:84-108` | 验证通过 |
+| 读 TCP 位姿 (tcpPose_m 4x4) | `slice_cycle_*_drag_post_return.py:211-222` | 原生 SDK，~2-5ms |
+| 读法兰位姿 get_flange_pose() | `xcore_arm_adapter.py:137` | ROS 服务，~10-20ms |
+| RT 笛卡尔路径 move_rt_cartesian_path(waypoints) | `xcore_arm_adapter.py:210` | 验证通过 |
+| 高频采样+关键帧筛点 | `drag_hybrid_record.py:52-80` | 50Hz，min_delta 筛点 |
+
+待实现（3 个脚本，合计 ~300-400 行）：
+
+| 模块 | 预估行数 | 说明 |
+|------|----------|------|
+| 采集脚本 | ~150 行 | 原生 SDK `posture(flangeInBase, ec)` 直读法兰 6D 位姿，交互：Enter 开拖动+1s缓冲→录制，q 退出自动关拖动 |
+| 增量处理 | ~80 行 | 离线：绝对位姿 → 减初始位姿 → delta 轨迹 → 空间降采样 → YAML |
+| 重放引擎 | ~100 行 | 读增量轨迹 + 当前位姿 → 绝对 waypoints → move_rt_cartesian_path |
+
+**技术决策：**
+- **坐标系**：法兰坐标系（用户确认）。录制时读 `robot.posture(flangeInBase, ec)` 返回 `[x,y,z,rx,ry,rz]` 6D 法兰位姿，回放时 `move_rt_cartesian_path` 也是法兰 waypoints。两端坐标系一致，无需 TCP↔法兰转换。
+- **采集方式**：原生 SDK `posture(flangeInBase)`，不依赖 ROS。延迟 ~2-5ms，轻松支持 50-100Hz。
+- **姿态增量**：delta_rot[i] = R[i] · R[0]⁻¹，重放时 new_rot[i] = delta_rot[i] · R(new_start)
+- **位置增量**：简单向量减，delta_pos[i] = pos[i] - pos[0]
+- **YAML 格式**：`{name, start_pose: {pos:[x,y,z], euler:[rx,ry,rz]}, waypoints: [{pos:[dx,dy,dz], euler:[drx,dry,drz]}, ...], spatial_min_step_m}`
+- **脚本位置**：`src/dexbot_high_layer/dexbot_high_layer/slice_cucumber/`，复用现有 `sdk_support.py`
+
+**已知限制：**
+- 不同初始姿态重放时，关节构型可能不同，需注意自碰撞/关节限位
+- 起始法兰方向和录制时差太多，动作语义会变形（如"向下拨"变"向侧面拨"）
+- 快速拖动时采样频率不足会丢失高频细节
+
+## 2026-06-11 CST (左臂 wait 位置修正 + 日志精简 + 交接候选检查)
+
+- Type: fix | tuning
+- Status: complete
+- Importance: high
+- Objective: 修复左臂返回 wait 位置错误，减少噪声日志，检查手交候选一致性。
+
+**左臂 wait 位置修正：**
+
+| 项目 | 旧值 | 新值 |
+|------|------|------|
+| left_wait_joint_positions (deg) | [45.2, 33.8, 0, 89.2, 30.5, 27, 38.1] | [19.7, 28.4, -11.9, 74.4, 7.2, 5.1, 11.0] |
+| left_wait_joint_speed | — | 0.3 |
+
+- 弧度值已写入 `tofu_second_cross_cut_params.yaml` 的 `human_wait.left_wait_joint_positions`
+- 用户真机验证确认左臂可以回到准备位置
+
+**噪声日志精简：**
+- 删除 5 处冗余日志块（~60 行）：reorient params, transfer target, container state, left_wait_joints resolution, parallel return START/COMPLETE, feedback_cb call
+- 保留 `_left_return()` 内部的关键诊断日志（START, move_to_joints result, error）
+
+**_DEBUG_STOP_AFTER_TRANSFER 行为：**
+- `True` 时 workflow 在 transfer reorient 后立即 return，跳过 left handoff 和并行回位
+- 已确认这不是 bug，是调试开关的预期行为
+
+**左臂交接候选选择一致性检查：**
+- 仅从部分日志中获得 2 个数据点：cycle 1 → capture_1, cycle 7 → capture_1
+- 两者都选 capture_1，但不排除其他 cycle 有不同选择的可能
+- 完整 8 cycle 日志被截断，无法完全分析
+
+**用户手动修改：**
+- `left_handoff.tcp_offset` 从 `[0.12296, -0.17450, -0.12458]` 改为 `[0.11796, -0.17450, -0.12458]`（X 分量 -0.005）
+- 已保留，未覆盖
+
+- Files changed:
+  - `tofu_second_cross_cut_params.yaml` — left_wait_joint_positions 更新
+  - `tofu_second_cross_cut_workflow.py` — 日志精简 + _left_return 诊断日志
+
 ## 2026-06-11 CST (left handoff — 根因定位：构建产物过期 + from_euler bug 确认)
 
 - Type: debug | fix

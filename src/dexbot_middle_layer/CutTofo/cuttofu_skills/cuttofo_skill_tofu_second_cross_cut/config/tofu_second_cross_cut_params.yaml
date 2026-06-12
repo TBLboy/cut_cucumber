@@ -71,10 +71,10 @@ profiles:
     # ── 容器视觉 ───────────────────────────────────────────────────────────
     vision:
       enable_container_tracking: true
-      container_detection_prompt: non-plastic ceramic bowl
+      container_detection_prompt: non-plastic ceramic plate
       restore_prompt: ridged_tofu_block
       objects_with_pose_topic: /cuttofu/perception/objects_with_pose
-      container_class_keywords: non-plastic ceramic bowl,ceramic bowl,bowl
+      container_class_keywords: non-plastic ceramic plate,ceramic plate,plate
       min_confidence: 0.20
       prompt_settle_sec: 0.35       # 切换 prompt 后等待检测稳定的时间
       ready_timeout_sec: 3.0
@@ -89,7 +89,7 @@ profiles:
     # ── 左臂交接（可选）──────────────────────────────────────────────────────
     left_handoff:
       enabled: true
-      tcp_offset: [0.12296, -0.17450, -0.12458]   # 左臂 TCP 相对法兰偏移
+      tcp_offset: [0.11796, -0.17450, -0.12458]   # 左臂 TCP 相对法兰偏移
       right_flange_target_offset: [0.286105, -0.29242, 0.180583]  # 2026-06-11 重采5组均值
       left_calibration_file: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_left.yaml
       flange_pose_candidates_file: ""
@@ -107,3 +107,5 @@ profiles:
     human_wait:
       wait_joint_positions: [0.6771872038257764, 1.457569969100333, -1.8302559944183567, 1.5020171822715684, 1.335379650861061, 0.3556587187302443, 0.7204760218176601]
       wait_joint_speed: 0.3
+      left_wait_joint_positions: [0.3438298626428829, 0.49567350756638956, -0.20769418098732523, 1.2985249634837812, 0.12566370614359174, 0.0890117918517108, 0.19198621771937624]
+      left_wait_joint_speed: 0.3

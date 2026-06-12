@@ -65,7 +65,7 @@ def workflow_defaults() -> dict:
                 vision_defaults.get("enable_container_tracking", True)
             ),
             "container_detection_prompt": str(
-                vision_defaults.get("container_detection_prompt", "non-plastic ceramic bowl")
+                vision_defaults.get("container_detection_prompt", "")
             ),
             "restore_prompt": str(vision_defaults.get("restore_prompt", "ridged_tofu_block")),
             "objects_with_pose_topic": str(
@@ -73,7 +73,7 @@ def workflow_defaults() -> dict:
             ),
             "container_class_keywords": str(
                 vision_defaults.get(
-                    "container_class_keywords", "non-plastic ceramic bowl,ceramic bowl,bowl"
+                    "container_class_keywords", ""
                 )
             ),
             "min_confidence": float(vision_defaults.get("min_confidence", 0.20)),

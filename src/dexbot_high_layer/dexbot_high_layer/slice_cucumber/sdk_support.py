@@ -10,7 +10,7 @@ import sys
 # 机器人默认 IP 的单一真相源：优先读环境变量 DEXBOT_ROBOT_IP，fallback 192.168.2.84。
 # 集中修改请见 config/robot_defaults.env。所有 slice_cucumber 脚本都引用这个常量，
 # 避免在每个 argparse default 里重复硬编码 IP。
-DEFAULT_ROBOT_IP = os.environ.get("DEXBOT_ROBOT_IP", "192.168.2.84")
+DEFAULT_ROBOT_IP = os.environ.get("DEXBOT_ROBOT_IP", "192.168.2.160")
 DEFAULT_LOCAL_IP = os.environ.get("DEXBOT_LOCAL_IP", "192.168.2.100")
 
 
