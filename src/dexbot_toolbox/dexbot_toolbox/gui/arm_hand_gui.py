@@ -627,11 +627,6 @@ class RosServiceBridge:
             self.node.destroy_node()
         except Exception:
             pass
-        try:
-            if self.rclpy.ok():
-                self.rclpy.shutdown()
-        except Exception:
-            pass
 
     def wait_services(self, timeout_s: float = 3.0) -> bool:
         """等待全部 /robot/* 客户端（仅用于初始化自检；单次动作请用 wait_clients）。"""

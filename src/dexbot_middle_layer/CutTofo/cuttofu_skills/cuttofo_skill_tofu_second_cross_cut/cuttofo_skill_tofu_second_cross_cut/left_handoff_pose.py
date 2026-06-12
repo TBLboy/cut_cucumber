@@ -20,17 +20,16 @@ def compute_left_handoff_tcp_target(
     right_tcp_in_right_base: np.ndarray,
     right_flange_rot: np.ndarray,
     left_handoff_cfg: dict,
+    *,
+    right_flange_offset: np.ndarray | Sequence[float],
 ) -> tuple[np.ndarray, np.ndarray]:
-    right_flange_offset = np.asarray(
-        left_handoff_cfg.get("right_flange_target_offset", [0.0, 0.0, 0.0]),
-        dtype=float,
-    )
+    right_flange_offset_arr = np.asarray(right_flange_offset, dtype=float).reshape(3)
     left_calib_path = str(left_handoff_cfg.get("left_calibration_file", "")).strip()
     if not left_calib_path:
         raise ValueError("left_handoff.left_calibration_file is empty")
     handoff_point_in_right_base = (
         np.asarray(right_tcp_in_right_base, dtype=float)
-        + np.asarray(right_flange_rot, dtype=float).reshape(3, 3) @ right_flange_offset
+        + np.asarray(right_flange_rot, dtype=float).reshape(3, 3) @ right_flange_offset_arr
     )
     target_tcp_in_left_base = right_base_point_to_left(
         handoff_point_in_right_base,
@@ -84,24 +83,20 @@ def select_left_handoff_target(
     *,
     label_prefix: str = "left_handoff",
 ) -> tuple[np.ndarray, LeftHandoffSelection]:
-    handoff_point_in_right_base, target_tcp_in_left_base = compute_left_handoff_tcp_target(
-        right_tcp_in_right_base,
-        right_flange_rot,
-        left_handoff_cfg,
-    )
     candidates = parse_left_flange_pose_candidates(left_handoff_cfg)
     if not candidates:
         raise ValueError("left_handoff flange pose candidates are empty")
     selection, detail = select_left_handoff_flange_pose(
         executor=executor,
-        tcp_target=target_tcp_in_left_base,
-        tcp_offset=left_handoff_cfg.get("tcp_offset", [0.0, 0.0, 0.0]),
+        right_tcp_in_right_base=right_tcp_in_right_base,
+        right_flange_rot=right_flange_rot,
+        left_handoff_cfg=left_handoff_cfg,
         candidates=candidates,
         label_prefix=label_prefix,
     )
     if selection is None:
         raise ValueError(detail)
-    return handoff_point_in_right_base, selection
+    return selection.handoff_point_right, selection
 
 
 FLANGE_MOVE_LABEL_PREFIX = "FLANGE::"

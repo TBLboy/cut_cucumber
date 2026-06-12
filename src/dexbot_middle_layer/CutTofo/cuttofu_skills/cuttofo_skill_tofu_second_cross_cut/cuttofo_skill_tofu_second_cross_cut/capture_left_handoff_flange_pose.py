@@ -212,12 +212,18 @@ class CaptureLeftHandoffFlangePose(Node):
                 offset = item.get("derived_right_flange_target_offset")
                 label = item.get("label", f"candidate_{idx}")
                 pos_txt = pos if pos is not None else "(no position)"
+                offset_txt = offset if offset is not None else "(MISSING — runtime will skip)"
                 print(
-                    f"[{idx}] label={label} flange_pos_base={pos_txt} "
-                    f"flange_quat_xyzw={quat} left_target_tcp_base={left_target} "
-                    f"left_actual_tcp_base={left_actual} derived_right_flange_target_offset={offset}"
+                    f"[{idx}] label={label}\n"
+                    f"      runtime_offset={offset_txt}\n"
+                    f"      flange_pos_base={pos_txt} flange_quat_xyzw={quat}\n"
+                    f"      left_target_tcp_base={left_target} left_actual_tcp_base={left_actual}"
                 )
-        print(f"offset sample count={len(samples)} mean={mean_offset}")
+        print(
+            f"candidate count={len(candidates)}  "
+            f"offset sample count={len(samples)}  "
+            f"mean(reference only)={mean_offset}"
+        )
         return 0
 
     def _remove_candidate(self, index: int) -> int:
@@ -267,6 +273,8 @@ class CaptureLeftHandoffFlangePose(Node):
         right_flange_quat_xyzw: list[float],
         derived_right_flange_target_offset: list[float],
     ) -> tuple[int, list[float]]:
+        if len(derived_right_flange_target_offset) < 3:
+            raise ValueError("derived_right_flange_target_offset must have 3 elements")
         cfg = _load_config(self._args.config_path)
         candidates = _ensure_candidates(cfg)
         samples = _ensure_offset_samples(cfg)
@@ -353,11 +361,11 @@ class CaptureLeftHandoffFlangePose(Node):
         right_flange_rot = R.from_euler("xyz", np.asarray(right_flange_eul, dtype=float)).as_matrix()
         right_flange_quat_xyzw = _round_quat(R.from_matrix(right_flange_rot).as_quat())
         cfg_zero_offset = dict(self._left_handoff_cfg)
-        cfg_zero_offset["right_flange_target_offset"] = [0.0, 0.0, 0.0]
         _, left_nominal_tcp = compute_left_handoff_tcp_target(
             np.asarray(right_tcp_pos, dtype=float),
             right_flange_rot,
             cfg_zero_offset,
+            right_flange_offset=[0.0, 0.0, 0.0],
         )
         derived_offset = derive_right_flange_target_offset_absolute(
             right_flange_rot,
@@ -391,7 +399,8 @@ class CaptureLeftHandoffFlangePose(Node):
             f"    right_tcp_in_right_base={right_tcp_in_right_base} right_flange_quat_xyzw={right_flange_quat_xyzw}"
         )
         print(
-            f"    derived_right_flange_target_offset={derived_right_flange_target_offset} mean={mean_offset}"
+            f"    derived_right_flange_target_offset={derived_right_flange_target_offset} "
+            f"(runtime uses this per-candidate offset; session mean={mean_offset} reference only)"
         )
         return 0
 
@@ -404,8 +413,8 @@ class CaptureLeftHandoffFlangePose(Node):
 
         print("=== 左臂交接法兰候选姿态与 offset 采集 (second_cross_cut) ===")
         print(f"Config: {self._args.config_path}")
-        print(f"已有候选: {len(candidates)} 条")
-        print(f"已有 offset 样本: {len(samples)} 条  当前均值: {mean_offset}")
+        print(f"已有候选: {len(candidates)} 条（每条含独立 runtime offset）")
+        print(f"已有 offset 样本: {len(samples)} 条  会话均值(仅参考): {mean_offset}")
         print("操作: [Enter] 采集并追加  |  [q] 退出")
         print()
 

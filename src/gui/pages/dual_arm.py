@@ -707,6 +707,10 @@ class DualArmPage(ttk.Frame):
         self._right = ArmSidePanel(body, services, side="right", arm_ip="192.168.2.161", can_iface="can0", model_var=self._model_var, hand_model="o6", pose_dir_override=right_dir)
         self._right.grid(row=0, column=1, sticky="nsew", padx=(4, 0))
 
+        # Eagerly start both ROS bridges so /arm_l and /arm_r joint_states subscriptions spin immediately.
+        services.get_ros_bridge("left")
+        services.get_ros_bridge("right")
+
         ttk.Separator(top, orient="vertical").pack(side=tk.LEFT, fill=tk.Y, padx=(10, 6))
         ttk.Label(top, textvariable=self._left.joint_summary_var, font=("Arial", 8), foreground="gray").pack(side=tk.LEFT, padx=(0, 6))
         ttk.Label(top, textvariable=self._right.joint_summary_var, font=("Arial", 8), foreground="gray").pack(side=tk.LEFT)

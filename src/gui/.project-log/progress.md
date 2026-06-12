@@ -471,3 +471,41 @@
 - Verification: Files compiled clean; verified via `git status` and `git diff` that only the intended lines changed
 - Files changed: `src/gui/pages/arm_hand.py` (lines 1037, 1041), `src/gui/web/worker.py` (lines 353, 361)
 - Next steps: Await user direction on next task
+
+## 2026-06-12 11:12 CST
+
+- Type: root-cause | fix | verification | insight
+- Status: validated
+- Importance: high
+- Reusable: yes
+- Objective: 修复 Dual Arm / Arm+Hand GUI 左臂关节读数冻结（始终 ~19.7°），并确认问题层级。
+- Work completed:
+  1. **GUI 侧防御性修正**（此前会话，未根治）：
+     - `pages/arm_hand.py` / `pages/dual_arm.py`：按 side 取独立 ROS bridge；切换 side 时重建 `ArmControlService`。
+     - `services/registry.py`：销毁全部 bridge 后单次 `rclpy.shutdown()`。
+     - `dexbot_toolbox/.../arm_hand_gui.py`：`RosServiceBridge.shutdown()` 不再调用全局 `rclpy.shutdown()`；修复 `get_latest_joint_deg()` 中 `self.namespace` → `self._namespace`。
+     - `pages/dual_arm.py`：页面加载时 eager 创建 left/right bridge。
+  2. **根因定位**（控制节点 / SDK，非 GUI 订阅）：
+     - `/arm_l/joint_states` 约 50 Hz 发布，但 `position` 长期不变（J1 ≈ 0.343 rad ≈ 19.65°）。
+     - `/arm_r/joint_states` 随运动变化正常。
+     - `ros2 service call /arm_l/robot/get_state` 返回同样冻结关节 → 数据源在 xcore 控制器读数链路。
+     - 链路：`xcore_controller_node._publish_joint_state()` → `get_joint_readout_rad()` → `get_joint_positions()` → UDP 状态流缓存；示教拖动时 UDP `jointPos_m` 可能不更新，但同步 `jointPos(ec)` 可反映真机。
+  3. **控制器修复**（`dexbot_bottom_layer`）：
+     - `lbot_robot_xcore.py`：新增 `query_joint_positions_for_readout()`，GUI / joint_states 专用，始终走同步 `jointPos(ec)`。
+     - `robot_controller_state.py`：`get_joint_readout_rad()` 优先调用上述方法。
+     - `colcon build --packages-select dexbot_bottom_layer` 成功；**需重启 xcore 控制器节点**后生效。
+  4. **用户确认**：重启控制器后左臂 GUI 读数与真机一致，问题关闭。
+- Business logic impact: none（GUI 展示逻辑未变；底层关节读数语义修正）
+- Problems encountered:
+  - 初期误判为 GUI bridge/属性名问题；topic 层诊断后才确认控制器输出即 stale。
+- Resolution: 读数路径绕过 UDP 缓存，改走同步 SDK 查询。
+- Verification:
+  - 用户真机确认左臂移动时 GUI 关节角更新正常。
+- Unverified items: 无（本 issue 已关闭）
+- Files changed:
+  - `src/gui/pages/arm_hand.py`, `src/gui/pages/dual_arm.py`, `src/gui/services/registry.py`
+  - `src/dexbot_toolbox/dexbot_toolbox/gui/arm_hand_gui.py`
+  - `src/dexbot_bottom_layer/.../lbot_robot_xcore.py`
+  - `src/dexbot_bottom_layer/.../robot_controller_state.py`
+- Next steps:
+  - 无（本 bug 已修复）；若再遇「topic 在发但数值不变」，优先查控制器/SDK 读数而非 GUI 轮询。

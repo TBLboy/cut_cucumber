@@ -133,8 +133,9 @@ class DebugLeftHandoffNode(Node):
                 return 1
             left_target_pose = matrix16_to_pose(pose6_to_matrix16(target_pose6))
 
+            cand_offset = selection.candidate.derived_right_flange_target_offset
             right_flange_offset = np.asarray(
-                left_handoff_cfg.get("right_flange_target_offset", [0.0, 0.0, 0.0]),
+                cand_offset if cand_offset is not None else [0.0, 0.0, 0.0],
                 dtype=float,
             )
             left_tcp_offset = np.asarray(left_handoff_cfg.get("tcp_offset", [0.0, 0.0, 0.0]), dtype=float)

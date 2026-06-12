@@ -32,7 +32,7 @@ class ArmHandPage(ttk.Frame):
         super().__init__(parent, padding=8)
         self._services = services
         self._mode = mode
-        self._arm_service = ArmControlService(services)
+        self._arm_service = ArmControlService(services, side="right")
         self._hand_service = HandControlService(services.paths.ws_root)
         self._log = tkinter_logger()
         self._busy = False
@@ -466,9 +466,14 @@ class ArmHandPage(ttk.Frame):
         )
 
     def _on_side_change(self) -> None:
+        side = self._side()
+        self._arm_service = ArmControlService(self._services, side=side)
+        self._robot_ip_var.set("192.168.2.160" if side == "left" else "192.168.2.161")
+        self._hand_iface_var.set("can1" if side == "left" else "can0")
         self._refresh_pose_list()
         self._refresh_arm_ids()
-        self._hand_status_var.set(f"hand: side={self._side()}")
+        self._hand_status_var.set(f"hand: side={side}")
+        self._arm_status_var.set(f"arm: side={side}")
 
     def _on_model_change(self) -> None:
         self._rebuild_hand_sliders()
@@ -498,7 +503,7 @@ class ArmHandPage(ttk.Frame):
 
     def _poll_joints(self) -> None:
         try:
-            bridge = self._services.get_ros_bridge()
+            bridge = self._services.get_ros_bridge(self._side())
             if bridge is None:
                 raise RuntimeError("no bridge")
             deg = bridge.get_latest_joint_deg(max_age_s=1.5)
@@ -577,7 +582,7 @@ class ArmHandPage(ttk.Frame):
 
     def _fill_joints_from_reading(self) -> None:
         try:
-            bridge = self._services.get_ros_bridge()
+            bridge = self._services.get_ros_bridge(self._side())
             rad = bridge.get_latest_joint_rad(max_age_s=1.5)
             if rad is not None and len(rad) == 7:
                 for idx, value in enumerate(rad):

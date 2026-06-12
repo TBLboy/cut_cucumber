@@ -544,6 +544,16 @@ class RobotControllerStateMixin:
             arm = self.arm_enum
         if self.robot is None:
             return None
+        readout = getattr(self.robot, "query_joint_positions_for_readout", None)
+        if callable(readout):
+            try:
+                arr = readout()
+                if arr is not None:
+                    j = np.asarray(arr, dtype=float).reshape(-1)
+                    if j.size == NUM_JOINTS:
+                        return j.copy()
+            except Exception:
+                pass
         arr = self._read_joints_from_robot_state(arm)
         if arr is None:
             arr = self._read_joints_from_api_state(arm)

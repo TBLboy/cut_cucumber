@@ -379,6 +379,31 @@ class XCoreLbotRobot:
             self._last_state_ts = max(float(self._last_pose_ts or 0.0), now)
         return list(joints)
 
+    def query_joint_positions_for_readout(self) -> Optional[List[float]]:
+        """GUI /joint_states 专用：同步 jointPos，绕过 UDP 流缓存。
+
+        示教拖动时 UDP jointPos_m 可能长期不变，但 jointPos() 能反映真机位置。
+        """
+        if not self._connected or self._robot is None:
+            return None
+        try:
+            ec: dict = {}
+            joints = self._robot.jointPos(ec)
+            if self._ec_has_error(ec):
+                raise RuntimeError(self._format_ec(ec))
+            values = [float(v) for v in joints[: self._joint_count]]
+            if len(values) != self._joint_count:
+                return None
+            with self._state_lock:
+                self._last_joints = list(values)
+                now = time.time()
+                self._last_joint_ts = now
+                self._last_state_ts = max(float(self._last_pose_ts or 0.0), now)
+            return values
+        except Exception as e:
+            self._set_last_error(str(e))
+            return None
+
     def get_cartesian_pose(self, arm: LbotArm) -> Optional[Tuple[LbotPosition, LbotEuler]]:
         del arm
         if not self._connected:

@@ -1,9 +1,5 @@
 from __future__ import annotations
 
-import os
-
-import yaml
-
 from cuttofo_skill_common.config.skill_config import load_skill_yaml, resolve_skill_config_path
 
 _PACKAGE = "cuttofo_skill_tofu_second_cross_cut"
@@ -23,18 +19,6 @@ def _config() -> dict:
 
 def left_flange_pose_candidates_file_path() -> str:
     return resolve_skill_config_path(_PACKAGE, _LEFT_FLANGE_CANDIDATES_FILE)
-
-
-def left_handoff_offset_mean() -> list[float]:
-    path = left_flange_pose_candidates_file_path()
-    if not os.path.isfile(path):
-        return [0.0, 0.0, 0.0]
-    with open(path, "r", encoding="utf-8") as fh:
-        data = yaml.safe_load(fh) or {}
-    raw = data.get("derived_right_flange_target_offset_mean")
-    if not isinstance(raw, list) or len(raw) < 3:
-        return [0.0, 0.0, 0.0]
-    return [float(raw[0]), float(raw[1]), float(raw[2])]
 
 
 def get_second_cross_cut_profile(name: str = "default") -> dict:
@@ -92,9 +76,6 @@ def workflow_defaults() -> dict:
         "left_handoff": {
             "enabled": bool(left_handoff_defaults.get("enabled", False)),
             "tcp_offset": list(left_handoff_defaults.get("tcp_offset", [0.0, 0.0, 0.0])),
-            "right_flange_target_offset": list(
-                left_handoff_defaults.get("right_flange_target_offset", [0.0, 0.0, 0.0])
-            ),
             "left_calibration_file": str(
                 left_handoff_defaults.get("left_calibration_file", "")
             ).strip(),

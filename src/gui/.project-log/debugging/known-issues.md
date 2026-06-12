@@ -39,3 +39,12 @@
 - **Root Cause**: `_run_async` disabled all buttons in `self._buttons` list, which included E-Stop and Stop Motion.
 - **Fix**: Added `safe=True` parameter to `_add_button`; E-Stop and Stop Motion added to separate `_safe_buttons` list; `_run_async` only disables `_buttons`, not `_safe_buttons`.
 - **Status**: Resolved 2026-05-18.
+
+## Resolved Issues
+
+### ISSUE-20260612-001: Left Arm Joint Readback Frozen in GUI
+
+- **Symptom**: Left arm joint display stuck (~19.7°); `/arm_l/joint_states` published but positions stale.
+- **Root Cause**: xcore controller `get_joint_readout_rad()` used stale UDP joint cache during drag; not a GUI polling bug.
+- **Fix**: `query_joint_positions_for_readout()` in `lbot_robot_xcore.py`; controller rebuild + restart required.
+- **Status**: Resolved 2026-06-12 (user verified on hardware).

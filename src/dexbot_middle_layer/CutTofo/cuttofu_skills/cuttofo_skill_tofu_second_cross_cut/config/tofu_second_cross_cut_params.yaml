@@ -90,7 +90,6 @@ profiles:
     left_handoff:
       enabled: true
       tcp_offset: [0.11796, -0.17450, -0.12458]   # 左臂 TCP 相对法兰偏移
-      right_flange_target_offset: [0.286105, -0.29242, 0.180583]  # 2026-06-11 重采5组均值
       left_calibration_file: /home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_middle_layer/CutTofo/config/calibration_result_left.yaml
       flange_pose_candidates_file: ""
       robot_ip: "192.168.2.160"

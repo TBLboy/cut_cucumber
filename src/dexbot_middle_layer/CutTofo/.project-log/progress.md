@@ -1979,6 +1979,34 @@
   2. 若确认为 Cursor 修改引入的问题，回退或修复受影响代码段。
   3. 若确认是纯 IK 极限问题，放宽 `safety_margin_deg` / `hook_dy_m` / `hook_target_plane_angle_deg`。
 
+## 2026-06-12 11:12 CST
+
+- Type: refactor | config | verification
+- Status: validated
+- Importance: high
+- Reusable: yes
+- Objective: 左臂 handoff 改为 per-candidate `derived_right_flange_target_offset`，删除 params 全局均值 offset。
+- Work completed:
+  1. **运行时选优链路**：`select_left_handoff_flange_pose` 对每个候选单独算 `left_tcp_target`（用该候选 offset）→ IK → 最近邻选优。
+  2. **API**：`compute_left_handoff_tcp_target(..., right_flange_offset=...)`；`LeftHandoffSelection.handoff_point_right`。
+  3. **配置清理**：`tofu_second_cross_cut_params.yaml` 删除 `left_handoff.right_flange_target_offset`；`tofu_second_cross_cut_config.py` 删除 `right_flange_target_offset` 与 `left_handoff_offset_mean()`。
+  4. **脚本/日志**：`capture_left_handoff_flange_pose.py` offset 校验与 `--list` 显示 `runtime_offset`；workflow/debug 日志读选中候选的 offset。
+  5. **文档**：`启动指令.md` 更新（不再「复制 mean 到 params」）。
+  6. **构建**：`colcon build --packages-select cuttofo_skill_tofu_second_cross_cut` 成功；`debug_left_handoff --dry-run` 通过。
+- Business logic impact: main — 左臂 handoff offset 从全局参数改为 per-candidate 属性，选优时按候选各自 offset 计算。
+- Problems encountered: 无（与 GUI 左臂读数 bug 独立；后者已在 dexbot_bottom_layer 修复）。
+- Verification: build + dry-run 通过；此前真机 handoff 到位已验证（5 组候选 + 微调 offset）。
+- Unverified items:
+  - 完整 8 cycle workflow 联调（`_DEBUG_STOP_AFTER_TRANSFER` 仍可能为 True）。
+- Files changed:
+  - `left_flange_pose_candidates.py`, `left_handoff_pose.py`
+  - `tofu_second_cross_cut_params.yaml`, `tofu_second_cross_cut_config.py`
+  - `tofu_second_cross_cut_workflow.py`, `debug_left_handoff.py`, `capture_left_handoff_flange_pose.py`
+  - `启动指令.md`
+- Next steps:
+  1. 关闭 `_DEBUG_STOP_AFTER_TRANSFER` 后跑完整 second_cross_cut workflow。
+  2. 按需补充「同刀点、只变姿态」候选采集规范。
+
 ## 2026-06-11 CST (hook_lift IK failure 恢复时右臂回位修复 + DEBUG_STOP 打开)
 
 - Type: fix | debug

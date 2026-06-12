@@ -2,57 +2,49 @@
 
 ## Last Updated
 
-- 2026-05-26 ~11:40 CST
+- 2026-06-12 11:12 CST
 
 ## Current Objective
 
-- Implement Dual-Arm Collaboration tab (replaces Tasks tab) in Tkinter GUI
+- 左臂 GUI 关节读数冻结问题 — **已解决**
 
 ## Current Business Logic Position
 
-- Main path: A -> B -> C -> D -> E (all nodes implemented, stable)
-- Main path (dual-arm): A -> DA -> DB -> DC -> DD -> E (new dual-arm nodes added)
-- Current node: Dual-arm page nodes (DA, DB, DC, DD) complete
+- Main path: A -> B -> C -> D -> E (stable)
+- Dual-arm path: A -> DA -> DB -> DC -> DD -> E (stable)
 - Active branch: None
 
 ## Completed This Session
 
-- **services/registry.py**: `get_ros_bridge()` now accepts optional `side` parameter (default "right"), maintaining two separate ROS bridges in a dict keyed by `"l"` / `"r"` with different node names.
-- **services/arm/control.py**: `ArmControlService.__init__` now accepts optional `side="right"` parameter. Added `_bridge()` helper method; all methods now use `self._bridge()` instead of `self._services.get_ros_bridge()` directly.
-- **web/worker.py**: Updated to pass `side=side` to `ArmControlService`. Removed `side` param from `ServiceRegistry()` call.
-- **Hand Open/Close fix**: Swapped angle values in `pages/arm_hand.py` (Tkinter) and `web/worker.py` (Web GUI) — Open now sends `[100.0]*dof` (extend), Close sends `[0.0]*dof` (flex), matching SDK where 0=closed, 100=open.
-- **pages/dual_arm.py** (NEW): `ArmSidePanel` — reusable side panel with State, Joints, Arm Presets, Drag, Hand, Hand Angles, Hand Poses. `DualArmPage` — container with shared model selector, left panel (arm_l/can1/192.168.2.160) and right panel (arm_r/can0/192.168.2.161).
-- **pages/__init__.py**: Replaced Tasks tab with Dual Arm tab. Tab order: Arm+Hand / Dual Arm / Migration Plan / Legacy Boundary.
-- **Hand pose directories**: Left O6 uses `poses/poses_o6_left/`, right uses `poses/poses_o6_right/` (solves O6 not distinguishing sides).
+- **左臂关节读数根因确认**：问题在 xcore 控制器 `get_joint_readout_rad()` 走 UDP 缓存，非 GUI 订阅/轮询。
+- **控制器修复**：`query_joint_positions_for_readout()` + `get_joint_readout_rad()` 优先同步 `jointPos(ec)`；`dexbot_bottom_layer` 已 build。
+- **GUI 防御性修正**（保留）：左右 bridge 分离、side 切换重建 service、`rclpy.shutdown` 生命周期、namespace 属性名修复。
+- **用户验证通过**：重启控制器后 Dual Arm 左臂读数随真机更新。
 
 ## Problems And Resolutions
 
-- **`str` object not callable**: `self._hand_model` attribute shadowed `_hand_model()` method. Removed the attribute — hand model is always read from `_hand_model_var`.
+| 问题 | 结论 |
+|------|------|
+| 左臂 GUI J1–J7 冻结 ~19.7° | 根因在 `/arm_l/joint_states` 数据源 stale；控制器读数路径已修复 |
+| 初期怀疑 GUI bridge 混用 | 已做防御性修正，但不是本次冻结的主因 |
 
 ## Verification
 
-- `python3 -m py_compile` passes on all 23 Python files.
-- GUI opens with correct 4 tabs: Arm+Hand, Dual Arm, Migration Plan, Legacy Boundary.
+- 用户真机：左臂移动 → GUI 关节角正常更新 ✓
+- 需重启 xcore 控制器后修复才生效（非仅重启 GUI）
 
 ## Files Changed
 
-- `services/registry.py` (modified)
-- `services/arm/control.py` (modified)
-- `web/worker.py` (modified — also applied hand Open/Close angle swap)
-- `pages/dual_arm.py` (NEW)
-- `pages/__init__.py` (modified)
-- `pages/arm_hand.py` (modified — hand Open/Close angle swap)
-- `.project-log/current-session.md` (rewritten)
-- `.project-log/progress.md` (appended)
-- `.project-log/business-logic/main.md` (updated)
-- `.project-log/business-logic/graph.md` (updated)
+- `src/dexbot_bottom_layer/.../lbot_robot_xcore.py`
+- `src/dexbot_bottom_layer/.../robot_controller_state.py`
+- `src/gui/pages/arm_hand.py`, `src/gui/pages/dual_arm.py`, `src/gui/services/registry.py`
+- `src/dexbot_toolbox/dexbot_toolbox/gui/arm_hand_gui.py`
+- `src/gui/BUG_FIX_LOG_2026-06-12.md`（早期记录，最终以控制器修复为准）
 
 ## Current State
 
-- Dual-arm collaboration tab implemented and compiles cleanly. Awaits hardware testing.
+- 左臂关节 live readback 正常。CutTofo 左臂 handoff per-candidate offset 重构见 CutTofo `.project-log`。
 
 ## Next Steps
 
-1. Hardware test: verify both sides connect to respective arms/hands
-2. Create initial arm preset files (`arm_preset/arm_poses_left.json`)
-3. Verify drag mode on both arms
+- 按 CutTofo 计划继续：`_DEBUG_STOP_AFTER_TRANSFER` 关闭后排完整 workflow 联调（若尚未做）。

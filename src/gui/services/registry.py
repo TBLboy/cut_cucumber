@@ -59,3 +59,10 @@ class ServiceRegistry:
             except Exception:
                 pass
         self._bridges.clear()
+        try:
+            from dexbot_toolbox.gui.arm_hand_gui import RosServiceBridge
+
+            if RosServiceBridge.rclpy.ok():
+                RosServiceBridge.rclpy.shutdown()
+        except Exception:
+            pass

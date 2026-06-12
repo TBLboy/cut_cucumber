@@ -752,7 +752,7 @@ def execute_second_cross_cut(
                 left_tcp_goal = np.asarray(left_handoff_selection.tcp_target, dtype=float)
                 left_flange_target = np.asarray(left_handoff_selection.flange_target, dtype=float)
                 right_flange_offset = np.asarray(
-                    left_handoff_cfg.get("right_flange_target_offset", [0.0, 0.0, 0.0]),
+                    left_handoff_selection.candidate.derived_right_flange_target_offset,
                     dtype=float,
                 )
                 node.get_logger().info(

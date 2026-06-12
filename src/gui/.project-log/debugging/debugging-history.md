@@ -43,3 +43,25 @@
 - **Investigation**: Each layer used different logging approach (print, stderr, basicConfig).
 - **Fix**: Created `services/logger.py` with TimedRotatingFileHandler. Integrated in all layers.
 - **Verification**: All 8 modified files compile clean.
+
+## 2026-06-12 - Left Arm Joint Readback Frozen in GUI
+
+- **Symptom**: Dual Arm / Arm+Hand GUI left arm J1–J7 stuck at ~19.7°; right arm updates normally. Left arm still accepts motion commands.
+- **Failed attempts**:
+  1. GUI bridge per-side isolation (`get_ros_bridge(side)`, recreate `ArmControlService` on side change).
+  2. Fix `get_latest_joint_deg()` debug code using wrong attribute `self.namespace` vs `self._namespace`.
+  3. Eager dual-bridge init on Dual Arm page load; single `rclpy.shutdown()` in registry.
+  - These did not fix frozen values because the ROS topic itself carried stale data.
+- **Investigation**:
+  - `ros2 topic hz /arm_l/joint_states` ~50 Hz (alive).
+  - `ros2 topic echo /arm_l/joint_states` — positions unchanged across samples while arm moved manually.
+  - `ros2 service call /arm_l/robot/get_state` — same frozen joints as topic.
+  - Right arm topic/service updated correctly → left-specific readout path, not GUI.
+- **Root Cause**: `xcore_controller_node._publish_joint_state()` → `get_joint_readout_rad()` → `get_joint_positions()` returned UDP stream cache (`jointPos_m`). During teach/drag, UDP cache can stay constant while synchronous `jointPos(ec)` reflects real pose.
+- **Fix**:
+  - `lbot_robot_xcore.py`: add `query_joint_positions_for_readout()` — always calls `jointPos(ec)`.
+  - `robot_controller_state.py`: `get_joint_readout_rad()` prefers readout query over cached UDP path.
+  - Rebuild `dexbot_bottom_layer`; restart xcore controller nodes (GUI restart alone insufficient).
+- **Verification**: User confirmed left arm GUI readback updates after controller restart.
+- **Reusable lesson**: If a ROS topic publishes at expected rate but values never change, verify upstream controller/SDK read path before blaming GUI subscription.
+- **Files Changed**: `lbot_robot_xcore.py`, `robot_controller_state.py`; GUI files listed in `progress.md` 2026-06-12 entry.

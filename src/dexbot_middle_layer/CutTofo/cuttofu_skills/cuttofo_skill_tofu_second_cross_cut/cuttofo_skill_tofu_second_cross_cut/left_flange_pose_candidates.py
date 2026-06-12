@@ -31,6 +31,7 @@ class LeftHandoffSelection:
     flange_target: np.ndarray
     flange_quat_xyzw: List[float]
     candidate: LeftFlangePoseCandidate
+    handoff_point_right: np.ndarray
     diag: str
 
 
@@ -121,21 +122,52 @@ def _distance_to_target(candidate: LeftFlangePoseCandidate, flange_target: np.nd
 
 def select_left_handoff_flange_pose(
     executor,
-    tcp_target: Sequence[float],
-    tcp_offset: Sequence[float],
+    right_tcp_in_right_base: np.ndarray,
+    right_flange_rot: np.ndarray,
+    left_handoff_cfg: dict,
     candidates: Iterable[LeftFlangePoseCandidate],
     *,
     label_prefix: str = "left_handoff",
 ) -> Tuple[Optional[LeftHandoffSelection], str]:
-    tcp_arr = np.asarray(tcp_target, dtype=float).reshape(3)
-    tcp_offset_arr = np.asarray(tcp_offset, dtype=float).reshape(3)
+    from cuttofo_skill_tofu_second_cross_cut.left_handoff_pose import compute_left_handoff_tcp_target
+
+    left_calib_path = str(left_handoff_cfg.get("left_calibration_file", "")).strip()
+    if not left_calib_path:
+        raise ValueError("left_handoff.left_calibration_file is empty")
+
+    tcp_offset_arr = np.asarray(left_handoff_cfg.get("tcp_offset", [0.0, 0.0, 0.0]), dtype=float)
+    right_tcp = np.asarray(right_tcp_in_right_base, dtype=float).reshape(3)
+    r_flange = np.asarray(right_flange_rot, dtype=float).reshape(3, 3)
     tried: List[str] = []
-    valid: List[Tuple[LeftFlangePoseCandidate, np.ndarray, str]] = []
+    valid: List[Tuple[LeftFlangePoseCandidate, np.ndarray, np.ndarray, np.ndarray, str]] = []
     log = getattr(executor, "_log", None)
 
     for cand in candidates:
+        cand_offset = cand.derived_right_flange_target_offset
+        if cand_offset is None:
+            tried.append(f"{cand.label}: missing derived_right_flange_target_offset")
+            if log is not None:
+                log.info(f"[left_handoff] skip {cand.label!r}: missing offset")
+            continue
+
+        handoff_point, tcp_target = compute_left_handoff_tcp_target(
+            right_tcp,
+            r_flange,
+            left_handoff_cfg,
+            right_flange_offset=cand_offset,
+        )
+        tcp_arr = np.asarray(tcp_target, dtype=float).reshape(3)
+
         if log is not None:
-            log.info(f"[left_handoff] IK precheck candidate {cand.label!r} ...")
+            log.info(
+                "[left_handoff] IK precheck candidate %r offset=(%.4f, %.4f, %.4f) ..."
+                % (
+                    cand.label,
+                    float(cand_offset[0]),
+                    float(cand_offset[1]),
+                    float(cand_offset[2]),
+                )
+            )
         ik_ok, ik_diag = executor.precheck_tcp_fixed_orientation(
             float(tcp_arr[0]),
             float(tcp_arr[1]),
@@ -148,23 +180,27 @@ def select_left_handoff_flange_pose(
                 log.info(f"[left_handoff] IK fail: {cand.label!r} - {ik_diag}")
             tried.append(f"{cand.label}: {ik_diag}")
             continue
+
         flange_target = _candidate_flange_target(tcp_arr, tcp_offset_arr, cand.flange_quat_xyzw)
         if log is not None:
             log.info(
-                "[left_handoff] IK ok: %r flange_target=(%.4f, %.4f, %.4f)"
+                "[left_handoff] IK ok: %r left_tcp=(%.4f, %.4f, %.4f) flange_target=(%.4f, %.4f, %.4f)"
                 % (
                     cand.label,
+                    float(tcp_arr[0]),
+                    float(tcp_arr[1]),
+                    float(tcp_arr[2]),
                     float(flange_target[0]),
                     float(flange_target[1]),
                     float(flange_target[2]),
                 )
             )
-        valid.append((cand, flange_target, ik_diag))
+        valid.append((cand, handoff_point, tcp_arr, flange_target, ik_diag))
 
     if not valid:
         detail = (
             "left_handoff target unreachable for all flange pose candidates\n"
-            f"  tcp_target=[{tcp_arr[0]:.4f},{tcp_arr[1]:.4f},{tcp_arr[2]:.4f}]\n"
+            f"  right_tcp=[{right_tcp[0]:.4f},{right_tcp[1]:.4f},{right_tcp[2]:.4f}]\n"
             f"  candidates_tried={len(tried)}\n"
             + "\n".join(f"  - {line}" for line in tried[:8])
         )
@@ -172,16 +208,17 @@ def select_left_handoff_flange_pose(
             detail += f"\n  ... and {len(tried) - 8} more"
         return None, detail
 
-    chosen, flange_target, diag = min(
+    chosen, handoff_point, tcp_arr, flange_target, diag = min(
         valid,
-        key=lambda item: _distance_to_target(item[0], item[1]),
+        key=lambda item: _distance_to_target(item[0], item[3]),
     )
     return (
         LeftHandoffSelection(
-            tcp_target=tcp_arr,
+            tcp_target=np.asarray(tcp_arr, dtype=float).reshape(3),
             flange_target=np.asarray(flange_target, dtype=float).reshape(3),
             flange_quat_xyzw=list(chosen.flange_quat_xyzw),
             candidate=chosen,
+            handoff_point_right=np.asarray(handoff_point, dtype=float).reshape(3),
             diag=diag,
         ),
         diag,
