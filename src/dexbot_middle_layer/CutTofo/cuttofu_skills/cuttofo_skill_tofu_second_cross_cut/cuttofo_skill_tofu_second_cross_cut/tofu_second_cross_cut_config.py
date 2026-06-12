@@ -6,6 +6,7 @@ _PACKAGE = "cuttofo_skill_tofu_second_cross_cut"
 _FILE = "tofu_second_cross_cut_params.yaml"
 _ENV = "CUTTOFO_SECOND_CROSS_CUT_CONFIG"
 _LEFT_FLANGE_CANDIDATES_FILE = "left_flange_pose_candidates.yaml"
+_LEFT_SCRAPE_DROP_DELTA_FILE = "left_scrape_drop_delta.yaml"
 
 _cached: dict | None = None
 
@@ -19,6 +20,11 @@ def _config() -> dict:
 
 def left_flange_pose_candidates_file_path() -> str:
     return resolve_skill_config_path(_PACKAGE, _LEFT_FLANGE_CANDIDATES_FILE)
+
+
+def left_scrape_drop_delta_path(filename: str = "") -> str:
+    name = (filename or _LEFT_SCRAPE_DROP_DELTA_FILE).strip() or _LEFT_SCRAPE_DROP_DELTA_FILE
+    return resolve_skill_config_path(_PACKAGE, name)
 
 
 def get_second_cross_cut_profile(name: str = "default") -> dict:

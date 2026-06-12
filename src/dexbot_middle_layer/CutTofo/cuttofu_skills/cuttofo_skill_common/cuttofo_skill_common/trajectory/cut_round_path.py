@@ -71,6 +71,20 @@ def return_to_prepare_waypoints(anchor_mat: list[float], return_cfg: dict, cut_c
     return [matrix16_to_pose(target)]
 
 
+def return_extra_offset_m(return_cfg: dict) -> float:
+    """Extra +Z clearance (m). Config: return_extra_offset_cm (default 6) or return_extra_offset_m."""
+    if "return_extra_offset_m" in return_cfg:
+        return float(return_cfg["return_extra_offset_m"])
+    return float(return_cfg.get("return_extra_offset_cm", 6.0)) / 100.0
+
+
+def build_prepare_clearance_waypoint(base_anchor_mat: list[float], return_cfg: dict):
+    """Absolute prepare anchor + base +Z clearance (for container → prepare before wait joints)."""
+    target = list(base_anchor_mat)
+    target[11] += return_extra_offset_m(return_cfg)
+    return matrix16_to_pose(target)
+
+
 def flange_matrix_from_arm(arm) -> list[float] | None:
     flange_pos, flange_eul = arm.get_flange_pose()
     if flange_pos is None or flange_eul is None:

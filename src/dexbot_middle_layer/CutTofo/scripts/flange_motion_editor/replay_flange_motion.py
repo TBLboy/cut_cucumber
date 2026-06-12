@@ -1,116 +1,115 @@
 #!/usr/bin/env python3
 """
-Replay delta trajectory from current flange pose.
+Replay spatial delta trajectory from current flange pose (direct xCore SDK).
 
-Workflow:
-1. Read delta YAML
-2. Get current flange pose
-3. Compute absolute waypoints: T_i = T_current @ Delta_i
-4. Execute via RT cartesian path
+Timing comes only from RT speed parameters — not from capture timestamps.
+
+Prerequisite: stop the xcore controller node before running.
 
 Usage:
     python3 replay_flange_motion.py DELTA_YAML [--speed SPEED]
 """
 
+from __future__ import annotations
+
 import argparse
-import math
 import sys
 from pathlib import Path
-from typing import List
-
-import numpy as np
-import yaml
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
-_CUTTOFO_ROOT = _SCRIPT_DIR.parent.parent
-sys.path.insert(0, str(_CUTTOFO_ROOT))
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
 
-_HIGH_LAYER_ROOT = Path(
-    "/home/tbl/Project/cucumber/dexbot_ros2_ws/src/dexbot_high_layer"
-)
-sys.path.insert(0, str(_HIGH_LAYER_ROOT))
-
-from dexbot_high_layer.slice_cucumber.sdk_support import (
-    connect_robot,
-    DEFAULT_ROBOT_IP,
+from process_flange_motion import TRAJECTORY_SEMANTIC
+from sdk_robot import (
     DEFAULT_LOCAL_IP,
-    xCoreSDK_python,
+    DEFAULT_ROBOT_IP,
+    connect_lbot_for_motion,
+    move_rt_cartesian_path,
+    read_flange_pose6,
+)
+from spatial_replay import (
+    apply_delta_trajectory,
+    load_delta_yaml,
+    summarize_absolute_path,
+    validate_spatial_delta,
 )
 
 
-def rpy_to_rot(rx: float, ry: float, rz: float) -> np.ndarray:
-    """Euler angles (XYZ) to 3x3 rotation matrix."""
-    cx, sx = math.cos(rx), math.sin(rx)
-    cy, sy = math.cos(ry), math.sin(ry)
-    cz, sz = math.cos(rz), math.sin(rz)
+def execute_spatial_replay(
+    robot,
+    delta_path: Path,
+    *,
+    speed_scale: float,
+    duration_s: float = 0.0,
+    max_linear_vel: float = 0.03,
+    max_angular_vel: float = 0.35,
+    max_accel: float = 0.2,
+) -> dict:
+    delta_data = load_delta_yaml(delta_path)
+    deltas, motion_name = validate_spatial_delta(delta_data)
 
-    rz_m = np.array([[cz, -sz, 0.0], [sz, cz, 0.0], [0.0, 0.0, 1.0]])
-    ry_m = np.array([[cy, 0.0, sy], [0.0, 1.0, 0.0], [-sy, 0.0, cy]])
-    rx_m = np.array([[1.0, 0.0, 0.0], [0.0, cx, -sx], [0.0, sx, cx]])
+    current_pose6 = read_flange_pose6(robot)
+    waypoints = apply_delta_trajectory(current_pose6, deltas)
+    summary = summarize_absolute_path(waypoints)
 
-    return rz_m @ ry_m @ rx_m
+    success = move_rt_cartesian_path(
+        robot,
+        waypoints,
+        duration_s=float(duration_s),
+        speed_scale=float(speed_scale),
+        max_linear_velocity=float(max_linear_vel),
+        max_acceleration=float(max_accel),
+        max_angular_velocity=float(max_angular_vel),
+    )
 
-
-def rot_to_rpy(rot: np.ndarray) -> np.ndarray:
-    """3x3 rotation matrix to Euler angles (XYZ)."""
-    from scipy.spatial.transform import Rotation as R
-    r = R.from_matrix(rot)
-    return r.as_euler("xyz")
-
-
-def pose6_to_matrix(pose6: List[float]) -> np.ndarray:
-    """[x,y,z,rx,ry,rz] -> 4x4 homogeneous transform."""
-    x, y, z, rx, ry, rz = pose6
-    rot = rpy_to_rot(rx, ry, rz)
-    mat = np.eye(4)
-    mat[:3, :3] = rot
-    mat[:3, 3] = [x, y, z]
-    return mat
-
-
-def matrix_to_pose6(mat: np.ndarray) -> np.ndarray:
-    """4x4 homogeneous transform -> [x,y,z,rx,ry,rz]."""
-    pos = mat[:3, 3]
-    rpy = rot_to_rpy(mat[:3, :3])
-    return np.concatenate([pos, rpy])
-
-
-def apply_delta_trajectory(
-    current_flange_pose6: List[float],
-    deltas: List[dict],
-) -> List[List[float]]:
-    """
-    Apply delta trajectory from current pose.
-
-    Returns list of absolute pose6 waypoints.
-    """
-    T_current = pose6_to_matrix(current_flange_pose6)
-
-    waypoints = []
-    for delta_entry in deltas:
-        delta_pose6 = delta_entry["delta"]
-        Delta_i = pose6_to_matrix(delta_pose6)
-        T_i = T_current @ Delta_i
-        pose6_i = matrix_to_pose6(T_i)
-        waypoints.append(pose6_i.tolist())
-
-    return waypoints
+    result = {
+        "motion_name": motion_name,
+        "success": bool(success),
+        "trajectory_semantic": TRAJECTORY_SEMANTIC,
+        "start_pose6": current_pose6,
+        **summary,
+    }
+    if success:
+        result["final_pose6"] = read_flange_pose6(robot)
+    return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Replay delta trajectory")
+def execute_spatial_replay_connect(
+    robot_ip: str,
+    local_ip: str,
+    robot_class: str,
+    delta_path: Path,
+    **kwargs,
+) -> dict:
+    robot = connect_lbot_for_motion(robot_ip, local_ip, robot_class)
+    return execute_spatial_replay(robot, delta_path, **kwargs)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Replay spatial delta trajectory (SDK)")
     parser.add_argument("delta_yaml", help="Delta trajectory YAML file")
-    parser.add_argument("--speed", type=float, default=0.5, help="Speed scale [0, 1]")
-    parser.add_argument("--duration", type=float, default=0.0, help="Duration (s), 0=auto")
-    parser.add_argument("--max-linear-vel", type=float, default=0.03, help="Max linear velocity (m/s)")
-    parser.add_argument("--max-angular-vel", type=float, default=0.35, help="Max angular velocity (rad/s)")
-    parser.add_argument("--robot-ip", default=None, help=f"Robot IP (default: {DEFAULT_ROBOT_IP})")
-    parser.add_argument("--local-ip", default=None, help=f"Local IP (default: {DEFAULT_LOCAL_IP})")
+    parser.add_argument(
+        "--speed",
+        type=float,
+        default=0.5,
+        help="Uniform RT speed scale [0, 1] (timing unrelated to capture)",
+    )
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=0.0,
+        help="Total duration (s); 0 = SDK auto from path length and speed",
+    )
+    parser.add_argument("--max-linear-vel", type=float, default=0.03)
+    parser.add_argument("--max-angular-vel", type=float, default=0.35)
+    parser.add_argument("--max-accel", type=float, default=0.2)
+    parser.add_argument("--robot-ip", default=None)
+    parser.add_argument("--local-ip", default=None)
     parser.add_argument(
         "--robot-class",
         default="xMateErProRobot",
         choices=["xMateErProRobot", "xMateRobot", "xMateCr5Robot"],
-        help="Robot class name",
     )
     args = parser.parse_args()
 
@@ -122,79 +121,45 @@ def main():
     robot_ip = args.robot_ip or DEFAULT_ROBOT_IP
     local_ip = args.local_ip or DEFAULT_LOCAL_IP
 
-    # Load delta data
     print("=" * 60)
-    print("Flange Motion Replay")
+    print("Flange Motion Replay (spatial-only, SDK)")
     print("=" * 60)
+    print("  NOTE: Stop xcore controller node before replay.")
     print(f"  Delta YAML: {delta_path}")
-    print(f"  Speed scale: {args.speed}")
-    print(f"  Robot IP : {robot_ip}")
-    print(f"  Local IP : {local_ip}")
+    print(f"  Speed scale: {args.speed} (uniform along spatial path)")
+    print(f"  Duration: {'auto' if args.duration <= 0 else args.duration}s")
     print()
 
-    with open(delta_path) as f:
-        delta_data = yaml.safe_load(f)
+    delta_data = load_delta_yaml(delta_path)
+    _, motion_name = validate_spatial_delta(delta_data)
+    print(f"  Motion: {motion_name}")
+    print(f"  Semantic: {delta_data.get('trajectory_semantic', TRAJECTORY_SEMANTIC)}")
+    print(f"  Stored arc length: {delta_data.get('total_arc_length_m', 'n/a')} m")
 
-    motion_name = delta_data.get("motion_name", "motion")
-    deltas = delta_data.get("deltas", [])
-    print(f"Loading delta trajectory: {motion_name}")
-    print(f"  Waypoints: {len(deltas)}")
-
-    # Connect
-    print("\nConnecting to robot...")
-    ec: dict = {}
-    robot = connect_robot(robot_ip, local_ip, args.robot_class)
+    print("\nConnecting to robot (LbotRobot for RT path)...")
+    robot = connect_lbot_for_motion(robot_ip, local_ip, args.robot_class)
     print("  Connected.")
 
-    try:
-        # Get current flange pose
-        current_pose6 = list(
-            robot.posture(xCoreSDK_python.CoordinateType.flangeInBase, ec)
-        )
-        print(f"\nCurrent flange pose: [{', '.join(f'{v:.4f}' for v in current_pose6)}]")
+    result = execute_spatial_replay(
+        robot,
+        delta_path,
+        speed_scale=args.speed,
+        duration_s=args.duration,
+        max_linear_vel=args.max_linear_vel,
+        max_angular_vel=args.max_angular_vel,
+        max_accel=args.max_accel,
+    )
 
-        # Compute absolute waypoints
-        print(f"\nComputing absolute waypoints from delta trajectory...")
-        waypoints = apply_delta_trajectory(current_pose6, deltas)
-        print(f"  Generated {len(waypoints)} waypoints")
+    print(f"\nReplay waypoints: {result['waypoint_count']}")
+    print(f"Absolute path length: {result['total_arc_length_m']:.4f} m")
 
-        # Print preview
-        print("\nWaypoint preview (first 3, last 1):")
-        for i, wp in enumerate(waypoints[:3] + waypoints[-1:]):
-            print(f"  [{i}] {[f'{v:.4f}' for v in wp]}")
+    if not result["success"]:
+        print("  ERROR: Motion failed or timed out.")
+        return 1
 
-        # Execute RT motion
-        print(f"\nExecuting RT cartesian path...")
-        print(f"  Speed scale: {args.speed}")
-        print(f"  Max linear velocity: {args.max_linear_vel} m/s")
-        print(f"  Max angular velocity: {args.max_angular_vel} rad/s")
-
-        success = robot.move_rt_cartesian_path(
-            waypoints_pose6=waypoints,
-            duration_s=args.duration,
-            speed_scale=args.speed,
-            max_linear_velocity=args.max_linear_vel,
-            max_acceleration=0.2,
-            max_angular_velocity=args.max_angular_vel,
-            use_impedance=False,
-            stiffness=[3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0],
-            timeout_s=120.0,
-            min_duration_s=0.1,
-        )
-
-        if success:
-            print("  Motion completed successfully.")
-            final_pose6 = list(
-                robot.posture(xCoreSDK_python.CoordinateType.flangeInBase, ec)
-            )
-            print(f"\nFinal flange pose: [{', '.join(f'{v:.4f}' for v in final_pose6)}]")
-        else:
-            print("  ERROR: Motion failed or timed out.")
-            return 1
-
-    finally:
-        pass
-
+    final = result.get("final_pose6")
+    if final is not None:
+        print(f"  Final pose: [{', '.join(f'{v:.4f}' for v in final)}]")
     print("\nDone.")
     return 0
 

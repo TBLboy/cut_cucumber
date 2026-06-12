@@ -18,7 +18,7 @@ profiles:
     class_filter: ridged_tofu_block
     # 右臂 base 固定平移 [+X前 +Y上 +Z右]；只作用于 prepare 控制目标，不改 perception 原始输出。
     target_offset_m: [0.000, 0.06114, 0.05041]
-    plane_angle_deg: 135.0
+    plane_angle_deg: 150.0
     edge_align: true
     joint_speed: 0.3
     ik_retry_count: 20
@@ -35,7 +35,7 @@ profiles:
     class_filter: ridged_tofu_block
     # 右臂 base 固定平移 [+X前 +Y上 +Z右]；当前默认与 first_cut 相同，后续单独调参时只改这里。
     target_offset_m: [0.000, 0.06114, 0.05441]
-    plane_angle_deg: 135.0
+    plane_angle_deg: 150.0
     edge_align: true
     joint_speed: 0.3
     ik_retry_count: 20

@@ -98,29 +98,33 @@ waypoints:
   ...
 ```
 
-**2. processed.yaml** — 平滑处理后（已降噪、平滑、重采样）
+**2. processed.yaml** — 纯空间轨迹（无时间戳；拖动快慢/停留已压缩）
 ```yaml
 motion_name: pick_tofu
+trajectory_semantic: spatial_only
 coordinate_system: flangeInBase
-initial_pose6: [0.5, 0.2, 0.3, 0.1, 0.2, 0.3]
-waypoint_count: 240
+total_arc_length_m: 0.42
+waypoint_count: 55
 waypoints:
-  - ts: ...
-    pose6: [...]  # 平滑后的绝对位姿
-  ...
+  - index: 0
+    s: 0.0          # 归一化弧长参数 [0,1]，非时间
+    pose6: [0.5, 0.2, 0.3, 0.1, 0.2, 0.3]
+  - index: 1
+    s: 0.018
+    pose6: [...]
 ```
 
-**3. delta.yaml** — 增量轨迹（**回放时使用这个文件**）
+**3. delta.yaml** — 空间增量轨迹（**回放用这个**）
 ```yaml
 motion_name: pick_tofu
-coordinate_system: flangeInBase
-waypoint_count: 240
+trajectory_semantic: spatial_only
+total_arc_length_m: 0.42
+waypoint_count: 55
 deltas:
   - index: 0
-    delta: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # 相对初始位姿的增量
+    delta: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   - index: 1
-    delta: [0.001, 0.001, 0.001, ...]      # SE(3) 增量
-  ...
+    delta: [0.001, 0.001, 0.001, ...]
 ```
 
 ---
@@ -134,8 +138,8 @@ deltas:
 | `--name` | motion | 动作名称 |
 | `--hz` | 80 | 采样频率（Hz） |
 | `--output` | ./recordings | 输出目录 |
-| `--robot-ip` | 192.168.2.84 | 机器人 IP |
-| `--local-ip` | 192.168.2.100 | 本机 IP |
+| `--robot-ip` | 192.168.2.160 | 机器人 IP（或 `DEXBOT_ROBOT_IP`） |
+| `--local-ip` | 192.168.2.100 | 本机 IP（留空则自动探测） |
 
 ### test_replay_motion.py
 
@@ -147,8 +151,8 @@ deltas:
 | `--max-angular-vel` | 0.35 | 最大角速（rad/s） |
 | `--max-accel` | 0.2 | 最大加速度（m/s²） |
 | `--test-only` | — | 仅显示轨迹，不执行 |
-| `--robot-ip` | 192.168.2.84 | 机器人 IP |
-| `--local-ip` | 192.168.2.100 | 本机 IP |
+| `--robot-ip` | 192.168.2.160 | 机器人 IP（或 `DEXBOT_ROBOT_IP`） |
+| `--local-ip` | 192.168.2.100 | 本机 IP（留空则自动探测） |
 
 ---
 
@@ -198,7 +202,8 @@ python3 test_replay_motion.py recordings/*_delta.yaml --speed 0.8
 
 ## ⚠️ 注意事项
 
-1. **机器人状态**：执行前确保机器人已正常初始化
+1. **先关闭控制节点**：采集/回放脚本直连 xCore SDK。运行前请停止对应臂的 `xcore_controller_node`，避免双连接冲突。
+2. **机器人状态**：执行前确保机器人已正常初始化
 2. **安全距离**：回放前检查工作区是否清空
 3. **速度参数**：首次测试建议从 0.3-0.5 开始
 4. **拖动缓冲**：采集时的 1 秒缓冲是必要的（吸收初始抖动）
@@ -210,17 +215,17 @@ python3 test_replay_motion.py recordings/*_delta.yaml --speed 0.8
 
 ```
 flange_motion_editor/
-├── README.md                      # 详细文档
-├── QUICKSTART.md                  # 本文件
+├── README.md
+├── QUICKSTART.md
+├── sdk_paths.py                   # 工作空间路径解析
+├── sdk_robot.py                   # SDK 连接 / drag / 采样
+├── capture_session.py             # 交互式采集流程
 ├── motion_editor_demo.py          # ✓ 一键采集+处理
+├── capture_flange_motion.py       # 单独采集
+├── process_flange_motion.py       # 单独处理
 ├── test_replay_motion.py          # ✓ 回放测试
-├── capture_flange_motion.py       # 单独采集脚本
-├── process_flange_motion.py       # 单独处理脚本
-├── replay_flange_motion.py        # 单独回放脚本
-└── recordings/                    # 输出目录
-    ├── motion_20260611_183000_raw.yaml
-    ├── motion_20260611_183000_processed.yaml
-    └── motion_20260611_183000_delta.yaml
+├── replay_flange_motion.py        # 单独回放
+└── recordings/
 ```
 
 ---

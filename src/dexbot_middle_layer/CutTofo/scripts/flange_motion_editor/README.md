@@ -59,3 +59,5 @@ python3 test_replay_motion.py ./recordings/pick_tofu_YYYYMMDD_HHMMSS_delta.yaml 
 ```bash
 pip3 install pyyaml numpy scipy
 ```
+
+**运行前**：停止对应臂的 xcore 控制节点，再执行采集/回放脚本（直连 SDK）。

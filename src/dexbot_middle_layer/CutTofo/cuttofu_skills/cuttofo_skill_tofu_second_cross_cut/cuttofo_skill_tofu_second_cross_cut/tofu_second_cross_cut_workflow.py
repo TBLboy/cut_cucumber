@@ -12,7 +12,11 @@ from cuttofo_skill_common.arm.xcore_direct_executor import XcoreDirectExecutor
 from cuttofo_skill_common.config.loader import get_arm_config
 from cuttofo_skill_common.errors import ErrorModule, build_biz_error, format_error_msg
 from cuttofo_skill_common.geometry.tofu_geometry import build_rotation_with_edge_dir, rotation_to_euler
-from cuttofo_skill_common.trajectory.cut_round_path import flange_matrix_from_arm
+from cuttofo_skill_common.trajectory.cut_round_path import (
+    build_prepare_clearance_waypoint,
+    flange_matrix_from_arm,
+    return_extra_offset_m,
+)
 from cuttofo_skill_common.trajectory.cut_trajectory import (
     build_cut_waypoints,
     matrix16_to_pose,
@@ -25,6 +29,7 @@ from cuttofo_skill_tofu_second_cross_cut.left_handoff_pose import (
     left_handoff_ros_move_pose_from_selection,
     select_left_handoff_target,
 )
+from cuttofo_skill_tofu_second_cross_cut.left_scrape_drop import execute_left_scrape_drop
 from cuttofo_skill_tofu_second_cross_cut.tofu_second_cross_cut_config import (
     get_second_cross_cut_profile,
 )
@@ -118,6 +123,92 @@ def _run_rt(arm, waypoints, phase_cfg: dict, timeout_s: float):
         stiffness=params["stiffness"],
         timeout_s=timeout_s,
     )
+
+
+def _run_rt_return_with_fallback(arm, waypoints, return_cfg: dict, timeout_s: float) -> tuple[bool, str]:
+    prefer = bool(return_cfg.get("prefer_rt_impedance", False))
+    fallback = bool(return_cfg.get("fallback_to_rt_position", True))
+    if prefer and fallback:
+        attempts = [True, False]
+    elif fallback:
+        attempts = [False, True]
+    else:
+        attempts = [prefer]
+
+    last_msg = ""
+    for use_impedance in attempts:
+        phase_cfg = dict(return_cfg)
+        phase_cfg["prefer_rt_impedance"] = use_impedance
+        phase_cfg["use_impedance"] = use_impedance
+        resp = _run_rt(arm, waypoints, phase_cfg, timeout_s)
+        if resp is not None and resp.success:
+            return True, str(getattr(resp, "message", "") or "return_rt_ok")
+        last_msg = str(getattr(resp, "message", "") if resp else "return_rt_timeout")
+    return False, last_msg or "return_rt_failed"
+
+
+def _execute_final_right_return(
+    arm,
+    node,
+    profile_name: str,
+    base_anchor: list[float],
+    return_cfg: dict,
+    wait_joints,
+    wait_speed: float,
+    service_timeout_s: float,
+) -> tuple[bool, str]:
+    if bool(return_cfg.get("skip_return_anchor", False)):
+        if wait_joints is None:
+            return True, "skip_return_anchor_no_wait_joints"
+        if arm.move_to_joints(wait_joints, speed=wait_speed):
+            return True, "wait_joints_ok"
+        return False, "move_to_wait_joint_pose_failed"
+
+    return_wps = [build_prepare_clearance_waypoint(base_anchor, return_cfg)]
+    extra_m = return_extra_offset_m(return_cfg)
+    target = return_wps[0]
+    node.get_logger().info(
+        "[%s] final return: container → prepare clearance "
+        "base_anchor=(%.4f, %.4f, %.4f) extra_z_cm=%.1f "
+        "target=(%.4f, %.4f, %.4f)"
+        % (
+            profile_name,
+            float(base_anchor[3]),
+            float(base_anchor[7]),
+            float(base_anchor[11]),
+            extra_m * 100.0,
+            float(target.position.x),
+            float(target.position.y),
+            float(target.position.z),
+        )
+    )
+
+    return_ok = False
+    last_msg = ""
+    if bool(return_cfg.get("use_nrt_cartesian", False)):
+        nrt_speed = float(return_cfg.get("nrt_speed", 0.15))
+        if arm.move_cartesian(
+            return_wps[0],
+            speed=nrt_speed,
+            label=f"second_cross_cut_return:{profile_name}",
+        ):
+            return_ok = True
+            last_msg = "return_nrt_ok"
+        else:
+            last_msg = "return_nrt_cartesian_failed"
+    else:
+        return_ok, last_msg = _run_rt_return_with_fallback(
+            arm, return_wps, return_cfg, service_timeout_s
+        )
+
+    if not return_ok:
+        return False, last_msg or "return_prepare_clearance_failed"
+
+    if wait_joints is None:
+        return True, last_msg or "return_prepare_clearance_ok"
+    if not arm.move_to_joints(wait_joints, speed=wait_speed):
+        return False, "move_to_wait_joint_pose_failed"
+    return True, last_msg or "final_return_ok"
 
 
 def _single_cycle_cut_waypoints(anchor_mat: list[float], cut_cfg: dict) -> tuple[list[list[float]], list]:
@@ -386,6 +477,7 @@ def execute_second_cross_cut(
     vision_cfg = dict(profile.get("vision", {}))
     transfer_cfg = dict(profile.get("transfer", {}))
     left_handoff_cfg = dict(profile.get("left_handoff", {}))
+    return_cfg = dict(profile.get("return", {}))
     human_wait = dict(profile.get("human_wait", {}))
     debug_cfg = dict(profile.get("debug_checkpoints", {}))
     cycles = max(1, int(cut_cfg.get("cycles", 1)))
@@ -830,7 +922,26 @@ def execute_second_cross_cut(
                         logger=node.get_logger(),
                     )
 
+                scrape_cfg = dict(left_handoff_cfg.get("scrape_motion", {}))
+                if bool(scrape_cfg.get("enabled", False)):
+                    feedback_cb("left_scrape_drop", 0.94, executed, total_wps, False, 2)
+                    scrape_ok, scrape_detail = execute_left_scrape_drop(
+                        left_arm,
+                        left_handoff_cfg=left_handoff_cfg,
+                        motion_cfg=motion_cfg,
+                        scrape_cfg=scrape_cfg,
+                        run_rt=_run_rt,
+                        logger=node.get_logger(),
+                    )
+                    if not scrape_ok:
+                        return _fail(result, "left_scrape_drop", scrape_detail, profile_name)
+                    node.get_logger().info(
+                        "[%s] cycle %d: left scrape/drop finished: %s"
+                        % (profile_name, cycle_index + 1, scrape_detail)
+                    )
+
             is_last = (cycle_index + 1 >= cycles)
+            right_return_err: dict = {"msg": None}
 
             def _left_return():
                 try:
@@ -858,8 +969,22 @@ def execute_second_cross_cut(
 
             def _right_return():
                 if is_last:
-                    if wait_joints is not None:
-                        arm.move_to_joints(wait_joints, speed=wait_speed)
+                    ok, msg = _execute_final_right_return(
+                        arm,
+                        node,
+                        profile_name,
+                        base_anchor,
+                        return_cfg,
+                        wait_joints,
+                        wait_speed,
+                        service_timeout_s,
+                    )
+                    if not ok:
+                        right_return_err["msg"] = msg
+                        node.get_logger().error(
+                            "[%s] cycle %d final right return failed: %s"
+                            % (profile_name, cycle_index + 1, msg)
+                        )
                 else:
                     next_anchor = _next_anchor_waypoints(base_anchor, cut_cfg, cycle_index)
                     _run_rt(arm, next_anchor, motion_cfg, service_timeout_s)
@@ -873,6 +998,14 @@ def execute_second_cross_cut(
                 t_right.join()
             else:
                 _right_return()
+
+            if right_return_err["msg"]:
+                return _fail(
+                    result,
+                    "return_anchor",
+                    str(right_return_err["msg"]),
+                    profile_name,
+                )
 
         result.success = True
         result.message = last_msg or "Success"
@@ -895,6 +1028,8 @@ def workflow_summary() -> dict:
             "cut_down",
             "hook_lift",
             "transfer_to_container",
+            "left_scrape_drop",
+            "return_prepare_clearance",
             "return_to_next_cut_anchor",
         ],
         "implemented": [

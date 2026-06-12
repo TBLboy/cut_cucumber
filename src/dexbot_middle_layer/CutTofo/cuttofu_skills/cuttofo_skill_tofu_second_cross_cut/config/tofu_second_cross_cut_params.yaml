@@ -101,6 +101,22 @@ profiles:
       move_speed: 0.12
       timeout_s: 120.0
       label: left_handoff_round_2
+      scrape_motion:
+        enabled: true
+        delta_yaml: left_scrape_drop_delta.yaml
+
+    # ── 最后一轮回位（容器上方 → prepare+Z余量 → wait 关节，对齐 round_1 return）──
+    return:
+      skip_return_anchor: false
+      return_extra_offset_cm: 6        # 相对 action 起始 base_anchor 的 base +Z 余量（厘米）
+      prefer_rt_impedance: false
+      fallback_to_rt_position: true
+      stiffness: [3000.0, 3000.0, 3000.0, 300.0, 300.0, 300.0]
+      duration_s: 0.0
+      speed_scale: 1.0
+      max_linear_velocity: 0.05
+      max_acceleration: 0.35
+      max_angular_velocity: 0.5
 
     # ── 人工等待位 ───────────────────────────────────────────────────────────
     human_wait:
@@ -118,6 +134,6 @@ profiles:
       after_transfer:          # 右臂 transfer+reorient 结束，容器上方
         enabled: false
         trigger_cycle: 1
-      left_hand_on_knife:      # 左臂 handoff 到位后
-        enabled: true
+      left_hand_on_knife:      # 左臂 handoff 到位后（拨落动作之前）
+        enabled: false
         trigger_cycle: 1
