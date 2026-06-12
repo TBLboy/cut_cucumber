@@ -111,8 +111,6 @@ class HandControlService:
         return len(self.hand_joints(model))
 
     def pose_dir(self, model: HandModel, side: str) -> Path:
-        if model == "o6":
-            return self._ws_root / "poses" / "poses_o6"
         return self._ws_root / "poses" / f"poses_{model}_{side}"
 
     def list_pose_files(self, model: HandModel, side: str) -> list[Path]:

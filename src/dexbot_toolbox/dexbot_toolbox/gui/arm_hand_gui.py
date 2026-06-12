@@ -579,7 +579,8 @@ class RosServiceBridge:
         """返回最新 joints(deg)，超时返回 None。"""
         if self._latest_joint_deg is None:
             return None
-        if (time.time() - float(self._latest_joint_ts)) > float(max_age_s):
+        age = time.time() - float(self._latest_joint_ts)
+        if age > float(max_age_s):
             return None
         return list(self._latest_joint_deg)
 
@@ -952,10 +953,8 @@ class ArmHandGUI:
         return 16
 
     def _pose_dir(self) -> Path:
-        """灵巧手 pose 目录：O6 固定目录；L25/L20lite 按 side 分目录。"""
+        """灵巧手 pose 目录：按 model + side 分目录。"""
         m = self._hand_model()
-        if m == "o6":
-            return self.ws_root / "poses" / "poses_o6"
         return self.ws_root / "poses" / f"poses_{m}_{self._side_normalized()}"
 
     def _list_pose_files(self) -> list[Path]:

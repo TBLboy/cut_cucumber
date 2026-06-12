@@ -82,6 +82,7 @@ class ArmSidePanel(ttk.LabelFrame):
 
         self._xcore_robot = None
         self._xcore_mod = None
+        self._poll_count = 0
 
         self.columnconfigure(0, weight=1)
         self._build_ui()
@@ -259,7 +260,10 @@ class ArmSidePanel(ttk.LabelFrame):
                 for v in self._joint_reading_vars:
                     v.set("-")
                 self.joint_summary_var.set(f"{self._side}: -")
-        except Exception:
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            print(f"[GUI {self._side}] _poll_joints: exception {e}")
             for v in self._joint_reading_vars:
                 v.set("-")
             self.joint_summary_var.set(f"{self._side}: -")
@@ -644,8 +648,12 @@ class ArmSidePanel(ttk.LabelFrame):
             self._hand_status_var.set("hand: no pose selected")
             return
 
+        self._log.info("[dual_arm:%s] hand load_and_apply: %s", self._side, path.name)
+
         def worker() -> tuple[list[float], str]:
+            self._log.info("[dual_arm:%s] loading pose from %s", self._side, path)
             angles = self._hand_service.load_pose(path, self._hand_model())
+            self._log.info("[dual_arm:%s] applying angles: %s", self._side, angles[:6] if angles else None)
             msg = self._hand_service.apply_angles(self._hand_config(), angles)
             return angles, msg
 

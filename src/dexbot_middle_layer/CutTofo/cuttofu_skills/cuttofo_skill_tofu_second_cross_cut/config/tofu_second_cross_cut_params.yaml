@@ -120,5 +120,5 @@ profiles:
         enabled: false
         trigger_cycle: 1
       left_hand_on_knife:      # 左臂 handoff 到位后
-        enabled: false
+        enabled: true
         trigger_cycle: 1
