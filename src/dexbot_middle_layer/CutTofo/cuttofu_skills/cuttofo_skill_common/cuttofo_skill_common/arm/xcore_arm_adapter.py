@@ -11,6 +11,7 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as R
 
 from dexbot_interfaces_low.srv import (
+    ComputeIK,
     EnableArm,
     GetRobotState,
     MoveCartesian,
@@ -65,6 +66,7 @@ class XcoreArmAdapter:
             MoveCartesian, f"{base_ns}/robot/move_cartesian"
         )
         self._enable_arm_cli = node.create_client(EnableArm, f"{base_ns}/robot/enable_arm")
+        self._compute_ik_cli = node.create_client(ComputeIK, "/dexbot/motion/compute_ik")
         self._kin: Optional[OfflineURDFKinematics] = None
         self._connected = False
         self._move_joint_sequence_available = False
@@ -78,7 +80,12 @@ class XcoreArmAdapter:
         rt_ok = self._move_rt_cartesian_path_cli.wait_for_service(timeout_sec=timeout)
         cart_ok = self._move_cartesian_cli.wait_for_service(timeout_sec=timeout)
         enable_ok = self._enable_arm_cli.wait_for_service(timeout_sec=timeout)
+        ik_ok = self._compute_ik_cli.wait_for_service(timeout_sec=timeout)
         self._move_joint_sequence_available = bool(seq_ok)
+        if not ik_ok:
+            self._node.get_logger().warn(
+                "ComputeIK service unavailable; online IK will be disabled"
+            )
         if not state_ok or not joints_ok or not rt_ok or not cart_ok or not enable_ok:
             self._node.get_logger().error(
                 "xCore services unavailable: get_state=%s move_joints=%s "
@@ -282,3 +289,58 @@ class XcoreArmAdapter:
                 return True, max_error_deg
             time.sleep(0.1)
         return False, max_error_deg
+
+    def compute_ik(
+        self,
+        target_pos: np.ndarray,
+        target_R: np.ndarray,
+        seed_joints: np.ndarray,
+        pos_tolerance: float = 0.005,
+        ori_tolerance: float = 0.003,
+        timeout_s: float = 10.0,
+    ) -> Tuple[bool, Optional[np.ndarray]]:
+        """Solve IK via the controller's ComputeIK service (hardware-calibrated FK).
+
+        Args:
+            target_pos: Flange position (3,) in base frame.
+            target_R: 3x3 rotation matrix for flange orientation.
+            seed_joints: Seed joint angles (7,) in radians.
+            pos_tolerance: Position tolerance in meters.
+            ori_tolerance: Orientation tolerance in radians.
+            timeout_s: Service call timeout.
+
+        Returns:
+            (success, joints) — joints is (7,) ndarray on success, None on failure.
+        """
+        if not self._connected:
+            return False, None
+        if not self._compute_ik_cli.service_is_ready():
+            self._node.get_logger().error("compute_ik service not ready")
+            return False, None
+
+        req = ComputeIK.Request()
+        # Build target_pose (geometry_msgs/Pose): position + quaternion xyzw
+        req.target_pose.position.x = float(target_pos[0])
+        req.target_pose.position.y = float(target_pos[1])
+        req.target_pose.position.z = float(target_pos[2])
+        quat = R.from_matrix(target_R).as_quat()  # xyzw
+        req.target_pose.orientation.x = float(quat[0])
+        req.target_pose.orientation.y = float(quat[1])
+        req.target_pose.orientation.z = float(quat[2])
+        req.target_pose.orientation.w = float(quat[3])
+        req.seed_state = list(map(float, seed_joints))
+        req.position_tolerance = float(pos_tolerance)
+        req.orientation_tolerance = float(ori_tolerance)
+
+        future = self._compute_ik_cli.call_async(req)
+        if not _wait_node_future(self._node, future, timeout_s):
+            self._node.get_logger().error("compute_ik service call timed out")
+            return False, None
+
+        resp = future.result()
+        if resp is None or not resp.success or len(resp.joint_positions) == 0:
+            detail = getattr(resp, "message", "") if resp is not None else "no response"
+            self._node.get_logger().warn(f"compute_ik failed: {detail}")
+            return False, None
+
+        return True, np.array(resp.joint_positions)

@@ -2,6 +2,9 @@
 default_profile: first_cut
 vision_timeout_s: 5.0
 fk_verify: false
+ik_mode: online              # IK 模式: "online"（控制器两段式）或 "offline"（离线 URDF 多候选回退）
+safe_waypoint_offset_y: 0.05  # 默认安全中间点 Y 偏移 (m)，向上
+safe_waypoint_offset_z: 0.05  # 默认安全中间点 Z 偏移 (m)，向右远离豆腐
 
 # Dedicated ridged_tofu perception output is the primary source for prepare.
 vision_geometry:

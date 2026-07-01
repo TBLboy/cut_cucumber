@@ -7,6 +7,8 @@ Log/
 .claude/
 __pycache__/
 *.pyc
+src/dexbot_middle_layer/CutTofo/build/
+src/dexbot_middle_layer/CutTofo/install/
 *.pyo
 _rokae_log_/
 /joint_pose_bank_*.json
